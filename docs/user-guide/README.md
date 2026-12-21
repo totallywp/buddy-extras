@@ -2,7 +2,7 @@
 
 Social features for BuddyPress communities: member Walls with likes, reactions, post editing, following and privacy tools. Each one can be switched on or off.
 
-This guide is for site owners who install and set up Buddy Extras, and for the members of their community. It describes the version of Buddy Extras after 2.0, in which nine features moved to the add-on [Buddy Extras Pro](pro.md). The same pages are published at [totallywp.com/docs/product/buddy-extras/](https://totallywp.com/docs/product/buddy-extras/).
+This guide is for site owners who install and set up Buddy Extras, and for the members of their community. It describes the free plugin as it is released on WordPress.org; nine more features are in the add-on [Buddy Extras Pro](pro.md). The same pages are published at [totallywp.com/docs/product/buddy-extras/](https://totallywp.com/docs/product/buddy-extras/).
 
 ## Getting started
 
@@ -16,8 +16,8 @@ This guide is for site owners who install and set up Buddy Extras, and for the m
 - [Setting up the Wall](wall-settings.md)
 - [Edit Activity settings](edit-activity-settings.md)
 - [Ordering profile and group tabs](profile-and-group-tabs.md)
-- [Photos and the plugin Buddy Media](photos.md): where your photos are since 2.0
-- [Slides and the homepage slideshow](slides.md): part of the Buddy Classic theme since 2.0
+- [Photos and the plugin Buddy Media](photos.md): photos and albums are a plugin of their own
+- [Slides and the homepage slideshow](slides.md): part of the Buddy Classic theme
 
 ## For members
 
@@ -25,7 +25,7 @@ This guide is for site owners who install and set up Buddy Extras, and for the m
 - [Liking posts](liking-posts.md)
 - [Editing your posts and replies](editing-posts.md)
 
-## New in 1.5 (experimental, off by default)
+## Experimental features (off by default)
 
 Each of these is a module a site owner switches on under **Settings > Buddy Extras > Features**.
 
@@ -40,11 +40,6 @@ Each of these is a module a site owner switches on under **Settings > Buddy Extr
 - [Notification Preferences](notification-preferences.md)
 - [Activity Feed](feed.md): more posts as you scroll, the new posts bar, My Feed and Top
 - [Activity announcements](activity-announcements.md): choosing which automatic events are published
-
-## New in 1.6 (experimental, off by default)
-
-Each of these is a module a site owner switches on under **Settings > Buddy Extras > Features**.
-
 - [Who can see a post](who-can-see-a-post.md): everyone, logged-in members, friends, group members or only you, for each post (Post Audience)
 - [Your privacy settings](your-privacy-settings.md): who can open your profile, send you friend requests and messages, and find you (Member Privacy)
 

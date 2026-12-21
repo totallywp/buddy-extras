@@ -12,7 +12,7 @@ Edit Activity is off on a new install.
 2. Switch **Edit Activity** on, in the group **Posting**.
 3. Select **Save changes**.
 
-It needs BuddyPress with the **Activity Streams** component, and BuddyPress's Legacy or Nouveau template pack. Nouveau needs Buddy Extras 1.4.0 or newer. With the Buddy Classic theme, BuddyPress uses the Legacy templates. If something is missing, a note on the **Edit Activity** page says what.
+It needs BuddyPress with the **Activity Streams** component, and BuddyPress's Legacy or Nouveau template pack. With the Buddy Classic theme, BuddyPress uses the Legacy templates. If something is missing, a note on the **Edit Activity** page says what.
 
 ## The Editing card
 

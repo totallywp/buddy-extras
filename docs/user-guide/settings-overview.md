@@ -79,7 +79,7 @@ In the group **Posting**:
 - [Emoji Picker](emoji-picker.md)
 - [Link Previews](link-previews.md)
 - [Mentions](mentions.md)
-- [Post Audience](who-can-see-a-post.md): who can see each post (1.6)
+- [Post Audience](who-can-see-a-post.md): who can see each post
 
 In the group **Activity stream**:
 
@@ -92,7 +92,7 @@ In the group **Activity stream**:
 In the group **Members**:
 
 - [Following](following.md)
-- [Member Privacy](your-privacy-settings.md): the members' Privacy page (1.6)
+- [Member Privacy](your-privacy-settings.md): the members' Privacy page
 - [Notification Preferences](notification-preferences.md)
 
 In the group **Safety**:
@@ -136,9 +136,9 @@ The settings page has no Updates page: Buddy Extras updates from WordPress.org, 
 
 The **Uninstall** card at the end of **Features** has one checkbox. It decides whether deleting the plugin removes its settings and records. See [Uninstalling, your data and privacy requests](uninstalling-and-data.md).
 
-## Links and bookmarks from before 1.6
+## Links and bookmarks to the old tabs
 
-Before version 1.6 the settings page had rows of tabs. The addresses of those tabs still work, so a link or bookmark you saved opens the same settings. What was the **General** tab is now **Features**. The address of the former **Updates** page opens **Features**.
+In earlier builds the settings page had rows of tabs. The addresses of those tabs still work, so a link or bookmark you saved opens the same settings. What was the **General** tab is now **Features**. The address of the former **Updates** page opens **Features**.
 
 If the feature of an old link is switched off, the link opens **Features** at that feature's row, with a note such as "Reactions is switched off. Switch it on to see its settings."
 

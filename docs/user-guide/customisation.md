@@ -52,9 +52,9 @@ All hooks use the prefix `buddy_extras_`. These are the ones most sites need.
 
 The largest time limit for editing, 525,600 minutes, cannot be changed.
 
-The templates, constants, filters and CSS classes of photos and albums belong to Buddy Media since 2.0. See [Photos and the plugin Buddy Media](photos.md). Only one photo filter is this plugin's own: `buddy_extras_photos_moved_url` gives an address to the notice that says photos are not shown, and the notice then has a button that goes there.
+The templates, constants, filters and CSS classes of photos and albums belong to the plugin Buddy Media. See [Photos and the plugin Buddy Media](photos.md). Only one photo filter is this plugin's own: `buddy_extras_photos_moved_url` gives an address to the notice that says photos are not shown, and the notice then has a button that goes there.
 
-The template and the filter of the slideshow belong to the Buddy Classic theme since 2.0, which still uses a copy at `buddy-extras/slides.php` in a child theme and the filter `buddy_extras_slides_options`. See [Slides and the homepage slideshow](slides.md).
+The template and the filter of the slideshow belong to the Buddy Classic theme, which still uses a copy at `buddy-extras/slides.php` in a child theme and the filter `buddy_extras_slides_options`. See [Slides and the homepage slideshow](slides.md).
 
 Code of your own that reads posts straight from the activity table must ask who may see them ([Who can see a post](who-can-see-a-post.md)): add `buddy_extras_activity_audience_sql( $alias, $viewer_id )` to the query, use `buddy_extras_activity_audience_unhidden_sql( $alias )` in place of `hide_sitewide = 0`, and in PHP ask `buddy_extras_user_can_see_activity( $activity, $user_id )`. Code that uses BuddyPress's own activity functions needs nothing. The action `buddy_extras_activity_audience_changed` (`$activity_id`, `$new`, `$old`) runs when a post's audience changes.
 

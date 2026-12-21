@@ -2,7 +2,7 @@
 
 You can change a post or reply you wrote, without deleting it. This page covers how, and when the **Edit** button is not there.
 
-> **Note:** **Edit** appears only when the site owner has switched on Edit Activity. It works with BuddyPress's Legacy templates, and with BuddyPress's default (Nouveau) templates in Buddy Extras 1.4.0 or newer.
+> **Note:** **Edit** appears only when the site owner has switched on Edit Activity. It works with BuddyPress's Legacy templates and with BuddyPress's default (Nouveau) templates.
 
 ## Edit a post or reply
 
