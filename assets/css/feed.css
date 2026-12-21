@@ -1,0 +1,100 @@
+/**
+ * Buddy Extras: Activity Feed (docs/features/feed.md).
+ *
+ * The "new posts" bar sits in a wrapper of no height that sticks to the top
+ * of the window while the stream scrolls by: showing or hiding it moves
+ * nothing the member is reading. At the top of the stream the script gives
+ * the wrapper the bar's height, so the bar does not cover the first post.
+ * The button itself is the theme's or BuddyPress's button.
+ */
+
+.buddy-extras-feed-bar-wrap {
+	position: sticky;
+	top: calc(var(--wp-admin--admin-bar--height, 0px) + 0.5rem);
+	scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 0px) + 0.5rem);
+	z-index: 50;
+	height: 0;
+	overflow: visible;
+}
+
+/*
+ * Buddy Classic shows the Toolbar without WordPress's styles for it, which
+ * set the height used above. On a phone its own header takes that place.
+ */
+@media screen and (min-width: 721px) {
+	.admin-bar .buddy-extras-feed-bar-wrap {
+		top: calc(var(--wp-admin--admin-bar--height, 32px) + 0.5rem);
+		scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 32px) + 0.5rem);
+	}
+}
+
+.buddy-extras-feed-bar-wrap .buddy-extras-feed-bar {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	margin: 0;
+	white-space: nowrap;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.buddy-extras-feed-bar-wrap .buddy-extras-feed-bar[hidden] {
+	display: none;
+}
+
+.buddy-extras-feed-bar-wrap .buddy-extras-feed-bar:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+/*
+ * On a phone (its 720px) Buddy Classic hides what overflows a profile's
+ * body, to hold its floats. That makes the body the box the bar would stick
+ * in, so it scrolled away. The same two effects without a scrolling box.
+ */
+@media screen and (max-width: 720px) {
+	body.buddy-extras-feed-refresh.bp-user .entry-content > #buddypress > #item-body {
+		display: flow-root;
+		overflow: clip;
+	}
+}
+
+/*
+ * The bar presses the pack's own "Load newest" entry: that entry stays in
+ * the list (the packs look for it) but takes no room, so nothing in the
+ * stream moves when new posts are found.
+ */
+body.buddy-extras-feed-refresh ul.activity-list > li.load-newest {
+	display: none !important;
+}
+
+/*
+ * Nouveau takes the top margin off the list's first entry; with its hidden
+ * "Load newest" entry in front, the first post would otherwise move down.
+ */
+body.buddy-extras-feed-refresh .activity-list.bp-list > li.load-newest + li {
+	margin-top: 0;
+}
+
+/* The live region: heard, not seen. */
+.buddy-extras-feed-live {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* The entry focused after pressing the bar. */
+ul.activity-list > li.activity-item[tabindex="-1"]:focus {
+	outline: none;
+}
+
+ul.activity-list > li.activity-item[tabindex="-1"]:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}

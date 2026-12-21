@@ -1,0 +1,57 @@
+/**
+ * A post or reply that waits for a moderator, or was refused: its mark after
+ * the time and the lines under the text. Colours and fonts are the theme's where
+ * it can be.
+ */
+
+/* After the time, in its colour; the dot stays with the words. */
+.buddy-extras-approval-mark {
+	white-space: nowrap;
+	font-size: 0.875em;
+	opacity: 0.8;
+}
+
+/* Under the text. */
+#buddypress .buddy-extras-approval-lines,
+.buddy-extras-approval-lines {
+	clear: both;
+	margin: 6px 0 10px;
+	color: #646970;
+	font-size: 0.875em;
+	line-height: 1.5;
+	user-select: text;
+}
+
+#buddypress .buddy-extras-approval-lines p,
+.buddy-extras-approval-lines p {
+	margin: 0 0 3px;
+	padding: 0;
+	color: inherit;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+#buddypress .buddy-extras-approval-lines .buddy-extras-approval-words,
+#buddypress #activity-stream .buddy-extras-approval-words,
+.buddy-extras-approval-words {
+	padding-inline-start: 10px;
+	border-inline-start: 3px solid #c3c4c7;
+	overflow-wrap: anywhere;
+}
+
+.acomment-content .buddy-extras-approval-lines {
+	margin: 2px 0 0;
+}
+
+/* Nouveau: in line with the text, which stands in a box of its own. */
+body.bp-nouveau .activity-content > .buddy-extras-approval-lines {
+	padding-inline: 18px;
+}
+
+@media screen and (max-width: 720px) {
+
+	/* Buddy Classic's entries have no padding of their own there. */
+	body[class*="buddy-classic-style-"] #buddypress .activity-content > .buddy-extras-approval-lines {
+		padding-inline: 10px;
+	}
+}

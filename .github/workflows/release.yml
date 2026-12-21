@@ -1,0 +1,68 @@
+# Builds buddy-extras.zip and update.json and publishes a GitHub release when a version tag is pushed.
+# Installs of 3.0.0 and older read update.json with their GitHub updater and move to this release; later
+# versions update from WordPress.org (AGENTS.md, "Leaving the GitHub updater").
+#
+#   git tag v1.0.0 && git push origin v1.0.0
+#
+# The release is named exactly after its tag (v1.0.0), nothing else. See AGENTS.md ("Releases").
+#
+# Tags with a hyphen (v1.1.0-beta.1) are published as pre-releases, which sites never see.
+# CI is not run here (since 2026-12-10): `composer ci` must pass locally on the commit before its tag is
+# pushed (AGENTS.md, "Local CI"). The build below still lints on PHP 7.4 and checks versions and the zip.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      # The oldest supported PHP: the build script and the plugin must both run on it.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          coverage: none
+          tools: composer
+
+      - name: Check PHP syntax
+        run: composer lint
+
+      # Fails when the tag doesn't match every version string (plugin header, BUDDY_EXTRAS_VERSION,
+      # readme.txt Stable tag), readme.txt has no changelog entry for it, or the zip isn't the plugin.
+      - name: Build buddy-extras.zip, update.json and the release notes
+        run: .github/scripts/build.sh "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY"
+
+      - name: Show the release
+        run: |
+          cat build/notes.md
+          cat build/update.json
+          unzip -l build/buddy-extras.zip
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          FLAGS=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then FLAGS=(--prerelease); fi
+          ASSETS=(build/buddy-extras.zip build/update.json)
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            # A release drafted by hand for this tag: keep its notes, attach the files (replacing old ones) and publish it.
+            gh release upload "$GITHUB_REF_NAME" "${ASSETS[@]}" --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --draft=false "${FLAGS[@]}"
+          else
+            # gh uploads the files before publishing, so sites never see a release without its zip.
+            gh release create "$GITHUB_REF_NAME" "${ASSETS[@]}" --title "$GITHUB_REF_NAME" --notes-file build/notes.md --verify-tag "${FLAGS[@]}"
+          fi

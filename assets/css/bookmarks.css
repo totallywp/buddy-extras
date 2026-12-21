@@ -1,0 +1,14 @@
+/**
+ * Buddy Extras: Bookmarks' Save button. The pack's own button styles do the
+ * rest; with Nouveau, which shows only the icon, the icon itself changes when
+ * the post is saved (a tick), so the state is not told by weight or colour
+ * alone.
+ */
+
+.buddy-extras-action--bookmark.is-pressed .dashicons-book-alt::before {
+	content: "\f147";
+}
+
+.buddy-extras-action--bookmark[aria-busy="true"] {
+	cursor: progress;
+}

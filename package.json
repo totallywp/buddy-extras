@@ -1,0 +1,19 @@
+{
+  "name": "buddy-extras-dev",
+  "private": true,
+  "description": "Development tooling for Buddy Extras (not shipped).",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "scripts": {
+    "test:quick": "playwright test -c tests/e2e/playwright.config.js --grep-invert @slow --project=desktop --project=site",
+    "test:release": "playwright test -c tests/e2e/playwright.config.js",
+    "test:e2e": "npm run test:release",
+    "test:changed": "node tests/e2e/changed.mjs",
+    "test:patch": "node tests/e2e/changed.mjs --base last-release",
+    "test:full": "node tests/e2e/changed.mjs --all",
+    "test:all": "node bin/test-all.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2"
+  }
+}

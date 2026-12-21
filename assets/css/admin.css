@@ -1,0 +1,1269 @@
+/**
+ * Settings > Buddy Extras.
+ *
+ * Loaded on that screen only. The Buddy Classic theme has a near-identical
+ * stylesheet (css/admin.css, prefix buddy-classic-admin-) for Appearance >
+ * Buddy Classic, so the two pages look like one product; keep them in step.
+ * That page still has the tabs this one had until 1.6.0, so their styles stay.
+ * Logical properties throughout, so the page also works in RTL.
+ *
+ * @package Buddy_Extras
+ */
+
+.buddy-extras-admin {
+	--buddy-extras-admin-accent: var(--wp-admin-theme-color, #2271b1);
+	--buddy-extras-admin-border: #dcdcde;
+	--buddy-extras-admin-muted: #50575e;
+	max-width: 1100px;
+}
+
+/* Header */
+
+.buddy-extras-admin-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 24px;
+	margin-block: 8px 20px;
+}
+
+.buddy-extras-admin-heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+.wrap .buddy-extras-admin-heading h1 {
+	margin: 0;
+	padding: 0;
+	font-size: 23px;
+	line-height: 1.3;
+}
+
+.buddy-extras-admin-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border: 1px solid var(--buddy-extras-admin-border);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--buddy-extras-admin-muted);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.6;
+}
+
+/* "Free" and "Pro", the same in Buddy Media. Fixed colours: they are readable
+   in every admin colour scheme. */
+.buddy-extras-admin-badge-pro {
+	border-color: #3858e9;
+	background: #3858e9;
+	color: #fff;
+}
+
+.buddy-extras-admin-badge-free {
+	border-color: #b8e6bf;
+	background: #edfaef;
+	color: #005c12;
+}
+
+.buddy-extras-admin-description {
+	flex-basis: 100%;
+	max-width: 46em;
+	margin: 0;
+	color: var(--buddy-extras-admin-muted);
+	font-size: 14px;
+}
+
+.buddy-extras-admin-header-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.buddy-extras-admin-header-links li {
+	margin: 0;
+}
+
+.buddy-extras-admin-header-links a {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.buddy-extras-admin-header-links .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+/* Grid of cards */
+
+.buddy-extras-admin-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 20px;
+	align-items: start;
+	margin-block-start: 20px;
+}
+
+.buddy-extras-admin-main,
+.buddy-extras-admin-side {
+	display: grid;
+	gap: 20px;
+	min-width: 0;
+}
+
+@media screen and (min-width: 960px) {
+
+	.buddy-extras-admin-grid {
+		grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+	}
+}
+
+.buddy-extras-admin-card {
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 20px 24px 24px;
+	border: 1px solid var(--buddy-extras-admin-border);
+	border-radius: 4px;
+	background: #fff;
+}
+
+.wrap .buddy-extras-admin-card h2 {
+	margin: 0 0 8px;
+	padding: 0;
+	font-size: 16px;
+	line-height: 1.4;
+}
+
+.wrap .buddy-extras-admin-card h3 {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.buddy-extras-admin-card p {
+	margin: 0 0 12px;
+	font-size: 13px;
+}
+
+.buddy-extras-admin-card > :last-child {
+	margin-block-end: 0;
+}
+
+.buddy-extras-admin-muted {
+	color: var(--buddy-extras-admin-muted);
+}
+
+.buddy-extras-admin-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin: 16px 0 0;
+}
+
+.buddy-extras-admin-section {
+	margin-block-start: 20px;
+	padding-block-start: 16px;
+	border-block-start: 1px solid var(--buddy-extras-admin-border);
+}
+
+@media screen and (max-width: 782px) {
+
+	.buddy-extras-admin-card {
+		padding: 16px;
+	}
+}
+
+/* Link tiles */
+
+.buddy-extras-admin-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 12px;
+	margin: 20px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.buddy-extras-admin-tiles li {
+	display: flex;
+	margin: 0;
+}
+
+.buddy-extras-admin-tile {
+	display: grid;
+	flex: 1;
+	grid-template-columns: 24px minmax(0, 1fr);
+	gap: 2px 12px;
+	align-content: start;
+	padding: 12px 14px;
+	border: 1px solid var(--buddy-extras-admin-border);
+	border-radius: 4px;
+	color: inherit;
+	text-decoration: none;
+	transition: border-color 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
+}
+
+.buddy-extras-admin-tile:hover {
+	border-color: var(--buddy-extras-admin-accent);
+	color: inherit;
+}
+
+.buddy-extras-admin-tile:focus {
+	border-color: var(--buddy-extras-admin-accent);
+	box-shadow: 0 0 0 1px var(--buddy-extras-admin-accent);
+	outline: 2px solid transparent;
+	color: inherit;
+}
+
+.buddy-extras-admin-tile .dashicons {
+	grid-row: span 2;
+	color: var(--buddy-extras-admin-accent);
+	font-size: 22px;
+	width: 24px;
+	height: 24px;
+}
+
+.buddy-extras-admin-tile-title {
+	color: var(--buddy-extras-admin-accent);
+	font-weight: 600;
+}
+
+.buddy-extras-admin-tile:hover .buddy-extras-admin-tile-title {
+	text-decoration: underline;
+}
+
+.buddy-extras-admin-tile-text {
+	color: var(--buddy-extras-admin-muted);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.buddy-extras-admin-tile-current {
+	color: #1d2327;
+	font-weight: 600;
+}
+
+/* Status line and key/value list */
+
+.buddy-extras-admin-status {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin: 4px 0 12px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.buddy-extras-admin-dot {
+	flex: none;
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #8c8f94;
+	transform: translateY(-1px);
+}
+
+.buddy-extras-admin-dot.is-success {
+	background: #00a32a;
+}
+
+.buddy-extras-admin-dot.is-warning {
+	background: #dba617;
+}
+
+.buddy-extras-admin-dot.is-info {
+	background: var(--buddy-extras-admin-accent);
+}
+
+.buddy-extras-admin-dot.is-error {
+	background: #d63638;
+}
+
+.buddy-extras-admin-list {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 6px 16px;
+	margin: 0 0 12px;
+}
+
+.buddy-extras-admin-list dt {
+	color: var(--buddy-extras-admin-muted);
+}
+
+.buddy-extras-admin-list dd {
+	margin: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.buddy-extras-admin-state {
+	display: inline-block;
+	padding: 0 8px;
+	border-radius: 999px;
+	background: #f0f0f1;
+	color: #50575e;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 20px;
+}
+
+.buddy-extras-admin-state.is-on {
+	background: #edfaef;
+	color: #00731e;
+}
+
+/* Help links */
+
+.buddy-extras-admin-links {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.buddy-extras-admin-links li {
+	margin: 0;
+	padding: 8px 0;
+	border-block-end: 1px solid #f0f0f1;
+}
+
+.buddy-extras-admin-links li:last-child {
+	padding-block-end: 0;
+	border-block-end: 0;
+}
+
+.buddy-extras-admin-links a {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.buddy-extras-admin-links .dashicons {
+	color: var(--buddy-extras-admin-muted);
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+}
+
+/* Feature rows */
+
+.buddy-extras-admin-features {
+	margin: 12px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.buddy-extras-admin-features li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0;
+	padding: 8px 0;
+	border-block-end: 1px solid #f0f0f1;
+}
+
+.buddy-extras-admin-features li:last-child {
+	border-block-end: 0;
+}
+
+/* Feature rows with a switch (Features card) */
+
+.buddy-extras-admin-feature {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 4px 24px;
+	align-items: start;
+	padding: 16px 0;
+	border-block-end: 1px solid #f0f0f1;
+}
+
+.buddy-extras-admin-feature:first-of-type {
+	margin-block-start: 8px;
+}
+
+.buddy-extras-admin-feature:last-of-type {
+	border-block-end: 0;
+	padding-block-end: 0;
+}
+
+.buddy-extras-admin-feature h3 label,
+.buddy-extras-admin-feature h4 label {
+	cursor: pointer;
+}
+
+.buddy-extras-admin-feature p {
+	margin: 4px 0 0;
+}
+
+.buddy-extras-admin-note {
+	display: flex;
+	gap: 6px;
+	align-items: flex-start;
+	padding: 8px 12px;
+	border-inline-start: 4px solid #dba617;
+	background: #fcf9e8;
+	color: #1d2327;
+}
+
+.buddy-extras-admin-note .dashicons {
+	flex: none;
+	color: #996800;
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+}
+
+.buddy-extras-admin-switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding-block-start: 2px;
+	cursor: pointer;
+}
+
+.buddy-extras-admin-switch input[type="checkbox"] {
+	-webkit-appearance: none;
+	appearance: none;
+	position: relative;
+	box-sizing: border-box;
+	width: 36px;
+	height: 20px;
+	margin: 0;
+	border: 1px solid #8c8f94;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: none;
+	cursor: pointer;
+	transition: background-color 0.1s ease-in-out, border-color 0.1s ease-in-out;
+}
+
+.buddy-extras-admin-switch input[type="checkbox"]::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 3px;
+	inset-inline-start: 3px;
+	float: none;
+	width: 12px;
+	height: 12px;
+	margin: 0;
+	border-radius: 50%;
+	background: #50575e;
+	transition: inset-inline-start 0.1s ease-in-out;
+}
+
+.buddy-extras-admin-switch input[type="checkbox"]:checked {
+	border-color: var(--buddy-extras-admin-accent);
+	background: var(--buddy-extras-admin-accent);
+}
+
+.buddy-extras-admin-switch input[type="checkbox"]:checked::before {
+	content: "";
+	inset-inline-start: 19px;
+	background: #fff;
+}
+
+.buddy-extras-admin-switch input[type="checkbox"]:focus {
+	box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--buddy-extras-admin-accent);
+	outline: 2px solid transparent;
+}
+
+.buddy-extras-admin-switch-text {
+	min-width: 2em;
+	font-weight: 600;
+}
+
+/* The checkbox only: some switches put a hidden input before it, which is never checked. */
+.buddy-extras-admin-switch input[type="checkbox"]:checked ~ .buddy-extras-admin-switch-off,
+.buddy-extras-admin-switch input[type="checkbox"]:not(:checked) ~ .buddy-extras-admin-switch-on {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.buddy-extras-admin-switch input[type="checkbox"],
+	.buddy-extras-admin-switch input[type="checkbox"]::before {
+		transition: none;
+	}
+}
+
+/* Photos card: settings rows with a text field, number, radio buttons or
+   dropdown under the description ("is-stacked"), and switches. */
+
+/* A fieldset's padding sits under its legend: the legend takes the row's top space. */
+fieldset.buddy-extras-admin-feature {
+	min-width: 0;
+	margin: 0;
+	padding-block-start: 0;
+	border: 0;
+	border-block-end: 1px solid #f0f0f1;
+}
+
+/* The only fieldset of its card: not the last row. */
+fieldset.buddy-extras-admin-feature:first-of-type,
+fieldset.buddy-extras-admin-feature:last-of-type {
+	margin-block-start: 0;
+	padding-block-end: 16px;
+	border-block-end: 1px solid #f0f0f1;
+}
+
+.buddy-extras-admin-feature.is-stacked {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.buddy-extras-admin-legend {
+	margin: 0;
+	padding: 16px 0 0;
+}
+
+.buddy-extras-admin-card .buddy-extras-admin-control {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin: 8px 0 0;
+}
+
+.buddy-extras-admin-card .buddy-extras-admin-radios {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.buddy-extras-admin-radios label {
+	display: inline-flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.buddy-extras-admin-photos-field .buddy-extras-admin-note {
+	margin-block-start: 8px;
+}
+
+.buddy-extras-admin-switch input[type="checkbox"]:disabled,
+.buddy-extras-admin-control :disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.buddy-extras-admin-switch:has(input:disabled) {
+	cursor: not-allowed;
+}
+
+.buddy-extras-admin-facts {
+	margin: 8px 0 0;
+	padding-inline-start: 1.5em;
+	list-style: disc;
+}
+
+.buddy-extras-admin-facts li {
+	margin: 0 0 6px;
+}
+
+/* Uninstall card: quieter, with a danger accent */
+
+.buddy-extras-admin-card.is-danger {
+	border-inline-start: 4px solid #d63638;
+	background: #fcfcfc;
+}
+
+.buddy-extras-admin-check {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	font-weight: 600;
+}
+
+.buddy-extras-admin-check input[type="checkbox"] {
+	flex: none;
+	margin: 1px 0 0;
+}
+
+/* Save bar under the form's cards */
+
+.buddy-extras-admin-savebar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	padding: 12px 24px;
+	border: 1px solid var(--buddy-extras-admin-border);
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.04);
+}
+
+/* Keeps Save in view on a tall screen; on a phone it would cover the form. */
+@media screen and (min-width: 783px) and (min-height: 600px) {
+
+	.buddy-extras-admin-savebar {
+		position: sticky;
+		inset-block-end: 0;
+		z-index: 2;
+	}
+}
+
+.buddy-extras-admin-savebar p {
+	margin: 0;
+}
+
+.buddy-extras-admin-savebar .submit {
+	padding: 0;
+}
+
+@media screen and (max-width: 782px) {
+
+	.buddy-extras-admin-savebar {
+		padding: 12px 16px;
+	}
+}
+
+/* "BuddyBoss Media is active": above the grid, with a warning accent */
+
+.buddy-extras-admin-card.is-warning {
+	margin-block-start: 20px;
+	border-inline-start: 4px solid #dba617;
+}
+
+.buddy-extras-admin-steps {
+	margin: 0 0 12px 1.5em;
+	font-size: 13px;
+}
+
+.buddy-extras-admin-steps li {
+	margin: 0 0 6px;
+}
+
+/* The "Copy BuddyBoss Media data" tool inside that card */
+
+.buddy-extras-media-copy {
+	margin-block-start: 16px;
+	padding-block-start: 12px;
+	border-block-start: 1px solid #dcdcde;
+}
+
+.buddy-extras-media-copy h3 {
+	margin: 0 0 6px;
+	font-size: 14px;
+}
+
+.buddy-extras-media-copy-field label,
+.buddy-extras-media-copy-field select,
+.buddy-extras-media-copy-field .buddy-extras-admin-muted {
+	display: block;
+	max-width: 40em;
+}
+
+.buddy-extras-media-copy-field select {
+	margin-block: 4px;
+}
+
+.buddy-extras-media-copy #buddy-extras-media-copy-button[aria-disabled="true"] {
+	opacity: 0.7;
+	cursor: progress;
+}
+
+.buddy-extras-media-copy-progress label {
+	display: block;
+	margin-block-end: 4px;
+	font-weight: 600;
+}
+
+.buddy-extras-media-copy-progress progress {
+	width: 100%;
+	max-width: 30em;
+	height: 1.25em;
+}
+
+.buddy-extras-media-copy-status:empty,
+.buddy-extras-media-copy-error:empty {
+	margin: 0;
+}
+
+.buddy-extras-media-copy-error {
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.buddy-extras-media-copy-report h3:focus {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+.buddy-extras-media-report {
+	margin-block: 8px 12px;
+	max-width: 48em;
+}
+
+.buddy-extras-media-report th[scope="row"] {
+	font-weight: 400;
+}
+
+.buddy-extras-media-report .num {
+	text-align: end;
+	white-space: nowrap;
+}
+
+.buddy-extras-media-report-details {
+	margin-block-end: 12px;
+}
+
+.buddy-extras-media-report-details summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.buddy-extras-media-report-details ul {
+	margin: 8px 0 0 1.5em;
+	list-style: disc;
+	font-size: 13px;
+}
+
+/* Tabs of the page (nav-tab-wrapper): wrap on narrow screens */
+
+.buddy-extras-admin-tabs.nav-tab-wrapper {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.5em;
+	margin-block-end: 0;
+	padding-block-start: 0;
+}
+
+.buddy-extras-admin-tabs .nav-tab {
+	margin-inline-start: 0;
+}
+
+.buddy-extras-admin-tabs .nav-tab:focus {
+	box-shadow: 0 0 0 2px var(--buddy-extras-admin-accent);
+	outline: 2px solid transparent;
+}
+
+@media screen and (max-width: 600px) {
+
+	/* WordPress stacks nav tabs full width below 600px; keep them side by side. */
+	.buddy-extras-admin-tabs.nav-tab-wrapper {
+		border-block-end: 1px solid #c3c4c7;
+	}
+
+	.buddy-extras-admin-tabs .nav-tab {
+		margin: 0 0 -1px;
+		padding: 6px 10px;
+		font-size: 13px;
+	}
+}
+
+/* One column of cards (the tabs without a sidebar) */
+
+.buddy-extras-admin-stack {
+	display: grid;
+	gap: 20px;
+	max-width: 820px;
+	margin-block-start: 20px;
+}
+
+.buddy-extras-admin-stack > .buddy-extras-admin-card.is-warning {
+	margin-block-start: 0;
+}
+
+.buddy-extras-admin-row-links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+}
+
+.buddy-extras-admin-module-status .buddy-extras-admin-status {
+	margin-block-end: 8px;
+}
+
+/* Profile & Group Tabs: reorderable lists */
+
+.buddy-extras-tabs-list {
+	margin: 12px 0 16px;
+	padding: 0;
+	list-style: none;
+}
+
+.buddy-extras-tabs-list.is-sub {
+	margin: 8px 0 4px;
+}
+
+.buddy-extras-tabs-item {
+	margin: 0 0 6px;
+}
+
+.buddy-extras-tabs-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	min-height: 36px;
+	padding: 4px 8px;
+	border: 1px solid var(--buddy-extras-admin-border);
+	border-radius: 4px;
+	background: #fff;
+}
+
+.buddy-extras-tabs-handle {
+	display: none;
+	color: var(--buddy-extras-admin-muted);
+	cursor: move;
+}
+
+.has-js .buddy-extras-tabs-handle {
+	display: inline-block;
+}
+
+.buddy-extras-tabs-label {
+	flex: 1 1 8em;
+	min-width: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.buddy-extras-tabs-key {
+	color: var(--buddy-extras-admin-muted);
+	font-size: 12px;
+}
+
+.buddy-extras-tabs-buttons {
+	display: inline-flex;
+	gap: 4px;
+}
+
+.buddy-extras-tabs-buttons[hidden] {
+	display: none;
+}
+
+.buddy-extras-tabs-buttons .button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 32px;
+	padding: 0 4px;
+}
+
+.buddy-extras-tabs-buttons .button .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+}
+
+.buddy-extras-tabs-subs {
+	margin: 4px 0 8px;
+	padding-inline-start: 28px;
+}
+
+.buddy-extras-tabs-subs summary {
+	padding: 4px 0;
+	color: var(--buddy-extras-admin-accent);
+	cursor: pointer;
+}
+
+.buddy-extras-tabs-subs .buddy-extras-tabs-row {
+	background: #f6f7f7;
+}
+
+.buddy-extras-tabs-placeholder {
+	height: 36px;
+	margin: 0 0 6px;
+	border: 2px dashed var(--buddy-extras-admin-accent);
+	border-radius: 4px;
+	visibility: visible !important;
+}
+
+.ui-sortable-helper .buddy-extras-tabs-row {
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+@media screen and (max-width: 782px) {
+
+	/* Bigger targets on touch screens. */
+	.buddy-extras-tabs-buttons .button {
+		min-width: 40px;
+		min-height: 40px;
+	}
+
+	.buddy-extras-tabs-key {
+		display: none;
+	}
+}
+
+/* Copies from the old plugins (Tools, and their modules' tabs) */
+
+.buddy-extras-admin-copy-form {
+	margin-block: 12px 8px;
+}
+
+/* A section right after a settings row: the row's own line is the rule
+   above it (it drew a second one a few pixels below). */
+.buddy-extras-admin-feature + .buddy-extras-admin-section {
+	margin-block-start: 0;
+	border-block-start: 0;
+}
+
+/* The menu beside the page (1.6.0) */
+
+.buddy-extras-admin-layout {
+	display: grid;
+	grid-template-columns: 200px minmax(0, 1fr);
+	gap: 24px;
+	align-items: start;
+}
+
+.buddy-extras-admin-nav,
+.buddy-extras-admin-content {
+	min-width: 0;
+}
+
+/* Only while all of it fits in the window (assets/js/admin-settings.js). */
+.buddy-extras-admin-nav.is-fitting {
+	position: sticky;
+	inset-block-start: 44px;
+}
+
+.buddy-extras-admin-menu {
+	box-sizing: border-box;
+	padding: 7px 0;
+	border: 1px solid var(--buddy-extras-admin-border);
+	border-radius: 4px;
+	background: #fff;
+}
+
+.buddy-extras-admin-menu ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.buddy-extras-admin-menu li {
+	margin: 0;
+}
+
+.buddy-extras-admin-menu .buddy-extras-admin-menu-group {
+	margin: 0;
+	padding: 11px 14px 3px;
+	color: #646970;
+	font-size: 12px;
+	line-height: 16px;
+}
+
+.buddy-extras-admin-menu .buddy-extras-admin-menu-end {
+	margin-block-start: 7px;
+	padding-block-start: 7px;
+	border-block-start: 1px solid #f0f0f1;
+}
+
+.buddy-extras-admin-menu a {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 27px;
+	padding-block: 4px;
+	padding-inline: 10px 8px;
+	border-inline-start: 4px solid transparent;
+	color: #1d2327;
+	font-size: 13px;
+	line-height: 18px;
+	text-decoration: none;
+}
+
+.buddy-extras-admin-menu a > span:first-child {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.buddy-extras-admin-menu .buddy-extras-admin-badge {
+	flex: none;
+	padding: 0 6px;
+	font-size: 10px;
+}
+
+.buddy-extras-admin-menu a:hover {
+	color: var(--buddy-extras-admin-accent);
+	text-decoration: underline;
+}
+
+.buddy-extras-admin-menu a:focus {
+	box-shadow: inset 0 0 0 2px var(--buddy-extras-admin-accent);
+	outline: 2px solid transparent;
+	outline-offset: -2px;
+}
+
+.buddy-extras-admin-menu a[aria-current] {
+	border-inline-start-color: var(--buddy-extras-admin-accent);
+	background: #f0f0f1;
+	font-weight: 600;
+}
+
+.buddy-extras-admin-menu-button {
+	display: none;
+}
+
+@media screen and (max-width: 960px) {
+
+	.buddy-extras-admin-layout {
+		grid-template-columns: 188px minmax(0, 1fr);
+		gap: 16px;
+	}
+}
+
+@media screen and (max-width: 782px) {
+
+	.buddy-extras-admin-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.buddy-extras-admin-nav.is-fitting {
+		position: static;
+	}
+
+	.buddy-extras-admin-menu a {
+		min-height: 40px;
+		font-size: 14px;
+	}
+
+	/* WordPress puts the class js on the body when scripts run. */
+	.js .buddy-extras-admin-menu-button {
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+		min-height: 44px;
+		padding: 8px 14px;
+		border: 1px solid #8c8f94;
+		border-radius: 4px;
+		background: #fff;
+		color: #1d2327;
+		font: inherit;
+		font-size: 14px;
+		text-align: start;
+		cursor: pointer;
+	}
+
+	.buddy-extras-admin-menu-button > span:first-child {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.buddy-extras-admin-menu-button strong {
+		font-weight: 600;
+	}
+
+	.buddy-extras-admin-menu-button .dashicons {
+		margin-inline-start: auto;
+		transition: transform 0.1s;
+	}
+
+	.buddy-extras-admin-menu-button[aria-expanded="true"] .dashicons {
+		transform: rotate(180deg);
+	}
+
+	.buddy-extras-admin-menu-button:focus {
+		border-color: var(--buddy-extras-admin-accent);
+		box-shadow: 0 0 0 1px var(--buddy-extras-admin-accent);
+		outline: 2px solid transparent;
+	}
+
+	.js .buddy-extras-admin-menu {
+		margin-block-start: 4px;
+	}
+
+	.js .buddy-extras-admin-menu:not(.is-open) {
+		display: none;
+	}
+}
+
+/* A tablet: the groups in two columns, so the open menu stays short. */
+@media screen and (min-width: 601px) and (max-width: 782px) {
+
+	.buddy-extras-admin-menu-groups {
+		columns: 2;
+		column-gap: 0;
+	}
+
+	.buddy-extras-admin-menu-groups > div {
+		break-inside: avoid;
+	}
+}
+
+/* The page beside the menu */
+
+.buddy-extras-admin-content > .wp-header-end {
+	margin: 0;
+	border: 0;
+	visibility: hidden;
+}
+
+.buddy-extras-admin-content > .notice {
+	margin: 0 0 16px;
+}
+
+/* "Polls is on. Open its settings.": WordPress prints it all in bold. */
+.buddy-extras-admin-content > #setting-error-settings_updated strong {
+	font-weight: 400;
+}
+
+.buddy-extras-admin-content .buddy-extras-admin-stack {
+	max-width: none;
+	margin-block-start: 0;
+}
+
+.buddy-extras-admin-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 2px 20px;
+}
+
+.wrap .buddy-extras-admin-title h2 {
+	margin: 0;
+	padding: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.buddy-extras-admin-title h2 .buddy-extras-admin-badge {
+	margin-inline-start: 4px;
+	vertical-align: 2px;
+}
+
+.buddy-extras-admin-title p {
+	flex-basis: 100%;
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.buddy-extras-admin-content .buddy-extras-admin-note {
+	margin-block-end: 0;
+}
+
+.buddy-extras-admin-stack > .buddy-extras-admin-note {
+	margin: 0;
+}
+
+.buddy-extras-admin-content > .buddy-extras-admin-note {
+	margin: 0 0 16px;
+}
+
+.buddy-extras-admin-note.is-info {
+	border-inline-start-color: var(--buddy-extras-admin-accent);
+	background: #f0f3ff;
+}
+
+.buddy-extras-admin-note.is-info .dashicons {
+	color: var(--buddy-extras-admin-accent);
+}
+
+/* Features: compact rows in a card per group */
+
+.buddy-extras-admin-switchboard {
+	container-type: inline-size;
+}
+
+.buddy-extras-admin-switchboard .buddy-extras-admin-card {
+	padding-block: 16px 18px;
+}
+
+.wrap .buddy-extras-admin-card .buddy-extras-admin-card-title {
+	margin: 0 0 2px;
+	font-size: 16px;
+}
+
+.buddy-extras-admin-card.is-danger .buddy-extras-admin-card-title {
+	margin-block-end: 8px;
+}
+
+.buddy-extras-admin-switchboard .buddy-extras-admin-feature {
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	margin-block-start: 0;
+	padding: 11px 0;
+}
+
+.buddy-extras-admin-switchboard .buddy-extras-admin-feature:last-of-type {
+	padding-block-end: 0;
+}
+
+.wrap .buddy-extras-admin-feature h4 {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.buddy-extras-admin-switchboard .buddy-extras-admin-feature p {
+	margin-block-start: 2px;
+}
+
+.buddy-extras-admin-switchboard .buddy-extras-admin-feature .buddy-extras-admin-note {
+	margin-block-start: 8px;
+}
+
+/* What goes on without the feature: only while its switch stands off. */
+.buddy-extras-admin-feature:has(.buddy-extras-admin-switch input:checked) .buddy-extras-admin-while-off {
+	display: none;
+}
+
+.buddy-extras-admin-feature-link {
+	grid-column: 2;
+	padding-block-start: 1px;
+	line-height: 20px;
+}
+
+.buddy-extras-admin-switchboard .buddy-extras-admin-switch {
+	grid-column: 3;
+}
+
+/* Under the Toolbar when a link leads to the switch. */
+.buddy-extras-admin-switch input[type="checkbox"] {
+	scroll-margin-block: 110px;
+}
+
+/* The feature whose page was asked for, or whose switch a link leads to. */
+.buddy-extras-admin-switchboard .buddy-extras-admin-feature.is-asked,
+.buddy-extras-admin-switchboard .buddy-extras-admin-feature:has(input:target) {
+	margin-inline: -12px;
+	padding-inline: 12px;
+	padding-block-end: 11px;
+	border-radius: 4px;
+	box-shadow: inset 0 0 0 2px var(--buddy-extras-admin-accent);
+}
+
+@container (max-width: 560px) {
+
+	.buddy-extras-admin-switchboard .buddy-extras-admin-feature {
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: 16px;
+	}
+
+	.buddy-extras-admin-feature-link {
+		grid-column: 1;
+		grid-row: 2;
+	}
+
+	.buddy-extras-admin-switchboard .buddy-extras-admin-switch {
+		grid-column: 2;
+		grid-row: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.buddy-extras-admin-menu-button .dashicons {
+		transition: none;
+	}
+}

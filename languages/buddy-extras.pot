@@ -1,0 +1,3960 @@
+# Copyright (C) 2026 TotallyWP
+# This file is distributed under the GPL-3.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-20T18:47:17+00:00\n"
+"Project-Id-Version: Buddy Extras 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddy-extras/\n"
+"X-Domain: buddy-extras\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: buddy-extras.php:3
+#: includes/class-buddy-extras-settings.php:651
+#: includes/class-buddy-extras-settings.php:652
+#: includes/class-buddy-extras-settings.php:952
+msgid "Buddy Extras"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: buddy-extras.php:4
+msgid "https://totallywp.com/docs/product/buddy-extras/"
+msgstr ""
+
+#. Description of the plugin
+#: buddy-extras.php:5
+msgid "Social features for BuddyPress communities: member Walls with likes, reactions, post editing, following, mentions and privacy tools. Each one can be switched on or off."
+msgstr ""
+
+#. Author of the plugin
+#: buddy-extras.php:10
+msgid "TotallyWP"
+msgstr ""
+
+#. Author URI of the plugin
+#: buddy-extras.php:11
+msgid "https://totallywp.com"
+msgstr ""
+
+#: buddy-extras.php:45
+msgid "Buddy Extras does nothing while Buddy Classic Extras, its earlier version under a former name, is active. Deactivate Buddy Classic Extras: your settings and content stay, and Buddy Extras takes over."
+msgstr ""
+
+#: buddy-extras.php:47
+msgid "Go to Plugins"
+msgstr ""
+
+#: includes/activity-types/activity-types-admin.php:34
+msgid "Forums"
+msgstr ""
+
+#: includes/activity-types/activity-types-admin.php:52
+msgid "Activity announcements saved."
+msgstr ""
+
+#: includes/activity-types/activity-types-admin.php:58
+msgid "Announcements in the activity stream"
+msgstr ""
+
+#: includes/activity-types/activity-types-admin.php:59
+msgid "Untick an announcement to stop recording it. Entries recorded before are hidden from the streams and the \"Show\" filter, not deleted: tick it again and they are back. Posts and replies members write are always published."
+msgstr ""
+
+#: includes/activity-types/activity-types-admin.php:62
+msgid "No activity types are registered: is the activity component on?"
+msgstr ""
+
+#: includes/activity-types/activity-types-admin.php:67
+msgid "Published"
+msgstr ""
+
+#: includes/activity-types/activity-types-admin.php:68
+msgid "Announcement"
+msgstr ""
+
+#: includes/activity-types/activity-types-admin.php:69
+msgid "From"
+msgstr ""
+
+#: includes/activity-types/activity-types-admin.php:90
+msgid "Always published"
+msgstr ""
+
+#: includes/activity-types/activity-types-admin.php:100
+msgid "Saves the announcements. The other pages keep their settings."
+msgstr ""
+
+#: includes/activity-types/activity-types-admin.php:112
+#: includes/reactions/reactions-admin.php:89
+msgid "Sorry, you are not allowed to manage these settings."
+msgstr ""
+
+#: includes/activity-types/module.php:22
+msgid "Activity Announcements"
+msgstr ""
+
+#: includes/activity-types/module.php:25
+msgid "Choose which automatic announcements (new members, new friendships, joined groups, new forum topics and the like) are published to the activity stream. Posts members write are always published."
+msgstr ""
+
+#: includes/activity-types/module.php:28
+msgid "Choose which automatic announcements, such as new members and friendships, the stream shows."
+msgstr ""
+
+#: includes/audience/audience-change.php:77
+msgid "This post does not exist."
+msgstr ""
+
+#: includes/audience/audience-change.php:80
+msgid "A reply can be seen by the people who can see its post."
+msgstr ""
+
+#: includes/audience/audience-change.php:83
+msgid "This is not one of the choices."
+msgstr ""
+
+#: includes/audience/audience-change.php:90
+#: includes/audience/audience-edit.php:491
+msgid "Only the author can change who can see a post."
+msgstr ""
+
+#: includes/audience/audience-change.php:96
+#: includes/audience/audience-rest.php:106
+msgid "You cannot change who can see a post on this site."
+msgstr ""
+
+#: includes/audience/audience-change.php:100
+#: includes/audience/audience-rest.php:110
+msgid "This choice does not exist for this post."
+msgstr ""
+
+#: includes/audience/audience-change.php:135
+#: includes/audience/audience-edit.php:78
+#: includes/core/safety/waiting-publish.php:140
+msgid "Your change could not be saved. Please try again."
+msgstr ""
+
+#: includes/audience/audience-copies.php:405
+#: includes/audience/audience-rest.php:168
+msgid "Who can see it"
+msgstr ""
+
+#: includes/audience/audience-edit.php:42
+msgid "Change who can see this"
+msgstr ""
+
+#: includes/audience/audience-edit.php:74
+#: includes/reactions/reactions-functions.php:167
+msgid "Loading…"
+msgstr ""
+
+#: includes/audience/audience-edit.php:75
+#: includes/edit-activity/edit-activity.php:341
+msgid "Saving…"
+msgstr ""
+
+#: includes/audience/audience-edit.php:76
+msgid "Saved."
+msgstr ""
+
+#: includes/audience/audience-edit.php:77
+msgid "Nothing was changed."
+msgstr ""
+
+#. translators: 1: one choice, or several with commas between them, e.g. Everyone. 2: the last choice, e.g. Logged-in members.
+#: includes/audience/audience-edit.php:135
+#, php-format
+msgid "%1$s or %2$s"
+msgstr ""
+
+#: includes/audience/audience-edit.php:135
+#: includes/audience/audience-form.php:312
+#: includes/audience/audience-levels.php:301
+msgctxt "between names"
+msgid ", "
+msgstr ""
+
+#. translators: 1: one or more choices, e.g. "Everyone or Logged-in members". 2: why, e.g. "Bob replied when only your friends could see this."
+#: includes/audience/audience-edit.php:139
+#, php-format
+msgid "You can’t choose %1$s: %2$s"
+msgstr ""
+
+#. translators: %s: a choice of who can see the post, e.g. My friends. Shown in a list without a label.
+#: includes/audience/audience-edit.php:180
+#: includes/audience/audience-form.php:295
+#: includes/audience/audience-form.php:347
+#, php-format
+msgid "Seen by: %s"
+msgstr ""
+
+#: includes/audience/audience-edit.php:197
+#: includes/audience/audience-form.php:350
+msgid "Who can see it:"
+msgstr ""
+
+#: includes/audience/audience-edit.php:484
+#: includes/edit-activity/edit-activity.php:675
+#: includes/link-previews/link-previews-front.php:266
+msgid "Bad request."
+msgstr ""
+
+#: includes/audience/audience-edit.php:487
+#: includes/edit-activity/edit-activity.php:678
+#: includes/link-previews/link-previews-front.php:269
+#: includes/link-previews/link-previews-front.php:314
+msgid "Your session has expired. Please reload the page and try again."
+msgstr ""
+
+#: includes/audience/audience-edit.php:509
+#: includes/bookmarks/bookmarks-functions.php:66
+#: includes/edit-activity/edit-activity.php:724
+msgid "Save"
+msgstr ""
+
+#: includes/audience/audience-edit.php:510
+#: includes/edit-activity/edit-activity.php:725
+#: includes/privacy/privacy-screens.php:169
+msgid "Cancel"
+msgstr ""
+
+#: includes/audience/audience-edit.php:535
+msgid "You cannot change who can see this post."
+msgstr ""
+
+#: includes/audience/audience-enforce.php:410
+msgid "You do not have access to this activity."
+msgstr ""
+
+#: includes/audience/audience-form.php:85
+msgid "Only logged-in members can see this"
+msgstr ""
+
+#: includes/audience/audience-form.php:88
+msgid "Only your friends can see this"
+msgstr ""
+
+#. translators: %s: name of a member.
+#: includes/audience/audience-form.php:91
+#, php-format
+msgid "Only %s's friends can see this"
+msgstr ""
+
+#: includes/audience/audience-form.php:94
+msgid "Only members of this group can see this"
+msgstr ""
+
+#. translators: %s: name of a group.
+#: includes/audience/audience-form.php:97
+#, php-format
+msgid "Only members of %s can see this"
+msgstr ""
+
+#: includes/audience/audience-form.php:100
+msgid "Only you can see this"
+msgstr ""
+
+#. translators: %s: name of a member.
+#: includes/audience/audience-form.php:103
+#, php-format
+msgid "Only %s can see this"
+msgstr ""
+
+#: includes/audience/audience-form.php:164
+#: includes/audience/audience-rest.php:192
+#: includes/mentions/mentions-functions.php:94
+msgid "Friends"
+msgstr ""
+
+#: includes/audience/audience-form.php:271
+#: includes/audience/audience-levels.php:232
+msgid "My Profile"
+msgstr ""
+
+#: includes/audience/audience-form.php:296
+msgid "Only logged-in members can see this post."
+msgstr ""
+
+#: includes/audience/audience-form.php:297
+msgid "Only your friends can see this post."
+msgstr ""
+
+#: includes/audience/audience-form.php:298
+msgid "Only you can see this post."
+msgstr ""
+
+#. translators: %s: name of a group.
+#: includes/audience/audience-form.php:300
+#, php-format
+msgid "Only members of %s can see this post."
+msgstr ""
+
+#. translators: After "Only your friends can see this post."
+#: includes/audience/audience-form.php:302
+msgid "Site administrators can too."
+msgstr ""
+
+#. translators: After "Only you can see this post."
+#: includes/audience/audience-form.php:304
+msgid "Site administrators can too, to keep the community safe."
+msgstr ""
+
+#. translators: %s: name of a group.
+#: includes/audience/audience-form.php:306
+#: includes/audience/audience-levels.php:127
+#, php-format
+msgid "%s is a private group: only its members can see this post."
+msgstr ""
+
+#: includes/audience/audience-form.php:307
+#: includes/audience/audience-levels.php:128
+msgid "Only the members of this group can see this post."
+msgstr ""
+
+#. translators: 1: a choice of who can see the post, e.g. Only me. 2: where the post goes, e.g. the name of a group. 3: the new choice.
+#: includes/audience/audience-form.php:309
+#: includes/audience/audience-levels.php:244
+#, php-format
+msgid "“%1$s” does not exist in %2$s. This post is now for %3$s."
+msgstr ""
+
+#. translators: 1: a member's name, or several names joined by the list separator, 2: the last name.
+#: includes/audience/audience-form.php:311
+#: includes/audience/audience-levels.php:301
+#: includes/core/notifications/notifications.php:715
+#, php-format
+msgid "%1$s and %2$s"
+msgstr ""
+
+#. translators: %s: one or more names of members.
+#: includes/audience/audience-form.php:314
+#, php-format
+msgid "%s won't see this post or hear about it."
+msgstr ""
+
+#. translators: %1$s: name of a member (twice).
+#: includes/audience/audience-form.php:316
+#, php-format
+msgid "%1$s is not your friend, so %1$s won't see this post or hear about it."
+msgstr ""
+
+#. translators: %s: names of two or more members.
+#: includes/audience/audience-form.php:318
+#, php-format
+msgid "%s are not your friends, so they won't see this post or hear about it."
+msgstr ""
+
+#. translators: 1: name of a member (twice). 2: name of a group.
+#: includes/audience/audience-form.php:320
+#, php-format
+msgid "%1$s is not in %2$s, so %1$s won't see this post or hear about it."
+msgstr ""
+
+#. translators: 1: names of two or more members. 2: name of a group.
+#: includes/audience/audience-form.php:322
+#, php-format
+msgid "%1$s are not in %2$s, so they won't see this post or hear about it."
+msgstr ""
+
+#: includes/audience/audience-form.php:323
+msgid "this group"
+msgstr ""
+
+#: includes/audience/audience-levels.php:58
+#: includes/audience/module.php:110
+#: includes/member-privacy/member-privacy-functions.php:608
+msgid "Everyone"
+msgstr ""
+
+#: includes/audience/audience-levels.php:59
+#: includes/audience/audience-levels.php:65
+msgid "Anyone who is logged in"
+msgstr ""
+
+#: includes/audience/audience-levels.php:59
+msgid "Anyone, also people who are not logged in"
+msgstr ""
+
+#: includes/audience/audience-levels.php:64
+#: includes/audience/module.php:111
+#: includes/member-privacy/member-privacy-functions.php:609
+msgid "Logged-in members"
+msgstr ""
+
+#: includes/audience/audience-levels.php:70
+#: includes/audience/module.php:112
+#: includes/member-privacy/member-privacy-functions.php:610
+#: includes/member-privacy/member-privacy-functions.php:627
+msgid "My friends"
+msgstr ""
+
+#: includes/audience/audience-levels.php:71
+msgid "Only your friends"
+msgstr ""
+
+#: includes/audience/audience-levels.php:76
+msgid "Group members"
+msgstr ""
+
+#: includes/audience/audience-levels.php:77
+msgid "Only the members of this group"
+msgstr ""
+
+#: includes/audience/audience-levels.php:82
+#: includes/member-privacy/member-privacy-screen.php:55
+msgid "Only me"
+msgstr ""
+
+#: includes/audience/audience-levels.php:83
+msgid "Nobody else"
+msgstr ""
+
+#: includes/audience/audience-levels.php:286
+msgid "A member"
+msgstr ""
+
+#. translators: %s: one or more names of members.
+#: includes/audience/audience-levels.php:416
+#, php-format
+msgid "%s replied and will no longer see this post."
+msgstr ""
+
+#. translators: %s: one or more names of members.
+#: includes/audience/audience-levels.php:441
+#, php-format
+msgid "%s replied when only logged-in members could see this."
+msgstr ""
+
+#. translators: %s: one or more names of members.
+#: includes/audience/audience-levels.php:444
+#, php-format
+msgid "%s replied when only your friends could see this."
+msgstr ""
+
+#. translators: %s: one or more names of members.
+#: includes/audience/audience-levels.php:448
+#, php-format
+msgid "%s replied when only members of the group could see this."
+msgstr ""
+
+#. translators: 1: one or more names of members. 2: name of a group.
+#: includes/audience/audience-levels.php:451
+#, php-format
+msgid "%1$s replied when only members of %2$s could see this."
+msgstr ""
+
+#. translators: %s: one or more names of members.
+#: includes/audience/audience-levels.php:454
+#, php-format
+msgid "%s replied when only you could see this."
+msgstr ""
+
+#: includes/audience/audience-rest.php:31
+msgid "Who can see the post. A reply has the audience of its post."
+msgstr ""
+
+#: includes/audience/audience-rest.php:156
+msgid "Sorry, you are not allowed to create activities."
+msgstr ""
+
+#: includes/audience/audience-rest.php:195
+msgid "Only the author"
+msgstr ""
+
+#: includes/audience/audience-save.php:218
+#: includes/privacy/privacy-enforce.php:337
+msgid "Your reply could not be posted."
+msgstr ""
+
+#: includes/audience/module.php:22
+msgid "Post Audience"
+msgstr ""
+
+#: includes/audience/module.php:25
+msgid "Members choose who can see each of their posts: everyone, logged-in members, their friends, the members of a group, or only themselves."
+msgstr ""
+
+#: includes/audience/module.php:40
+#: includes/audience/module.php:135
+msgid "This module is off, but members have limited some of their posts. Those posts are still shown only to the people they were meant for."
+msgstr ""
+
+#: includes/audience/module.php:115
+msgid "Site administrators can see every post, to keep the community safe."
+msgstr ""
+
+#: includes/audience/module.php:116
+msgid "Replies are seen by the same people as the post they belong to."
+msgstr ""
+
+#: includes/audience/module.php:117
+msgid "Posts in private and hidden groups stay with the members of the group, so there is nothing to choose."
+msgstr ""
+
+#: includes/audience/module.php:118
+msgid "If you switch this off, members can no longer choose, but posts they limited before stay limited."
+msgstr ""
+
+#: includes/audience/module.php:119
+msgid "Emails that were already sent, and the address of an uploaded picture, cannot be taken back."
+msgstr ""
+
+#: includes/audience/module.php:128
+msgid "Post Audience cannot work on this site: another plugin has already added a column named \"privacy\" to the activity table, and it cannot hold the choices of this feature. Every post stays visible as before. Ask the developer of that plugin, or your host, for help."
+msgstr ""
+
+#: includes/audience/module.php:130
+msgid "Post Audience cannot work yet: the database did not allow a new column in the activity table. Every post stays visible as before. Ask your host to allow the database user to change tables (the ALTER right), then open this page again."
+msgstr ""
+
+#: includes/audience/module.php:140
+msgid "Who can see a post"
+msgstr ""
+
+#: includes/audience/module.php:143
+msgid "A new post starts with"
+msgstr ""
+
+#: includes/audience/module.php:143
+msgid "Members can choose something else for each post. In a group, \"My friends\" becomes the members of the group."
+msgstr ""
+
+#: includes/audience/module.php:155
+msgid "Saves the Post Audience settings. The other pages keep their settings."
+msgstr ""
+
+#: includes/bookmarks/bookmarks-functions.php:40
+msgid "Saved posts"
+msgstr ""
+
+#: includes/bookmarks/bookmarks-functions.php:69
+#: includes/bookmarks/bookmarks-functions.php:368
+msgid "Saved"
+msgstr ""
+
+#: includes/bookmarks/bookmarks-functions.php:107
+msgid "The post could not be saved. Please try again."
+msgstr ""
+
+#: includes/bookmarks/bookmarks-functions.php:227
+msgid "The post could not be saved."
+msgstr ""
+
+#: includes/bookmarks/bookmarks-functions.php:240
+msgid "This post cannot be saved."
+msgstr ""
+
+#: includes/bookmarks/bookmarks-functions.php:483
+msgid "You have not saved any posts yet. Choose \"Save\" under a post to keep it here; only you can see this list."
+msgstr ""
+
+#: includes/bookmarks/bookmarks-functions.php:572
+#: includes/pinned-posts/pinned-posts-functions.php:867
+msgid "The link has expired. Reload the page and try again."
+msgstr ""
+
+#: includes/bookmarks/bookmarks-functions.php:601
+msgid "Post saved."
+msgstr ""
+
+#: includes/bookmarks/bookmarks-functions.php:601
+msgid "Post removed from your saved posts."
+msgstr ""
+
+#: includes/bookmarks/module.php:21
+msgid "Bookmarks"
+msgstr ""
+
+#: includes/bookmarks/module.php:24
+msgid "Members save posts to read later, on a private Saved tab of their own profile. Nobody else sees what a member saved."
+msgstr ""
+
+#: includes/bookmarks/module.php:27
+msgid "Members save posts to read later, on a private Saved tab of their own profile."
+msgstr ""
+
+#: includes/class-buddy-extras-old-plugins.php:65
+msgid "BuddyPress Edit Activity"
+msgstr ""
+
+#: includes/class-buddy-extras-old-plugins.php:72
+msgid "BuddyPress Reorder Tabs"
+msgstr ""
+
+#: includes/class-buddy-extras-old-plugins.php:444
+#: includes/class-buddy-extras-settings.php:1969
+#: includes/core/safety/waiting-publish.php:403
+#: includes/slides-moved.php:112
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/class-buddy-extras-old-plugins.php:469
+#, php-format
+msgid "%s is active"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/class-buddy-extras-old-plugins.php:472
+#, php-format
+msgid "Settings of %s"
+msgstr ""
+
+#. translators: 1: Extras module name, 2: plugin name.
+#: includes/class-buddy-extras-old-plugins.php:482
+#, php-format
+msgid "%1$s stays off while %2$s is active, so members don't get both. To move to %1$s:"
+msgstr ""
+
+#: includes/class-buddy-extras-old-plugins.php:486
+msgid "Copy its settings with the button below. The copy changes nothing in the plugin's own settings."
+msgstr ""
+
+#. translators: 1: plugin name, 2: link to the Plugins screen.
+#: includes/class-buddy-extras-old-plugins.php:491
+#, php-format
+msgid "Deactivate %1$s on the %2$s screen."
+msgstr ""
+
+#: includes/class-buddy-extras-old-plugins.php:493
+msgid "Plugins"
+msgstr ""
+
+#. translators: 1: module name, 2: link to the Features page.
+#: includes/class-buddy-extras-old-plugins.php:501
+#, php-format
+msgid "Switch %1$s on under %2$s."
+msgstr ""
+
+#: includes/class-buddy-extras-old-plugins.php:503
+#: includes/class-buddy-extras-settings.php:105
+#: includes/class-buddy-extras-settings.php:1310
+msgid "Features"
+msgstr ""
+
+#. translators: 1: plugin name, 2: Extras module name.
+#: includes/class-buddy-extras-old-plugins.php:512
+#, php-format
+msgid "Copies the settings of %1$s into %2$s, for a site that used that plugin. The copy replaces the current %2$s settings."
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/class-buddy-extras-old-plugins.php:522
+#, php-format
+msgid "Copied on %s."
+msgstr ""
+
+#: includes/class-buddy-extras-old-plugins.php:528
+msgid "The plugin has no saved settings, so its defaults are copied: members edit their own posts and replies, admins any, without a time limit."
+msgstr ""
+
+#: includes/class-buddy-extras-old-plugins.php:530
+msgid "The plugin has no saved tab order: there is nothing to copy."
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/class-buddy-extras-old-plugins.php:541
+#, php-format
+msgid "Copy the settings of %s"
+msgstr ""
+
+#. translators: %s: WP-CLI command.
+#: includes/class-buddy-extras-old-plugins.php:553
+#, php-format
+msgid "Or with WP-CLI: %s"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:111
+#: includes/class-buddy-extras-settings.php:1831
+msgid "Tools"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:198
+msgid "Posting"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:199
+msgid "Activity stream"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:200
+msgid "Members"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:201
+msgid "Safety"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:202
+msgid "Site"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:203
+msgctxt "Group of features from other plugins"
+msgid "More"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:452
+msgid "Photos is now a plugin of its own, Buddy Media."
+msgstr ""
+
+#. translators: %s: the name of the plugin Buddy Media, usually a link to its settings.
+#: includes/class-buddy-extras-settings.php:470
+#, php-format
+msgid "Photos is now a plugin of its own, %s, where you find its settings."
+msgstr ""
+
+#. translators: %s: name of a feature, or several ("Polls and Hashtags").
+#: includes/class-buddy-extras-settings.php:538
+#, php-format
+msgid "%s is on."
+msgid_plural "%s are on."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-buddy-extras-settings.php:550
+msgid "Open its settings"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:552
+msgid "Open its page"
+msgstr ""
+
+#. translators: %s: links with the names of features.
+#: includes/class-buddy-extras-settings.php:557
+#, php-format
+msgid "Open the settings of %s."
+msgstr ""
+
+#. translators: %s: name of a feature, or several ("Polls and Hashtags").
+#: includes/class-buddy-extras-settings.php:562
+#, php-format
+msgid "%s is off."
+msgid_plural "%s are off."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: the largest number of minutes.
+#: includes/class-buddy-extras-settings.php:622
+#, php-format
+msgid "The time limit must be a whole number of minutes from 0 (no limit) to %s. It was not changed."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:666
+#: includes/class-buddy-extras-settings.php:1394
+#: includes/feed/feed-common.php:159
+#: includes/following/following-common.php:83
+#: includes/link-previews/link-previews-settings.php:42
+#: includes/member-privacy/module.php:112
+#: includes/mentions/mentions-functions.php:444
+#: includes/pinned-posts/module.php:92
+#: includes/privacy/module.php:87
+msgid "Settings"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:680
+msgid "the BuddyPress plugin"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:683
+msgid "the BuddyPress Legacy template pack, which the Buddy Classic theme is built on (Settings > BuddyPress > Options)"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:686
+msgid "the BuddyPress Nouveau or Legacy template pack (Settings > BuddyPress > Options)"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:688
+msgid "the BuddyPress Activity Streams component"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:690
+msgid "the BuddyPress Friend Connections component"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:692
+msgid "a theme other than BuddyBoss 3.x or 4.x, which have their own versions of these features (switch to Buddy Classic)"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:694
+msgid "the BuddyPress Edit Activity plugin to be deactivated, after its settings are copied (see Tools)"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:696
+msgid "the BuddyPress Reorder Tabs plugin to be deactivated, after its settings are copied (see Tools)"
+msgstr ""
+
+#. translators: 1: tab name, 2: its position, 3: number of tabs.
+#: includes/class-buddy-extras-settings.php:730
+#, php-format
+msgid "%1$s moved to position %2$d of %3$d."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:749
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:823
+#: includes/class-buddy-extras-settings.php:1734
+#: includes/emoji/emoji.php:279
+#: includes/feed/feed-common.php:194
+#: includes/following/following-common.php:110
+#: includes/member-privacy/module.php:138
+#: includes/mentions/mentions-functions.php:483
+#: includes/notifications/notifications-functions.php:794
+#: includes/privacy/module.php:110
+msgid "Save changes"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:844
+#: includes/class-buddy-extras-settings.php:1550
+#: includes/class-buddy-extras-settings.php:1612
+#: includes/emoji/emoji.php:271
+#: includes/feed/feed-common.php:185
+#: includes/following/following-common.php:100
+#: includes/member-privacy/module.php:129
+#: includes/mentions/mentions-functions.php:474
+#: includes/notifications/notifications-functions.php:785
+#: includes/privacy/module.php:101
+msgid "Good to know"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:925
+#: includes/class-buddy-extras-settings.php:1398
+#: includes/class-buddy-extras-settings.php:1693
+#: includes/emoji/emoji.php:265
+#: includes/feed/feed-common.php:170
+#: includes/following/following-common.php:94
+#: includes/member-privacy/module.php:123
+#: includes/privacy/module.php:96
+msgid "On"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:926
+#: includes/class-buddy-extras-settings.php:1399
+#: includes/class-buddy-extras-settings.php:1694
+#: includes/emoji/emoji.php:266
+#: includes/feed/feed-common.php:171
+#: includes/following/following-common.php:95
+#: includes/member-privacy/module.php:124
+#: includes/privacy/module.php:97
+msgid "Off"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:953
+msgid "Version"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:956
+msgid "Documentation"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:957
+msgid "Report a problem"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:959
+msgid "Switch on what you want. What is on and has settings is in the menu. Switching something off keeps its settings."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1001
+msgid "Buddy Extras settings"
+msgstr ""
+
+#. translators: %s: name of the page shown, e.g. "Post Audience".
+#: includes/class-buddy-extras-settings.php:1007
+#, php-format
+msgid "Menu: %s"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1083
+msgid "Switch off in Features"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1083
+msgid "Switch on in Features"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1103
+#: includes/core/safety/members.php:67
+#: includes/core/safety/user-screen.php:102
+#: includes/core/safety/waiting-publish.php:57
+msgid "Sorry, you are not allowed to moderate."
+msgstr ""
+
+#. translators: %s: number of posts and replies.
+#: includes/class-buddy-extras-settings.php:1108
+#, php-format
+msgid "%s post or reply is published."
+msgid_plural "%s posts and replies are published."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of posts and replies.
+#: includes/class-buddy-extras-settings.php:1114
+#, php-format
+msgid "%s more waits: press the button again."
+msgid_plural "%s more wait: press the button again."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of posts and replies.
+#: includes/class-buddy-extras-settings.php:1118
+#, php-format
+msgid "%s could not be published, for example a reply to a post that a moderator refused."
+msgid_plural "%s could not be published, for example replies to a post that a moderator refused."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: plugin name, 2: module name.
+#: includes/class-buddy-extras-settings.php:1128
+#, php-format
+msgid "The settings of %1$s are copied into %2$s."
+msgstr ""
+
+#. translators: 1: plugin name, 2: module name.
+#: includes/class-buddy-extras-settings.php:1131
+#, php-format
+msgid "The settings of %1$s are copied into %2$s. Switch %2$s on in Features once the plugin is deactivated."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1137
+msgid "The migration ran; its report is below."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1139
+msgid "The migration copied part of the likes; it goes on by itself on the next page loads, or press the button again."
+msgstr ""
+
+#. translators: %s: list of missing requirements.
+#: includes/class-buddy-extras-settings.php:1179
+#, php-format
+msgid "Needs %s. Until then it stays off."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1213
+msgid "Turned on by a constant in wp-config.php; this switch has no effect."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1214
+msgid "Turned off by a constant in wp-config.php; this switch has no effect."
+msgstr ""
+
+#. translators: 1: module name, 2: list of missing requirements.
+#: includes/class-buddy-extras-settings.php:1252
+#, php-format
+msgid "%1$s is switched on, but not running yet: it needs %2$s."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1276
+msgid "Experimental"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1290
+msgctxt "mark of a feature that is in the add-on"
+msgid "Pro"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1292
+msgctxt "mark of a feature that is in this plugin"
+msgid "Free"
+msgstr ""
+
+#. translators: %s: a number.
+#: includes/class-buddy-extras-settings.php:1307
+#, php-format
+msgid "%s switch not saved yet."
+msgid_plural "%s switches not saved yet."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-buddy-extras-settings.php:1347
+msgid "Uninstall"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1351
+msgid "Delete these settings when the plugin is deleted"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1354
+msgid "Off by default: deleting the plugin keeps everything, so it can be installed again without losing anything. Ticked, it also removes the plugin's own records, such as members' notification choices. It never deletes Wall posts, likes, photos or slides, even with this ticked."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1357
+msgid "Saves the features and the uninstall choice."
+msgstr ""
+
+#. translators: %s: name of a feature.
+#: includes/class-buddy-extras-settings.php:1392
+#, php-format
+msgid "Settings: %s"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1392
+#, php-format
+msgid "Details: %s"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1394
+#: includes/core/safety/tell-notice.php:232
+msgid "Details"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1417
+#, php-format
+msgid "%s is switched off. Switch it on to see its settings."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1419
+#, php-format
+msgid "%s is switched off. Switch it on to see its page."
+msgstr ""
+
+#. translators: %s: name of a feature, or several ("Polls and Hashtags").
+#: includes/class-buddy-extras-settings.php:1443
+#, php-format
+msgid "%s was switched on here and is now part of the add-on Buddy Extras Pro, so it does not run without it. Its settings, and what members made with it, are kept for when Pro is active."
+msgid_plural "%s were switched on here and are now part of the add-on Buddy Extras Pro, so they do not run without it. Their settings, and what members made with them, are kept for when Pro is active."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: name of a feature.
+#: includes/class-buddy-extras-settings.php:1450
+#, php-format
+msgid "%s is part of the add-on Buddy Extras Pro."
+msgstr ""
+
+#. translators: %s: number of posts and replies.
+#: includes/class-buddy-extras-settings.php:1477
+#, php-format
+msgid "%s post or reply waits for approval. It stays hidden: only its author and administrators see it. Publish it on Tools."
+msgid_plural "%s posts and replies wait for approval. They stay hidden: only their authors and administrators see them. Publish them on Tools."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-buddy-extras-settings.php:1483
+msgid "In Buddy Extras Pro"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1484
+msgid "These features are in a separate add-on, Buddy Extras Pro, which works together with this plugin. With Pro active, each has its switch in the groups above."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1487
+msgid "The Buddy Extras Pro on this site is too old for this version of Buddy Extras, so its features are off. Update Buddy Extras Pro to 3.1.0 or newer. Their settings and data are kept."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1497
+msgid "Was switched on here. Its settings and data are kept."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1519
+msgid "Photos"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1535
+msgid "Slides"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1536
+msgid "The slideshow is now part of the Buddy Classic theme."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1552
+msgid "The Wall has no settings of its own: it follows BuddyPress's components. Posting on a friend's Wall needs Friend Connections. A member's News Feed shows their friends' updates and the activity of the groups they belong to (with User Groups on)."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1554
+msgid "Wall posts and likes are ordinary BuddyPress activity, so they stay when the Wall is switched off; \"Like\" then shows as BuddyPress's \"Favorite\" again."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1556
+msgid "Wall posts and likes are ordinary BuddyPress activity (likes are BuddyPress's favorites), so they stay when the Wall is switched off."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1583
+msgid "Editing"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1584
+msgid "Who may edit what, and for how long. Members edit in place: an Edit button opens the text under the post."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1587
+msgid "Who may edit"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1587
+msgid "Admins are the site's administrators (on a multisite network, also its network administrators); they may edit any post."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1589
+msgid "Members edit their own posts, admins any post"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1590
+msgid "Only admins"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1595
+msgid "Updates"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1595
+msgid "Updates can be edited (posts in the activity stream, on Walls and in groups)."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1596
+msgid "Replies"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1596
+msgid "Replies (comments on updates) can be edited."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1601
+msgid "Time limit"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1601
+msgid "How many minutes after posting a post can still be edited. 0: no limit."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1605
+msgid "minutes"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1609
+msgid "No time limit for admins"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1609
+msgid "Admins can edit any post at any time, whatever the time limit."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1614
+msgid "An edited post or reply shows \"Edited\" with the time of the last edit. Earlier versions are not kept."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1615
+msgid "Members mentioned for the first time in an edit get a notification; those mentioned before don't get another one."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1619
+msgid "Saves the editing settings. The other pages keep their settings."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1651
+msgid "Use the Move up and Move down buttons, or drag a tab by its handle."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1655
+msgid "Profile tabs"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1656
+msgid "The order of the tabs on member profiles, and of the sub-tabs under each. Members see the tabs they may see, in this order. Tabs added later by a plugin keep their place next to the tab they follow now."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1661
+msgid "Default profile tab"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1662
+msgid "The tab a profile opens on. Tabs only their member sees (Messages, Notifications, Settings) can't be chosen."
+msgstr ""
+
+#. translators: %s: the value of the constant.
+#: includes/class-buddy-extras-settings.php:1666
+#, php-format
+msgid "Set to %s by BP_DEFAULT_COMPONENT in wp-config.php, which wins over this choice."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1672
+msgid "BuddyPress's choice"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1687
+msgid "Toolbar menu in the same order"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1688
+msgid "The account menu in the Toolbar (under the member's name) lists its items in the order of the profile tabs."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1701
+msgid "Group tabs"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1702
+msgid "The order of the tabs in groups. Tabs other plugins add to groups appear here once a group page with them has been opened while this feature is on."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1707
+msgid "Default group tab"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1708
+msgid "The tab a group opens on. A group without that tab (no forum, say), or a visitor who may not see it, gets the group's Home."
+msgstr ""
+
+#. translators: %s: the value of the constant.
+#: includes/class-buddy-extras-settings.php:1712
+#, php-format
+msgid "Set to %s by BP_GROUPS_DEFAULT_EXTENSION in wp-config.php, which wins over this choice."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1718
+msgid "BuddyPress's choice (Home)"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1735
+msgid "Reset to BuddyPress's order"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1736
+msgid "Reset forgets the order of the tabs and sub-tabs; the default tabs and the Toolbar choice stay."
+msgstr ""
+
+#. translators: %s: tab name.
+#: includes/class-buddy-extras-settings.php:1775
+#, php-format
+msgid "Move %s up"
+msgstr ""
+
+#. translators: %s: tab name.
+#: includes/class-buddy-extras-settings.php:1784
+#, php-format
+msgid "Move %s down"
+msgstr ""
+
+#. translators: 1: tab name, 2: number of sub-tabs.
+#: includes/class-buddy-extras-settings.php:1796
+#, php-format
+msgid "Sub-tabs of %1$s (%2$d)"
+msgid_plural "Sub-tabs of %1$s (%2$d)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-buddy-extras-settings.php:1831
+msgid "Copy what older plugins left behind."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1843
+msgid "BuddyPress Edit Activity and BuddyPress Reorder Tabs"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1844
+msgid "Neither plugin, nor settings of them, is on this site: there is nothing to copy."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1868
+msgid "Posts waiting for approval"
+msgstr ""
+
+#. translators: %s: number of posts and replies.
+#: includes/class-buddy-extras-settings.php:1874
+#, php-format
+msgid "%s post or reply waits for a moderator, and nothing on this site approves it now. It stays hidden: only its author and administrators see it."
+msgid_plural "%s posts and replies wait for a moderator, and nothing on this site approves them now. They stay hidden: only their authors and administrators see them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-buddy-extras-settings.php:1880
+msgid "Publish them all: each appears for the people its author chose, with the present moment as its date, and the members it mentions are told. Posts a moderator refused stay with their authors."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1884
+msgid "Publish all"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1901
+msgid "BuddyBoss 3.x"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1902
+msgid "Copies the Wall settings and data of BuddyBoss 3.x and of the Buddy Classic theme before the split. It runs by itself when the plugin is activated, after a theme switch and after an update that brings a new copy step. Old settings and data are kept. Running it again only copies what is missing. Slides are copied by the Buddy Classic theme."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1904
+msgid "Status"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1908
+msgid "Up to date"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1910
+msgid "Not run yet"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1914
+msgid "Last run"
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1920
+msgid "Never"
+msgstr ""
+
+#. translators: %d: number of changes.
+#: includes/class-buddy-extras-settings.php:1930
+#, php-format
+msgid "What the last run copied (%d change)"
+msgid_plural "What the last run copied (%d changes)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-buddy-extras-settings.php:1941
+msgid "It waits while a BuddyBoss 3.x or 4.x theme is active, which still uses the old data. Switch to Buddy Classic first."
+msgstr ""
+
+#: includes/class-buddy-extras-settings.php:1946
+msgid "Run the migration again"
+msgstr ""
+
+#. translators: %s: WP-CLI command.
+#: includes/class-buddy-extras-settings.php:1953
+#, php-format
+msgid "Or with WP-CLI, with a full report: %s"
+msgstr ""
+
+#. translators: 1, 2, 3: members' names.
+#: includes/core/notifications/notifications.php:720
+#, php-format
+msgid "%1$s, %2$s and %3$s"
+msgstr ""
+
+#. translators: 1: a member's name, 2: how many others.
+#: includes/core/notifications/notifications.php:726
+#, php-format
+msgid "%1$s and %2$s other"
+msgid_plural "%1$s and %2$s others"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: a member's name, 2: another member's name, 3: how many others.
+#: includes/core/notifications/notifications.php:731
+#, php-format
+msgid "%1$s, %2$s and %3$s other"
+msgid_plural "%1$s, %2$s and %3$s others"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/core/notifications/preferences.php:168
+#: includes/notifications/notifications-functions.php:210
+msgid "Other notifications"
+msgstr ""
+
+#: includes/core/notifications/preferences.php:176
+#: includes/feed/feed-common.php:78
+#: includes/feed/feed-preferences.php:50
+#: includes/member-privacy/member-privacy-functions.php:664
+#: includes/notifications/notifications-functions.php:674
+msgid "Yes"
+msgstr ""
+
+#: includes/core/notifications/preferences.php:177
+#: includes/feed/feed-common.php:78
+#: includes/feed/feed-preferences.php:51
+#: includes/member-privacy/member-privacy-functions.php:664
+#: includes/notifications/notifications-functions.php:674
+msgid "No"
+msgstr ""
+
+#: includes/core/notifications/preferences.php:191
+msgid "Yes, send email"
+msgstr ""
+
+#: includes/core/notifications/preferences.php:192
+msgid "No, do not send email"
+msgstr ""
+
+#: includes/core/relations/relations-likes.php:52
+msgid "Likes"
+msgstr ""
+
+#: includes/core/relations/relations-personal-data.php:63
+msgid "Member relations"
+msgstr ""
+
+#: includes/core/relations/relations-personal-data.php:67
+msgid "Likes, reactions and other relations to posts"
+msgstr ""
+
+#: includes/core/relations/relations-personal-data.php:84
+msgid "Relations"
+msgstr ""
+
+#: includes/core/relations/relations-personal-data.php:136
+#: includes/core/stored-data/reports.php:104
+msgid "Member"
+msgstr ""
+
+#: includes/core/relations/relations-personal-data.php:140
+msgid "Since"
+msgstr ""
+
+#: includes/core/relations/relations-personal-data.php:180
+msgid "Item"
+msgstr ""
+
+#: includes/core/relations/relations-personal-data.php:186
+msgid "Value"
+msgstr ""
+
+#: includes/core/relations/relations-personal-data.php:191
+#: includes/core/safety/personal-data.php:76
+#: includes/core/stored-data/reports.php:175
+msgid "Date"
+msgstr ""
+
+#: includes/core/safety/gate-ui.php:141
+msgid "You cannot post while your account is suspended."
+msgstr ""
+
+#: includes/core/safety/gate-ui.php:142
+msgid "You cannot change your profile while your account is suspended."
+msgstr ""
+
+#: includes/core/safety/gate-ui.php:147
+#, php-format
+msgid "You can post again on %s."
+msgstr ""
+
+#: includes/core/safety/gate-ui.php:149
+#, php-format
+msgid "You can change your profile again on %s."
+msgstr ""
+
+#: includes/core/safety/gate-ui.php:192
+msgid "Edit Profile"
+msgstr ""
+
+#: includes/core/safety/gate-ui.php:193
+msgid "Change Profile Photo"
+msgstr ""
+
+#: includes/core/safety/gate-ui.php:194
+msgid "Change Cover Image"
+msgstr ""
+
+#: includes/core/safety/gate.php:64
+#: includes/core/safety/notice.php:32
+msgid "Your account is suspended until a moderator lifts the suspension."
+msgstr ""
+
+#. translators: %s: date and time, such as "Thursday 24 December 2026, 10:49".
+#. translators: %s: day of the week, date and time.
+#: includes/core/safety/gate.php:68
+#: includes/core/safety/notice.php:31
+#, php-format
+msgid "Your account is suspended until %s."
+msgstr ""
+
+#: includes/core/safety/log.php:35
+msgid "Warned"
+msgstr ""
+
+#: includes/core/safety/log.php:36
+msgid "Suspended"
+msgstr ""
+
+#: includes/core/safety/log.php:37
+msgid "Lifted the suspension"
+msgstr ""
+
+#: includes/core/safety/log.php:38
+msgid "Suspension ended"
+msgstr ""
+
+#: includes/core/safety/log.php:39
+msgid "Approved a post"
+msgstr ""
+
+#: includes/core/safety/log.php:40
+msgid "Refused a post"
+msgstr ""
+
+#: includes/core/safety/log.php:41
+msgid "Put on approval"
+msgstr ""
+
+#: includes/core/safety/log.php:42
+msgid "Took off approval"
+msgstr ""
+
+#: includes/core/safety/log.php:43
+msgid "Trusted early"
+msgstr ""
+
+#: includes/core/safety/log.php:44
+msgid "Resolved reports"
+msgstr ""
+
+#: includes/core/safety/log.php:45
+msgid "Dismissed reports"
+msgstr ""
+
+#: includes/core/safety/log.php:46
+msgid "Closed reports: deleted"
+msgstr ""
+
+#: includes/core/safety/log.php:47
+msgid "Deleted a post"
+msgstr ""
+
+#: includes/core/safety/log.php:48
+msgid "Marked as spam"
+msgstr ""
+
+#: includes/core/safety/log.php:49
+msgid "Held a post"
+msgstr ""
+
+#: includes/core/safety/members.php:64
+msgid "This member does not exist."
+msgstr ""
+
+#: includes/core/safety/members.php:70
+msgid "This is your own record. You cannot warn or suspend yourself."
+msgstr ""
+
+#. translators: %s: name of a member.
+#: includes/core/safety/members.php:79
+#, php-format
+msgid "%s is an administrator. Nobody can warn or suspend an administrator."
+msgstr ""
+
+#. translators: %s: name of a member.
+#: includes/core/safety/members.php:83
+#, php-format
+msgid "%s is a moderator. Only an administrator can warn or suspend a moderator."
+msgstr ""
+
+#: includes/core/safety/members.php:86
+msgid "Only an administrator can lift a suspension on this site."
+msgstr ""
+
+#: includes/core/safety/members.php:116
+msgid "Deleted member"
+msgstr ""
+
+#: includes/core/safety/members.php:128
+msgid "A rule"
+msgstr ""
+
+#. translators: 1: date, 2: time.
+#: includes/core/safety/members.php:157
+#, php-format
+msgctxt "date and time"
+msgid "%1$s, %2$s"
+msgstr ""
+
+#. translators: %s: number of members.
+#: includes/core/safety/members.php:188
+#, php-format
+msgid "%s member is suspended. Suspensions keep running when this is off; an administrator can lift them from the member's page in Users."
+msgid_plural "%s members are suspended. Suspensions keep running when this is off; an administrator can lift them from the member's page in Users."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/core/safety/notice.php:29
+msgid "A moderator sent you a warning."
+msgstr ""
+
+#. translators: %s: the reason of a warning or a suspension ("Spam").
+#. translators: %s: the reason ("Spam").
+#: includes/core/safety/notice.php:34
+#: includes/core/safety/waiting-front.php:121
+#, php-format
+msgid "Reason: %s"
+msgstr ""
+
+#. translators: %s: a moderator's message to a member, between quotation marks.
+#. translators: %s: what a moderator wrote. The quotation marks of your language.
+#: includes/core/safety/notice.php:36
+#: includes/core/safety/waiting-front.php:124
+#, php-format
+msgctxt "quote"
+msgid "“%s”"
+msgstr ""
+
+#: includes/core/safety/notice.php:37
+msgid "Until then you can read, but you cannot post, reply, react, send messages or add friends. Reporting, blocking and your account settings still work."
+msgstr ""
+
+#: includes/core/safety/notice.php:38
+msgid "While it lasts you can read, but you cannot post, reply, react, send messages or add friends. Reporting, blocking and your account settings still work."
+msgstr ""
+
+#: includes/core/safety/notice.php:93
+msgctxt "about"
+msgid "your post"
+msgstr ""
+
+#: includes/core/safety/notice.php:94
+msgctxt "about"
+msgid "your reply"
+msgstr ""
+
+#: includes/core/safety/notice.php:95
+msgctxt "about"
+msgid "your profile"
+msgstr ""
+
+#: includes/core/safety/notice.php:96
+msgctxt "about"
+msgid "your group"
+msgstr ""
+
+#: includes/core/safety/notice.php:97
+msgctxt "about"
+msgid "your forum topic"
+msgstr ""
+
+#: includes/core/safety/notice.php:98
+msgctxt "about"
+msgid "your forum reply"
+msgstr ""
+
+#. translators: %s: the start of something a member made.
+#: includes/core/safety/notice.php:107
+#, php-format
+msgid "About “%s”"
+msgstr ""
+
+#. translators: %s: "your profile", "your post".
+#: includes/core/safety/notice.php:111
+#, php-format
+msgid "About %s"
+msgstr ""
+
+#. translators: 1: "your group", 2: the start of its text.
+#: includes/core/safety/notice.php:116
+#, php-format
+msgid "About %1$s: “%2$s”"
+msgstr ""
+
+#. translators: 1: "your post", 2: a day ("16 December"), 3: the start of its text.
+#: includes/core/safety/notice.php:120
+#, php-format
+msgid "About %1$s of %2$s: “%3$s”"
+msgstr ""
+
+#: includes/core/safety/personal-data.php:34
+#: includes/core/safety/personal-data.php:51
+msgid "Buddy Extras Warnings and Suspensions"
+msgstr ""
+
+#: includes/core/safety/personal-data.php:75
+msgid "What"
+msgstr ""
+
+#: includes/core/safety/personal-data.php:75
+#: includes/core/safety/user-screen.php:58
+msgid "Suspension"
+msgstr ""
+
+#: includes/core/safety/personal-data.php:75
+msgid "Warning"
+msgstr ""
+
+#: includes/core/safety/personal-data.php:77
+#: includes/core/stored-data/posts.php:61
+#: includes/core/stored-data/reports.php:167
+msgid "Reason"
+msgstr ""
+
+#: includes/core/safety/personal-data.php:78
+#: includes/core/stored-data/posts.php:63
+msgid "Message"
+msgstr ""
+
+#: includes/core/safety/personal-data.php:83
+msgid "End"
+msgstr ""
+
+#: includes/core/safety/personal-data.php:83
+msgid "No end date"
+msgstr ""
+
+#: includes/core/safety/personal-data.php:95
+msgid "Warnings and suspensions"
+msgstr ""
+
+#: includes/core/safety/personal-data.php:132
+msgid "This member is suspended. The suspension, with its reason and message, was kept, because erasing it would lift it. Erase again when it is over."
+msgstr ""
+
+#: includes/core/safety/reasons.php:26
+msgid "Spam"
+msgstr ""
+
+#: includes/core/safety/reasons.php:27
+msgid "Harassment or bullying"
+msgstr ""
+
+#: includes/core/safety/reasons.php:28
+msgid "Hate speech"
+msgstr ""
+
+#: includes/core/safety/reasons.php:29
+msgid "Nudity or sexual content"
+msgstr ""
+
+#: includes/core/safety/reasons.php:30
+msgid "Violence or threats"
+msgstr ""
+
+#: includes/core/safety/reasons.php:31
+msgid "False information"
+msgstr ""
+
+#: includes/core/safety/reasons.php:32
+msgid "Something else"
+msgstr ""
+
+#: includes/core/safety/suspensions.php:219
+msgid "This member is not suspended."
+msgstr ""
+
+#: includes/core/safety/tell-notice.php:214
+msgid "I understand"
+msgstr ""
+
+#: includes/core/safety/tell-notice.php:240
+msgid "From the moderators"
+msgstr ""
+
+#: includes/core/safety/tell-notice.php:508
+msgid "The notice is gone. You can read the warning again under Notifications."
+msgstr ""
+
+#: includes/core/safety/tell-notice.php:509
+msgid "The notice is gone."
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/core/safety/tell-page.php:163
+#, php-format
+msgid "Your suspension ended on %s"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/core/safety/tell-page.php:193
+#, php-format
+msgid "You pressed “I understand” on %s."
+msgstr ""
+
+#. translators: %s: date.
+#: includes/core/safety/tell-page.php:222
+#, php-format
+msgid "Sent on %s."
+msgstr ""
+
+#: includes/core/safety/tell-page.php:238
+msgid "Back to your notifications"
+msgstr ""
+
+#: includes/core/safety/tell.php:46
+msgid "A moderator sends you a warning"
+msgstr ""
+
+#: includes/core/safety/tell.php:52
+msgid "A moderator suspends your account"
+msgstr ""
+
+#: includes/core/safety/tell.php:58
+msgid "A moderator lifts your suspension"
+msgstr ""
+
+#: includes/core/safety/tell.php:64
+msgid "Your suspension ends"
+msgstr ""
+
+#. translators: %s: number of warnings.
+#: includes/core/safety/tell.php:260
+#, php-format
+msgid "The moderators sent you %s warning"
+msgid_plural "The moderators sent you %s warnings"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: the reason ("Spam").
+#: includes/core/safety/tell.php:266
+#, php-format
+msgid "A moderator sent you a warning: %s"
+msgstr ""
+
+#: includes/core/safety/tell.php:266
+msgid "A moderator sent you a warning"
+msgstr ""
+
+#. translators: 1: day and month ("24 December"), 2: the reason ("Spam").
+#: includes/core/safety/tell.php:270
+#, php-format
+msgid "A moderator suspended your account until %1$s: %2$s"
+msgstr ""
+
+#. translators: %s: the reason ("Spam").
+#: includes/core/safety/tell.php:273
+#, php-format
+msgid "A moderator suspended your account: %s"
+msgstr ""
+
+#: includes/core/safety/tell.php:275
+msgid "A moderator suspended your account"
+msgstr ""
+
+#: includes/core/safety/tell.php:278
+msgid "Your suspension has ended. Welcome back."
+msgstr ""
+
+#: includes/core/safety/tell.php:297
+msgid "Nobody else sees this warning."
+msgstr ""
+
+#: includes/core/safety/tell.php:299
+msgid "You can post as usual."
+msgstr ""
+
+#: includes/core/safety/tell.php:318
+msgid "A moderator suspended the account of the recipient."
+msgstr ""
+
+#. translators: do not remove {{{site.name}}}.
+#: includes/core/safety/tell.php:321
+msgid "[{{{site.name}}}] Your suspension has ended"
+msgstr ""
+
+#. translators: do not remove {{site.name}} and {{moderation.details}}.
+#: includes/core/safety/tell.php:323
+msgid ""
+"Your suspension has ended. Welcome back.\n"
+"\n"
+"A moderator of {{site.name}} lifted it. You can take part again.\n"
+"\n"
+"{{moderation.details}}"
+msgstr ""
+
+#. translators: keep the words in curly brackets as they are.
+#: includes/core/safety/tell.php:325
+msgid ""
+"Your suspension has ended. Welcome back.\n"
+"\n"
+"A moderator of {{{site.name}}} lifted it. You can take part again.\n"
+"\n"
+"{{{moderation.details}}}"
+msgstr ""
+
+#: includes/core/safety/tell.php:326
+msgid "A moderator lifted the suspension of the recipient."
+msgstr ""
+
+#. translators: do not remove {{{site.name}}}.
+#: includes/core/safety/tell.php:329
+msgid "[{{{site.name}}}] A moderator sent you a warning"
+msgstr ""
+
+#. translators: do not remove {{site.name}} and {{moderation.details}}.
+#: includes/core/safety/tell.php:331
+msgid ""
+"A moderator of {{site.name}} sent you a warning.\n"
+"\n"
+"{{moderation.details}}"
+msgstr ""
+
+#. translators: keep the words in curly brackets as they are.
+#: includes/core/safety/tell.php:333
+msgid ""
+"A moderator of {{{site.name}}} sent you a warning.\n"
+"\n"
+"{{{moderation.details}}}"
+msgstr ""
+
+#: includes/core/safety/tell.php:334
+msgid "A moderator sent the recipient a warning."
+msgstr ""
+
+#. translators: do not remove the link around the words.
+#: includes/core/safety/tell.php:340
+msgid "<a href=\"{{{moderation.url}}}\">Read it on the site</a>"
+msgstr ""
+
+#. translators: keep the words in curly brackets as they are.
+#: includes/core/safety/tell.php:343
+msgid "Hi {{{recipient.name}}},"
+msgstr ""
+
+#: includes/core/safety/tell.php:343
+msgid "Read it on the site: {{{moderation.url}}}"
+msgstr ""
+
+#: includes/core/safety/tell.php:372
+msgid "It stays at the top of the site until you press “I understand”."
+msgstr ""
+
+#. translators: %s: day and month ("24 December").
+#: includes/core/safety/tell.php:375
+#, php-format
+msgid "Your account is suspended until %s"
+msgstr ""
+
+#. translators: 1: name of the site, 2: day of the week, date and time.
+#: includes/core/safety/tell.php:377
+#, php-format
+msgid "A moderator of %1$s suspended your account until %2$s."
+msgstr ""
+
+#: includes/core/safety/tell.php:379
+msgid "Your account is suspended"
+msgstr ""
+
+#. translators: %s: name of the site.
+#: includes/core/safety/tell.php:381
+#, php-format
+msgid "A moderator of %s suspended your account until a moderator lifts the suspension."
+msgstr ""
+
+#: includes/core/safety/user-screen.php:55
+#, php-format
+msgid "Suspended until %s."
+msgstr ""
+
+#: includes/core/safety/user-screen.php:56
+msgid "Suspended until a moderator lifts it."
+msgstr ""
+
+#. translators: %s: the reason of a suspension, e.g. "Spam".
+#: includes/core/safety/user-screen.php:64
+#, php-format
+msgid "Reason: %s."
+msgstr ""
+
+#. translators: %s: name of the moderator.
+#: includes/core/safety/user-screen.php:66
+#, php-format
+msgid "By %s."
+msgstr ""
+
+#: includes/core/safety/user-screen.php:70
+msgid "Lift the suspension"
+msgstr ""
+
+#: includes/core/safety/user-screen.php:139
+#, php-format
+msgid "The suspension is lifted. %s can take part again, and was told."
+msgstr ""
+
+#: includes/core/safety/user-screen.php:141
+#, php-format
+msgid "The suspension is lifted. %s can take part again."
+msgstr ""
+
+#: includes/core/safety/waiting-front.php:86
+#: includes/core/stored-data/posts.php:57
+msgid "Waiting for approval"
+msgstr ""
+
+#: includes/core/safety/waiting-front.php:87
+#: includes/core/stored-data/posts.php:57
+msgid "Not approved"
+msgstr ""
+
+#: includes/core/safety/waiting-front.php:112
+msgid "Only you can see this until a moderator approves it."
+msgstr ""
+
+#: includes/core/safety/waiting-front.php:114
+#, php-format
+msgid "Only %s and the moderators can see this until a moderator approves it."
+msgstr ""
+
+#: includes/core/safety/waiting-front.php:126
+msgid "Only you can see this."
+msgstr ""
+
+#: includes/core/safety/waiting-front.php:126
+msgid "Only its author and the moderators can see this."
+msgstr ""
+
+#. translators: %s: day and month ("16 January").
+#: includes/core/safety/waiting-front.php:130
+#, php-format
+msgid "It is removed on %s."
+msgstr ""
+
+#: includes/core/safety/waiting-publish.php:69
+msgid "Somebody else already decided about this post."
+msgstr ""
+
+#: includes/core/safety/waiting-publish.php:102
+#: includes/reactions/reactions-data.php:308
+#: includes/reactions/reactions-data.php:332
+#: includes/reactions/reactions-functions.php:311
+msgid "This post does not exist any more."
+msgstr ""
+
+#: includes/core/safety/waiting-publish.php:116
+msgid "The post this reply belongs to does not exist any more."
+msgstr ""
+
+#: includes/core/safety/waiting-publish.php:119
+msgid "The post this reply belongs to is waiting for approval itself."
+msgstr ""
+
+#: includes/core/safety/waiting.php:391
+#: includes/core/visibility/visibility-audience.php:157
+msgid "This post is waiting for approval."
+msgstr ""
+
+#: includes/core/safety/waiting.php:394
+msgid "This post was not approved. You can only delete it."
+msgstr ""
+
+#: includes/core/safety/warnings.php:45
+msgid "There is no warning to answer."
+msgstr ""
+
+#: includes/core/stored-data/posts.php:57
+msgid "State"
+msgstr ""
+
+#: includes/core/stored-data/posts.php:70
+msgid "Shared post"
+msgstr ""
+
+#: includes/core/stored-data/posts.php:70
+#: includes/core/stored-data/reports.php:164
+msgid "deleted"
+msgstr ""
+
+#: includes/core/stored-data/posts.php:75
+msgid "Poll"
+msgstr ""
+
+#: includes/core/stored-data/posts.php:80
+msgid "GIF"
+msgstr ""
+
+#: includes/core/stored-data/posts.php:130
+msgid "Poll votes"
+msgstr ""
+
+#: includes/core/stored-data/posts.php:157
+msgid "Buddy Extras Posts Not Approved"
+msgstr ""
+
+#: includes/core/stored-data/posts.php:161
+msgid "Buddy Extras Shares"
+msgstr ""
+
+#: includes/core/stored-data/reports.php:55
+#: includes/core/stored-data/reports.php:72
+msgid "Buddy Extras Reports"
+msgstr ""
+
+#: includes/core/stored-data/reports.php:98
+msgid "Post"
+msgstr ""
+
+#: includes/core/stored-data/reports.php:98
+msgid "Reply"
+msgstr ""
+
+#: includes/core/stored-data/reports.php:108
+msgid "Group"
+msgstr ""
+
+#: includes/core/stored-data/reports.php:114
+msgid "Forum topic"
+msgstr ""
+
+#: includes/core/stored-data/reports.php:114
+msgid "Forum reply"
+msgstr ""
+
+#: includes/core/stored-data/reports.php:159
+msgid "Reports"
+msgstr ""
+
+#: includes/core/stored-data/reports.php:163
+msgid "Reported"
+msgstr ""
+
+#: includes/core/stored-data/reports.php:171
+msgid "Note"
+msgstr ""
+
+#: includes/core/stored-data/reports.php:223
+msgid "Reports this member sent were kept for the moderators without their name or note."
+msgstr ""
+
+#: includes/core/visibility/visibility-gates.php:56
+#: includes/privacy/privacy-screens.php:78
+#: includes/privacy/privacy-screens.php:179
+msgid "Blocked members"
+msgstr ""
+
+#: includes/core/visibility/visibility-gates.php:67
+#: includes/privacy/privacy-screens.php:80
+#: includes/privacy/privacy-screens.php:179
+msgid "Muted members"
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:240
+#: includes/edit-activity/edit-activity.php:263
+msgid "Edit"
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:340
+msgid "Loading the edit form…"
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:342
+msgid "Your changes were saved."
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:343
+msgid "Editing cancelled."
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:344
+#: includes/reactions/reactions-functions.php:168
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:345
+msgid "Please wait a moment, then save again."
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:346
+msgid "Discard your changes?"
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:514
+#: includes/edit-activity/edit-activity.php:684
+msgid "This post no longer exists."
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:517
+#: includes/edit-activity/edit-activity.php:687
+msgid "You can't edit this post (any more)."
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:563
+msgid "Write something."
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:602
+msgid "Your changes could not be saved."
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:772
+msgid "Edit your reply"
+msgstr ""
+
+#: includes/edit-activity/edit-activity.php:772
+msgid "Edit your update"
+msgstr ""
+
+#. translators: %s: how long ago, e.g. "5 minutes ago".
+#: includes/edit-activity/edit-activity.php:929
+#, php-format
+msgid "Edited %s"
+msgstr ""
+
+#: includes/edit-activity/module.php:21
+msgid "Edit Activity"
+msgstr ""
+
+#: includes/edit-activity/module.php:24
+msgid "Members can edit their own updates and replies. Edited posts say so."
+msgstr ""
+
+#: includes/edit-activity/module.php:27
+msgid "Members edit their own updates and replies, and edited posts say so."
+msgstr ""
+
+#: includes/emoji/emoji.php:50
+#: includes/emoji/emoji.php:125
+msgid "Add an emoji"
+msgstr ""
+
+#: includes/emoji/emoji.php:114
+msgid "Recently used"
+msgstr ""
+
+#: includes/emoji/emoji.php:115
+msgid "Smileys & emotion"
+msgstr ""
+
+#: includes/emoji/emoji.php:116
+msgid "People & body"
+msgstr ""
+
+#: includes/emoji/emoji.php:117
+msgid "Animals & nature"
+msgstr ""
+
+#: includes/emoji/emoji.php:118
+msgid "Food & drink"
+msgstr ""
+
+#: includes/emoji/emoji.php:119
+msgid "Activities"
+msgstr ""
+
+#: includes/emoji/emoji.php:120
+msgid "Travel & places"
+msgstr ""
+
+#: includes/emoji/emoji.php:121
+msgid "Objects"
+msgstr ""
+
+#: includes/emoji/emoji.php:122
+msgid "Symbols"
+msgstr ""
+
+#: includes/emoji/emoji.php:126
+#: includes/reactions/reactions-admin.php:45
+msgid "Emoji"
+msgstr ""
+
+#: includes/emoji/emoji.php:127
+msgid "Search emoji"
+msgstr ""
+
+#: includes/emoji/emoji.php:128
+msgid "Search results"
+msgstr ""
+
+#: includes/emoji/emoji.php:129
+msgid "No emoji found."
+msgstr ""
+
+#: includes/emoji/emoji.php:130
+msgid "Loading emoji…"
+msgstr ""
+
+#: includes/emoji/emoji.php:131
+msgid "The emoji could not be loaded. Please try again."
+msgstr ""
+
+#: includes/emoji/emoji.php:132
+#: includes/reactions/reactions-functions.php:165
+msgid "Close"
+msgstr ""
+
+#. translators: %d: number of emoji the search found.
+#: includes/emoji/emoji.php:134
+#, php-format
+msgid "Results: %d"
+msgstr ""
+
+#. translators: %s: the emoji's name, e.g. "red heart".
+#: includes/emoji/emoji.php:136
+#, php-format
+msgid "Inserted %s."
+msgstr ""
+
+#: includes/emoji/emoji.php:234
+msgid "Post forms"
+msgstr ""
+
+#: includes/emoji/emoji.php:234
+msgid "The Add an emoji button in the post form: the activity page, profiles, groups and Walls."
+msgstr ""
+
+#: includes/emoji/emoji.php:235
+msgid "Reply forms"
+msgstr ""
+
+#: includes/emoji/emoji.php:235
+msgid "A small emoji button next to the reply field of each post."
+msgstr ""
+
+#: includes/emoji/emoji.php:236
+msgid "Edit box"
+msgstr ""
+
+#: includes/emoji/emoji.php:236
+msgid "An emoji button in Edit Activity's edit box, while Edit Activity is on."
+msgstr ""
+
+#: includes/emoji/emoji.php:251
+msgid "Where the emoji button shows"
+msgstr ""
+
+#: includes/emoji/emoji.php:252
+msgid "The button opens a picker with categories, a search and the member's recently used emoji. Emoji are inserted as plain text where the cursor is."
+msgstr ""
+
+#: includes/emoji/emoji.php:254
+msgid "Your database cannot store emoji: its tables use a character set older than utf8mb4, so WordPress removes emoji from posts when they are saved. The picker stays hidden until the tables are converted to utf8mb4 (ask your host, or use a plugin that converts them)."
+msgstr ""
+
+#: includes/emoji/emoji.php:273
+msgid "More than 600 common emoji in eight categories, shown by the member's own device. No skin-tone choices and no country flags yet."
+msgstr ""
+
+#: includes/emoji/emoji.php:274
+msgid "Recently used emoji are remembered in each member's browser, not on the site."
+msgstr ""
+
+#: includes/emoji/emoji.php:280
+msgid "Saves the emoji settings. The other pages keep their settings."
+msgstr ""
+
+#: includes/emoji/module.php:21
+msgid "Emoji Picker"
+msgstr ""
+
+#: includes/emoji/module.php:24
+msgid "An emoji button in the post form, in reply forms and in the edit box: categories, search, recently used, all by keyboard too."
+msgstr ""
+
+#: includes/emoji/module.php:27
+msgid "An emoji button in the post form, in reply forms and in the edit box."
+msgstr ""
+
+#: includes/feed/feed-common.php:73
+msgid "Activity feed preferences"
+msgstr ""
+
+#: includes/feed/feed-common.php:77
+#: includes/feed/feed-preferences.php:57
+msgid "Load more posts as I scroll"
+msgstr ""
+
+#: includes/feed/feed-common.php:125
+msgid "Load more posts as members scroll"
+msgstr ""
+
+#: includes/feed/feed-common.php:126
+msgid "When the \"Load More\" button at the end of an activity stream comes into view, it is pressed for the member. Members can switch this off for themselves under Settings > Email. The button stays for keyboard users."
+msgstr ""
+
+#: includes/feed/feed-common.php:129
+msgid "\"New posts\" bar"
+msgstr ""
+
+#: includes/feed/feed-common.php:130
+msgid "When BuddyPress finds new posts while a member reads the stream, a bar at the top of the stream says how many; pressing it shows them. At the very top of the stream the posts move down to make room for it; further down it sits over the stream and nothing moves."
+msgstr ""
+
+#: includes/feed/feed-common.php:133
+msgid "Count in the browser tab"
+msgstr ""
+
+#: includes/feed/feed-common.php:134
+msgid "While the page is in a background tab, its title starts with the number of new posts, for example \"(3) Activity\"."
+msgstr ""
+
+#: includes/feed/feed-common.php:137
+msgid "My Feed tab"
+msgstr ""
+
+#: includes/feed/feed-common.php:138
+msgid "A My Feed tab on the activity page with the posts of the member's friends, their groups, the members they follow (with Following on), their own posts and the posts that mention them."
+msgstr ""
+
+#: includes/feed/feed-common.php:141
+msgid "Open the activity page on My Feed"
+msgstr ""
+
+#: includes/feed/feed-common.php:142
+msgid "Logged-in members see My Feed first instead of All Members, until they pick another tab."
+msgstr ""
+
+#: includes/feed/feed-common.php:145
+msgid "Top posts tab"
+msgstr ""
+
+#: includes/feed/feed-common.php:146
+msgid "A Top tab next to My Feed with the same posts from the last seven days, the most commented and liked first, newer posts counting more."
+msgstr ""
+
+#: includes/feed/feed-common.php:160
+msgid "Each part can be switched off on its own. They work in every activity stream: the activity page, profiles, groups and the Wall."
+msgstr ""
+
+#: includes/feed/feed-common.php:177
+msgid "Automatic loads before waiting for a click"
+msgstr ""
+
+#: includes/feed/feed-common.php:178
+msgid "After this many pages loaded on their own (1 to 20), the stream waits for the member to press \"Load More\", so the end of the page stays reachable."
+msgstr ""
+
+#: includes/feed/feed-common.php:187
+msgid "My Feed never shows posts a member could not see otherwise: posts of private and hidden groups only come from groups they belong to, and members they blocked or muted are left out."
+msgstr ""
+
+#: includes/feed/feed-common.php:188
+msgid "The Wall's News Feed stays as it is; My Feed is the activity page's tab and also works without the Wall."
+msgstr ""
+
+#: includes/feed/feed-common.php:189
+msgid "BuddyPress looks for new posts on the activity page and in groups; the \"new posts\" bar shows there."
+msgstr ""
+
+#: includes/feed/feed-common.php:195
+msgid "Saves the Activity Feed settings. The other pages keep their settings."
+msgstr ""
+
+#: includes/feed/feed-preferences.php:49
+msgid "Activity feed"
+msgstr ""
+
+#: includes/feed/feed-preferences.php:58
+msgid "Yes, load more posts as I scroll"
+msgstr ""
+
+#: includes/feed/feed-preferences.php:59
+msgid "No, wait until I press Load More"
+msgstr ""
+
+#: includes/feed/feed-scope.php:329
+msgid "My Feed"
+msgstr ""
+
+#: includes/feed/feed-scope.php:331
+msgctxt "Activity directory tab: the most popular posts"
+msgid "Top"
+msgstr ""
+
+#: includes/feed/module.php:22
+msgid "Activity Feed"
+msgstr ""
+
+#: includes/feed/module.php:25
+msgid "A better activity stream: more posts load as members scroll, a clear \"new posts\" bar, and a My Feed tab with the posts of their friends, groups and the members they follow."
+msgstr ""
+
+#: includes/feed/module.php:28
+msgid "More posts load as members scroll, with a \"new posts\" bar and a My Feed tab."
+msgstr ""
+
+#: includes/following/following-activity.php:117
+#: includes/following/following-activity.php:139
+#: includes/following/following-profile.php:234
+#: includes/following/following-profile.php:396
+#: includes/following/following-profile.php:419
+#: includes/following/module.php:21
+#: includes/mentions/mentions-functions.php:95
+msgid "Following"
+msgstr ""
+
+#: includes/following/following-activity.php:161
+msgctxt "Member activity sub-tab"
+msgid "Following"
+msgstr ""
+
+#: includes/following/following-buttons.php:86
+msgctxt "button"
+msgid "Follow"
+msgstr ""
+
+#: includes/following/following-buttons.php:87
+msgctxt "button: the member is followed"
+msgid "Following"
+msgstr ""
+
+#: includes/following/following-buttons.php:88
+msgctxt "button"
+msgid "Unfollow"
+msgstr ""
+
+#: includes/following/following-buttons.php:283
+msgid "Your session has expired. Reload the page and try again."
+msgstr ""
+
+#: includes/following/following-buttons.php:290
+msgid "That did not work. Reload the page and try again."
+msgstr ""
+
+#. translators: %s: member's name.
+#: includes/following/following-buttons.php:347
+#, php-format
+msgid "You are now following %s."
+msgstr ""
+
+#. translators: %s: member's name.
+#: includes/following/following-buttons.php:348
+#, php-format
+msgid "You are no longer following %s."
+msgstr ""
+
+#: includes/following/following-buttons.php:351
+msgid "That did not work. Please try again."
+msgstr ""
+
+#: includes/following/following-common.php:66
+msgid "Lists only for their member"
+msgstr ""
+
+#: includes/following/following-common.php:67
+msgid "Only the member themselves (and the site's moderators) see their Following and Followers tabs and the counts in their profile header. Off: everyone who can see the profile sees them, without the members they may not see."
+msgstr ""
+
+#: includes/following/following-common.php:70
+msgid "Followed members in the News Feed"
+msgstr ""
+
+#: includes/following/following-common.php:71
+msgid "On by default. While the Wall is on, a member's News Feed also shows the posts of the members they follow, next to their friends' and groups'. The Following tab of the activity page shows them either way."
+msgstr ""
+
+#: includes/following/following-common.php:84
+msgid "Members follow other members with a Follow button on profiles and in member lists. Following needs no approval and does not make them friends."
+msgstr ""
+
+#: includes/following/following-common.php:102
+msgid "Visitors who are not logged in see the tabs and counts but no Follow buttons, as with friendship buttons."
+msgstr ""
+
+#: includes/following/following-common.php:103
+msgid "A member who blocks another stops following them and is no longer followed by them."
+msgstr ""
+
+#: includes/following/following-common.php:104
+msgid "Members are told when someone follows them; they choose whether to get an email under Settings > Email."
+msgstr ""
+
+#: includes/following/following-common.php:105
+msgid "The Following and Followers tabs can be moved under Profile & Group Tabs."
+msgstr ""
+
+#: includes/following/following-common.php:111
+msgid "Saves the Following settings. The other pages keep their settings."
+msgstr ""
+
+#: includes/following/following-functions.php:78
+msgid "Members you follow"
+msgstr ""
+
+#: includes/following/following-notifications.php:44
+msgid "A member starts following you"
+msgstr ""
+
+#. translators: %s: a member's name, or several ("A, B and 3 others").
+#: includes/following/following-notifications.php:76
+#, php-format
+msgid "%s started following you"
+msgstr ""
+
+#. translators: do not remove {} brackets or translate its contents.
+#: includes/following/following-notifications.php:112
+msgid "[{{{site.name}}}] {{actor.name}} is now following you"
+msgstr ""
+
+#. translators: do not remove {} brackets or translate its contents.
+#: includes/following/following-notifications.php:114
+msgid "<a href=\"{{{actor.url}}}\">{{actor.name}}</a> is now following you."
+msgstr ""
+
+#: includes/following/following-notifications.php:114
+msgid "<a href=\"{{{followers.url}}}\">See who follows you</a>."
+msgstr ""
+
+#. translators: do not remove {} brackets or translate its contents.
+#: includes/following/following-notifications.php:116
+msgid ""
+"{{actor.name}} is now following you.\n"
+"\n"
+"To see their profile: {{{actor.url}}}\n"
+"\n"
+"To see who follows you: {{{followers.url}}}"
+msgstr ""
+
+#: includes/following/following-notifications.php:117
+msgid "A member starts following another member."
+msgstr ""
+
+#. translators: %s: number of members followed, in a span.
+#: includes/following/following-profile.php:135
+#, php-format
+msgid "Following %s"
+msgstr ""
+
+#. translators: %s: number of members followed, in a span.
+#: includes/following/following-profile.php:136
+#, php-format
+msgid "Followers %s"
+msgstr ""
+
+#: includes/following/following-profile.php:234
+msgid "Followers"
+msgstr ""
+
+#. translators: %s: number of followers.
+#: includes/following/following-profile.php:325
+#: includes/following/following-profile.php:349
+#, php-format
+msgid "%s follower"
+msgid_plural "%s followers"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of members followed.
+#: includes/following/following-profile.php:330
+#: includes/following/following-profile.php:351
+#, php-format
+msgid "%s following"
+msgid_plural "%s following"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/following/module.php:24
+msgid "Members follow each other without asking, see the posts of the members they follow under a Following tab, and have Following and Followers tabs on their profile. Friendships stay as they are."
+msgstr ""
+
+#: includes/following/module.php:27
+msgid "Members follow each other without asking, and see those posts under a Following tab."
+msgstr ""
+
+#: includes/following/module.php:49
+msgid "the BuddyPress Followers plugin to be deactivated: it has its own Follow buttons, tabs and notifications, and Following does not copy its follows yet"
+msgstr ""
+
+#: includes/link-previews/link-previews-front.php:36
+msgid "Link preview"
+msgstr ""
+
+#: includes/link-previews/link-previews-front.php:71
+#: includes/link-previews/link-previews-front.php:227
+msgid "Remove preview"
+msgstr ""
+
+#: includes/link-previews/link-previews-front.php:72
+msgid "Preview removed."
+msgstr ""
+
+#: includes/link-previews/link-previews-front.php:73
+msgid "Loading the link preview…"
+msgstr ""
+
+#: includes/link-previews/link-previews-front.php:74
+msgid "The preview could not be removed. Please try again."
+msgstr ""
+
+#: includes/link-previews/link-previews-front.php:273
+#: includes/link-previews/link-previews-front.php:316
+msgid "You can't do that."
+msgstr ""
+
+#: includes/link-previews/link-previews-front.php:284
+msgid "Too many link previews for now. Please try again in a few minutes."
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:27
+msgid "A card is made while a post is written or saved; nothing is fetched while a page is shown."
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:28
+msgid "The Pictures choice applies to links previewed from then on; cards made before keep their picture."
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:29
+msgid "The author of a post, and anyone who may delete it, can take its card away with Remove preview."
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:32
+msgid "Keep a copy on this site (recommended)"
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:33
+msgid "Show the picture from the other site"
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:34
+msgid "No pictures"
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:43
+msgid "A link in a post gets a card with the linked page's picture, title and description. Your site fetches it, under strict rules; members' browsers never contact the linked site for it."
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:46
+msgid "Pictures"
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:46
+msgid "A copy keeps your members' visits private: their browsers never ask the other site for the picture. It is stored in the uploads folder (buddy-extras/link-previews) and deleted with the last post that shows it. Pictures shown from the other site are loaded without telling it which page they are on."
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:56
+msgid "Never fetch"
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:56
+msgid "Domains this site never visits for a preview, one per line (example.com also covers its subdomains). Links to them stay plain links. Private and local addresses are never fetched anyway."
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:65
+msgid "Previews while writing"
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:65
+msgid "How many new links one member may preview in ten minutes while writing. Links already previewed on this site do not count."
+msgstr ""
+
+#: includes/link-previews/link-previews-settings.php:74
+msgid "Saves the Link Previews settings. The other pages keep their settings."
+msgstr ""
+
+#: includes/link-previews/module.php:22
+msgid "Link Previews"
+msgstr ""
+
+#: includes/link-previews/module.php:25
+msgid "A preview card (title, description, picture) under posts that share a link, fetched safely by the site; videos from YouTube, Vimeo and other embed providers fit the screen."
+msgstr ""
+
+#: includes/link-previews/module.php:28
+msgid "A preview card with title, description and picture under posts that share a link."
+msgstr ""
+
+#. translators: %s: member's name.
+#: includes/member-privacy/member-privacy-contact.php:78
+#, php-format
+msgid "%s does not take friend requests from you."
+msgstr ""
+
+#. translators: %s: one name, or a list of names.
+#: includes/member-privacy/member-privacy-contact.php:244
+#, php-format
+msgid "Your message was not sent: %s does not take private messages from you."
+msgid_plural "Your message was not sent: %s do not take private messages from you."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: one name, or a list of names.
+#: includes/member-privacy/member-privacy-contact.php:248
+#, php-format
+msgid "%s does not take private messages from you."
+msgid_plural "%s do not take private messages from you."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/member-privacy/member-privacy-functions.php:605
+msgid "Who can open my profile?"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:606
+msgid "Others see only your name and picture. This does not change who sees your posts."
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:614
+msgid "Who can send me friend requests?"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:615
+msgid "Others get no Add Friend button. Friends you already have stay your friends."
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:617
+#: includes/member-privacy/member-privacy-functions.php:626
+msgid "All members"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:618
+msgid "Friends of my friends"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:619
+#: includes/member-privacy/member-privacy-functions.php:628
+msgid "Nobody"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:623
+msgid "Who can send me private messages?"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:624
+msgid "Others get no Private Message button. Conversations you already have go on."
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:632
+msgid "Show me in the members list and in search"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:633
+msgid "If not, your friends still see you in their own list of friends."
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:636
+msgid "Show when I was last active"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:637
+msgid "If not, “Active 5 minutes ago” is gone from your profile and from the members list."
+msgstr ""
+
+#: includes/member-privacy/member-privacy-functions.php:673
+msgid "Privacy settings"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-profile.php:170
+msgid "Only logged-in members can open this profile."
+msgstr ""
+
+#: includes/member-privacy/member-privacy-profile.php:173
+msgid "This profile is closed."
+msgstr ""
+
+#. translators: %s: the member's first name.
+#: includes/member-privacy/member-privacy-profile.php:177
+#, php-format
+msgid "Only %s's friends can open this profile."
+msgstr ""
+
+#: includes/member-privacy/member-privacy-profile.php:425
+msgid "Sorry, you are not allowed to see this profile."
+msgstr ""
+
+#: includes/member-privacy/member-privacy-screen.php:94
+#: includes/member-privacy/member-privacy-screen.php:138
+#: includes/member-privacy/member-privacy-screen.php:235
+msgid "Privacy"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-screen.php:218
+msgid "Your privacy settings have been saved."
+msgstr ""
+
+#: includes/member-privacy/member-privacy-screen.php:231
+msgid "Profile and contact"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-screen.php:231
+msgid "Who"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-screen.php:232
+msgid "What others can find"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-screen.php:232
+msgid "Show"
+msgstr ""
+
+#: includes/member-privacy/member-privacy-screen.php:237
+msgid "Site administrators always see your profile and your posts, and your name and picture stay with everything you write."
+msgstr ""
+
+#: includes/member-privacy/member-privacy-screen.php:282
+#: includes/notifications/notifications-screen.php:256
+msgid "Save Changes"
+msgstr ""
+
+#: includes/member-privacy/module.php:22
+msgid "Member Privacy"
+msgstr ""
+
+#: includes/member-privacy/module.php:25
+msgid "Members decide who can open their profile, send them friend requests and private messages, whether they are in the members list, and whether others see when they were last active."
+msgstr ""
+
+#: includes/member-privacy/module.php:28
+msgid "Members decide who can open their profile, write to them and find them in the members list."
+msgstr ""
+
+#: includes/member-privacy/module.php:47
+msgid "the Account Settings component of BuddyPress (Settings > BuddyPress > Components)"
+msgstr ""
+
+#: includes/member-privacy/module.php:99
+msgid "Members can choose who can open their profile"
+msgstr ""
+
+#: includes/member-privacy/module.php:99
+msgid "Everyone, logged-in members, or their friends. Others see only the name and the picture."
+msgstr ""
+
+#: includes/member-privacy/module.php:100
+msgid "Members can choose who can send them friend requests"
+msgstr ""
+
+#: includes/member-privacy/module.php:100
+msgid "All members, friends of their friends, or nobody. Needs the Friend Connections component of BuddyPress."
+msgstr ""
+
+#: includes/member-privacy/module.php:101
+msgid "Members can choose who can send them private messages"
+msgstr ""
+
+#: includes/member-privacy/module.php:101
+msgid "All members, their friends, or nobody. Needs the Private Messaging component of BuddyPress."
+msgstr ""
+
+#: includes/member-privacy/module.php:102
+msgid "Members can choose whether they are in the members list"
+msgstr ""
+
+#: includes/member-privacy/module.php:102
+msgid "A member who is not in it is not found by search or suggested either, except by friends."
+msgstr ""
+
+#: includes/member-privacy/module.php:103
+msgid "Members can choose whether others see when they were last active"
+msgstr ""
+
+#: includes/member-privacy/module.php:103
+msgid "A member who hides it comes last in a list ordered by last activity, and is not in “Who's online”."
+msgstr ""
+
+#: includes/member-privacy/module.php:113
+msgid "What members are asked on their own Settings > Privacy page. Until a member changes an answer, everything stays open, as without this module."
+msgstr ""
+
+#: includes/member-privacy/module.php:131
+msgid "Site administrators and moderators always see and reach every member."
+msgstr ""
+
+#: includes/member-privacy/module.php:132
+msgid "A question that is off is not asked, and answers given earlier no longer count until it is on again. The same goes for the whole module."
+msgstr ""
+
+#: includes/member-privacy/module.php:133
+msgid "None of this changes who sees a member's posts."
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:93
+msgid "Members to mention"
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:96
+msgid "Members of this group"
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:97
+msgid "Other members"
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:98
+msgid "No members found."
+msgstr ""
+
+#. translators: %s: the mention inserted, e.g. "@alice".
+#: includes/mentions/mentions-functions.php:100
+#, php-format
+msgid "%s inserted."
+msgstr ""
+
+#. translators: %s: number of members in the suggestion list.
+#: includes/mentions/mentions-functions.php:120
+#, php-format
+msgid "%s member found. Use the up and down arrow keys to choose, Enter to insert."
+msgid_plural "%s members found. Use the up and down arrow keys to choose, Enter to insert."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/mentions/mentions-functions.php:428
+msgid "Friends first, then members you follow, members of the group the post is in, and everyone else"
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:429
+msgid "Only friends (as BuddyPress suggests them)"
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:445
+msgid "When a member types @ and the start of a name in a post, a reply or the edit box, a list of members to mention opens."
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:448
+msgid "Whom the list suggests"
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:448
+msgid "Members who blocked each other, spammers and accounts that are not activated are never suggested. Without the Friends component, \"Only friends\" suggests every member."
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:457
+msgid "Letters before the list opens"
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:458
+msgid "How many letters after @ open the list. From 1 to 3."
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:466
+msgid "Members in the list"
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:467
+msgid "How many members the list shows at most. From 1 to 20."
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:476
+msgid "Names match with or without accents, on the mention name and on any word of the display name."
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:477
+msgid "The list works with the arrow keys, Enter and Escape, and screen readers announce it."
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:478
+msgid "Mention notifications are BuddyPress's own; with Block and Mute on, members who blocked each other are neither suggested nor notified."
+msgstr ""
+
+#: includes/mentions/mentions-functions.php:484
+msgid "Saves the mention settings. The other pages keep their settings."
+msgstr ""
+
+#: includes/mentions/module.php:22
+msgid "Mentions"
+msgstr ""
+
+#: includes/mentions/module.php:25
+msgid "Better @mention suggestions in posts, replies and the edit box: friends first, then the members you follow and the group's members, matched on names with or without accents, and usable with the keyboard and a screen reader."
+msgstr ""
+
+#: includes/mentions/module.php:28
+msgid "Better @mention suggestions in posts and replies, with friends first."
+msgstr ""
+
+#: includes/notifications/module.php:22
+msgid "Notification Preferences"
+msgstr ""
+
+#: includes/notifications/module.php:25
+msgid "Members choose, on one Notifications screen under their Settings, which notifications they get on this site and by email, and can pause them all. Repeated notifications of one kind are shown as one line (\"A, B and 3 others\")."
+msgstr ""
+
+#: includes/notifications/module.php:28
+msgid "Members choose which notifications they get on the site and by email, and can pause them all."
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:68
+msgid "A member mentions you"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:74
+msgid "A member replies to your post"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:80
+msgid "A member replies to your comment"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:86
+msgid "A member asks to be your friend"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:92
+msgid "A member accepts your friendship request"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:98
+msgid "A member sends you a message"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:104
+msgid "You are invited to a group"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:110
+msgid "A member asks to join a group you manage"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:116
+msgid "Your request to join a group is answered"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:122
+msgid "You are promoted in a group"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:245
+msgid "Community"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:622
+#: includes/notifications/notifications-functions.php:756
+#: includes/notifications/notifications-screen.php:204
+#: includes/notifications/notifications-screen.php:228
+msgid "On this site"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:623
+#: includes/notifications/notifications-functions.php:757
+#: includes/notifications/notifications-screen.php:205
+#: includes/notifications/notifications-screen.php:228
+#: includes/notifications/notifications-screen.php:248
+msgid "Email"
+msgstr ""
+
+#. translators: %s: a channel ("On this site", "Email").
+#: includes/notifications/notifications-functions.php:630
+#, php-format
+msgid "All notifications paused: %s"
+msgstr ""
+
+#. translators: 1: a kind of notification, 2: a channel ("On this site", "Email").
+#: includes/notifications/notifications-functions.php:649
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:682
+msgid "Notification preferences"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:738
+msgid "Defaults for members"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:739
+msgid "What members get until they choose otherwise on their Settings > Notifications screen. A member's own choice wins, unless you tick \"Locked\": members may not change a locked notification."
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:741
+msgid "No notifications to set: switch on the modules that send them, or BuddyPress's components."
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:758
+msgid "Members may not change this"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:758
+msgid "Locked"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:758
+msgid "Locked: members may not change this"
+msgstr ""
+
+#. translators: %s: a kind of notification.
+#: includes/notifications/notifications-functions.php:770
+#, php-format
+msgid "On this site: %s"
+msgstr ""
+
+#. translators: %s: a kind of notification.
+#: includes/notifications/notifications-functions.php:773
+#, php-format
+msgid "Email: %s"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:775
+#: includes/notifications/notifications-screen.php:232
+msgid "No email"
+msgstr ""
+
+#. translators: %s: a kind of notification.
+#: includes/notifications/notifications-functions.php:778
+#, php-format
+msgid "Members may not change: %s"
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:787
+msgid "Only the notifications of modules that are switched on are listed. Defaults set for a module stay when it is switched off."
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:788
+msgid "BuddyPress's own notifications (Community) can be switched off on the site only; their emails stay on BuddyPress's Settings > Email screen."
+msgstr ""
+
+#: includes/notifications/notifications-functions.php:789
+msgid "Switching the module off keeps every choice. Members' choices for Buddy Extras notifications still apply; the defaults, locks, pauses and Community choices apply again when it is switched back on."
+msgstr ""
+
+#: includes/notifications/notifications-screen.php:70
+#: includes/notifications/notifications-screen.php:181
+msgid "Notifications"
+msgstr ""
+
+#: includes/notifications/notifications-screen.php:163
+msgid "Your notification settings have been saved."
+msgstr ""
+
+#: includes/notifications/notifications-screen.php:183
+msgid "Choose what you are told about on this site (the notifications in the menu) and by email."
+msgstr ""
+
+#: includes/notifications/notifications-screen.php:186
+msgid "Pause all notifications from this site"
+msgstr ""
+
+#: includes/notifications/notifications-screen.php:189
+msgid "Pause notifications on this site"
+msgstr ""
+
+#: includes/notifications/notifications-screen.php:193
+msgid "Pause notification emails"
+msgstr ""
+
+#: includes/notifications/notifications-screen.php:195
+msgid "While paused you get nothing on that channel, whatever is ticked below. Emails about your account (such as a password reset) still come."
+msgstr ""
+
+#: includes/notifications/notifications-screen.php:219
+msgid "Set by the site: you cannot change this one."
+msgstr ""
+
+#: includes/notifications/notifications-screen.php:232
+msgid "Email: set on the Email screen"
+msgstr ""
+
+#. translators: %s: link to BuddyPress's Settings > Email screen.
+#: includes/notifications/notifications-screen.php:247
+#, php-format
+msgid "Emails about the Community notifications are set on the %s screen."
+msgstr ""
+
+#. translators: %s: link to the Notifications screen.
+#: includes/notifications/notifications-screen.php:286
+#, php-format
+msgid "More notification emails are set on %s, next to the notifications you get on this site."
+msgstr ""
+
+#: includes/notifications/notifications-screen.php:287
+msgid "Settings > Notifications"
+msgstr ""
+
+#: includes/photo-safety/photos-library-admin.php:323
+msgid "Invalid post type."
+msgstr ""
+
+#: includes/photo-safety/photos-notice.php:91
+msgid "Your photos are safe, but not shown. Install Buddy Media to show them."
+msgstr ""
+
+#: includes/photo-safety/photos-notice.php:105
+msgid "Get Buddy Media"
+msgstr ""
+
+#: includes/photo-safety/photos-notice.php:110
+msgid "Your photos are safe, but not shown. Buddy Media is active, but it does not show photos yet. Its settings page tells you why."
+msgstr ""
+
+#: includes/photo-safety/photos-notice.php:112
+msgid "Activate Buddy Media"
+msgstr ""
+
+#: includes/photo-safety/photos-posts.php:170
+msgid "Photos in this post are not shown at the moment."
+msgstr ""
+
+#: includes/pinned-posts/module.php:21
+msgid "Pinned Posts"
+msgstr ""
+
+#: includes/pinned-posts/module.php:24
+msgid "Moderators pin posts to the top of the site's activity stream, and members pin one of their own posts to the top of their profile."
+msgstr ""
+
+#: includes/pinned-posts/module.php:82
+msgid "Only public posts can be pinned: not replies, not spam, not posts in private or hidden groups."
+msgstr ""
+
+#: includes/pinned-posts/module.php:83
+msgid "Site pins show at the top of All Members in the activity directory; the other tabs and filtered streams are left alone."
+msgstr ""
+
+#: includes/pinned-posts/module.php:84
+msgid "A profile holds one pinned post: pinning another one replaces it."
+msgstr ""
+
+#: includes/pinned-posts/module.php:93
+msgid "A pinned post stays at the top of the stream, with a Pinned label, until it is unpinned."
+msgstr ""
+
+#: includes/pinned-posts/module.php:94
+msgid "Site activity"
+msgstr ""
+
+#: includes/pinned-posts/module.php:94
+msgid "Moderators can pin public posts to the top of the site-wide activity stream."
+msgstr ""
+
+#: includes/pinned-posts/module.php:97
+msgid "Pinned posts on site activity"
+msgstr ""
+
+#: includes/pinned-posts/module.php:97
+msgid "From 1 to 5. Pinning one more post unpins the one pinned longest ago."
+msgstr ""
+
+#: includes/pinned-posts/module.php:104
+msgid "Profiles"
+msgstr ""
+
+#: includes/pinned-posts/module.php:104
+msgid "Members can pin one of their own posts to the top of their profile."
+msgstr ""
+
+#: includes/pinned-posts/module.php:108
+msgid "Saves the Pinned Posts settings. The other pages keep their settings."
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:39
+msgid "Pinned posts"
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:159
+msgid "The post could not be pinned. Please try again."
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:340
+msgid "Unpin"
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:340
+msgid "Pin"
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:343
+msgid "Unpin from site activity"
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:343
+msgid "Pin to site activity"
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:346
+msgid "Unpin from my profile"
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:346
+msgid "Pin to my profile"
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:499
+msgid "You cannot pin this post there."
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:808
+msgid "Pinned"
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:808
+msgid "Pinned to profile"
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:901
+msgid "Post pinned."
+msgstr ""
+
+#: includes/pinned-posts/pinned-posts-functions.php:901
+msgid "Post unpinned."
+msgstr ""
+
+#: includes/privacy/module.php:22
+msgid "Block and Mute"
+msgstr ""
+
+#: includes/privacy/module.php:25
+msgid "Members can block other members (neither sees nor reaches the other any more) and mute them (their posts no longer show). Members review and undo both under their Settings."
+msgstr ""
+
+#: includes/privacy/module.php:28
+msgid "Members block other members, or mute them so that their posts no longer show."
+msgstr ""
+
+#: includes/privacy/module.php:88
+msgid "Members block and mute others from a member's profile and the members directory, and review both under Settings on their profile."
+msgstr ""
+
+#: includes/privacy/module.php:91
+msgid "Offer Mute"
+msgstr ""
+
+#: includes/privacy/module.php:92
+msgid "Members can mute others: their posts no longer show to the member who muted them, and they notice nothing. Mutes already made stay in force while this is off."
+msgstr ""
+
+#: includes/privacy/module.php:103
+msgid "A block works both ways: neither member sees the other's posts, profile or name in lists, and neither can message, befriend, mention, tag or invite the other. Their friendship ends. Nobody is told."
+msgstr ""
+
+#: includes/privacy/module.php:104
+msgid "Site moderators cannot be blocked or muted, and always see everyone."
+msgstr ""
+
+#: includes/privacy/module.php:105
+msgid "Switching the module off keeps every block and mute; they apply again when it is switched back on."
+msgstr ""
+
+#: includes/privacy/privacy-enforce.php:569
+#: includes/privacy/privacy-enforce.php:590
+#: includes/privacy/privacy-enforce.php:612
+msgid "Friendship could not be requested."
+msgstr ""
+
+#: includes/privacy/privacy-enforce.php:998
+msgid "Invalid member ID."
+msgstr ""
+
+#: includes/privacy/privacy-enforce.php:1260
+msgid "<strong>Error</strong>: Your reply cannot be created at this time."
+msgstr ""
+
+#. translators: %s: member's display name.
+#: includes/privacy/privacy-screens.php:160
+#, php-format
+msgid "Block %s?"
+msgstr ""
+
+#: includes/privacy/privacy-screens.php:168
+#: includes/privacy/privacy-screens.php:270
+msgid "Block"
+msgstr ""
+
+#: includes/privacy/privacy-screens.php:184
+msgid "You don't see posts from the members you muted. They are not told, and can still see your posts and contact you."
+msgstr ""
+
+#: includes/privacy/privacy-screens.php:185
+msgid "You and the members you blocked don't see each other and can't contact each other. They are not told. Unblocking does not bring back a friendship the block ended."
+msgstr ""
+
+#: includes/privacy/privacy-screens.php:190
+msgid "You have not muted anyone."
+msgstr ""
+
+#: includes/privacy/privacy-screens.php:190
+msgid "You have not blocked anyone."
+msgstr ""
+
+#: includes/privacy/privacy-screens.php:204
+#: includes/privacy/privacy-screens.php:254
+#: includes/privacy/privacy-screens.php:264
+msgid "Unmute"
+msgstr ""
+
+#: includes/privacy/privacy-screens.php:204
+msgid "Unblock"
+msgstr ""
+
+#. translators: %1$s: member's display name.
+#: includes/privacy/privacy-screens.php:227
+#, php-format
+msgid "Block %1$s? You will no longer see each other's posts, profiles or names in lists, and neither of you can message, befriend, mention, tag or invite the other. Your friendship ends. %1$s is not told. You can unblock them under Settings > Blocked members."
+msgstr ""
+
+#: includes/privacy/privacy-screens.php:254
+#: includes/privacy/privacy-screens.php:263
+msgid "Mute"
+msgstr ""
+
+#: includes/privacy/privacy-screens.php:449
+#: includes/privacy/privacy-screens.php:455
+#: includes/privacy/privacy-screens.php:510
+#: includes/privacy/privacy-screens.php:544
+msgid "There was a problem. Please try again."
+msgstr ""
+
+#. translators: %s: member's display name.
+#: includes/privacy/privacy-screens.php:485
+#, php-format
+msgid "You blocked %s."
+msgstr ""
+
+#. translators: %s: member's display name.
+#: includes/privacy/privacy-screens.php:488
+#, php-format
+msgid "You unblocked %s."
+msgstr ""
+
+#. translators: %s: member's display name.
+#: includes/privacy/privacy-screens.php:491
+#, php-format
+msgid "You muted %s."
+msgstr ""
+
+#. translators: %s: member's display name.
+#: includes/privacy/privacy-screens.php:495
+#, php-format
+msgid "You unmuted %s."
+msgstr ""
+
+#: includes/pro-modules.php:93
+msgid "Reporting and Moderation"
+msgstr ""
+
+#: includes/pro-modules.php:94
+msgid "Members report what is wrong; moderators work one queue, warn and suspend."
+msgstr ""
+
+#: includes/pro-modules.php:97
+msgid "Posting Rules"
+msgstr ""
+
+#: includes/pro-modules.php:98
+msgid "Approval before posts appear, limits for new members and on fast posting."
+msgstr ""
+
+#: includes/pro-modules.php:101
+msgid "Who Can Use What"
+msgstr ""
+
+#: includes/pro-modules.php:102
+msgid "Give a feature to every member, or only to the roles you choose."
+msgstr ""
+
+#: includes/pro-modules.php:105
+msgid "Hashtags"
+msgstr ""
+
+#: includes/pro-modules.php:106
+msgid "#tags in posts and replies become links to a feed of everything with that tag."
+msgstr ""
+
+#: includes/pro-modules.php:109
+msgid "Polls"
+msgstr ""
+
+#: includes/pro-modules.php:110
+msgid "Members add a poll to a post: two or more options, and a closing date if they like."
+msgstr ""
+
+#: includes/pro-modules.php:113
+msgid "GIF Picker"
+msgstr ""
+
+#: includes/pro-modules.php:114
+msgid "Members search GIPHY through your site and add a GIF to their post."
+msgstr ""
+
+#: includes/pro-modules.php:117
+msgid "Rich Text Editor"
+msgstr ""
+
+#: includes/pro-modules.php:118
+msgid "Bold, italic, links, lists and quotes in posts and replies."
+msgstr ""
+
+#: includes/pro-modules.php:121
+msgid "Sharing"
+msgstr ""
+
+#: includes/pro-modules.php:122
+msgid "Members share another member's public post to their own profile, with a few words of their own."
+msgstr ""
+
+#: includes/pro-modules.php:125
+msgid "Trending Posts"
+msgstr ""
+
+#: includes/pro-modules.php:126
+msgid "A Trending tab and block with the public posts that got the most likes, reactions and comments."
+msgstr ""
+
+#: includes/reactions/module.php:21
+#: includes/reactions/reactions-data.php:58
+#: includes/reactions/reactions-functions.php:162
+msgid "Reactions"
+msgstr ""
+
+#: includes/reactions/module.php:24
+msgid "Members react to posts and replies with one of several emoji instead of only liking them, see who reacted, and are told when someone reacts to theirs. Every reaction is still a BuddyPress favorite, so switching this off leaves plain likes."
+msgstr ""
+
+#: includes/reactions/module.php:27
+msgid "Members react to posts and replies with one of several emoji instead of only liking them."
+msgstr ""
+
+#: includes/reactions/reactions-admin.php:35
+msgid "Reaction types saved."
+msgstr ""
+
+#: includes/reactions/reactions-admin.php:41
+msgid "Reaction types"
+msgstr ""
+
+#: includes/reactions/reactions-admin.php:42
+msgid "Choose which reactions members can pick, in which order they appear, and what each is called. Like is the Like/Favorite button itself and is always offered. A reaction you stop offering still shows on the posts that have it."
+msgstr ""
+
+#: includes/reactions/reactions-admin.php:44
+msgid "Offered"
+msgstr ""
+
+#: includes/reactions/reactions-admin.php:46
+msgid "Label"
+msgstr ""
+
+#: includes/reactions/reactions-admin.php:47
+msgid "Position"
+msgstr ""
+
+#: includes/reactions/reactions-admin.php:59
+msgid "Always"
+msgstr ""
+
+#. translators: %s: reaction label, e.g. "Haha".
+#: includes/reactions/reactions-admin.php:64
+#, php-format
+msgid "Offer %s"
+msgstr ""
+
+#. translators: %s: default reaction label, e.g. "Haha".
+#: includes/reactions/reactions-admin.php:68
+#, php-format
+msgid "Label of %s"
+msgstr ""
+
+#. translators: %s: reaction label, e.g. "Haha".
+#: includes/reactions/reactions-admin.php:71
+#, php-format
+msgid "Position of %s"
+msgstr ""
+
+#: includes/reactions/reactions-admin.php:78
+msgid "Saves the reaction types. The other pages keep their settings."
+msgstr ""
+
+#: includes/reactions/reactions-data.php:73
+#: includes/wall/wall-functions.php:608
+#: includes/wall/wall-functions.php:626
+msgid "Like"
+msgstr ""
+
+#: includes/reactions/reactions-data.php:77
+msgid "Love"
+msgstr ""
+
+#: includes/reactions/reactions-data.php:81
+msgid "Haha"
+msgstr ""
+
+#: includes/reactions/reactions-data.php:85
+msgid "Wow"
+msgstr ""
+
+#: includes/reactions/reactions-data.php:89
+msgid "Sad"
+msgstr ""
+
+#: includes/reactions/reactions-data.php:93
+msgid "Angry"
+msgstr ""
+
+#: includes/reactions/reactions-data.php:337
+msgid "This reaction is not available."
+msgstr ""
+
+#: includes/reactions/reactions-data.php:344
+#: includes/reactions/reactions-data.php:350
+msgid "Your reaction could not be saved."
+msgstr ""
+
+#. translators: %s: the member's reaction, e.g. "Haha".
+#: includes/reactions/reactions-functions.php:37
+#: includes/reactions/reactions-functions.php:159
+#: includes/reactions/reactions-functions.php:281
+msgid "Choose a reaction"
+msgstr ""
+
+#. translators: %s: the member's reaction, e.g. "Haha".
+#: includes/reactions/reactions-functions.php:161
+#: includes/reactions/reactions-functions.php:280
+#, php-format
+msgid "Choose a reaction (yours: %s)"
+msgstr ""
+
+#: includes/reactions/reactions-functions.php:163
+msgid "Who reacted"
+msgstr ""
+
+#: includes/reactions/reactions-functions.php:164
+msgid "All"
+msgstr ""
+
+#: includes/reactions/reactions-functions.php:166
+msgid "Show more"
+msgstr ""
+
+#: includes/reactions/reactions-functions.php:169
+msgid "Nobody you can see has reacted yet."
+msgstr ""
+
+#: includes/reactions/reactions-functions.php:189
+#: includes/wall/wall-functions.php:233
+msgid "You"
+msgstr ""
+
+#. translators: %s: number of other members who reacted.
+#: includes/reactions/reactions-functions.php:190
+#, php-format
+msgid "You and %s other"
+msgid_plural "You and %s others"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: reactions per type, e.g. "Like 2, Haha 1"; 2: the summary, e.g. "You and 2 others".
+#: includes/reactions/reactions-functions.php:231
+#, php-format
+msgid "Reactions: %1$s (%2$s). Show who reacted"
+msgstr ""
+
+#. translators: %s: reactions per type, e.g. "Like 2, Haha 1".
+#: includes/reactions/reactions-functions.php:235
+#, php-format
+msgid "Reactions: %s"
+msgstr ""
+
+#: includes/reactions/reactions-functions.php:307
+msgid "Your session has expired. Please reload the page."
+msgstr ""
+
+#: includes/reactions/reactions-functions.php:352
+msgid "You cannot react to this post."
+msgstr ""
+
+#: includes/reactions/reactions-notifications.php:28
+msgid "A member reacts to your post or reply"
+msgstr ""
+
+#. translators: %s: members' names, e.g. "Bob, Carol and 3 others".
+#: includes/reactions/reactions-notifications.php:151
+#, php-format
+msgid "%s reacted to your posts"
+msgstr ""
+
+#. translators: %s: members' names, e.g. "Bob, Carol and 3 others".
+#: includes/reactions/reactions-notifications.php:158
+#, php-format
+msgid "%s reacted to your reply"
+msgstr ""
+
+#. translators: %s: members' names, e.g. "Bob, Carol and 3 others".
+#: includes/reactions/reactions-notifications.php:159
+#, php-format
+msgid "%s reacted to your post"
+msgstr ""
+
+#. translators: 1: member's name, 2: the reaction's emoji.
+#: includes/reactions/reactions-notifications.php:170
+#, php-format
+msgid "%1$s reacted %2$s to your reply"
+msgstr ""
+
+#. translators: 1: member's name, 2: the reaction's emoji.
+#: includes/reactions/reactions-notifications.php:171
+#, php-format
+msgid "%1$s reacted %2$s to your post"
+msgstr ""
+
+#. translators: do not remove {} brackets or translate its contents.
+#: includes/reactions/reactions-notifications.php:212
+msgid "[{{{site.name}}}] {{actor.name}} reacted to your post"
+msgstr ""
+
+#. translators: do not remove {} brackets or translate its contents.
+#: includes/reactions/reactions-notifications.php:214
+msgid ""
+"<a href=\"{{{actor.url}}}\">{{actor.name}}</a> reacted {{reaction.emoji}} to your post:\n"
+"\n"
+"<blockquote>{{item.excerpt}}</blockquote>\n"
+"\n"
+"<a href=\"{{{item.url}}}\">Go to the post</a>."
+msgstr ""
+
+#. translators: do not remove {} brackets or translate its contents.
+#: includes/reactions/reactions-notifications.php:216
+msgid ""
+"{{actor.name}} reacted {{reaction.emoji}} to your post:\n"
+"\n"
+"{{item.excerpt}}\n"
+"\n"
+"Go to the post: {{{item.url}}}"
+msgstr ""
+
+#: includes/reactions/reactions-notifications.php:217
+msgid "A member reacts to the recipient's post or reply."
+msgstr ""
+
+#: includes/slides-moved.php:98
+msgid "Slides are no longer part of Buddy Extras. Your slides are kept. The Buddy Classic theme, version 1.4.0 or newer, shows them."
+msgstr ""
+
+#: includes/slides-moved.php:100
+msgid "Dismiss this notice"
+msgstr ""
+
+#: includes/tabs/module.php:21
+msgid "Profile & Group Tabs"
+msgstr ""
+
+#: includes/tabs/module.php:24
+msgid "Choose the order of the tabs on member profiles and in groups (and of their sub-tabs), the tab a profile or group opens on, and the order of the Toolbar's account menu."
+msgstr ""
+
+#: includes/tabs/module.php:27
+msgid "Choose the order of the tabs on profiles and in groups, and the tab each opens on."
+msgstr ""
+
+#: includes/tabs/tabs-functions.php:1023
+msgctxt "Group tab"
+msgid "Manage"
+msgstr ""
+
+#: includes/tabs/tabs-functions.php:1028
+msgctxt "Group tab"
+msgid "Forum"
+msgstr ""
+
+#: includes/tabs/tabs-functions.php:1036
+msgctxt "Group tab"
+msgid "Photos"
+msgstr ""
+
+#: includes/wall/class-buddy-extras-wall.php:61
+#: includes/wall/class-buddy-extras-wall.php:63
+#: includes/wall/class-buddy-extras-wall.php:66
+#: includes/wall/module.php:22
+msgid "Wall"
+msgstr ""
+
+#: includes/wall/class-buddy-extras-wall.php:64
+msgid "News Feed"
+msgstr ""
+
+#: includes/wall/class-buddy-extras-wall.php:65
+msgid "My Likes"
+msgstr ""
+
+#: includes/wall/module.php:26
+msgid "Member profiles become Walls: friends can post on them, members get a News Feed of their friends' and groups' updates, and \"Favorite\" becomes \"Like\" with a list of who likes an update."
+msgstr ""
+
+#: includes/wall/module.php:27
+msgid "Member profiles become Walls: friends can post on them, members get a News Feed of their friends' and groups' updates, and each update lists who likes it (BuddyPress's \"Favorite\" button)."
+msgstr ""
+
+#: includes/wall/module.php:31
+msgid "Friends post on each other's profiles, members get a News Feed, and \"Favorite\" becomes \"Like\"."
+msgstr ""
+
+#: includes/wall/module.php:32
+msgid "Friends post on each other's profiles, members get a News Feed, and each update lists who likes it."
+msgstr ""
+
+#. translators: %s: member username
+#: includes/wall/wall-functions.php:84
+#, php-format
+msgid "@%s Mentions"
+msgstr ""
+
+#. translators: %1$d: number of new mentions
+#: includes/wall/wall-functions.php:88
+#, php-format
+msgid "You have %1$d new mentions"
+msgstr ""
+
+#. translators: %1$s: member name
+#: includes/wall/wall-functions.php:91
+#, php-format
+msgid "%1$s mentioned you"
+msgstr ""
+
+#: includes/wall/wall-functions.php:220
+msgid "person"
+msgstr ""
+
+#: includes/wall/wall-functions.php:220
+#: includes/wall/wall-functions.php:347
+msgid "people"
+msgstr ""
+
+#: includes/wall/wall-functions.php:221
+#: includes/wall/wall-functions.php:230
+msgid "like"
+msgstr ""
+
+#: includes/wall/wall-functions.php:221
+msgid "likes"
+msgstr ""
+
+#. translators: %s: number of other people who like the item.
+#: includes/wall/wall-functions.php:237
+#, php-format
+msgid "You and %s other person"
+msgid_plural "You and %s other people"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/wall/wall-functions.php:242
+msgid "this"
+msgstr ""
+
+#: includes/wall/wall-functions.php:345
+#: includes/wall/wall-functions.php:347
+msgid "mentioned"
+msgstr ""
+
+#: includes/wall/wall-functions.php:353
+msgid "in a public message"
+msgstr ""
+
+#. translators: 1: link to the poster's profile, 2: link to the profile owner's profile (with "'s").
+#: includes/wall/wall-functions.php:359
+#, php-format
+msgid "%1$s wrote on %2$s Wall"
+msgstr ""
+
+#. translators: %s: member's name.
+#: includes/wall/wall-functions.php:452
+#, php-format
+msgid "You and %s are not friends. Only friends can write on each other's Wall."
+msgstr ""
+
+#: includes/wall/wall-functions.php:504
+msgid "Please enter some content to post."
+msgstr ""
+
+#: includes/wall/wall-functions.php:550
+msgid "There was a problem posting your update, please try again."
+msgstr ""
+
+#: includes/wall/wall-functions.php:608
+#: includes/wall/wall-functions.php:626
+msgid "Unlike"
+msgstr ""
+
+#. translators: %d: number of activity posts added to the stream.
+#: assets/js/feed.js:153
+#, js-format
+msgid "%d more post loaded"
+msgid_plural "%d more posts loaded"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/feed.js:156
+msgid "Press Load More to see more posts."
+msgstr ""
+
+#. translators: %d: number of new activity posts.
+#: assets/js/feed.js:359
+#, js-format
+msgid "%d new post"
+msgid_plural "%d new posts"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of new activity posts.
+#: assets/js/feed.js:366
+#, js-format
+msgid "%d new post. The button at the top of the stream shows it."
+msgid_plural "%d new posts. The button at the top of the stream shows them."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of new activity posts now shown.
+#: assets/js/feed.js:416
+#, js-format
+msgid "%d new post shown."
+msgid_plural "%d new posts shown."
+msgstr[0] ""
+msgstr[1] ""
