@@ -1,0 +1,46 @@
+/**
+ * Buddy Extras: the default look of the interface layer's entry actions and
+ * composer tools (includes/core/ui/). Only for buttons the layer builds
+ * itself; the moved Edit, Album, Tag and "Add Photos" buttons keep their
+ * own markup and styles. Loaded before the theme's styles, so themes win.
+ */
+
+.buddy-extras-action.is-pressed {
+	font-weight: 700;
+}
+
+.buddy-extras-action .dashicons {
+	vertical-align: middle;
+}
+
+.buddy-extras-composer-tool {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25em;
+	margin: 0 0.25em 0.25em 0;
+	cursor: pointer;
+}
+
+.buddy-extras-composer-tool .dashicons {
+	font-size: 20px;
+	width: 20px;
+	height: 20px;
+}
+
+/*
+ * Buddy Classic's phone styles set "body * { font-family: ... !important }",
+ * which reaches the icon element but not its pseudo-element: the glyph's
+ * font is set on ::before, or a tool's icon shows as an empty box.
+ */
+.buddy-extras-composer-tool .dashicons::before,
+.buddy-extras-action .dashicons::before {
+	font-family: dashicons;
+	font-weight: 400;
+	font-style: normal;
+}
+
+/* bp-legacy: the tools are links with the pack's button look, a little
+   taller than the browser's buttons were; Add Photos keeps its distance. */
+.buddy-extras-photo-tools a.buddy-extras-composer-tool {
+	margin-top: 3px;
+}

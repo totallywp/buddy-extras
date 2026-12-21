@@ -1,0 +1,151 @@
+/**
+ * Buddy Extras: formatted posts and replies in the stream.
+ *
+ * What members format (lists, quotes, code, struck text: typed as tags, or
+ * with the editor of Buddy Extras Pro) is stored in the post, so it looks the
+ * same with and without that editor.
+ *
+ * Each pack styles every <li> inside the stream as an entry or a reply
+ * (bp-legacy: "#buddypress ul.item-list li" gives a border line and 15 px
+ * padding, "div.activity-comments ul li" a reply thread; Nouveau and Buddy
+ * Classic the same with their own values, Buddy Classic a speech arrow
+ * before reply lists), and no pack styles <blockquote> or <code> inside an
+ * entry. These rules undo that, only inside an entry's text
+ * (.activity-inner) and a reply's text (.acomment-content), and only for
+ * lists as members write them, without a class: a list with a class there is
+ * a plugin's own (Buddy Media's files, photos and videos, Pro's polls), which
+ * has its own look. :where() adds no weight to the selectors.
+ *
+ * @package Buddy_Extras
+ * @since 3.0.0
+ */
+
+#buddypress .activity-list .activity-inner ul:where(:not([class]), .wp-block-list),
+#buddypress .activity-list .activity-inner ol:where(:not([class]), .wp-block-list),
+#buddypress .activity-list .acomment-content ul:where(:not([class]), .wp-block-list),
+#buddypress .activity-list .acomment-content ol:where(:not([class]), .wp-block-list),
+.buddypress-wrap .activity-list .activity-inner ul:where(:not([class]), .wp-block-list),
+.buddypress-wrap .activity-list .activity-inner ol:where(:not([class]), .wp-block-list),
+.buddypress-wrap .activity-list .acomment-content ul:where(:not([class]), .wp-block-list),
+.buddypress-wrap .activity-list .acomment-content ol:where(:not([class]), .wp-block-list),
+.activity-inner ul:where(:not([class]), .wp-block-list),
+.activity-inner ol:where(:not([class]), .wp-block-list),
+.acomment-content ul:where(:not([class]), .wp-block-list),
+.acomment-content ol:where(:not([class]), .wp-block-list) {
+	display: block;
+	width: auto;
+	margin: 0.4em 0 0.6em;
+	padding: 0;
+	padding-inline-start: 1.6em;
+	border: 0;
+	background: none;
+	list-style-position: outside;
+	overflow: visible;
+}
+#buddypress .activity-list .activity-inner ul:where(:not([class]), .wp-block-list),
+#buddypress .activity-list .acomment-content ul:where(:not([class]), .wp-block-list),
+.buddypress-wrap .activity-list .activity-inner ul:where(:not([class]), .wp-block-list),
+.buddypress-wrap .activity-list .acomment-content ul:where(:not([class]), .wp-block-list),
+.activity-inner ul:where(:not([class]), .wp-block-list),
+.acomment-content ul:where(:not([class]), .wp-block-list) {
+	list-style-type: disc;
+}
+#buddypress .activity-list .activity-inner ol:where(:not([class]), .wp-block-list),
+#buddypress .activity-list .acomment-content ol:where(:not([class]), .wp-block-list),
+.buddypress-wrap .activity-list .activity-inner ol:where(:not([class]), .wp-block-list),
+.buddypress-wrap .activity-list .acomment-content ol:where(:not([class]), .wp-block-list),
+.activity-inner ol:where(:not([class]), .wp-block-list),
+.acomment-content ol:where(:not([class]), .wp-block-list) {
+	list-style-type: decimal;
+}
+#buddypress .activity-list .activity-inner ul:where(:not([class]), .wp-block-list)::before,
+#buddypress .activity-list .activity-inner ol:where(:not([class]), .wp-block-list)::before,
+#buddypress .activity-list .acomment-content ul:where(:not([class]), .wp-block-list)::before,
+#buddypress .activity-list .acomment-content ol:where(:not([class]), .wp-block-list)::before,
+.buddypress-wrap .activity-list .acomment-content ul:where(:not([class]), .wp-block-list)::before,
+.buddypress-wrap .activity-list .acomment-content ol:where(:not([class]), .wp-block-list)::before {
+	content: none;
+	display: none;
+}
+#buddypress .activity-list .activity-inner li:where(:not([class])),
+#buddypress .activity-list .acomment-content li:where(:not([class])),
+#buddypress ul.item-list .activity-inner li:where(:not([class])),
+#buddypress div.activity-comments .acomment-content li:where(:not([class])),
+body.activity-permalink #buddypress div.activity-comments .acomment-content li:where(:not([class])),
+.buddypress-wrap .activity-list .activity-inner li:where(:not([class])),
+.buddypress-wrap .activity-list .acomment-content li:where(:not([class])),
+.buddypress-wrap .bp-list .activity-inner li:where(:not([class])),
+.activity-inner li:where(:not([class])),
+.acomment-content li:where(:not([class])) {
+	display: list-item;
+	position: static;
+	float: none;
+	width: auto;
+	min-height: 0;
+	margin: 0.15em 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	list-style: inherit;
+	overflow: visible;
+}
+#buddypress .activity-list .activity-inner li:where(:not([class]))::before,
+#buddypress .activity-list .acomment-content li:where(:not([class]))::before,
+.buddypress-wrap .activity-list .activity-inner li:where(:not([class]))::before,
+.buddypress-wrap .activity-list .acomment-content li:where(:not([class]))::before {
+	content: none;
+	display: none;
+}
+
+#buddypress .activity-list .activity-inner blockquote,
+#buddypress .activity-list .acomment-content blockquote,
+.buddypress-wrap .activity-list .activity-inner blockquote,
+.buddypress-wrap .activity-list .acomment-content blockquote,
+.activity-inner blockquote,
+.acomment-content blockquote {
+	margin: 0.5em 0 0.7em;
+	padding: 0.1em 0;
+	padding-inline-start: 0.9em;
+	border: 0;
+	border-inline-start: 3px solid rgba(127, 127, 127, 0.45);
+	background: none;
+	color: inherit;
+	opacity: 0.85;
+	font-size: inherit;
+	font-style: normal;
+	quotes: none;
+	overflow: visible;
+}
+#buddypress .activity-list .activity-inner blockquote::before,
+#buddypress .activity-list .activity-inner blockquote::after,
+#buddypress .activity-list .acomment-content blockquote::before,
+#buddypress .activity-list .acomment-content blockquote::after,
+.buddypress-wrap .activity-list .activity-inner blockquote::before,
+.buddypress-wrap .activity-list .activity-inner blockquote::after {
+	content: none;
+}
+#buddypress .activity-list .activity-inner blockquote p,
+#buddypress .activity-list .acomment-content blockquote p,
+.buddypress-wrap .activity-list .activity-inner blockquote p,
+.buddypress-wrap .activity-list .acomment-content blockquote p,
+.activity-inner blockquote p,
+.acomment-content blockquote p {
+	margin: 0;
+	font-size: inherit;
+}
+
+.activity-inner code,
+.acomment-content code {
+	padding: 0.1em 0.35em;
+	border-radius: 3px;
+	background: rgba(127, 127, 127, 0.16);
+	color: inherit;
+	font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+	font-size: 0.88em;
+	overflow-wrap: anywhere;
+}
+.activity-inner s,
+.acomment-content s {
+	text-decoration: line-through;
+}

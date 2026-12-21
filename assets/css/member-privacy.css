@@ -1,0 +1,214 @@
+/**
+ * Buddy Extras: Settings > Privacy and the closed profile (Member Privacy
+ * module). Uses BuddyPress's table.notification-settings look and its
+ * profile header; only the answers' column, the explanations, the phone
+ * layout and the sentence are added here.
+ */
+
+table.buddy-extras-mp-table {
+	width: 100%;
+	table-layout: auto;
+	margin-bottom: 20px;
+}
+
+table.buddy-extras-mp-table th,
+table.buddy-extras-mp-table td {
+	text-align: start;
+	vertical-align: middle;
+}
+
+#buddypress table.buddy-extras-mp-table thead th {
+	width: auto;
+	font-weight: 600;
+}
+
+table.buddy-extras-mp-table th.buddy-extras-mp-question {
+	font-weight: 400;
+}
+
+#buddypress .buddy-extras-mp .buddy-extras-mp-question label {
+	display: block;
+	margin: 0;
+	font-size: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.buddy-extras-mp-explain {
+	display: block;
+	margin-block-start: 2px;
+	font-size: 0.92em;
+	opacity: 0.85;
+}
+
+/* Both tables get the same second column, so lists and boxes line up. */
+#buddypress table.buddy-extras-mp-table .buddy-extras-mp-answer {
+	box-sizing: border-box;
+	width: 14em;
+	min-width: 14em;
+	text-align: start;
+}
+
+/*
+ * Legacy has a band and lines for its other settings tables
+ * (table.profile-settings), not for this one. Nouveau has .buddypress-wrap.
+ */
+body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) table.buddy-extras-mp-table th,
+body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) table.buddy-extras-mp-table td {
+	padding: 8px;
+}
+
+body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) table.buddy-extras-mp-table {
+	border-collapse: collapse;
+}
+
+body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) table.buddy-extras-mp-table thead tr {
+	background: #eaeaea;
+	color: #333;
+}
+
+body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) table.buddy-extras-mp-table tbody tr + tr {
+	border-top: 1px solid #eaeaea;
+}
+
+/* Nouveau gives a cell no room of its own. */
+#buddypress.buddypress-wrap table.buddy-extras-mp-table th,
+#buddypress.buddypress-wrap table.buddy-extras-mp-table td {
+	padding-block: 8px;
+	padding-inline: 3px 12px;
+}
+
+#buddypress.buddypress-wrap table.buddy-extras-mp-table .buddy-extras-mp-answer {
+	padding-inline-end: 3px;
+}
+
+.buddy-extras-mp .buddy-extras-mp-answer select {
+	width: 100%;
+	max-width: 100%;
+	margin: 0;
+}
+
+.buddy-extras-mp .buddy-extras-mp-answer input {
+	margin: 0;
+}
+
+.buddy-extras-mp .buddy-extras-mp-answer :focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+/* As for Notifications: Nouveau's box expects an icon and a <p> in it. */
+.buddypress-wrap p.bp-feedback.buddy-extras-mp-intro {
+	padding: 0.75em 1em;
+}
+
+/* Buddy Classic draws a row's line under its th only. */
+body[class*="buddy-classic-style-"] #buddypress table.buddy-extras-mp-table tbody td {
+	border-bottom: 1px solid #eaeaea;
+}
+
+/* Phone: the answer under its question, a box beside it. */
+@media (max-width: 600px) {
+	table.buddy-extras-mp-table,
+	table.buddy-extras-mp-table thead,
+	table.buddy-extras-mp-table tbody,
+	table.buddy-extras-mp-table tr,
+	table.buddy-extras-mp-table th,
+	table.buddy-extras-mp-table td,
+	.buddypress-wrap table.buddy-extras-mp-table thead th.title,
+	#buddypress table.buddy-extras-mp-table thead th.title {
+		display: block;
+		width: auto;
+	}
+
+	#buddypress table.buddy-extras-mp-table thead th.buddy-extras-mp-answer {
+		display: none;
+	}
+
+	#buddypress table.buddy-extras-mp-table td.buddy-extras-mp-answer,
+	#buddypress.buddypress-wrap table.buddy-extras-mp-table td.buddy-extras-mp-answer {
+		width: auto;
+		min-width: 0;
+		padding-block-start: 4px;
+	}
+
+	table.buddy-extras-mp-table tr.buddy-extras-mp-check {
+		display: flex;
+		flex-direction: row-reverse;
+		justify-content: flex-end;
+	}
+
+	#buddypress table.buddy-extras-mp-table .buddy-extras-mp-check td.buddy-extras-mp-answer {
+		flex: none;
+		width: auto;
+		padding-block-start: 13px;
+		padding-inline-end: 4px;
+	}
+
+	#buddypress .buddy-extras-mp .buddy-extras-mp-answer input {
+		width: 18px;
+		height: 18px;
+	}
+
+	.buddy-extras-mp .buddy-extras-mp-answer select {
+		min-height: 38px;
+	}
+
+	body[class*="buddy-classic-style-"] #buddypress table.buddy-extras-mp-table tbody th,
+	body[class*="buddy-classic-style-"] #buddypress table.buddy-extras-mp-table tbody td {
+		border-top: 0;
+		border-bottom: 0;
+	}
+
+	body[class*="buddy-classic-style-"] #buddypress table.buddy-extras-mp-table tbody tr {
+		border-bottom: 1px solid #eaeaea;
+	}
+}
+
+/* The closed profile. */
+.buddy-extras-closed-header .buddy-extras-closed-text {
+	margin: 0 0 12px;
+}
+
+/* Legacy's cover header, under its width for a narrow one: the picture in the middle, as in the open header. */
+@media screen and (max-width: 782px) {
+	#buddypress:not(.buddypress-wrap) .buddy-extras-closed-header #item-header-cover-image #item-header-avatar img.avatar {
+		display: inline-block;
+		float: none;
+	}
+}
+
+/* Nouveau, under its own width for a narrow header: all in the middle. */
+@media (max-width: 46.8em) {
+	.buddypress-wrap .buddy-extras-closed-header #item-header-avatar {
+		float: none;
+		margin-inline: auto;
+		text-align: center;
+	}
+
+	/* As in the open header (a link around it): centred by the text, in either direction. */
+	#buddypress.buddypress-wrap .buddy-extras-closed-header #item-header-avatar img.avatar {
+		display: inline-block;
+		float: none;
+	}
+
+	.buddypress-wrap .buddy-extras-closed-header .buddy-extras-closed-text {
+		text-align: center;
+	}
+
+	.buddypress-wrap .buddy-extras-closed-header .member-header-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+	}
+
+	.buddypress-wrap .buddy-extras-closed-header .member-header-actions .generic-button {
+		float: none;
+		flex: none;
+		width: auto;
+		margin: 0;
+	}
+}

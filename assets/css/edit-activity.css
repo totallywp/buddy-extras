@@ -1,0 +1,247 @@
+/**
+ * Buddy Extras: Edit Activity (the Edit buttons, the edit form in
+ * place of a post's or reply's text, and the "Edited" note).
+ *
+ * Plain enough to sit in any theme that uses BuddyPress's Legacy template
+ * pack; the Buddy Classic theme refines it in css/extras.css. Logical
+ * properties, so it also works in RTL.
+ *
+ * @package Buddy_Extras
+ */
+
+.buddy-extras-screen-reader-text {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	border: 0;
+	white-space: nowrap;
+}
+
+/*
+ * bp-legacy and Nouveau: the Edit button is a link with the pack's classes
+ * (buddy_extras_edit_activity_button_html()), so the pack's own rules give
+ * it the look of Favorite and Delete. Nouveau draws its entry actions as
+ * Dashicons on `.button::before` (font, size, alignment): Edit adds the
+ * pencil, as Favorite adds the star.
+ */
+.activity-list .activity-item .activity-meta.action .buddy-extras-edit-button--icon::before {
+	content: "\f464"; /* dashicons-edit */
+}
+
+/*
+ * The edit form in bp-legacy and Nouveau (buddy-extras-edit-form--legacy,
+ * --nouveau; Buddy Classic styles its own). Save is the pack's submit input,
+ * as the reply form's Post; only what the packs have no rule for is here,
+ * with the theme's values.
+ */
+.buddy-extras-edit-form--legacy .buddy-extras-edit-form__actions,
+.buddy-extras-edit-form--nouveau .buddy-extras-edit-form__actions {
+	align-items: center;
+}
+
+/* Nouveau's reply-form Cancel (button.ac-reply-cancel) has no border or background. */
+.buddypress-wrap .buddy-extras-edit-form--nouveau button.buddy-extras-edit-form__cancel {
+	border: 0;
+	background: none;
+}
+
+.buddypress-wrap .buddy-extras-edit-form--nouveau button.buddy-extras-edit-form__cancel:hover,
+.buddypress-wrap .buddy-extras-edit-form--nouveau button.buddy-extras-edit-form__cancel:focus {
+	background: none;
+	text-decoration: underline;
+}
+
+/* bp-legacy's reply-form Cancel (div.ac-reply-content a) has no underline. */
+#buddypress .buddy-extras-edit-form--legacy a.buddy-extras-edit-form__cancel {
+	text-decoration: none;
+}
+
+.buddy-extras-edit-form--legacy a.buddy-extras-edit-form__cancel:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.buddy-extras-edit-button[aria-busy="true"] {
+	cursor: progress;
+	opacity: 0.7;
+}
+
+.buddy-extras-edit-form {
+	margin-block: 8px 12px;
+}
+
+/*
+ * Of a post. bp-legacy has no rule for a text field there (the browser's
+ * typewriter font, no padding); its post box gives the look. Nouveau: beside
+ * the avatar, as the post's text. Room at the end for the focus outline,
+ * which both packs clip.
+ */
+.buddy-extras-edit-form--legacy,
+.buddy-extras-edit-form--nouveau {
+	display: flow-root;
+	margin-inline-end: 6px;
+}
+
+#buddypress .buddy-extras-edit-form--legacy .buddy-extras-edit-form__text {
+	padding: 8px;
+	font-family: inherit;
+	font-size: 1em;
+	line-height: 1.4;
+}
+
+#buddypress .buddy-extras-edit-form--nouveau .buddy-extras-uploader {
+	margin-block: 10px 0;
+}
+
+#buddypress .buddy-extras-edit-form--nouveau .buddy-extras-edit-form__actions {
+	gap: 4px; /* Cancel has padding of its own */
+	margin-block: 10px 12px;
+}
+
+/* Buddy Classic's phone layout (the app look) gives a post's text its
+   distance to the edge, not what comes in its place. And on a
+   profile or a group it floats every form at full width, over the edge. */
+@media screen and (max-width: 720px) {
+	body:not(.buddy-classic-style-classic-306) .activity-content > .buddy-extras-edit-form:not(.buddy-extras-edit-form--legacy, .buddy-extras-edit-form--nouveau) {
+		margin-inline: 10px;
+	}
+
+	#buddypress #item-body form.buddy-extras-edit-form {
+		float: none;
+		width: auto;
+	}
+}
+
+/*
+ * In a reply: under the reply's name, where its text was, with room at the
+ * end. The distances are those of the text (div.acomment-content) in Buddy
+ * Classic, bp-legacy and Nouveau.
+ */
+.buddy-extras-edit-form--comment {
+	margin-inline: 52px 10px;
+}
+
+.buddy-extras-edit-form--comment.buddy-extras-edit-form--legacy {
+	margin-inline: 40px 10px;
+}
+
+.buddy-extras-edit-form--comment.buddy-extras-edit-form--nouveau {
+	margin-inline: 10% 6px; /* room for the focus outline: the pack clips the reply */
+	font-size: 0.8em; /* as the reply's text and buttons */
+}
+
+.buddypress-wrap .buddy-extras-edit-form--nouveau.buddy-extras-edit-form--comment .buddy-extras-edit-form__text,
+.buddypress-wrap .buddy-extras-edit-form--nouveau.buddy-extras-edit-form--comment .buddy-extras-uploader__button,
+.buddypress-wrap .buddy-extras-edit-form--nouveau.buddy-extras-edit-form--comment .buddy-extras-edit-form__save,
+.buddypress-wrap .buddy-extras-edit-form--nouveau.buddy-extras-edit-form--comment .buddy-extras-edit-form__cancel {
+	font-size: 1em;
+}
+
+/* bp-legacy's reply form draws its box around the textarea and clears the
+   textarea itself: here the text field is the box, with the same look. */
+#buddypress div.activity-comments form.buddy-extras-edit-form--legacy .buddy-extras-edit-form__text {
+	padding: 8px;
+	border: 1px inset #ccc;
+	background: #fff;
+	font-size: 1em;
+}
+
+/* As large as the reply itself and the buttons under it. */
+#buddypress .buddy-extras-edit-form--legacy.buddy-extras-edit-form--comment {
+	font-size: 0.8em;
+}
+
+/* A single post's page leaves the form a very narrow column on a phone
+   (bp-legacy's large avatar): the buttons wrap with room between them. */
+#buddypress .buddy-extras-edit-form--legacy .buddy-extras-edit-form__actions {
+	gap: 6px 10px;
+}
+
+#buddypress .buddy-extras-edit-form--legacy .buddy-extras-uploader {
+	margin-block: 8px 0;
+}
+
+#buddypress .buddy-extras-edit-form--legacy .buddy-extras-uploader__button {
+	display: inline-block;
+	line-height: normal; /* as high as Save */
+	white-space: normal;
+}
+
+#buddypress .buddy-extras-edit-form--legacy .buddy-extras-edit-form__save {
+	margin: 0;
+}
+
+#buddypress .buddy-extras-edit-form--legacy a.buddy-extras-edit-form__cancel {
+	margin: 0;
+	font-size: 13px; /* as Save beside it */
+}
+
+.buddy-extras-edit-form__label {
+	display: block;
+	margin-block-end: 4px;
+	font-weight: 600;
+}
+
+.buddy-extras-edit-form__text {
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	min-height: 5em;
+	resize: vertical;
+}
+
+/* Nouveau leaves a textarea's font to the browser (monospace); its own post
+   box gets these. */
+.buddypress-wrap .buddy-extras-edit-form__text {
+	padding: 6px;
+	font-family: inherit;
+	font-size: medium;
+	line-height: 1.4;
+}
+
+.buddy-extras-edit-form--comment .buddy-extras-edit-form__text {
+	min-height: 3.5em;
+}
+
+.buddy-extras-edit-form .buddy-extras-uploader {
+	margin-block-start: 8px;
+}
+
+.buddy-extras-edit-form__message:empty {
+	display: none;
+}
+
+.buddy-extras-edit-form__message {
+	margin-block: 6px;
+	color: #b32d2e;
+}
+
+.buddy-extras-edit-form__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block: 8px 0;
+}
+
+/* Buddy Classic takes the margin off the last paragraph in the stream. Without the
+   photo button between them, Save would touch the text field. */
+#buddypress #activity-stream form.buddy-extras-edit-form:not(.buddy-extras-edit-form--legacy, .buddy-extras-edit-form--nouveau) .buddy-extras-edit-form__actions {
+	margin-block-start: 8px;
+}
+
+.buddy-extras-edit-form[aria-busy="true"] {
+	cursor: progress;
+	opacity: 0.8;
+}
+
+.buddy-extras-edited {
+	margin-block: 4px 0;
+	font-size: 0.85em;
+	opacity: 0.75;
+}

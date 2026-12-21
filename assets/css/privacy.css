@@ -1,0 +1,183 @@
+/*
+ * Block and Mute (includes/privacy/). The buttons use the template pack's and
+ * the theme's own button styles (div.generic-button > a); this only lays out
+ * the Settings screens' list and keeps the buttons from shifting.
+ */
+.buddy-extras-privacy-list {
+	list-style: none;
+	margin: 1em 0;
+	padding: 0;
+}
+
+.buddy-extras-privacy-list .buddy-extras-privacy-item {
+	align-items: center;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75em;
+	padding: 0.75em 0;
+}
+
+.buddy-extras-privacy-list .buddy-extras-privacy-avatar img {
+	border-radius: 50%;
+	display: block;
+	height: 40px;
+	width: 40px;
+}
+
+.buddy-extras-privacy-list .buddy-extras-privacy-name {
+	flex: 1 1 8em;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.buddy-extras-privacy-list form {
+	margin: 0;
+	margin-inline-start: auto;
+}
+
+.buddy-extras-privacy-button a[aria-busy="true"],
+.buddy-extras-privacy-undo-button[aria-busy="true"] {
+	cursor: progress;
+	opacity: 0.6;
+}
+
+.buddy-extras-privacy-button a:focus-visible,
+.buddy-extras-privacy-undo-button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.buddy-extras-privacy-confirm {
+	border: 1px solid rgba(0, 0, 0, 0.15);
+	margin: 0 0 1.5em;
+	padding: 1em;
+}
+
+.buddy-extras-privacy-confirm .submit {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+}
+
+/*
+ * Buddy Classic, wider than a phone: a members list item (the directory, the
+ * friends list, the Following and Followers tabs) has overflow hidden and its
+ * buttons in an absolutely placed column, so the item kept the avatar's
+ * height and cut off the third and fourth button (Mute, Block). The item is a
+ * row instead and grows with its buttons. The phone layout (buttons stacked
+ * under the item) is the theme's and stays.
+ */
+@media screen and (min-width: 721px) {
+	body[class*="buddy-classic-style-"] #buddypress #members-list > li {
+		align-items: flex-start;
+		display: flex;
+	}
+
+	body[class*="buddy-classic-style-"] #buddypress #members-list > li > .item-avatar {
+		flex: 0 0 auto;
+	}
+
+	body[class*="buddy-classic-style-"] #buddypress #members-list > li > .item {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	/* Its margin made room for the floated avatar, which is now a column. */
+	body[class*="buddy-classic-style-"] #buddypress #members-list > li > .item .item-desc {
+		clear: both;
+		margin-left: 0;
+		width: auto;
+	}
+
+	body[class*="buddy-classic-style-"] #buddypress #members-list > li > .action {
+		flex: 0 0 auto;
+		margin-left: 1em;
+		position: static;
+	}
+
+	body[class*="buddy-classic-style-"] #buddypress #members-list > li > .clear {
+		display: none;
+	}
+}
+
+/*
+ * bp-legacy's own stylesheet places the button column the same way (from
+ * 321px up), without overflow: hidden, so Mute and Block ran over the next
+ * list item. The same row layout, for Legacy with any theme but Buddy
+ * Classic (Nouveau's #buddypress is a .buddypress-wrap and has its own).
+ */
+@media screen and (min-width: 321px) {
+	body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) #members-list > li {
+		align-items: flex-start;
+		display: flex;
+	}
+
+	body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) #members-list > li > .item-avatar {
+		flex: 0 0 auto;
+	}
+
+	body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) #members-list > li > .item {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) #members-list > li > .action {
+		flex: 0 0 auto;
+		margin-left: 1em;
+		position: static;
+	}
+
+	body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) #members-list > li > .clear {
+		display: none;
+	}
+}
+
+/*
+ * Wider than a phone, in both of the rules above: three or four buttons
+ * (friendship, Follow, Mute, Block) go in rows of two instead of one column,
+ * right-aligned, the columns as wide as their widest button and the gaps
+ * even, so an item is hardly taller than its avatar. An odd last button sits
+ * on its own row at the right. One or two buttons keep the column.
+ */
+@media screen and (min-width: 721px) {
+	body[class*="buddy-classic-style-"] #buddypress #members-list > li > .action:has(> :nth-child(3)),
+	body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) #members-list > li > .action:has(> :nth-child(3)) {
+		align-content: start;
+		display: grid;
+		gap: 8px;
+		grid-template-columns: repeat(2, auto);
+		justify-content: end;
+	}
+
+	body[class*="buddy-classic-style-"] #buddypress #members-list > li > .action:has(> :nth-child(3)) > *,
+	body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) #members-list > li > .action:has(> :nth-child(3)) > * {
+		float: none;
+		margin: 0;
+	}
+
+	body[class*="buddy-classic-style-"] #buddypress #members-list > li > .action:has(> :nth-child(3)) > * > a,
+	body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) #members-list > li > .action:has(> :nth-child(3)) > * > a {
+		box-sizing: border-box;
+		display: block;
+		float: none;
+		margin: 0;
+		text-align: center;
+		width: 100%;
+	}
+
+	body[class*="buddy-classic-style-"] #buddypress #members-list > li > .action:has(> :nth-child(3)) > :last-child:nth-child(odd),
+	body:not([class*="buddy-classic-style-"]) #buddypress:not(.buddypress-wrap) #members-list > li > .action:has(> :nth-child(3)) > :last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+		justify-self: end;
+	}
+}
+
+/*
+ * Nouveau draws its buttons (Add Friend, Follow) as inline blocks; as plain
+ * inline links Mute and Block stood about 2px taller, their padding outside
+ * the line, and their tops did not line up with their neighbours'.
+ */
+.buddypress-wrap .buddy-extras-privacy-button > a {
+	display: inline-block;
+}

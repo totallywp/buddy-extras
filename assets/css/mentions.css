@@ -1,0 +1,13 @@
+/**
+ * Buddy Extras: what the @mention suggestions add to the shared list
+ * (assets/css/suggestions.css): the member's picture.
+ */
+
+.buddy-extras-mentions__avatar {
+	flex: 0 0 32px;
+	width: 32px;
+	height: 32px;
+	margin: 0;
+	border-radius: 50%;
+	object-fit: cover;
+}
