@@ -20,7 +20,7 @@ Set these in `wp-config.php` or a must-use plugin, not in a theme.
 
 ## Templates written for BuddyBoss 3.x or Buddy Classic Extras
 
-Since version 4.0.0 the plugin no longer has the old names that copies of BuddyBoss 3.x templates, and code written for Buddy Classic Extras, used. A child theme that still calls one of them stops with an error or loses the Wall's likes. Change the call as follows:
+The plugin no longer has the old names that copies of BuddyBoss 3.x templates, and code written for Buddy Classic Extras, used. A child theme that still calls one of them stops with an error or loses the Wall's likes. Change the call as follows:
 
 | Old name | Use instead |
 | --- | --- |
