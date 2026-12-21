@@ -28,7 +28,7 @@ The Wall, Edit Activity and Profile & Group Tabs are ready for every site. The o
 
 Buddy Extras works with any theme, and with both of BuddyPress's template packs: "BuddyPress Nouveau", which a new BuddyPress site uses, and "BuddyPress Legacy" (Settings > BuddyPress > Options). The Buddy Classic theme has its own styling for it, with Like buttons in place of BuddyPress's Favorite, and uses the Legacy pack.
 
-Everything listed above is in this plugin, free, with no locked settings, trials or licence keys. A separate add-on, Buddy Extras Pro, offers other features (moderation tools, posting rules, hashtags, polls and more) for sites that want them.
+A separate add-on, Buddy Extras Pro, adds moderation tools, posting rules, hashtags, polls and more.
 
 For photos and albums, add the plugin Buddy Media. The two work together: who may see a post, blocked members and the other features keep to the photos too.
 
@@ -61,10 +61,6 @@ Buddy Media copies the photos, albums, friend tags and settings of BuddyBoss Med
 3. Choose the features under Settings > Buddy Extras. All of them start switched off.
 
 == Frequently Asked Questions ==
-
-= Is Buddy Extras free? Is anything locked? =
-
-Yes, it is free, and nothing is locked. Every feature in this plugin works fully, on any number of sites, with no licence key, no trial period, no usage limits and no settings held back. A separate add-on, Buddy Extras Pro, has other features of its own; you never need it for anything described on this page.
 
 = Does it work with my theme? =
 
@@ -123,17 +119,3 @@ In the plugin's support forum on WordPress.org: https://wordpress.org/support/pl
 
 = 1.0.0 =
 The first release on WordPress.org.
-
-== Copyright ==
-
-Buddy Extras, Copyright Buddy Classic contributors.
-Based on the BuddyBoss 3.x theme, Copyright BuddyBoss.com.
-Buddy Extras is distributed under the terms of the GNU GPL, version 3 or later (see `license.txt`).
-
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
-
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-
-== Resources ==
-
-Buddy Extras bundles no third-party libraries and loads no scripts, styles or fonts from other sites. `LICENSES.txt` lists where its files come from and what Link Previews loads.

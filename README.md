@@ -70,4 +70,4 @@ Releases are built by `.github/workflows/release.yml` when a `vX.Y.Z` tag is pus
 
 ## License
 
-GPL-3.0-or-later; see `license.txt` and the Copyright section of `readme.txt`. Bundled third-party files are listed in `LICENSES.txt`.
+GPL-3.0-or-later; see `license.txt`. Bundled third-party files are listed in `LICENSES.txt`.
