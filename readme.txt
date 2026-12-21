@@ -32,8 +32,6 @@ A separate add-on, Buddy Extras Pro, adds moderation tools, posting rules, hasht
 
 For photos and albums, add the plugin Buddy Media. The two work together: who may see a post, blocked members and the other features keep to the photos too.
 
-Parts of Buddy Extras come from the BuddyBoss 3.x theme, under the GPL. It is not affiliated with or endorsed by BuddyBoss.
-
 = External services =
 
 Buddy Extras talks to other sites in one feature only, **Link Previews**, which is switched off until you switch it on under Settings > Buddy Extras.
@@ -45,14 +43,6 @@ Buddy Extras talks to other sites in one feature only, **Link Previews**, which 
 * **In the browser:** with the setting "Show the picture from the other site", visitors' browsers load a preview's picture from the other site directly (without telling it which page they are on). With "Keep a copy on this site" they never contact the other site.
 
 Videos and other embeds in posts (YouTube, Vimeo and so on) are WordPress's and BuddyPress's own embeds, not a service of this plugin. Everything else Buddy Extras does stays on your site. The links to the documentation (https://totallywp.com/docs/product/buddy-extras/) and to the issue tracker on GitHub in wp-admin are plain links.
-
-= Coming from BuddyBoss 3.x or an older Buddy Classic =
-
-On activation the plugin copies the Wall switch and the Wall data of existing activity posts to its own names. It never deletes or overwrites anything, so you can switch back. Photos are copied by the plugin Buddy Media, and slides by the Buddy Classic theme. `wp buddy-extras migrate --dry-run` shows what would be copied.
-
-= Moving from BuddyBoss Media =
-
-Buddy Media copies the photos, albums, friend tags and settings of BuddyBoss Media. Buddy Extras no longer does. Keep BuddyBoss Media installed until Buddy Media has copied everything. Its data is never changed.
 
 == Installation ==
 
@@ -90,17 +80,13 @@ A member who blocks another no longer sees them, and is not seen by them: their 
 
 Only Link Previews does, and it is switched off until you switch it on. The section "External services" above says what it sends, when and to whom.
 
-= I used the Wall of BuddyBoss 3.x or Buddy Classic. Do I keep my posts? =
+= I used the Wall of the Buddy Classic theme. Do I keep my posts? =
 
 Yes. On activation the plugin copies the Wall switch and the Wall data of existing activity posts to its own names. It never deletes or overwrites anything, so you can switch back. With WP-CLI, `wp buddy-extras migrate --dry-run` shows what would be copied. Photos and albums are the plugin Buddy Media's, and the slideshow is part of the Buddy Classic theme from its version 1.4.0.
 
 = I use BuddyPress Edit Activity or BuddyPress Reorder Tabs. How do I switch? =
 
 On Settings > Buddy Extras > Tools, click "Copy the settings of …" for the plugin (or run `wp buddy-extras migrate --edit-activity --reorder-tabs --switch-on`), switch the feature on under Features, then deactivate the old plugin. While the old plugin is active, the feature stays off, so the two never run together. The old plugin's settings are never changed, so you can switch back.
-
-= My child theme calls functions of BuddyBoss 3.x. Does that still work? =
-
-A Wall switch defined in `wp-config.php` under its BuddyBoss 3.x name still works. Functions, constants and globals of BuddyBoss 3.x are not declared by this plugin: a child theme calls the `buddy_extras_*` functions instead, which the "Customising" page of the documentation lists. The Buddy Classic theme needs no change.
 
 = What happens to my data when I delete the plugin? =
 
