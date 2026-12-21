@@ -1,0 +1,35 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Dependencies (dev tools only; composer.lock is committed)
+/vendor/
+/node_modules/
+
+# Tool caches and local overrides
+/.phpcs-cache
+/phpcs.xml
+/phpstan.neon
+/.phpstan-cache/
+
+# Build output
+/build/
+
+*.log
+
+# Playwright output (npm run test:e2e)
+/test-results/
+/playwright-report/
+
+# Git worktrees for parallel work (AGENTS.md, "One site, one folder").
+/.worktrees/
+
+# What a task needs or produces and must not be committed: briefs, notes, reports, logs,
+# scripts, screenshots (AGENTS.md, "One site, one folder").
+/.work/

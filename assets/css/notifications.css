@@ -1,0 +1,167 @@
+/**
+ * Buddy Extras: Settings > Notifications (Notification Preferences module).
+ * Uses BuddyPress's table.notification-settings look; only the channel
+ * columns, the pause and the phone layout are added here.
+ */
+
+.buddy-extras-np-pause {
+	margin: 0 0 1.5em;
+	padding: 0.75em 1em;
+	border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.buddy-extras-np-pause legend {
+	font-weight: 600;
+	padding: 0 0.25em;
+}
+
+.buddy-extras-np-pause label {
+	display: block;
+	margin: 0.25em 0;
+}
+
+.buddy-extras-np-pause .description {
+	margin: 0.5em 0 0;
+	font-size: 0.9em;
+}
+
+table.buddy-extras-np-table {
+	width: 100%;
+	table-layout: auto;
+}
+
+table.buddy-extras-np-table th.buddy-extras-np-label {
+	font-weight: normal;
+	text-align: left;
+}
+
+/* Themes size BuddyPress's own .yes/.no columns; these are new ones. */
+.buddypress table.buddy-extras-np-table .buddy-extras-np-channel,
+table.buddy-extras-np-table .buddy-extras-np-channel {
+	width: 8em;
+	min-width: 7em;
+	white-space: nowrap;
+	text-align: center;
+}
+
+.buddy-extras-np-email-note {
+	font-size: 0.9em;
+}
+
+table.buddy-extras-np-table td.buddy-extras-np-channel label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35em;
+	cursor: pointer;
+}
+
+table.buddy-extras-np-table td.buddy-extras-np-channel input:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+/* The column heading names the channel on a wide screen. */
+.buddy-extras-np-channel-name {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.buddy-extras-np-none {
+	font-size: 0.85em;
+	opacity: 0.75;
+}
+
+.buddy-extras-np-locked-note {
+	display: block;
+	font-size: 0.85em;
+	font-style: italic;
+}
+
+.buddy-extras-np-row.is-locked td.buddy-extras-np-channel label {
+	cursor: not-allowed;
+}
+
+/*
+ * Nouveau styles .bp-feedback as a box holding an icon and a <p>; the intro
+ * is the <p> itself, so its text sat against the box's left edge.
+ */
+.buddypress-wrap p.bp-feedback.buddy-extras-np-intro {
+	padding: 0.75em 1em;
+}
+
+/*
+ * Buddy Classic draws a row's line under its th only (its td rule has no
+ * border), so the line stopped at the label column. The channel cells get
+ * the same line.
+ */
+body[class*="buddy-classic-style-"] #buddypress table.buddy-extras-np-table tbody td {
+	border-bottom: 1px solid #eaeaea;
+}
+
+/* Phone: one block per notification, the channels under its name. */
+@media (max-width: 600px) {
+	table.buddy-extras-np-table,
+	table.buddy-extras-np-table tbody,
+	table.buddy-extras-np-table tr,
+	table.buddy-extras-np-table th,
+	table.buddy-extras-np-table td {
+		display: block;
+		width: auto;
+	}
+
+	table.buddy-extras-np-table thead,
+	table.buddy-extras-np-table thead tr,
+	table.buddy-extras-np-table thead th.title {
+		display: block;
+		width: auto;
+	}
+
+	table.buddy-extras-np-table thead th.buddy-extras-np-channel,
+	table.buddy-extras-np-table td.buddy-extras-np-channel:has(> .buddy-extras-np-none) {
+		display: none;
+	}
+
+	table.buddy-extras-np-table tr.buddy-extras-np-row {
+		border-top: 1px solid rgba(0, 0, 0, 0.1);
+		padding: 0.5em 0;
+	}
+
+	/*
+	 * Buddy Classic: its th.title is 80% wide (the grey band stopped short;
+	 * bp-legacy's and Nouveau's are narrower too, without a band)
+	 * and every th and td has its own lines, which doubled the row's line.
+	 */
+	.buddypress-wrap table.buddy-extras-np-table thead th.title,
+	#buddypress table.buddy-extras-np-table thead th.title {
+		width: auto;
+	}
+
+	body[class*="buddy-classic-style-"] #buddypress table.buddy-extras-np-table tbody th,
+	body[class*="buddy-classic-style-"] #buddypress table.buddy-extras-np-table tbody td {
+		border-top: 0;
+		border-bottom: 0;
+	}
+
+	.buddypress table.buddy-extras-np-table .buddy-extras-np-channel,
+	table.buddy-extras-np-table .buddy-extras-np-channel {
+		width: auto;
+		min-width: 0;
+		text-align: left;
+		padding: 0.25em 0.5em;
+	}
+
+	.buddy-extras-np-channel-name {
+		position: static;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		clip: auto;
+		clip-path: none;
+		white-space: normal;
+	}
+}

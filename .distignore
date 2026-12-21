@@ -1,0 +1,63 @@
+# Files and folders that must not ship in the release zip.
+# The release zip is the repo minus everything listed here (see AGENTS.md).
+#
+# .gitignore rules, without "!": a leading "/" anchors a pattern to the repo
+# root; without it, the name matches at any depth. Anchor everything that only
+# exists at the root: assets/js/vendor/ must ship, /vendor must not.
+# .github/scripts/release-meta.php reads this file; check the result with
+# .github/scripts/build.sh (it lists every file in build/files.txt).
+
+# Version control and CI
+.git
+.svn
+.hg
+/.github
+/bin
+/.gitignore
+/.gitattributes
+/.distignore
+
+# Editor and OS files
+/.editorconfig
+.idea
+.vscode
+*.swp
+*.swo
+*.bak
+*.orig
+*.rej
+.DS_Store
+Thumbs.db
+
+# Agent and contributor docs
+/.claude
+/AGENTS.md
+/CLAUDE.md
+/README.md
+/docs
+
+# Development tools and their config, caches and output
+/composer.json
+/composer.lock
+/vendor
+/node_modules
+/package.json
+/package-lock.json
+/phpcs.xml
+/phpcs.xml.dist
+/.phpcs-cache
+/phpstan.neon
+/phpstan.neon.dist
+/phpstan-baseline.neon
+/.phpstan-cache
+/phpunit.xml
+/phpunit.xml.dist
+/.phpunit.result.cache
+/playwright.config.*
+/test-results
+/playwright-report
+/tests
+/build
+*.log
+/.worktrees
+/.work

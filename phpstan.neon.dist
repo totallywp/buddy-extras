@@ -1,0 +1,53 @@
+# PHPStan configuration for Buddy Extras. Run with `composer phpstan`.
+#
+# Level 5, as for the Buddy Classic theme. Existing findings are recorded in
+# phpstan-baseline.neon. The baseline may only shrink: fix the code rather
+# than adding entries.
+#
+# BuddyPress is scanned from the plugin folder next to this one
+# (wp-content/plugins/buddypress). CI downloads it to the same relative location.
+
+includes:
+	- phpstan-baseline.neon
+
+parameters:
+	level: 5
+	phpVersion:
+		min: 70400
+		max: 80499
+	paths:
+		- .
+	excludePaths:
+		analyse:
+			- tests/phpstan/bbpress-stubs.php
+		analyseAndScan:
+			- vendor (?)
+			- node_modules (?)
+			- build (?)
+			# Worktrees of parallel work and the git-ignored work folder.
+			- .worktrees (?)
+			- .work (?)
+			- assets (?)
+	scanDirectories:
+		- ../buddypress
+	# WP-CLI classes and functions, used by the CLI command and tests/integration;
+	# the bbPress functions this plugin calls (bbPress is optional, CI lacks it).
+	scanFiles:
+		- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+		- tests/phpstan/bbpress-stubs.php
+	bootstrapFiles:
+		- tests/phpstan/bootstrap.php
+	dynamicConstantNames:
+		- BP_PLUGIN_URL
+	# The modules of Buddy Extras Pro are in another repository and are not scanned
+	# here on purpose: a call of one of their functions in includes/ fails unless
+	# function_exists() of that very function stands around it. The tests call some
+	# only while Pro is active, which PHPStan cannot see.
+	ignoreErrors:
+		-
+			identifier: function.notFound
+			message: '#^Function buddy_extras_(polls|sharing|hashtags|trending|moderation)_[a-z_]+ not found\.$#'
+			paths:
+				- tests/integration/core/test-safety-gate.php
+				- tests/integration/features/test-audience-modules.php
+	tmpDir: .phpstan-cache

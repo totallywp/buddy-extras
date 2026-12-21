@@ -1,0 +1,235 @@
+/**
+ * Buddy Extras: the emoji picker (assets/js/emoji.js) and its button in
+ * reply forms and the edit box. The post form's button is the interface
+ * layer's (assets/css/ui.css). The picker sits on the body, outside the
+ * packs' wrappers, so it resets what themes give every button.
+ */
+
+.buddy-extras-emoji-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.25em;
+	margin: 0.25em 0.5em 0.25em 0;
+	padding: 0.25em 0.5em;
+	font-size: 1rem;
+	line-height: 1.4;
+	vertical-align: middle;
+	cursor: pointer;
+}
+
+form.buddy-extras-edit-form .buddy-extras-emoji-button {
+	margin-top: 0.5em;
+}
+
+/*
+ * Buddy Classic's icon area: the script gives the tool the look of the
+ * theme's "Add Photos" (assets/js/emoji.js, mirrorThemeTool()); here only
+ * what that cannot carry: the label shown, the icon's font and size.
+ */
+#whats-new-icons .buddy-extras-composer-tool--theme {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35em;
+	width: auto;
+	height: auto;
+	min-height: 0;
+	cursor: pointer;
+}
+
+#whats-new-icons .buddy-extras-composer-tool--theme .buddy-extras-composer-tool__label {
+	position: static !important;
+	width: auto;
+	height: auto;
+	margin: 0;
+	overflow: visible;
+	clip: auto;
+	clip-path: none;
+	white-space: nowrap;
+}
+
+/* Buddy Classic's phone styles set "body * { font-family: ... !important }",
+   which pseudo-elements escape: draw the glyph with the icon font there. */
+#whats-new-form .buddy-extras-composer-tool--emoji .dashicons.dashicons-smiley,
+#whats-new-form .buddy-extras-composer-tool--emoji .dashicons.dashicons-smiley::before {
+	font-family: dashicons;
+	font-weight: 400;
+	font-style: normal;
+}
+
+#whats-new-icons .buddy-extras-composer-tool--theme .dashicons {
+	width: 1.4em;
+	height: 1.4em;
+	font-size: 1.4em;
+	line-height: 1;
+}
+
+.buddy-extras-emoji {
+	position: absolute;
+	z-index: 100050; /* Over the Toolbar (99999) and BuddyPress's overlays. */
+	box-sizing: border-box;
+	width: 336px;
+	max-width: calc(100vw - 16px);
+	padding: 8px;
+	border: 1px solid #c3c4c7;
+	border-radius: 8px;
+	background: #fff;
+	color: #1d2327;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+	font-size: 14px;
+	line-height: 1.4;
+	text-align: left;
+}
+
+.buddy-extras-emoji[hidden] {
+	display: none;
+}
+
+.buddy-extras-emoji *,
+.buddy-extras-emoji *::before,
+.buddy-extras-emoji *::after {
+	box-sizing: border-box;
+}
+
+.buddy-extras-emoji button {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	letter-spacing: normal;
+	text-transform: none;
+	min-height: 0;
+	width: auto;
+	cursor: pointer;
+}
+
+.buddy-extras-emoji button:hover {
+	background: #f0f0f1;
+}
+
+.buddy-extras-emoji button:focus-visible,
+.buddy-extras-emoji input:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+}
+
+.buddy-extras-emoji__head {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+}
+
+.buddy-extras-emoji input.buddy-extras-emoji__search {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	padding: 6px 8px;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	background: #fff;
+	color: #1d2327;
+	font: inherit;
+	height: auto;
+}
+
+.buddy-extras-emoji button.buddy-extras-emoji__close {
+	width: 32px;
+	height: 32px;
+	font-size: 22px;
+	line-height: 1;
+}
+
+.buddy-extras-emoji__cats {
+	display: flex;
+	gap: 2px;
+	margin: 6px 0 2px;
+	overflow-x: auto;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.buddy-extras-emoji button.buddy-extras-emoji__cat {
+	flex: 0 0 auto;
+	width: 34px;
+	height: 34px;
+	border-bottom: 3px solid transparent;
+	border-radius: 6px 6px 0 0;
+	font-size: 18px;
+	line-height: 1;
+}
+
+/* Shown by an underline, not by colour alone. */
+.buddy-extras-emoji button.buddy-extras-emoji__cat[aria-pressed="true"] {
+	border-bottom-color: #2271b1;
+	background: #f0f6fc;
+}
+
+.buddy-extras-emoji__title {
+	margin: 4px 2px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #50575e;
+}
+
+.buddy-extras-emoji__grid {
+	height: 236px; /* Fixed: no jump between categories. */
+	overflow-y: auto;
+}
+
+/* Search results: as tall as their rows, up to a category's height. */
+.buddy-extras-emoji__grid.is-results {
+	height: auto;
+	max-height: 236px;
+}
+
+.buddy-extras-emoji__grid[hidden] {
+	display: none;
+}
+
+.buddy-extras-emoji__row {
+	display: grid;
+	grid-template-columns: repeat(8, 1fr);
+}
+
+.buddy-extras-emoji button.buddy-extras-emoji__item {
+	display: block;
+	width: 100%;
+	height: 38px;
+	font-size: 24px;
+	line-height: 38px;
+	text-align: center;
+	font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif;
+}
+
+.buddy-extras-emoji__empty {
+	margin: 0;
+	padding: 24px 8px; /* Only shown for a search without results: no fixed height. */
+	text-align: center;
+	color: #50575e;
+}
+
+.buddy-extras-emoji__empty[hidden] {
+	display: none;
+}
+
+.buddy-extras-emoji__sr {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+@media (max-width: 480px) {
+	.buddy-extras-emoji button.buddy-extras-emoji__item {
+		height: 40px;
+		font-size: 22px;
+	}
+}

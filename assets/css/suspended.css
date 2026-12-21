@@ -1,0 +1,30 @@
+/* What a suspended member sees in the place of a form, and the empty rows of
+   buttons that would be left (includes/core/safety/gate-ui.php). Loaded for
+   that member only. */
+.buddy-extras-suspended-line {
+	margin: 0 0 1.5em;
+	opacity: 0.8;
+}
+
+.buddy-extras-suspended-message {
+	box-sizing: border-box;
+	padding: 0.75em 1em;
+	border-block-end: 1px solid;
+	text-align: center;
+}
+
+.buddy-extras-suspended-message p {
+	margin: 0;
+}
+
+/* Buddy Classic's activity page has no padding of its own on the phone. */
+@media screen and (max-width: 720px) {
+	body.directory .buddy-extras-suspended-line--theme {
+		margin-inline: 15px;
+	}
+}
+
+/* Buddy Classic draws a dashed line above the buttons on the phone. */
+#buddypress .activity-meta:not(:has(a:not([hidden]), button:not([hidden]))) {
+	display: none;
+}

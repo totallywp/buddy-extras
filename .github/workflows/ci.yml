@@ -1,0 +1,129 @@
+# PHP syntax on all supported PHP versions, coding standards (PHPCS) and static
+# analysis (PHPStan). See AGENTS.md ("Local CI").
+#
+# Runs only when started by hand (gh workflow run CI): since 2026-12-10 CI runs
+# locally (`composer ci`, bin/ci.sh) because Actions minutes cost money. Start
+# it here only when the local PHP versions don't cover a change (PHP 8.0).
+
+name: CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # BuddyPress source for PHPStan. Keep it at the version used locally:
+  # phpstan-baseline.neon is generated against it.
+  BP_VERSION: '14.5.7'
+
+jobs:
+  lint:
+    name: PHP ${{ matrix.php }} lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4']
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer
+
+      - name: Check PHP syntax
+        run: composer lint
+
+      # Only by names here: Pro's checkout is not at hand (docs/pro.md).
+      - name: Check that no code of Buddy Extras Pro is here
+        run: composer no-pro
+
+  phpcs:
+    name: PHPCS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install dev tools
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # Errors fail the job. Warnings (docs, loose comparisons) are listed in
+      # the log but do not fail it.
+      - name: Run PHPCS
+        run: composer phpcs -- --no-colors
+
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    # Same layout as a WordPress install, so phpstan.neon.dist finds BuddyPress
+    # at ../buddypress exactly as it does locally.
+    defaults:
+      run:
+        working-directory: wp-content/plugins/buddy-extras
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          path: wp-content/plugins/buddy-extras
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - name: Cache BuddyPress
+        id: plugins-cache
+        uses: actions/cache@v4
+        with:
+          path: wp-content/plugins/buddypress
+          key: wp-plugins-buddypress-${{ env.BP_VERSION }}
+
+      - name: Download BuddyPress
+        if: steps.plugins-cache.outputs.cache-hit != 'true'
+        working-directory: wp-content
+        run: |
+          set -euo pipefail
+          mkdir -p plugins
+          curl -fsSL -o buddypress.zip "https://downloads.wordpress.org/plugin/buddypress.${BP_VERSION}.zip"
+          unzip -q buddypress.zip -d plugins
+          rm buddypress.zip
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ hashFiles('wp-content/plugins/buddy-extras/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install dev tools
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Run PHPStan
+        run: composer phpstan -- --no-progress --error-format=github

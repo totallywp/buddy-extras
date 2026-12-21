@@ -1,0 +1,359 @@
+/**
+ * Buddy Extras: Reactions. Plain rules that sit with BuddyPress's own button
+ * styles (Legacy, Nouveau) and Buddy Classic's: the controls inherit the
+ * colours and fonts around them.
+ */
+
+.buddy-extras-reactions {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	vertical-align: middle;
+	gap: 2px;
+}
+
+#buddypress .buddy-extras-reactions__toggle,
+.buddy-extras-reactions__toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	min-width: 28px;
+	min-height: 28px;
+	margin: 0 4px 0 0;
+	padding: 0 4px;
+	border: 1px solid transparent;
+	border-radius: 3px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	line-height: 1;
+	cursor: pointer;
+	box-shadow: none;
+	vertical-align: middle;
+}
+
+.buddy-extras-reactions__main[hidden],
+.buddy-extras-reactions__toggle[hidden] {
+	display: none;
+}
+
+#buddypress .buddy-extras-reactions__toggle:hover,
+#buddypress .buddy-extras-reactions__toggle[aria-expanded="true"],
+.buddy-extras-reactions__toggle:hover,
+.buddy-extras-reactions__toggle[aria-expanded="true"] {
+	border-color: currentColor;
+	background: transparent;
+	color: inherit;
+}
+
+.buddy-extras-reactions__toggle:focus-visible,
+.buddy-extras-reactions-picker__option:focus-visible,
+.buddy-extras-reactions__main:focus-visible,
+.buddy-extras-reactions-summary__open:focus-visible,
+.buddy-extras-reactions-dialog button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.buddy-extras-reactions__mine {
+	font-size: 16px;
+	line-height: 1;
+}
+
+.buddy-extras-reactions__mine:empty {
+	display: none;
+}
+
+/* A small caret, drawn with borders (no icon font needed). */
+.buddy-extras-reactions__caret {
+	display: inline-block;
+	width: 0;
+	height: 0;
+	border-top: 5px solid currentColor;
+	border-right: 4px solid transparent;
+	border-left: 4px solid transparent;
+}
+
+.buddy-extras-reactions.is-busy {
+	opacity: 0.6;
+}
+
+.buddy-extras-reactions-host {
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* The picker: a row of emoji above the controls. */
+.buddy-extras-reactions-picker {
+	position: absolute;
+	bottom: calc(100% + 6px);
+	left: 0;
+	z-index: 1000;
+	display: flex;
+	gap: 2px;
+	padding: 4px;
+	border: 1px solid rgba(0, 0, 0, 0.15);
+	border-radius: 24px;
+	background: #fff;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+	white-space: nowrap;
+}
+
+.buddy-extras-reactions-picker.is-below {
+	top: calc(100% + 6px);
+	bottom: auto;
+}
+
+.buddy-extras-reactions-picker[hidden] {
+	display: none;
+}
+
+#buddypress .buddy-extras-reactions-picker__option,
+.buddy-extras-reactions-picker__option {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	margin: 0;
+	padding: 0;
+	border: 2px solid transparent;
+	border-radius: 50%;
+	background: transparent;
+	color: #000;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+	box-shadow: none;
+	transition: transform 0.1s ease-out;
+}
+
+#buddypress .buddy-extras-reactions-picker__option:hover,
+#buddypress .buddy-extras-reactions-picker__option:focus,
+.buddy-extras-reactions-picker__option:hover,
+.buddy-extras-reactions-picker__option:focus {
+	background: transparent;
+	transform: scale(1.2);
+}
+
+/* The member's own reaction: a ring, not only a colour. */
+#buddypress .buddy-extras-reactions-picker__option[aria-pressed="true"],
+.buddy-extras-reactions-picker__option[aria-pressed="true"] {
+	border-color: #555;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.buddy-extras-reactions-picker__option {
+		transition: none;
+	}
+}
+
+/* Replies: the Like button of the module looks like the reply's links. */
+#buddypress .buddy-extras-reactions__main,
+.buddy-extras-reactions__main {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+	box-shadow: none;
+}
+
+#buddypress .buddy-extras-reactions--comment .buddy-extras-reactions__toggle {
+	min-width: 22px;
+	min-height: 22px;
+}
+
+/* The summary under a post: one line, its height fixed so a change of the
+   count does not move the page. */
+.buddy-extras-reactions-summary--activity {
+	display: flex;
+	align-items: center;
+	min-height: 28px;
+	margin: 4px 0 8px;
+}
+
+/* bp-legacy with a default theme: lined up with the comments, as the Wall's line. */
+#buddypress .buddy-extras-reactions-summary--activity.buddy-extras-reactions-summary--legacy {
+	margin-inline-start: 80px;
+}
+
+/* Buddy Classic floats the buttons at phone width; the script copies their margin. */
+.buddy-extras-reactions-summary--activity {
+	clear: both;
+}
+
+#buddypress.buddypress-wrap .buddy-extras-reactions-summary--activity {
+	margin: 4px 5% 8px;
+}
+
+.buddy-extras-reactions-summary[hidden] {
+	display: none;
+}
+
+.buddy-extras-reactions--comment .buddy-extras-reactions__mine {
+	display: none;
+}
+
+.buddy-extras-reactions-summary--comment {
+	display: inline-flex;
+	vertical-align: middle;
+}
+
+#buddypress .buddy-extras-reactions-summary__open,
+.buddy-extras-reactions-summary__open {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 0 2px;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-size: 0.9em;
+	line-height: 1.6;
+	cursor: pointer;
+	box-shadow: none;
+}
+
+#buddypress .buddy-extras-reactions-summary__open:hover .buddy-extras-reactions-summary__text {
+	text-decoration: underline;
+}
+
+.buddy-extras-reactions-summary__icons {
+	display: inline-flex;
+	font-size: 16px;
+	line-height: 1;
+}
+
+.buddy-extras-reactions-summary__text {
+	font-variant-numeric: tabular-nums;
+}
+
+/* The list of who reacted. */
+.buddy-extras-reactions-dialog {
+	width: min(420px, calc(100vw - 32px));
+	max-height: min(560px, calc(100vh - 64px));
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: #fff;
+	color: #222;
+	box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+.buddy-extras-reactions-dialog::backdrop {
+	background: rgba(0, 0, 0, 0.45);
+}
+
+.buddy-extras-reactions-dialog__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 12px 16px;
+	border-bottom: 1px solid #ddd;
+}
+
+.buddy-extras-reactions-dialog__head h2 {
+	margin: 0;
+	font-size: 18px;
+	line-height: 1.3;
+}
+
+.buddy-extras-reactions-dialog__close,
+.buddy-extras-reactions-dialog__tab,
+.buddy-extras-reactions-dialog__more {
+	margin: 0;
+	padding: 4px 10px;
+	border: 1px solid #ccc;
+	border-radius: 16px;
+	background: #fff;
+	color: #222;
+	font: inherit;
+	line-height: 1.4;
+	cursor: pointer;
+}
+
+.buddy-extras-reactions-dialog__close {
+	border-color: transparent;
+	font-size: 22px;
+	line-height: 1;
+}
+
+.buddy-extras-reactions-dialog__tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 10px 16px;
+}
+
+.buddy-extras-reactions-dialog__tab[aria-pressed="true"] {
+	border-color: #222;
+	font-weight: 700;
+}
+
+.buddy-extras-reactions-dialog__list {
+	margin: 0;
+	padding: 0 16px;
+	list-style: none;
+}
+
+.buddy-extras-reactions-dialog__member {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 6px 0;
+	border-bottom: 1px solid #eee;
+}
+
+.buddy-extras-reactions-dialog__member a {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: inherit;
+}
+
+.buddy-extras-reactions-dialog__member img {
+	border-radius: 50%;
+}
+
+.buddy-extras-reactions-dialog__emoji {
+	font-size: 18px;
+}
+
+.buddy-extras-reactions-dialog__status {
+	margin: 8px 16px;
+}
+
+.buddy-extras-reactions-dialog__status:empty {
+	display: none;
+}
+
+.buddy-extras-reactions-dialog__more {
+	margin: 0 16px 16px;
+}
+
+.buddy-extras-reactions-dialog__more[hidden] {
+	display: none;
+}
+
+/*
+ * Buddy Classic floats an entry's buttons at phone width (its buddypress.css,
+ * max-width 720px). The toggle floats with them, so it stays next to Like
+ * instead of after the author's Delete and Edit.
+ */
+@media screen and (max-width: 720px) {
+	body[class*="buddy-classic-style-"] #buddypress ul#activity-stream li.activity-item div.activity-meta > .buddy-extras-reactions {
+		display: flex;
+		align-items: center;
+		float: left;
+		height: 40px;
+	}
+}

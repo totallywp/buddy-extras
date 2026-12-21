@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+<ruleset name="Buddy Extras">
+	<description>Coding standards for the Buddy Extras plugin.</description>
+
+	<file>.</file>
+
+	<!-- Dependencies and build output. -->
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>/build/*</exclude-pattern>
+	<exclude-pattern>/.phpstan-cache/*</exclude-pattern>
+	<!-- Worktrees of parallel work and the git-ignored work folder (AGENTS.md, "One site, one folder"). -->
+	<exclude-pattern>/.worktrees/*</exclude-pattern>
+	<exclude-pattern>/.work/*</exclude-pattern>
+
+	<!--
+	Release tooling (.github/scripts): a command-line script run by the Release
+	workflow, outside WordPress, that prints to the terminal and is never shipped
+	(.distignore). The WordPress sniffs (escaping, prefixes, WP file functions)
+	don't apply. `composer lint` and PHPStan still check it.
+	-->
+	<exclude-pattern>/.github/*</exclude-pattern>
+
+	<!-- Bundled third-party JS libraries (not our code). Only PHP is scanned anyway, see "extensions". -->
+	<exclude-pattern>/assets/js/vendor/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="basepath" value="."/>
+	<arg name="colors"/>
+	<arg name="parallel" value="8"/>
+	<arg name="cache" value=".phpcs-cache"/>
+	<arg value="sp"/>
+
+	<!-- Supported versions. -->
+	<config name="testVersion" value="7.4-"/>
+	<config name="minimum_wp_version" value="6.4"/>
+
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress-Extra"/>
+
+	<!-- Documentation sniffs are reported as warnings only. -->
+	<rule ref="WordPress-Docs">
+		<type>warning</type>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="buddy-extras"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="buddy_extras"/>
+				<element value="Buddy_Extras"/>
+				<element value="BUDDY_EXTRAS"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!--
+	Security: every WordPress.Security and WordPress.DB.PreparedSQL* sniff is an
+	error. WordPress-Extra leaves out ValidatedSanitizedInput and reports
+	NonceVerification.Recommended as a warning only, so both are added here.
+	A phpcs:ignore for one of these needs the exact sniff code and a reason.
+	-->
+	<rule ref="WordPress.Security"/>
+	<rule ref="WordPress.Security.NonceVerification.Recommended">
+		<type>error</type>
+	</rule>
+	<rule ref="WordPress.DB.PreparedSQL"/>
+	<rule ref="WordPress.DB.PreparedSQLPlaceholders"/>
+
+	<!--
+	The BuddyPress template overrides must fire BuddyPress's own hooks under
+	their original names. The hook-name check is turned off for that folder
+	only; elsewhere such calls carry a phpcs:ignore with a reason.
+	-->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound">
+		<exclude-pattern>/templates/buddypress/*</exclude-pattern>
+	</rule>
+
+	<!-- Warnings (WordPress-Docs, loose comparisons) are reported but do not fail the run. -->
+	<config name="ignore_warnings_on_exit" value="1"/>
+</ruleset>

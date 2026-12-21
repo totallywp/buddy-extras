@@ -1,0 +1,28 @@
+# Licences of bundled and loaded resources
+
+Buddy Extras is released under the GNU General Public License, version 3 or later (see `license.txt`). Its Wall code comes from the BuddyBoss 3.x theme, Copyright BuddyBoss.com, which was released under the same licence, by way of the Buddy Classic theme. Buddy Extras is not affiliated with or endorsed by BuddyBoss.
+
+This file lists every third-party file in the plugin and every remote resource it loads, with its origin, version and licence. All of them are compatible with GPLv3.
+
+## Plugin code
+
+| Files | Origin | Licence | GPL-compatible |
+| --- | --- | --- | --- |
+| All PHP, CSS and JavaScript not listed below | BuddyBoss 3.x theme (Copyright BuddyBoss.com), modified by Buddy Classic contributors, moved here from the Buddy Classic theme | GPLv3 or later | Yes |
+| `templates/buddypress/**` | Based on the BuddyBoss 3.x templates and the BuddyPress legacy template pack (Copyright BuddyPress contributors) | GPLv2 or later | Yes |
+
+## Bundled JavaScript libraries
+
+None. Every script and stylesheet ships in readable form; nothing is minified.
+
+`assets/js/emoji-data.js` is the plugin's own list of emoji. The characters and their names come from the Unicode Standard's emoji data (Copyright Unicode, Inc., Unicode License v3, GPL-compatible).
+
+## Loaded from outside the plugin
+
+The plugin loads no scripts, styles or fonts from other sites.
+
+| Resource | Where from | Licence | GPL-compatible |
+| --- | --- | --- | --- |
+| jQuery | WordPress core | MIT | Yes |
+
+Link Previews (off until a site switches it on) fetches the pages members link to, and their pictures, to build preview cards; with the setting "Show the picture from the other site" visitors' browsers load those pictures from the linked site. The External services section of `readme.txt` says what is sent and when.

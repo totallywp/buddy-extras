@@ -1,0 +1,81 @@
+/**
+ * Buddy Extras: Following. The button keeps BuddyPress's and the theme's
+ * button look (div.generic-button > a); this only keeps its width steady
+ * while the label changes (Follow, Following, Unfollow) and lays out the
+ * counts of the profile header.
+ *
+ * @since 1.5.0
+ */
+
+.buddy-extras-follow-button {
+	display: inline-block;
+	min-width: 7.5em;
+	text-align: center;
+	box-sizing: border-box;
+}
+
+.buddy-extras-follow-button[aria-busy="true"] {
+	cursor: progress;
+	opacity: 0.7;
+}
+
+.buddy-extras-follow-button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+/*
+ * Buddy Classic's profile header draws its buttons as inline links whose
+ * padding overflows the line; as an inline-block this one stood 3px taller
+ * and lower than its neighbours. There it is an inline link like them.
+ */
+body[class*="buddy-classic-style-"] #buddypress #item-header .buddy-extras-follow-button {
+	display: inline;
+}
+
+/* A followed member's button: marked by more than colour (the label says so). */
+.buddy-extras-follow-button.is-following {
+	font-weight: 600;
+}
+
+.buddy-extras-following-counts {
+	margin: 0.5em 0;
+	font-size: 0.95em;
+}
+
+.buddy-extras-following-counts a {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+/* Each count stays whole: "1 following", never "1" over "following". */
+.buddy-extras-following-counts a {
+	white-space: nowrap;
+}
+
+/*
+ * Buddy Classic, wider than a phone: the header's buttons float to the right
+ * and #item-meta (overflow: hidden) kept what was left beside them, about
+ * 120px with two rows of buttons, so the counts and the latest update wrapped
+ * a word or two per line. With the counts in it, the meta goes under the
+ * buttons and has the header's whole width.
+ */
+@media screen and (min-width: 721px) {
+	body[class*="buddy-classic-style-"] #buddypress #item-header #item-meta:has(.buddy-extras-following-counts) {
+		clear: right;
+	}
+}
+
+/* Nouveau lays the member header's meta out in a flex column on phones. */
+.buddypress-wrap .buddy-extras-following-counts {
+	flex-basis: 100%;
+}
+
+/*
+ * Nouveau's members lists: the button is as wide as its label and padding,
+ * like Add Friend, Mute and Block beside it (the steady width made Follow
+ * wider than it needs).
+ */
+.buddypress-wrap .members-list .buddy-extras-follow-button {
+	min-width: 0;
+}
