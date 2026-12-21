@@ -46,7 +46,7 @@ With BuddyPress's default (Nouveau) templates, the profile's main tab also keeps
 
 ## Photos are gone
 
-After the update to Buddy Extras 2.0, a site that had photos no longer shows them. Posts say "Photos in this post are not shown at the moment.", the **Photos** tab gives a 404, and wp-admin says "Your photos are safe, but not shown. Install Buddy Media to show them."
+Without Buddy Media, a site that has photos does not show them. Posts say "Photos in this post are not shown at the moment.", the **Photos** tab gives a 404, and wp-admin says "Your photos are safe, but not shown. Install Buddy Media to show them."
 
 Nothing was deleted. Photos is a plugin of its own now: install and activate Buddy Media, and the photos are back at the same addresses. See [Photos and the plugin Buddy Media](photos.md).
 

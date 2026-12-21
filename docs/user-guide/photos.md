@@ -1,12 +1,12 @@
 # Photos and the plugin Buddy Media
 
-Photos and albums used to be part of Buddy Extras. Since Buddy Extras 2.0 they are a plugin of their own, **Buddy Media**. This page explains what happens on your site until Buddy Media is installed, who can still see a photo in the meantime, and what to do.
+Photos and albums were part of earlier builds of Buddy Extras. They are now a plugin of their own, **Buddy Media**. This page explains what happens on your site until Buddy Media is installed, who can still see a photo in the meantime, and what to do.
 
 > **Note:** If your site never used Photos, you have nothing to do. You see no notice, and nothing changes.
 
 ## Nothing is deleted
 
-Every photo, album and photo tag, and every setting of Photos, is still on your site. Buddy Extras 2.0 does not show them, but it does not remove them either. That also holds when you switch features off, deactivate Buddy Extras or delete it, even with the **Uninstall** box ticked.
+Every photo, album and photo tag, and every setting of Photos, is still on your site. Buddy Extras does not show them, but it does not remove them either. That also holds when you switch features off, deactivate Buddy Extras or delete it, even with the **Uninstall** box ticked.
 
 ## What to do
 

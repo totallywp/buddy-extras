@@ -30,7 +30,7 @@ While Buddy Extras Pro is not active, the card **In Buddy Extras Pro** on **Feat
 
 ## If you used these features before
 
-Until version 2.0 the nine features were part of Buddy Extras. After the update they do not run until Buddy Extras Pro is active. The top of **Features** then says which of the features you had switched on are in the add-on now.
+In builds from before the release on WordPress.org, the nine features were part of Buddy Extras. On a site that used them, they do not run until Buddy Extras Pro is active. The top of **Features** then says which of the features you had switched on are in the add-on now.
 
 Nothing is lost: your settings, and the polls, hashtags, shares, reports and the log, stay in your site. With Buddy Extras Pro active, the same features are on again, with the same settings.
 
