@@ -509,6 +509,34 @@ try {
 	t_assert( CommunityKit_Relations_Schema::tables_exist(), 'from 1.4.0 (version 5): the relation tables exist' );
 	t_assert( communitykit_relations_likes_in_sync(), 'from 1.4.0 (version 5): likes and favorites in sync' );
 
+	// A database that creates no table, with the activity component off: the
+	// likes step is skipped, and still nothing says the tables are there.
+	$t_schema   = get_site_option( CommunityKit_Relations_Schema::SCHEMA_OPTION );
+	$t_nowhere  = function () {
+		return 'bx_nowhere_';
+	};
+	$t_inactive = function ( $active, $component ) {
+		return 'activity' === $component ? false : $active;
+	};
+	add_filter( 'bp_core_get_table_prefix', $t_nowhere );
+	add_filter( 'dbdelta_create_queries', '__return_empty_array' );
+	add_filter( 'bp_is_active', $t_inactive, 10, 2 );
+	delete_site_option( CommunityKit_Relations_Schema::SCHEMA_OPTION );
+	update_option( CommunityKit_Migration::VERSION_OPTION, 5 );
+	CommunityKit_Migration::maybe_run();
+	t_assert( ! CommunityKit_Relations_Schema::tables_exist(), 'refused: no tables' );
+	t_equals( 5, (int) t_option( CommunityKit_Migration::VERSION_OPTION ), 'refused: the data version is not raised' );
+	t_equals( false, CommunityKit_Relations_Schema::ready(), 'refused: the relations are not ready' );
+	t_assert( (bool) get_transient( CommunityKit_Migration::LOCK ), 'refused: asked again later, not on every request' );
+	remove_filter( 'bp_core_get_table_prefix', $t_nowhere );
+	remove_filter( 'dbdelta_create_queries', '__return_empty_array' );
+	remove_filter( 'bp_is_active', $t_inactive, 10 );
+	delete_transient( CommunityKit_Migration::LOCK );
+	CommunityKit_Migration::maybe_run();
+	t_equals( 7, (int) t_option( CommunityKit_Migration::VERSION_OPTION ), 'and once it creates them, it is' );
+	t_equals( true, CommunityKit_Relations_Schema::ready(), 'and the relations are ready' );
+	update_site_option( CommunityKit_Relations_Schema::SCHEMA_OPTION, $t_schema );
+
 	/*
 	 * -----------------------------------------------------------------------
 	 * 7. The theme's migration and this one never undo each other.

@@ -196,7 +196,8 @@ KEY type_date (type,date_recorded)
 	 * Whether the tables were created (the check on every request, so it
 	 * never asks the database for the tables): this site's data version is
 	 * 6 or newer (an autoloaded option), or, while the migration has not
-	 * finished on this site, the network option the install wrote.
+	 * finished on this site, the network option the install wrote. Both are
+	 * only written once the tables exist.
 	 *
 	 * @return bool
 	 */

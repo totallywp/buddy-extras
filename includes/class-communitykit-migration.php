@@ -141,7 +141,11 @@ class CommunityKit_Migration {
 		$migration->set_likes_batches( CommunityKit_Likes_Backfill::BATCH, 1 );
 		$migration->run();
 
-		delete_transient( self::LOCK );
+		// A database that refuses to create the tables is asked again when the
+		// lock runs out, not on every request.
+		if ( $migration->is_complete() || CommunityKit_Relations_Schema::tables_exist() ) {
+			delete_transient( self::LOCK );
+		}
 	}
 
 	/**
@@ -168,8 +172,9 @@ class CommunityKit_Migration {
 
 	/**
 	 * Whether the last run() finished every step. When it did not (the
-	 * likes backfill stopped after its passes), the data version is not
-	 * raised, so the next run goes on.
+	 * likes backfill stopped after its passes, or the database did not
+	 * create the relation tables), the data version is not raised, so the
+	 * next run goes on.
 	 *
 	 * @return bool
 	 */
@@ -193,6 +198,9 @@ class CommunityKit_Migration {
 		$this->install_audience_column();
 
 		if ( ! $this->dry_run ) {
+			// Every step may be skipped, but the tables have to be there: the
+			// data version says so to CommunityKit_Relations_Schema::ready().
+			$this->complete = $this->complete && CommunityKit_Relations_Schema::tables_exist();
 			if ( $this->is_complete() ) {
 				update_option( self::VERSION_OPTION, self::DB_VERSION );
 			}
