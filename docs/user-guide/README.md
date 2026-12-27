@@ -2,14 +2,14 @@
 
 Social features for BuddyPress communities: member Walls with likes, reactions, post editing, following and privacy tools. Each one can be switched on or off.
 
-This guide is for site owners who install and set up CommunityKit, and for the members of their community. It describes the free plugin as it is released on WordPress.org; nine more features are in the add-on [CommunityKit Pro](pro.md). The same pages are published at [totallywp.com/docs/product/communitykit/](https://totallywp.com/docs/product/communitykit/).
+This guide is for site owners who install and set up CommunityKit, and for the members of their community. It describes the free plugin as it is released on WordPress.org; eleven more features are in the add-on [CommunityKit Pro](pro.md). The same pages are published at [totallywp.com/docs/product/communitykit/](https://totallywp.com/docs/product/communitykit/).
 
 ## Getting started
 
 - [Requirements for CommunityKit](requirements.md)
 - [Installing CommunityKit](installation.md)
 - [The settings page and switching features on](settings-overview.md)
-- [CommunityKit Pro](pro.md): the add-on with moderation, posting rules, features per role, hashtags, polls, GIFs, the Rich Text Editor, sharing and trending posts
+- [CommunityKit Pro](pro.md): the add-on with moderation, posting rules, features per role, hashtags, polls, GIFs, the Rich Text Editor, sharing, trending posts, points and paid groups
 
 ## Setting up
 

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T11:20:47+00:00\n"
-"Project-Id-Version: CommunityKit for BuddyPress 1.0.0\n"
+"POT-Creation-Date: 2026-12-27T11:47:27+00:00\n"
+"Project-Id-Version: CommunityKit for BuddyPress 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/communitykit-for-buddypress/\n"
 "X-Domain: communitykit-for-buddypress\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -198,7 +198,7 @@ msgstr ""
 #: includes/audience/audience-edit.php:488
 #: includes/edit-activity/edit-activity.php:676
 #: includes/link-previews/link-previews-front.php:268
-#: includes/link-previews/link-previews-front.php:313
+#: includes/link-previews/link-previews-front.php:314
 msgid "Your session has expired. Please reload the page and try again."
 msgstr ""
 
@@ -578,8 +578,9 @@ msgid "BuddyPress Reorder Tabs"
 msgstr ""
 
 #: includes/class-communitykit-old-plugins.php:444
-#: includes/class-communitykit-settings.php:1945
+#: includes/class-communitykit-settings.php:1946
 #: includes/core/safety/waiting-publish.php:400
+#: includes/photo-safety/photos-notice.php:142
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
@@ -623,7 +624,7 @@ msgstr ""
 
 #: includes/class-communitykit-old-plugins.php:503
 #: includes/class-communitykit-settings.php:105
-#: includes/class-communitykit-settings.php:1303
+#: includes/class-communitykit-settings.php:1304
 msgid "Features"
 msgstr ""
 
@@ -660,7 +661,7 @@ msgid "Or with WP-CLI: %s"
 msgstr ""
 
 #: includes/class-communitykit-settings.php:111
-#: includes/class-communitykit-settings.php:1807
+#: includes/class-communitykit-settings.php:1808
 msgid "Tools"
 msgstr ""
 
@@ -700,29 +701,29 @@ msgid "Photos is now a plugin of its own, %s, where you find its settings."
 msgstr ""
 
 #. translators: %s: name of a feature, or several ("Polls and Hashtags").
-#: includes/class-communitykit-settings.php:531
+#: includes/class-communitykit-settings.php:532
 #, php-format
 msgid "%s is on."
 msgid_plural "%s are on."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-communitykit-settings.php:543
+#: includes/class-communitykit-settings.php:544
 msgid "Open its settings"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:545
+#: includes/class-communitykit-settings.php:546
 msgid "Open its page"
 msgstr ""
 
 #. translators: %s: links with the names of features.
-#: includes/class-communitykit-settings.php:550
+#: includes/class-communitykit-settings.php:551
 #, php-format
 msgid "Open the settings of %s."
 msgstr ""
 
 #. translators: %s: name of a feature, or several ("Polls and Hashtags").
-#: includes/class-communitykit-settings.php:555
+#: includes/class-communitykit-settings.php:556
 #, php-format
 msgid "%s is off."
 msgid_plural "%s are off."
@@ -730,19 +731,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the largest number of minutes.
-#: includes/class-communitykit-settings.php:615
+#: includes/class-communitykit-settings.php:616
 #, php-format
 msgid "The time limit must be a whole number of minutes from 0 (no limit) to %s. It was not changed."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:644
 #: includes/class-communitykit-settings.php:645
-#: includes/class-communitykit-settings.php:945
+#: includes/class-communitykit-settings.php:646
+#: includes/class-communitykit-settings.php:946
 msgid "CommunityKit"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:659
-#: includes/class-communitykit-settings.php:1386
+#: includes/class-communitykit-settings.php:660
+#: includes/class-communitykit-settings.php:1387
 #: includes/feed/feed-common.php:159
 #: includes/following/following-common.php:83
 #: includes/link-previews/link-previews-settings.php:42
@@ -753,50 +754,50 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:673
+#: includes/class-communitykit-settings.php:674
 msgid "the BuddyPress plugin"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:676
+#: includes/class-communitykit-settings.php:677
 msgid "the BuddyPress Legacy template pack, which the Buddy Classic theme is built on (Settings > BuddyPress > Options)"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:679
+#: includes/class-communitykit-settings.php:680
 msgid "the BuddyPress Nouveau or Legacy template pack (Settings > BuddyPress > Options)"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:681
+#: includes/class-communitykit-settings.php:682
 msgid "the BuddyPress Activity Streams component"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:683
+#: includes/class-communitykit-settings.php:684
 msgid "the BuddyPress Friend Connections component"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:685
+#: includes/class-communitykit-settings.php:686
 msgid "a theme other than BuddyBoss 3.x or 4.x, which have their own versions of these features (switch to Buddy Classic)"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:687
+#: includes/class-communitykit-settings.php:688
 msgid "the BuddyPress Edit Activity plugin to be deactivated, after its settings are copied (see Tools)"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:689
+#: includes/class-communitykit-settings.php:690
 msgid "the BuddyPress Reorder Tabs plugin to be deactivated, after its settings are copied (see Tools)"
 msgstr ""
 
 #. translators: 1: tab name, 2: its position, 3: number of tabs.
-#: includes/class-communitykit-settings.php:723
+#: includes/class-communitykit-settings.php:724
 #, php-format
 msgid "%1$s moved to position %2$d of %3$d."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:742
+#: includes/class-communitykit-settings.php:743
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:816
-#: includes/class-communitykit-settings.php:1710
+#: includes/class-communitykit-settings.php:817
+#: includes/class-communitykit-settings.php:1711
 #: includes/emoji/emoji.php:279
 #: includes/feed/feed-common.php:194
 #: includes/following/following-common.php:110
@@ -807,9 +808,9 @@ msgstr ""
 msgid "Save changes"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:837
-#: includes/class-communitykit-settings.php:1526
-#: includes/class-communitykit-settings.php:1588
+#: includes/class-communitykit-settings.php:838
+#: includes/class-communitykit-settings.php:1527
+#: includes/class-communitykit-settings.php:1589
 #: includes/emoji/emoji.php:271
 #: includes/feed/feed-common.php:185
 #: includes/following/following-common.php:100
@@ -820,9 +821,9 @@ msgstr ""
 msgid "Good to know"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:918
-#: includes/class-communitykit-settings.php:1390
-#: includes/class-communitykit-settings.php:1669
+#: includes/class-communitykit-settings.php:919
+#: includes/class-communitykit-settings.php:1391
+#: includes/class-communitykit-settings.php:1670
 #: includes/emoji/emoji.php:265
 #: includes/feed/feed-common.php:170
 #: includes/following/following-common.php:94
@@ -831,9 +832,9 @@ msgstr ""
 msgid "On"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:919
-#: includes/class-communitykit-settings.php:1391
-#: includes/class-communitykit-settings.php:1670
+#: includes/class-communitykit-settings.php:920
+#: includes/class-communitykit-settings.php:1392
+#: includes/class-communitykit-settings.php:1671
 #: includes/emoji/emoji.php:266
 #: includes/feed/feed-common.php:171
 #: includes/following/following-common.php:95
@@ -842,41 +843,41 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:946
+#: includes/class-communitykit-settings.php:947
 msgid "Version"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:949
+#: includes/class-communitykit-settings.php:950
 msgid "Documentation"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:950
+#: includes/class-communitykit-settings.php:951
 msgid "Report a problem"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:952
+#: includes/class-communitykit-settings.php:953
 msgid "Switch on what you want. What is on and has settings is in the menu. Switching something off keeps its settings."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:994
+#: includes/class-communitykit-settings.php:995
 msgid "CommunityKit settings"
 msgstr ""
 
 #. translators: %s: name of the page shown, e.g. "Post Audience".
-#: includes/class-communitykit-settings.php:1000
+#: includes/class-communitykit-settings.php:1001
 #, php-format
 msgid "Menu: %s"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1076
+#: includes/class-communitykit-settings.php:1077
 msgid "Switch off in Features"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1076
+#: includes/class-communitykit-settings.php:1077
 msgid "Switch on in Features"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1096
+#: includes/class-communitykit-settings.php:1097
 #: includes/core/safety/members.php:67
 #: includes/core/safety/user-screen.php:102
 #: includes/core/safety/waiting-publish.php:57
@@ -884,7 +885,7 @@ msgid "Sorry, you are not allowed to moderate."
 msgstr ""
 
 #. translators: %s: number of posts and replies.
-#: includes/class-communitykit-settings.php:1101
+#: includes/class-communitykit-settings.php:1102
 #, php-format
 msgid "%s post or reply is published."
 msgid_plural "%s posts and replies are published."
@@ -892,7 +893,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of posts and replies.
-#: includes/class-communitykit-settings.php:1107
+#: includes/class-communitykit-settings.php:1108
 #, php-format
 msgid "%s more waits: press the button again."
 msgid_plural "%s more wait: press the button again."
@@ -900,7 +901,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of posts and replies.
-#: includes/class-communitykit-settings.php:1111
+#: includes/class-communitykit-settings.php:1112
 #, php-format
 msgid "%s could not be published, for example a reply to a post that a moderator refused."
 msgid_plural "%s could not be published, for example replies to a post that a moderator refused."
@@ -908,111 +909,111 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: plugin name, 2: module name.
-#: includes/class-communitykit-settings.php:1121
+#: includes/class-communitykit-settings.php:1122
 #, php-format
 msgid "The settings of %1$s are copied into %2$s."
 msgstr ""
 
 #. translators: 1: plugin name, 2: module name.
-#: includes/class-communitykit-settings.php:1124
+#: includes/class-communitykit-settings.php:1125
 #, php-format
 msgid "The settings of %1$s are copied into %2$s. Switch %2$s on in Features once the plugin is deactivated."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1130
+#: includes/class-communitykit-settings.php:1131
 msgid "The migration ran; its report is below."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1132
+#: includes/class-communitykit-settings.php:1133
 msgid "The migration copied part of the likes; it goes on by itself on the next page loads, or press the button again."
 msgstr ""
 
 #. translators: %s: list of missing requirements.
-#: includes/class-communitykit-settings.php:1172
+#: includes/class-communitykit-settings.php:1173
 #, php-format
 msgid "Needs %s. Until then it stays off."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1206
+#: includes/class-communitykit-settings.php:1207
 msgid "Turned on by a constant in wp-config.php; this switch has no effect."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1207
+#: includes/class-communitykit-settings.php:1208
 msgid "Turned off by a constant in wp-config.php; this switch has no effect."
 msgstr ""
 
 #. translators: 1: module name, 2: list of missing requirements.
-#: includes/class-communitykit-settings.php:1245
+#: includes/class-communitykit-settings.php:1246
 #, php-format
 msgid "%1$s is switched on, but not running yet: it needs %2$s."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1269
+#: includes/class-communitykit-settings.php:1270
 msgid "Experimental"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1283
+#: includes/class-communitykit-settings.php:1284
 msgctxt "mark of a feature that is in the add-on"
 msgid "Pro"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1285
+#: includes/class-communitykit-settings.php:1286
 msgctxt "mark of a feature that is in this plugin"
 msgid "Free"
 msgstr ""
 
 #. translators: %s: a number.
-#: includes/class-communitykit-settings.php:1300
+#: includes/class-communitykit-settings.php:1301
 #, php-format
 msgid "%s switch not saved yet."
 msgid_plural "%s switches not saved yet."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-communitykit-settings.php:1339
+#: includes/class-communitykit-settings.php:1340
 msgid "Uninstall"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1343
+#: includes/class-communitykit-settings.php:1344
 msgid "Delete these settings when the plugin is deleted"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1346
+#: includes/class-communitykit-settings.php:1347
 msgid "Off by default: deleting the plugin keeps everything, so it can be installed again without losing anything. Ticked, it also removes the plugin's own records, such as members' notification choices. It never deletes Wall posts, likes or photos, even with this ticked."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1349
+#: includes/class-communitykit-settings.php:1350
 msgid "Saves the features and the uninstall choice."
 msgstr ""
 
 #. translators: %s: name of a feature.
-#: includes/class-communitykit-settings.php:1384
+#: includes/class-communitykit-settings.php:1385
 #, php-format
 msgid "Settings: %s"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1384
+#: includes/class-communitykit-settings.php:1385
 #, php-format
 msgid "Details: %s"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1386
+#: includes/class-communitykit-settings.php:1387
 #: includes/core/safety/tell-notice.php:232
 msgid "Details"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1409
+#: includes/class-communitykit-settings.php:1410
 #, php-format
 msgid "%s is switched off. Switch it on to see its settings."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1411
+#: includes/class-communitykit-settings.php:1412
 #, php-format
 msgid "%s is switched off. Switch it on to see its page."
 msgstr ""
 
 #. translators: %s: name of a feature, or several ("Polls and Hashtags").
-#: includes/class-communitykit-settings.php:1435
+#: includes/class-communitykit-settings.php:1436
 #, php-format
 msgid "%s was switched on here and is now part of the add-on CommunityKit Pro, so it does not run without it. Its settings, and what members made with it, are kept for when Pro is active."
 msgid_plural "%s were switched on here and are now part of the add-on CommunityKit Pro, so they do not run without it. Their settings, and what members made with them, are kept for when Pro is active."
@@ -1020,293 +1021,293 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: name of a feature.
-#: includes/class-communitykit-settings.php:1442
+#: includes/class-communitykit-settings.php:1443
 #, php-format
 msgid "%s is part of the add-on CommunityKit Pro."
 msgstr ""
 
 #. translators: %s: number of posts and replies.
-#: includes/class-communitykit-settings.php:1469
+#: includes/class-communitykit-settings.php:1470
 #, php-format
 msgid "%s post or reply waits for approval. It stays hidden: only its author and administrators see it. Publish it on Tools."
 msgid_plural "%s posts and replies wait for approval. They stay hidden: only their authors and administrators see them. Publish them on Tools."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-communitykit-settings.php:1475
+#: includes/class-communitykit-settings.php:1476
 msgid "In CommunityKit Pro"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1476
+#: includes/class-communitykit-settings.php:1477
 msgid "These features are in a separate add-on, CommunityKit Pro, which works together with this plugin. With Pro active, each has its switch in the groups above."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1479
+#: includes/class-communitykit-settings.php:1480
 msgid "The CommunityKit Pro on this site is too old for this version of CommunityKit, so its features are off. Update CommunityKit Pro to 3.1.0 or newer. Their settings and data are kept."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1489
+#: includes/class-communitykit-settings.php:1490
 msgid "Was switched on here. Its settings and data are kept."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1511
+#: includes/class-communitykit-settings.php:1512
 msgid "Photos"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1528
+#: includes/class-communitykit-settings.php:1529
 msgid "The Wall has no settings of its own: it follows BuddyPress's components. Posting on a friend's Wall needs Friend Connections. A member's News Feed shows their friends' updates and the activity of the groups they belong to (with User Groups on)."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1530
+#: includes/class-communitykit-settings.php:1531
 msgid "Wall posts and likes are ordinary BuddyPress activity, so they stay when the Wall is switched off; \"Like\" then shows as BuddyPress's \"Favorite\" again."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1532
+#: includes/class-communitykit-settings.php:1533
 msgid "Wall posts and likes are ordinary BuddyPress activity (likes are BuddyPress's favorites), so they stay when the Wall is switched off."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1559
+#: includes/class-communitykit-settings.php:1560
 msgid "Editing"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1560
+#: includes/class-communitykit-settings.php:1561
 msgid "Who may edit what, and for how long. Members edit in place: an Edit button opens the text under the post."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1563
+#: includes/class-communitykit-settings.php:1564
 msgid "Who may edit"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1563
+#: includes/class-communitykit-settings.php:1564
 msgid "Admins are the site's administrators (on a multisite network, also its network administrators); they may edit any post."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1565
+#: includes/class-communitykit-settings.php:1566
 msgid "Members edit their own posts, admins any post"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1566
+#: includes/class-communitykit-settings.php:1567
 msgid "Only admins"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1571
+#: includes/class-communitykit-settings.php:1572
 msgid "Updates"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1571
+#: includes/class-communitykit-settings.php:1572
 msgid "Updates can be edited (posts in the activity stream, on Walls and in groups)."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1572
+#: includes/class-communitykit-settings.php:1573
 msgid "Replies"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1572
+#: includes/class-communitykit-settings.php:1573
 msgid "Replies (comments on updates) can be edited."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1577
+#: includes/class-communitykit-settings.php:1578
 msgid "Time limit"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1577
+#: includes/class-communitykit-settings.php:1578
 msgid "How many minutes after posting a post can still be edited. 0: no limit."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1581
+#: includes/class-communitykit-settings.php:1582
 msgid "minutes"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1585
+#: includes/class-communitykit-settings.php:1586
 msgid "No time limit for admins"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1585
+#: includes/class-communitykit-settings.php:1586
 msgid "Admins can edit any post at any time, whatever the time limit."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1590
+#: includes/class-communitykit-settings.php:1591
 msgid "An edited post or reply shows \"Edited\" with the time of the last edit. Earlier versions are not kept."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1591
+#: includes/class-communitykit-settings.php:1592
 msgid "Members mentioned for the first time in an edit get a notification; those mentioned before don't get another one."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1595
+#: includes/class-communitykit-settings.php:1596
 msgid "Saves the editing settings. The other pages keep their settings."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1627
+#: includes/class-communitykit-settings.php:1628
 msgid "Use the Move up and Move down buttons, or drag a tab by its handle."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1631
+#: includes/class-communitykit-settings.php:1632
 msgid "Profile tabs"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1632
+#: includes/class-communitykit-settings.php:1633
 msgid "The order of the tabs on member profiles, and of the sub-tabs under each. Members see the tabs they may see, in this order. Tabs added later by a plugin keep their place next to the tab they follow now."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1637
+#: includes/class-communitykit-settings.php:1638
 msgid "Default profile tab"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1638
+#: includes/class-communitykit-settings.php:1639
 msgid "The tab a profile opens on. Tabs only their member sees (Messages, Notifications, Settings) can't be chosen."
 msgstr ""
 
 #. translators: %s: the value of the constant.
-#: includes/class-communitykit-settings.php:1642
+#: includes/class-communitykit-settings.php:1643
 #, php-format
 msgid "Set to %s by BP_DEFAULT_COMPONENT in wp-config.php, which wins over this choice."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1648
+#: includes/class-communitykit-settings.php:1649
 msgid "BuddyPress's choice"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1663
+#: includes/class-communitykit-settings.php:1664
 msgid "Toolbar menu in the same order"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1664
+#: includes/class-communitykit-settings.php:1665
 msgid "The account menu in the Toolbar (under the member's name) lists its items in the order of the profile tabs."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1677
+#: includes/class-communitykit-settings.php:1678
 msgid "Group tabs"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1678
+#: includes/class-communitykit-settings.php:1679
 msgid "The order of the tabs in groups. Tabs other plugins add to groups appear here once a group page with them has been opened while this feature is on."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1683
+#: includes/class-communitykit-settings.php:1684
 msgid "Default group tab"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1684
+#: includes/class-communitykit-settings.php:1685
 msgid "The tab a group opens on. A group without that tab (no forum, say), or a visitor who may not see it, gets the group's Home."
 msgstr ""
 
 #. translators: %s: the value of the constant.
-#: includes/class-communitykit-settings.php:1688
+#: includes/class-communitykit-settings.php:1689
 #, php-format
 msgid "Set to %s by BP_GROUPS_DEFAULT_EXTENSION in wp-config.php, which wins over this choice."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1694
+#: includes/class-communitykit-settings.php:1695
 msgid "BuddyPress's choice (Home)"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1711
+#: includes/class-communitykit-settings.php:1712
 msgid "Reset to BuddyPress's order"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1712
+#: includes/class-communitykit-settings.php:1713
 msgid "Reset forgets the order of the tabs and sub-tabs; the default tabs and the Toolbar choice stay."
 msgstr ""
 
 #. translators: %s: tab name.
-#: includes/class-communitykit-settings.php:1751
+#: includes/class-communitykit-settings.php:1752
 #, php-format
 msgid "Move %s up"
 msgstr ""
 
 #. translators: %s: tab name.
-#: includes/class-communitykit-settings.php:1760
+#: includes/class-communitykit-settings.php:1761
 #, php-format
 msgid "Move %s down"
 msgstr ""
 
 #. translators: 1: tab name, 2: number of sub-tabs.
-#: includes/class-communitykit-settings.php:1772
+#: includes/class-communitykit-settings.php:1773
 #, php-format
 msgid "Sub-tabs of %1$s (%2$d)"
 msgid_plural "Sub-tabs of %1$s (%2$d)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-communitykit-settings.php:1807
+#: includes/class-communitykit-settings.php:1808
 msgid "Copy what older plugins left behind."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1819
+#: includes/class-communitykit-settings.php:1820
 msgid "BuddyPress Edit Activity and BuddyPress Reorder Tabs"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1820
+#: includes/class-communitykit-settings.php:1821
 msgid "Neither plugin, nor settings of them, is on this site: there is nothing to copy."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1844
+#: includes/class-communitykit-settings.php:1845
 msgid "Posts waiting for approval"
 msgstr ""
 
 #. translators: %s: number of posts and replies.
-#: includes/class-communitykit-settings.php:1850
+#: includes/class-communitykit-settings.php:1851
 #, php-format
 msgid "%s post or reply waits for a moderator, and nothing on this site approves it now. It stays hidden: only its author and administrators see it."
 msgid_plural "%s posts and replies wait for a moderator, and nothing on this site approves them now. They stay hidden: only their authors and administrators see them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-communitykit-settings.php:1856
+#: includes/class-communitykit-settings.php:1857
 msgid "Publish them all: each appears for the people its author chose, with the present moment as its date, and the members it mentions are told. Posts a moderator refused stay with their authors."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1860
+#: includes/class-communitykit-settings.php:1861
 msgid "Publish all"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1877
+#: includes/class-communitykit-settings.php:1878
 msgid "BuddyBoss 3.x"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1878
+#: includes/class-communitykit-settings.php:1879
 msgid "Copies the Wall settings and data of BuddyBoss 3.x and of the Buddy Classic theme before the split. It runs by itself when the plugin is activated, after a theme switch and after an update that brings a new copy step. Old settings and data are kept. Running it again only copies what is missing. Slides are copied by the Buddy Classic theme."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1880
+#: includes/class-communitykit-settings.php:1881
 msgid "Status"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1884
+#: includes/class-communitykit-settings.php:1885
 msgid "Up to date"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1886
+#: includes/class-communitykit-settings.php:1887
 msgid "Not run yet"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1890
+#: includes/class-communitykit-settings.php:1891
 msgid "Last run"
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1896
+#: includes/class-communitykit-settings.php:1897
 msgid "Never"
 msgstr ""
 
 #. translators: %d: number of changes.
-#: includes/class-communitykit-settings.php:1906
+#: includes/class-communitykit-settings.php:1907
 #, php-format
 msgid "What the last run copied (%d change)"
 msgid_plural "What the last run copied (%d changes)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-communitykit-settings.php:1917
+#: includes/class-communitykit-settings.php:1918
 msgid "It waits while a BuddyBoss 3.x or 4.x theme is active, which still uses the old data. Switch to Buddy Classic first."
 msgstr ""
 
-#: includes/class-communitykit-settings.php:1922
+#: includes/class-communitykit-settings.php:1923
 msgid "Run the migration again"
 msgstr ""
 
 #. translators: %s: WP-CLI command.
-#: includes/class-communitykit-settings.php:1929
+#: includes/class-communitykit-settings.php:1930
 #, php-format
 msgid "Or with WP-CLI, with a full report: %s"
 msgstr ""
@@ -2266,7 +2267,7 @@ msgid "Edit your update"
 msgstr ""
 
 #. translators: %s: how long ago, e.g. "5 minutes ago".
-#: includes/edit-activity/edit-activity.php:979
+#: includes/edit-activity/edit-activity.php:980
 #, php-format
 msgid "Edited %s"
 msgstr ""
@@ -2748,11 +2749,11 @@ msgid "The preview could not be removed. Please try again."
 msgstr ""
 
 #: includes/link-previews/link-previews-front.php:272
-#: includes/link-previews/link-previews-front.php:315
+#: includes/link-previews/link-previews-front.php:316
 msgid "You can't do that."
 msgstr ""
 
-#: includes/link-previews/link-previews-front.php:283
+#: includes/link-previews/link-previews-front.php:284
 msgid "Too many link previews for now. Please try again in a few minutes."
 msgstr ""
 
@@ -3338,20 +3339,24 @@ msgstr ""
 msgid "Invalid comment ID."
 msgstr ""
 
-#: includes/photo-safety/photos-notice.php:90
+#: includes/photo-safety/photos-notice.php:99
 msgid "Your photos are safe, but not shown. Install MediaKit to show them."
 msgstr ""
 
-#: includes/photo-safety/photos-notice.php:104
+#: includes/photo-safety/photos-notice.php:113
 msgid "Get MediaKit"
 msgstr ""
 
-#: includes/photo-safety/photos-notice.php:109
+#: includes/photo-safety/photos-notice.php:118
 msgid "Your photos are safe, but not shown. MediaKit is active, but it does not show photos yet. Its settings page tells you why."
 msgstr ""
 
-#: includes/photo-safety/photos-notice.php:111
+#: includes/photo-safety/photos-notice.php:120
 msgid "Activate MediaKit"
+msgstr ""
+
+#: includes/photo-safety/photos-notice.php:124
+msgid "Dismiss this notice"
 msgstr ""
 
 #: includes/photo-safety/photos-posts.php:170
@@ -3744,8 +3749,8 @@ msgid "Saves the reaction types. The other pages keep their settings."
 msgstr ""
 
 #: includes/reactions/reactions-data.php:73
-#: includes/wall/wall-functions.php:609
-#: includes/wall/wall-functions.php:627
+#: includes/wall/wall-functions.php:610
+#: includes/wall/wall-functions.php:628
 msgid "Like"
 msgstr ""
 
@@ -4035,12 +4040,12 @@ msgstr ""
 msgid "Please enter some content to post."
 msgstr ""
 
-#: includes/wall/wall-functions.php:551
+#: includes/wall/wall-functions.php:552
 msgid "There was a problem posting your update, please try again."
 msgstr ""
 
-#: includes/wall/wall-functions.php:609
-#: includes/wall/wall-functions.php:627
+#: includes/wall/wall-functions.php:610
+#: includes/wall/wall-functions.php:628
 msgid "Unlike"
 msgstr ""
 
