@@ -248,7 +248,7 @@ deletes their notifications.
   option, no table.
 - `uninstall.php` (registry layer): the user meta
   `communitykit_notify_%` when the site ticked `delete_data` (one
-  `DELETE FROM usermeta WHERE meta_key LIKE 'buddy\_extras\_notify\_%'`), and,
+  `DELETE FROM usermeta WHERE meta_key LIKE 'communitykit\_notify\_%'`), and,
   once events have emails, the email posts and situation terms of the types
   they registered. Never members' notifications themselves (BuddyPress owns
   that table; they show as plain text once the plugin is gone, as the tag's

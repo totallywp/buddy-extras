@@ -112,7 +112,7 @@ Filters: `communitykit_following_can_follow`, `communitykit_following_button_arg
   if the member wants emails). Viewing one's Followers tab marks them read.
 - **The BuddyPress Followers plugin**: while it is active (its functions or
   class, `BP_FOLLOW_DIR`, or `buddypress-followers/…` in the active plugins,
-  because it loads after this plugin) the module reports the requirement
+  because it may load after this plugin) the module reports the requirement
   `buddypress-followers` and stays off; its row on Features says why. No importer
   yet (see the roadmap row).
 

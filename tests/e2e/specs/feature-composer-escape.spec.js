@@ -89,7 +89,7 @@ test.afterAll(() => {
 	// Picker's own spec, which expects its own trending GIFs.
 	php(
 		`global $wpdb;
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\\\_transient\\\\_%buddy\\\\_extras\\\\_gifs\\\\_%' OR option_name LIKE '\\\\_transient\\\\_timeout\\\\_%buddy\\\\_extras\\\\_gifs\\\\_%'" );
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\\\_transient\\\\_%communitykit\\\\_gifs\\\\_%' OR option_name LIKE '\\\\_transient\\\\_timeout\\\\_%communitykit\\\\_gifs\\\\_%'" );
 		return true;`
 	);
 	if (theme && 'buddy-classic' !== theme) {

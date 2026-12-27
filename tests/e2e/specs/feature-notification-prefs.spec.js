@@ -86,7 +86,7 @@ const reset = () =>
 			foreach ( $args as $b ) { if ( $a !== $b ) { communitykit_member_relation_remove( (int) $a, (int) $b, 'follow' ); } }
 			BP_Notifications_Notification::delete( array( 'user_id' => (int) $a ) );
 			global $wpdb;
-			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE user_id = %d AND meta_key LIKE %s", (int) $a, 'buddy\\\\_extras\\\\_notify\\\\_%' ) );
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE user_id = %d AND meta_key LIKE %s", (int) $a, 'communitykit\\\\_notify\\\\_%' ) );
 			wp_cache_delete( (int) $a, 'user_meta' );
 			wp_cache_delete( (int) $a, 'bp_notifications_grouped_notifications' );
 		}

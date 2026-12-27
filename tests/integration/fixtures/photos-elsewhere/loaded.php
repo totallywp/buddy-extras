@@ -116,7 +116,7 @@ function bx_loaded_lines() {
 		$file = $ours( $reflection );
 		if ( '' !== $file ) {
 			$lines[] = $what . ' ' . $name . ( 'closure' === $name ? ' in ' . $file : '' );
-		} elseif ( is_string( $name ) && preg_match( '/^buddy_(extras|classic)_/i', $name ) ) {
+		} elseif ( is_string( $name ) && preg_match( '/^(communitykit|buddy_classic)_/i', $name ) ) {
 			$lines[] = $what . ' ' . $name;
 		}
 	}

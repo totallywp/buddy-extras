@@ -14,9 +14,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Loads the settings, the migration and the modules.
  *
- * The plugin folder sorts before "buddypress", so this file runs before
- * BuddyPress is loaded. The Wall is a BuddyPress component and is created on
- * bp_include, once BuddyPress knows its active components.
+ * WordPress loads plugins in the order of their folders, so "buddypress" comes
+ * first, but nothing here counts on it: BuddyPress starts on plugins_loaded
+ * either way. The Wall is a BuddyPress component and is created on bp_include,
+ * once BuddyPress knows its active components.
  */
 final class CommunityKit_Plugin {
 

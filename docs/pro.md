@@ -53,8 +53,7 @@ nine that were in this plugin until 2.0.0, and two made for Pro: Points and Leve
   the log is written, nothing new waits.
 - Pro registers its modules on `communitykit_register_modules` (`plugins_loaded` 1), as
   any plugin can (`foundation/modules.md`). They get their usual groups and pages.
-  `communitykit-pro/` loads before `communitykit-for-buddypress/`, so Pro uses nothing of this plugin
-  while its files load.
+  Either plugin may load first, so Pro uses nothing of this plugin while its files load.
 - `includes/pro-modules.php` has the names of Pro's modules, their texts for the settings page,
   and the options and tables `uninstall.php` removes when the site chose that. A new module
   of Pro needs its line there. Pro's `test-pro.php` compares both sides.

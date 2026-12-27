@@ -208,7 +208,7 @@ test.afterAll(() => {
 			`global $wpdb; $t = buddypress()->activity->table_name;
 			foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t} WHERE user_id = %d", $args[0] ) ) as $id ) { bp_activity_delete( array( 'id' => (int) $id ) ); }
 			foreach ( $args[1] as $g ) { groups_delete_group( (int) $g ); }
-			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\\\_transient\\\\_%buddy\\\\_extras\\\\_gifs\\\\_%' OR option_name LIKE '\\\\_transient\\\\_timeout\\\\_%buddy\\\\_extras\\\\_gifs\\\\_%'" );
+			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\\\_transient\\\\_%communitykit\\\\_gifs\\\\_%' OR option_name LIKE '\\\\_transient\\\\_timeout\\\\_%communitykit\\\\_gifs\\\\_%'" );
 			return true;`,
 			[A.id, [open && open.id, shut && shut.id].filter(Boolean)]
 		);
