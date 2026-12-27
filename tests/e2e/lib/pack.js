@@ -25,6 +25,14 @@ export function templatePack() {
 export const isNouveau = () => templatePack() === 'nouveau';
 
 /**
+ * Whether the suite runs with Buddy Classic as its theme (OTHER_THEME): it
+ * places the tools and shapes the phone pages itself, so a test of what the
+ * plugin does for other themes leaves itself out.
+ */
+export const themeIsBuddyClassic = () => 'buddy-classic' === php('return get_template();');
+export const NOT_BUDDY_CLASSIC = 'Buddy Classic does this itself';
+
+/**
  * The entries of the activity stream, in either pack.
  *
  * @param {import('@playwright/test').Page} page

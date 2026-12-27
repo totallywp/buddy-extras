@@ -5,6 +5,7 @@
 import { test, expect } from '../lib/fixtures.js';
 import { createMembers, deleteUsers, php, setExtrasModules, uniq } from '../lib/wp.js';
 import { makeFriends } from '../lib/data.js';
+import { NOT_BUDDY_CLASSIC } from '../lib/pack.js';
 import { activateTheme, restoreState } from '../lib/state.js';
 
 const THEME = process.env.OTHER_THEME || 'twentytwentyfour';
@@ -15,6 +16,7 @@ const tag = uniq('o');
 
 test.beforeAll(() => {
 	test.skip(!php('return wp_get_theme( $args )->exists();', THEME), THEME + ' is not installed');
+	test.skip(THEME === 'buddy-classic', NOT_BUDDY_CLASSIC);
 	[A, B] = createMembers(2, 'e2eo');
 	makeFriends(A.id, B.id);
 	setExtrasModules({ wall: true });

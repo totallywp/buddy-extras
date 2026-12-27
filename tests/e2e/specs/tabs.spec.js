@@ -112,7 +112,7 @@ test('reordering by keyboard, the default tabs and the Toolbar follow', { tag: '
 	await page.goto(B.url + '/');
 	const nav = page.locator('#object-nav li[id$="-personal-li"]');
 	expect((await ids(nav))[0]).toBe('friends-personal-li');
-	await expect(page.locator('#friends-personal-li')).toHaveClass(/current|selected/);
+	await expect(page.locator('#friends-personal-li').first()).toHaveClass(/current|selected/);
 	await expect(page).toHaveURL(new RegExp(B.slug + '/?$'));
 
 	// Own profile: the sub-tabs of Friends in the new order.
@@ -123,7 +123,7 @@ test('reordering by keyboard, the default tabs and the Toolbar follow', { tag: '
 	await page.goto(group.url);
 	const groupNav = page.locator('#object-nav li[id$="-groups-li"]');
 	expect((await ids(groupNav))[0]).toBe('members-groups-li');
-	await expect(page.locator('#members-groups-li')).toHaveClass(/current|selected/);
+	await expect(page.locator('#members-groups-li').first()).toHaveClass(/current|selected/);
 
 	// The Toolbar's account menu, in wp-admin: Friends first.
 	await page.goto('/wp-admin/profile.php');

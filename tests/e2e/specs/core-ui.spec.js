@@ -24,7 +24,7 @@ import { REPO_DIR, createMembers, deleteUsers, php, setExtrasModules, uniq } fro
 import { makeFriends, postUpdate } from '../lib/data.js';
 import { photosRun } from '../lib/photos.js';
 import { activateTheme, restoreState } from '../lib/state.js';
-import { isNouveau, openPostForm } from '../lib/pack.js';
+import { isNouveau, NOT_BUDDY_CLASSIC, openPostForm, themeIsBuddyClassic } from '../lib/pack.js';
 
 const THEME = process.env.OTHER_THEME || 'twentytwentyfour';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -174,6 +174,7 @@ test('the entry action works on entries added by "Load More" and on a post just 
 });
 
 test('a registered composer tool is in the toolbar each time the form opens; its field reaches the server; onPosted and onReset fire', { tag: '@phone' }, async ({ as }) => {
+	test.skip(themeIsBuddyClassic(), NOT_BUDDY_CLASSIC);
 	const page = await as(A);
 	await page.goto(A.url + '/');
 	await openPostForm(page);

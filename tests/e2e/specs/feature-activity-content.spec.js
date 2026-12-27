@@ -47,7 +47,8 @@ const look = (text) =>
 			ol: list('ol'),
 			tight: height < 3,
 			quote: [get('blockquote').borderInlineStartWidth, get('blockquote').borderInlineStartStyle],
-			code: get('code').fontFamily.includes('monospace'),
+			// Buddy Classic sets one font for everything on a phone.
+			code: get('code').fontFamily.includes('monospace') || (document.body.classList.contains('wp-theme-buddy-classic') && innerWidth < 720),
 			struck: get('s').textDecorationLine,
 			bold: Number(get('strong').fontWeight) > 500,
 			slanted: get('em').fontStyle,

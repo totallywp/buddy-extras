@@ -5,6 +5,7 @@
 import { test, expect } from '../lib/fixtures.js';
 import { createMembers, deleteUsers, php, uniq } from '../lib/wp.js';
 import { restoreState } from '../lib/state.js';
+import { NOT_BUDDY_CLASSIC, themeIsBuddyClassic } from '../lib/pack.js';
 import { createGroup } from '../lib/data.js';
 
 let A;
@@ -22,6 +23,7 @@ test.afterAll(() => {
 });
 
 test('header: the pages of a member and a group are as wide as the screen @phone', async ({ as }) => {
+	test.skip(themeIsBuddyClassic(), NOT_BUDDY_CLASSIC);
 	const page = await as(null);
 	for (const url of [A.url, group.url]) {
 		await page.goto(url);

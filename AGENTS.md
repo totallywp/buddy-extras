@@ -198,7 +198,7 @@ GitHub Actions minutes cost money, so CI runs on this machine: `composer ci` (`b
 
 ## Developer hooks of the feature modules (1.5.0, 1.6.0, 1.7.0)
 
-Filters (f) and actions (a) the modules added for other plugins and themes; each is documented where it is applied. Those of the nine Pro modules are in the `AGENTS.md` of CommunityKit Pro.
+Filters (f) and actions (a) the modules added for other plugins and themes; each is documented where it is applied. Those of the Pro modules are in the `AGENTS.md` of CommunityKit Pro.
 
 - Safety (1.7.0): a `communitykit_member_warned`, `communitykit_member_suspended`, `communitykit_suspension_lifted`, `communitykit_suspension_ended`; f `communitykit_suspended_allowed_actions( $rules, $kind )`, `communitykit_suspended_entry_actions`; since 4.0.0, answered by Pro, f `communitykit_moderation_can_act( $allowed, $member_id, $moderator_id, $what )`, `communitykit_moderation_log_enabled`, `communitykit_approval_enabled`, and a `communitykit_moderation_logged( $id, $event )`; a theme places the notice with a `communitykit_safety_notice` and `add_theme_support( 'communitykit-safety-notice' )`.
 - Stored data (3.0.0): f `communitykit_stored_reports_thing( $thing, $type, $object_id )` (the name of a reported thing of another plugin, in an export), `communitykit_relations_export_item( $item, $row )`; a `communitykit_moderation_thing_gone`. Function for other plugins: `communitykit_moderation_thing_gone( $type, $object_id )` closes the open reports of a thing they deleted.

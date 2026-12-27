@@ -103,7 +103,7 @@ In the group **Safety**:
 
 ## The features of CommunityKit Pro
 
-Nine more features are in an add-on. While it is active, they are in the groups above, like the others. While it is not, the card **In CommunityKit Pro** names them. If your site used some of them before, the top of **Features** says so. See [CommunityKit Pro](pro.md).
+Eleven more features are in an add-on. While it is active, they are in the groups above, like the others. While it is not, the card **In CommunityKit Pro** names them. If your site used some of them before, the top of **Features** says so. See [CommunityKit Pro](pro.md).
 
 ## The page of a feature
 
