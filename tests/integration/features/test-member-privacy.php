@@ -696,10 +696,11 @@ $run   = static function ( $args ) {
 	return array( array_map( 'intval', array_values( (array) $query->user_ids ) ), (int) $query->total_users, implode( ' ', $query->uid_clauses ) );
 };
 $crowd = array();
+$now   = time();
 foreach ( range( 1, 9 ) as $number ) {
 	$new = tmp_user( 'pagemp' . $number );
 	// Members 4 to 7 at the same moment.
-	bp_update_user_last_activity( $new, gmdate( 'Y-m-d H:i:s', time() - ( $number >= 4 && $number <= 7 ? 400 : 100 * $number ) ) );
+	bp_update_user_last_activity( $new, gmdate( 'Y-m-d H:i:s', $now - ( $number >= 4 && $number <= 7 ? 400 : 100 * $number ) ) );
 	$crowd[] = $new;
 }
 $base = $run(
@@ -781,7 +782,10 @@ $part = $run(
 		'page'     => 1,
 	)
 );
-tmp_assert( ! tmp_has( $part[2], 'bxmp' ) && $base[0] === $part[0], 'all open again: BuddyPress\'s query again' );
+tmp_equals( $base[2], $part[2], 'all open again: BuddyPress\'s query again' );
+// BuddyPress does not say which of the four with the same date comes fourth.
+tmp_equals( array( 9, 4, array_slice( $crowd, 0, 3 ) ), array( $part[1], count( $part[0] ), array_slice( $part[0], 0, 3 ) ), 'all open again: the total, and the first three by their last activity' );
+tmp_assert( in_array( $part[0][3], array_slice( $crowd, 3, 4 ), true ), 'all open again: then one of those with the same date' );
 
 /*
  * Friends off: an answer that needs friends lets nobody in, and counts again
