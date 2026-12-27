@@ -2,7 +2,7 @@
 
 Save posts to read later. Your saved posts are private: nobody else sees what you saved, not the author, not other members and not the site's administrators. Saving is not liking: a like is public, a saved post is not.
 
-> **Note:** Bookmarks is an experimental module and is off on a new site. A site owner switches it on under **Settings > Buddy Extras > Features**, with the **Bookmarks** switch.
+> **Note:** Bookmarks is an experimental module and is off on a new site. A site owner switches it on under **Settings > CommunityKit > Features**, with the **Bookmarks** switch.
 
 ## Saving a post
 

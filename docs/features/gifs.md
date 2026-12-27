@@ -1,6 +1,6 @@
 # GIF Picker (`gifs`)
 
-> **Moved.** This module is in Buddy Extras Pro (`totallywp/buddy-extras-pro`) since the split ([`../pro.md`](../pro.md)), and
+> **Moved.** This module is in CommunityKit Pro (`totallywp/communitykit-pro`) since the split ([`../pro.md`](../pro.md)), and
 > its notes are kept up there. This copy is not.
 
 Developer notes for roadmap row `CMP-05` (GIF picker integration with an
@@ -12,8 +12,8 @@ owner enters their own API key. Members' guide: [`../user-guide/gifs.md`](../use
 | File | What |
 | --- | --- |
 | `includes/gifs/module.php` | Registration: settings, the `gifs-api-key` requirement, tab, loader |
-| `includes/gifs/interface-buddy-extras-gif-provider.php` | `Buddy_Extras_Gif_Provider`: `id()`, `search()`, `trending()`, `get()`, `attribution()`, `media_hosts()` |
-| `includes/gifs/class-buddy-extras-gif-provider-giphy.php` | GIPHY's v1 API |
+| `includes/gifs/interface-communitykit-gif-provider.php` | `CommunityKit_Gif_Provider`: `id()`, `search()`, `trending()`, `get()`, `attribution()`, `media_hosts()` |
+| `includes/gifs/class-communitykit-gif-provider-giphy.php` | GIPHY's v1 API |
 | `includes/gifs/gifs-functions.php` | The provider, cleaning, the cached search, the member limit, storage on a post, the markup, the privacy text (loaded whenever BuddyPress is active) |
 | `includes/gifs/gifs-front.php` | While active: the composer tool `gif`, the AJAX search, saving, printing |
 | `includes/gifs/gifs-settings.php` | The settings page, with the privacy note |
@@ -23,12 +23,12 @@ owner enters their own API key. Members' guide: [`../user-guide/gifs.md`](../use
 
 | Name | Kind | What |
 | --- | --- | --- |
-| `gifs`, `gifs_api_key`, `gifs_rating` (`g`/`pg`/`pg-13`/`r`, default `g`), `gifs_rate_limit` (int, per 10 minutes, default 60) | keys of `bc_extras_settings` | The switch and settings |
-| `buddy_extras_gif` | activity meta | The post's GIF: `provider`, `id`, `title`, `url`, `still`, `preview`, `width`, `height`, `page`, `credit` |
-| `buddy_extras_gifs_<md5>` | transient | A search or trending answer (an hour; trending ten minutes; filter `buddy_extras_gifs_cache_ttl`) |
-| `buddy_extras_gifs_rate_<user id>` | transient | The member's search count |
+| `gifs`, `gifs_api_key`, `gifs_rating` (`g`/`pg`/`pg-13`/`r`, default `g`), `gifs_rate_limit` (int, per 10 minutes, default 60) | keys of `communitykit_settings` | The switch and settings |
+| `communitykit_gif` | activity meta | The post's GIF: `provider`, `id`, `title`, `url`, `still`, `preview`, `width`, `height`, `page`, `credit` |
+| `communitykit_gifs_<md5>` | transient | A search or trending answer (an hour; trending ten minutes; filter `communitykit_gifs_cache_ttl`) |
+| `communitykit_gifs_rate_<user id>` | transient | The member's search count |
 
-No table, no option of its own. The key lives in `bc_extras_settings` with
+No table, no option of its own. The key lives in `communitykit_settings` with
 the other settings (deleted with them on uninstall with "delete data").
 
 ## How it works
@@ -37,26 +37,26 @@ the other settings (deleted with them on uninstall with "delete data").
   while the key is empty, so the module is not active (nothing hooked,
   nothing loaded) and the note on its settings page says why
   (`requirement_labels`). The tool's `show` also asks for a provider.
-- **The provider sits behind `Buddy_Extras_Gif_Provider`.** GIPHY ships;
-  `buddy_extras_gifs_provider` filters it (another implementation, or null).
+- **The provider sits behind `CommunityKit_Gif_Provider`.** GIPHY ships;
+  `communitykit_gifs_provider` filters it (another implementation, or null).
   Every GIF has the same shape (see the interface's header).
 - **Searches go through the site.** The picker posts to
-  `admin-ajax.php?action=buddy_extras_gifs` (nonce `buddy_extras_gifs`,
+  `admin-ajax.php?action=communitykit_gifs` (nonce `communitykit_gifs`,
   logged-in members who are not spammers, the member limit, which counts
   every search). The server calls GIPHY with the key, the words (tidied, at
   most 50 characters), `limit` 24, `offset`, the rating and the site's
   language, and nothing about the member (no `random_id`, no address). The
   answer is cleaned and cached per words, offset, rating and language.
-- **Cleaning** (`buddy_extras_gifs_clean()`): the id to `[A-Za-z0-9_-]`, the
+- **Cleaning** (`communitykit_gifs_clean()`): the id to `[A-Za-z0-9_-]`, the
   title as plain text (140 characters), sizes as integers, and every picture
   address `https` on one of the provider's CDN hosts
-  (`media_hosts()`, filters `buddy_extras_gifs_media_hosts` and
-  `buddy_extras_gifs_media_schemes`); a GIF that fails is dropped.
-- **Saving.** The form sends only `buddy_extras_gif_id` (composer
+  (`media_hosts()`, filters `communitykit_gifs_media_hosts` and
+  `communitykit_gifs_media_schemes`); a GIF that fails is dropped.
+- **Saving.** The form sends only `communitykit_gif_id` (composer
   `onSubmit`). On `bp_activity_add` for the member's own `activity_update`,
-  `buddy_extras_gifs_attach()` looks the GIF up again at the provider by id
+  `communitykit_gifs_attach()` looks the GIF up again at the provider by id
   (`/v1/gifs/{id}`), refuses it when its rating is above the site's, cleans
-  it and stores it in `buddy_extras_gif`. Addresses from the browser are
+  it and stores it in `communitykit_gif`. Addresses from the browser are
   never stored. The meta goes with the post (BuddyPress deletes an
   activity's meta).
 - **Printing.** After the entry's text (`bp_activity_entry_content` in
@@ -105,15 +105,15 @@ the other settings (deleted with them on uninstall with "delete data").
 
 ## Hooks added
 
-Filters `buddy_extras_gifs_provider`, `buddy_extras_gifs_media_hosts`,
-`buddy_extras_gifs_media_schemes`, `buddy_extras_gifs_cache_ttl`,
-`buddy_extras_gifs_html`. AJAX `buddy_extras_gifs`.
+Filters `communitykit_gifs_provider`, `communitykit_gifs_media_hosts`,
+`communitykit_gifs_media_schemes`, `communitykit_gifs_cache_ttl`,
+`communitykit_gifs_html`. AJAX `communitykit_gifs`.
 
 ## Privacy
 
 `wp_add_privacy_policy_content()` on `admin_init` while the module is
 switched on, with the text the settings page shows
-(`buddy_extras_gifs_privacy_text()`): what is sent to GIPHY (search words
+(`communitykit_gifs_privacy_text()`): what is sent to GIPHY (search words
 and the key, by the server), what is not (members' addresses and accounts
 with searches), what the post stores, and that viewers' browsers load GIFs
 from GIPHY's CDN.

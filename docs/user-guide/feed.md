@@ -2,7 +2,7 @@
 
 With **Activity Feed** switched on, activity streams load more posts as members scroll, tell members clearly when new posts have arrived, and the activity page gets a **My Feed** tab with the posts that matter to each member.
 
-> **Note:** Activity Feed is marked **Experimental**. It is off until a site owner switches it on under **Settings > Buddy Extras > Features**. Each part can then be switched off on its own on the **Activity Feed** page of the settings.
+> **Note:** Activity Feed is marked **Experimental**. It is off until a site owner switches it on under **Settings > CommunityKit > Features**. Each part can then be switched off on its own on the **Activity Feed** page of the settings.
 
 ## More posts as you scroll
 
@@ -29,7 +29,7 @@ The new posts only go in when you press the button. The page then takes you up t
 
 The button works for logged-in members in these places:
 
-- the activity page: **All Members**, **My Feed** and BuddyPress's other tabs, and the page of a hashtag (with [Buddy Extras Pro](pro.md));
+- the activity page: **All Members**, **My Feed** and BuddyPress's other tabs, and the page of a hashtag (with [CommunityKit Pro](pro.md));
 - the activity of a group;
 - profiles: a member's own posts, mentions, friends, groups and **Following**, or, with the Wall on, the **Wall** and the **News Feed**.
 
@@ -62,7 +62,7 @@ If the site owner switches on **Top posts tab**, a **Top** tab follows **My Feed
 
 ## Settings
 
-Under **Settings > Buddy Extras > Activity Feed**:
+Under **Settings > CommunityKit > Activity Feed**:
 
 | Setting | Default | What it does |
 | --- | --- | --- |

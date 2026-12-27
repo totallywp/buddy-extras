@@ -1,6 +1,6 @@
 # Sharing (module `sharing`)
 
-> **Moved.** This module is in Buddy Extras Pro (`totallywp/buddy-extras-pro`) since the split ([`../pro.md`](../pro.md)), and
+> **Moved.** This module is in CommunityKit Pro (`totallywp/communitykit-pro`) since the split ([`../pro.md`](../pro.md)), and
 > its notes are kept up there. This copy is not.
 
 Developer notes. Roadmap row `ACT-09` (activity sharing and reposting with
@@ -27,7 +27,7 @@ A share is an activity:
 | Column | Value |
 | --- | --- |
 | `component` | `activity` |
-| `type` | `buddy_extras_share` (`BUDDY_EXTRAS_SHARE_TYPE`) |
+| `type` | `communitykit_share` (`COMMUNITYKIT_SHARE_TYPE`) |
 | `user_id` | the sharer |
 | `item_id` | the original activity |
 | `content` | the sharer's own text (optional, at most 1000 characters), saved through BuddyPress's own filters (`bp_activity_add()`) |
@@ -35,20 +35,20 @@ A share is an activity:
 | `hide_sitewide` | 0 |
 
 Nothing of the original is copied. The count is the activity meta
-`buddy_extras_share_count` on the original (no row when 0).
+`communitykit_share_count` on the original (no row when 0).
 
-New stored names: the activity type `buddy_extras_share`, the activity meta
-`buddy_extras_share_count`, the notification event `share` (component
-`buddy_extras`, action `share`), its email type `buddy-extras-share`, and the
-preferences `buddy_extras_notify_share_web` / `_email` (user meta, the
+New stored names: the activity type `communitykit_share`, the activity meta
+`communitykit_share_count`, the notification event `share` (component
+`communitykit`, action `share`), its email type `communitykit-share`, and the
+preferences `communitykit_notify_share_web` / `_email` (user meta, the
 service's). No option, no table, no capability.
 
 ## Rules
 
 ### What may be shared
 
-`buddy_extras_sharing_cannot_share( $user_id, $activity )` returns the reason,
-or `''` (filter `buddy_extras_sharing_cannot_share`):
+`communitykit_sharing_cannot_share( $user_id, $activity )` returns the reason,
+or `''` (filter `communitykit_sharing_cannot_share`):
 
 | Reason | When |
 | --- | --- |
@@ -57,26 +57,26 @@ or `''` (filter `buddy_extras_sharing_cannot_share`):
 | `missing` | no such post (replies are not found either), or a share whose original is gone |
 | `private` | the post is not public, or the member may not see it (below) |
 | `own` | the member's own post |
-| `blocked` | `buddy_extras_can_interact( $sharer, $author, 'share' )` says no |
+| `blocked` | `communitykit_can_interact( $sharer, $author, 'share' )` says no |
 | `shared` | the member has shared it already |
 
-"Public" (`buddy_extras_sharing_is_public()`, filter of the same name): of a
-type in `buddy_extras_sharing_types()` (filter `buddy_extras_sharing_types`;
+"Public" (`communitykit_sharing_is_public()`, filter of the same name): of a
+type in `communitykit_sharing_types()` (filter `communitykit_sharing_types`;
 default `activity_update` and `new_blog_post`; replies and shares are always
 left out), not spam, not `hide_sitewide`, not in a group that is not public,
 and audience `public` in the visibility layer's storage
-(`buddy_extras_get_activity_audience()`; everything is public until an
+(`communitykit_get_activity_audience()`; everything is public until an
 audience feature stores something).
 
-A share of a share shares the original (`buddy_extras_sharing_resolve()`).
+A share of a share shares the original (`communitykit_sharing_resolve()`).
 
 ### Who sees the original inside a share
 
-`buddy_extras_sharing_original_visible( $original, $viewer_id )` (filter of
+`communitykit_sharing_original_visible( $original, $viewer_id )` (filter of
 the same name), asked for **every viewer at display**: the original is still
 public (the rule above), `bp_activity_user_can_read( $original, $viewer )`
 (BuddyPress's check, which other features filter), and the author is not
-hidden from the viewer (`buddy_extras_member_hides()`: blocks and mutes). A
+hidden from the viewer (`communitykit_member_hides()`: blocks and mutes). A
 share therefore never widens the original's audience: a post that becomes
 hidden, moves into a group that turns private, is deleted or marked spam, or
 whose author the viewer blocked, shows "This post is no longer available"
@@ -95,7 +95,7 @@ share to anyone; they can open the original itself.
   ago>" linking to the original, the original's text through BuddyPress's
   own `bp_get_activity_content_body` filters (mentions, embeds, the
   excerpt with BuddyPress's "Read more", Edit Activity's "Edited" marker,
-  the photo grid of Buddy Media), and whatever modules print on `bp_activity_entry_content`
+  the photo grid of MediaKit), and whatever modules print on `bp_activity_entry_content`
   for the original (the grid of a photo post without text; polls and link
   cards will come through the same hooks, with no special case here).
   While it renders, the loop's current activity is the original (so the
@@ -114,22 +114,22 @@ share to anyone; they can open the original itself.
   share it acts on the original (count, state and dialog are the
   original's). Not for visitors.
 - **The dialog** (`sharing.js`, native `<dialog>`, focus kept inside and
-  returned to the button) asks the server what to show (`buddy_extras_share_info`),
+  returned to the button) asks the server what to show (`communitykit_share_info`),
   offers the text field and "Share to: My profile", shares
-  (`buddy_extras_share`) and updates every Share button of the same
+  (`communitykit_share`) and updates every Share button of the same
   original without a reload; it lists "Shared by" (at most 50, newest first,
   without members hidden from the viewer). It does not insert the new share
   into the stream: it links to it ("See your share").
-- **Without JavaScript** the button opens `?buddy_extras_share=<id>`: the
+- **Without JavaScript** the button opens `?communitykit_share=<id>`: the
   original, the same form and list, posting to `admin-post.php`
-  (`buddy_extras_share`, nonce), then back to the page with BuddyPress's
+  (`communitykit_share`, nonce), then back to the page with BuddyPress's
   message "Shared to your profile.". With Nouveau the stream itself needs
   JavaScript, as for BuddyPress's own buttons.
 - Likes, replies and other entry actions on a share work as on any post.
 
 ## Counts
 
-`buddy_extras_sharing_recount( $original_id )` counts the shares that are not
+`communitykit_sharing_recount( $original_id )` counts the shares that are not
 spam and stores the number. It runs on `bp_activity_after_save` for a share
 (new, edited, marked spam or not) and on `bp_activity_after_delete` for
 deleted shares (one, the member's when a member is deleted, the personal
@@ -176,10 +176,10 @@ gate and the author's mutes apply as for every event.
 
 ## Hooks
 
-Filters: `buddy_extras_sharing_types`, `buddy_extras_sharing_is_public`,
-`buddy_extras_sharing_original_visible`, `buddy_extras_sharing_cannot_share`,
-`buddy_extras_sharing_card_html`, `buddy_extras_sharing_notification`.
-Action: `buddy_extras_sharing_shared( $share_id, $original, $user_id )`.
+Filters: `communitykit_sharing_types`, `communitykit_sharing_is_public`,
+`communitykit_sharing_original_visible`, `communitykit_sharing_cannot_share`,
+`communitykit_sharing_card_html`, `communitykit_sharing_notification`.
+Action: `communitykit_sharing_shared( $share_id, $original, $user_id )`.
 
 ## Tests
 
@@ -195,10 +195,10 @@ Action: `buddy_extras_sharing_shared( $share_id, $original, $user_id )`.
 
 ## Who may see a post (1.6.0)
 
-Only a post for everyone can be shared (`buddy_extras_sharing_is_public()`
+Only a post for everyone can be shared (`communitykit_sharing_is_public()`
 asks the audience), so a friend can not share a post for friends either. A
 share is itself for everyone: the audience module sets levels only on
 `activity_update`, and there is no choice for a share. Once the original is
 limited, every share's card says it is no longer available, to everybody
-(also the author's friends): the card asks `buddy_extras_sharing_is_public()`
+(also the author's friends): the card asks `communitykit_sharing_is_public()`
 first.

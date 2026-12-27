@@ -2,7 +2,7 @@
 
 With **Link Previews** switched on, a post that shares a link shows a preview card under its text: the linked page's title, a short description, the site's name and its picture. Videos from YouTube, Vimeo and the other sites WordPress can embed still play in the post, and now fit the screen on phones too.
 
-> **Note:** Link Previews is marked **Experimental**. It is off until a site owner switches it on under **Settings > Buddy Extras > Features**.
+> **Note:** Link Previews is marked **Experimental**. It is off until a site owner switches it on under **Settings > CommunityKit > Features**.
 
 ## Sharing a link
 
@@ -38,9 +38,9 @@ Site administrators and moderators who may delete a post may also remove its car
 
 ## Settings for site owners
 
-Under **Settings > Buddy Extras > Link Previews**:
+Under **Settings > CommunityKit > Link Previews**:
 
-- **Pictures:** keep a copy on this site (recommended), show the picture from the other site, or show no pictures. A copy keeps your members' visits private, because their browsers never ask the other site for anything. Copies are kept in the uploads folder, in `buddy-extras/link-previews`, and are deleted with the last post that shows them. They do not appear in the Media Library. The choice applies to links previewed from then on: cards made before keep the picture they have.
+- **Pictures:** keep a copy on this site (recommended), show the picture from the other site, or show no pictures. A copy keeps your members' visits private, because their browsers never ask the other site for anything. Copies are kept in the uploads folder, in `communitykit/link-previews`, and are deleted with the last post that shows them. They do not appear in the Media Library. The choice applies to links previewed from then on: cards made before keep the picture they have.
 - **Never fetch:** domains this site never visits for a preview, one per line. A domain also covers its subdomains.
 - **Previews while writing:** how many new links one member may preview in ten minutes. Links already previewed on the site do not count.
 

@@ -6,7 +6,7 @@ every photo with its file's address, also from an album for friends only.
 Since 1.4.1 what WordPress itself offers about a photo follows a rule, since
 1.7.0 also in wp-admin, where everyone who may upload files saw every photo.
 
-Since 2.0.0 Photos is the plugin Buddy Media, which has its own copy of these
+Since 2.0.0 Photos is the plugin MediaKit, which has its own copy of these
 rules and knows who may see which photo. The files here work only while no
 plugin runs Photos ([photos-elsewhere.md](photos-elsewhere.md)). Then nobody can
 say who may see a photo, so it is hidden from everyone but its uploader and who
@@ -26,8 +26,8 @@ may edit every image.
 
 ## The rule
 
-`buddy_extras_photos_library_sql( $column, $viewer_id )` is the one place:
-a condition on a column with post ids. `buddy_extras_photos_library_can_see()`
+`communitykit_photos_library_sql( $column, $viewer_id )` is the one place:
+a condition on a column with post ids. `communitykit_photos_library_can_see()`
 asks it for one image. An image that was ever a community photo is shown when
 
 - the viewer uploaded it, may edit every image (`edit_others_posts` and
@@ -43,20 +43,20 @@ Here a wrong "yes" shows a private photo. So drafts and
 pages with a password do not count, nor do bbPress topics (published in a
 private forum too), and the class `wp-image-{id}` does not count without the
 file's address: anyone can type a number. Filter
-`buddy_extras_photos_library_public_types` for the post types.
+`communitykit_photos_library_public_types` for the post types.
 
 A list gets the rule in its query, never a check per image. For a new list in
-wp-admin, set the query variable `BUDDY_EXTRAS_PHOTO_LIBRARY_VAR` (as
-`buddy_extras_photos_library_rest_query()` does), or add the SQL.
+wp-admin, set the query variable `COMMUNITYKIT_PHOTO_LIBRARY_VAR` (as
+`communitykit_photos_library_rest_query()` does), or add the SQL.
 
 ## Stored names
 
 | Name | Kind | What |
 | --- | --- | --- |
-| `_buddy_extras_photo` | attachment meta | The image is, or once was, a community photo. Written by the plugin that runs Photos, only read here. Never removed |
-| `_buddy_extras_photo_used` | post meta of a post or page | The id of a community photo its content shows, one row each; kept on `save_post`, for a photo who saves the post may see (1.7.0). Whether the post is public is asked when listing |
-| `buddy_extras_photos_library` | option (autoloaded) | `1` once the site has had a photo, `0` when none was found (asked once on a site that has no answer yet): then nothing is added to any request. Shared with Buddy Media, which sets it to `1` with the first photo |
-| `buddy_extras_photos_library_step` | option (autoloaded) | How far 1.4.1 to 1.6.0, or Buddy Media, got with marking older photos: the last post searched, or `done`. Not read or written here; an image of a Photos 1.0 post that was never copied is hidden too |
+| `_mediakit_bp_photo` | attachment meta | The image is, or once was, a community photo. Written by the plugin that runs Photos, only read here. Never removed |
+| `_mediakit_bp_photo_used` | post meta of a post or page | The id of a community photo its content shows, one row each; kept on `save_post`, for a photo who saves the post may see (1.7.0). Whether the post is public is asked when listing |
+| `mediakit_bp_photos_library` | option (autoloaded) | `1` once the site has had a photo, `0` when none was found (asked once on a site that has no answer yet): then nothing is added to any request. Shared with MediaKit, which sets it to `1` with the first photo |
+| `mediakit_bp_photos_library_step` | option (autoloaded) | How far 1.4.1 to 1.6.0, or MediaKit, got with marking older photos: the last post searched, or `done`. Not read or written here; an image of a Photos 1.0 post that was never copied is hidden too |
 
 The options and the meta stay on uninstall, like the photos and their tables.
 
@@ -103,12 +103,12 @@ functions (WordPress 7.2) without and with the hooks.
 | The content of an export, for a role that was given `export` but not others' images | Every photo | What it may see (`query`) |
 
 Editors, administrators and BuddyPress's moderators see everything, as before
-(`buddy_extras_photos_library_sees_all()`). For them, and on a site without
+(`communitykit_photos_library_sees_all()`). For them, and on a site without
 photos, these hooks add no condition and no query. What was never a community
 photo is never left out.
 
 Two queries have no hook in WordPress: the months of the old upload window and
-the content of an export. `buddy_extras_photos_library_admin_sql()` knows them
+the content of an export. `communitykit_photos_library_admin_sql()` knows them
 by their text and leaves any other query alone. If WordPress rewords them the
 rule is not added there; the test reads them from the installed WordPress and
 fails then.
@@ -129,7 +129,7 @@ fails then.
 - A post saved while the plugin was inactive is searched for photos when it is
   saved again. Until then a photo it shows counts as private.
 - A plugin or theme that makes its own query for attachments is not
-  filtered; it can add `buddy_extras_photos_library_sql()`.
+  filtered; it can add `communitykit_photos_library_sql()`.
 
 ## Speed
 

@@ -6,8 +6,8 @@ Members can add emoji to their posts, replies and edits from a picker, instead o
 
 ## Switch it on
 
-1. Go to **Settings > Buddy Extras > Features** and switch on **Emoji Picker**. Save.
-2. Open **Settings > Buddy Extras > Emoji Picker** to choose where the button shows. All three places are on by default:
+1. Go to **Settings > CommunityKit > Features** and switch on **Emoji Picker**. Save.
+2. Open **Settings > CommunityKit > Emoji Picker** to choose where the button shows. All three places are on by default:
    - **Post forms**: the post form of the activity page, of profiles, of groups and of Walls.
    - **Reply forms**: next to the reply field under each post.
    - **Edit box**: in the box that opens when a member edits a post or reply (only while Edit Activity is on).

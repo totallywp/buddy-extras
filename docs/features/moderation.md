@@ -1,6 +1,6 @@
 # Reporting and Moderation (`includes/moderation/`)
 
-> **Moved.** This module is in Buddy Extras Pro (`totallywp/buddy-extras-pro`) since the split ([`../pro.md`](../pro.md)), and
+> **Moved.** This module is in CommunityKit Pro (`totallywp/communitykit-pro`) since the split ([`../pro.md`](../pro.md)), and
 > its notes are kept up there. This copy is not.
 
 Developer notes for the `moderation` module (roadmap `MOD-01` to `MOD-10` and
@@ -23,25 +23,25 @@ Approval before posts appear and the limits are
 
 | File | What |
 | --- | --- |
-| `module.php` | The registration: off by default, experimental, settings `moderation_reasons`, `moderation_roles`, `moderation_rate_limit` and the six of "Warnings, suspensions and the log", tab `moderation` (order 60), `tables`, `options` (`buddy_extras_moderation_schema`), `capabilities` (`buddy_extras_moderate`), exporter and eraser. |
-| `class-buddy-extras-reports.php` | The table and every query on it (`Buddy_Extras_Reports`). |
+| `module.php` | The registration: off by default, experimental, settings `moderation_reasons`, `moderation_roles`, `moderation_rate_limit` and the six of "Warnings, suspensions and the log", tab `moderation` (order 60), `tables`, `options` (`communitykit_moderation_schema`), `capabilities` (`communitykit_moderate`), exporter and eraser. |
+| `class-communitykit-reports.php` | The table and every query on it (`CommunityKit_Reports`). |
 | `moderation-types.php` | The registry of reportable types and the six built-in types. |
 | `moderation-functions.php` | Reasons, the capability, sending a report, handling reports, the two notification events, cleanup, personal data. Loaded whenever BuddyPress is active. |
 | `moderation-settings.php` | The settings page. |
 | `moderation-front.php` | The buttons, the dialog's assets, the AJAX handler, the plain form page and its `admin-post.php` handler. Only while the module is on. |
 | `moderation-admin.php` | The Moderation page: the list of views, the tabs, the bubble, the notices. It loads the files below. Only while the module is on, in wp-admin. |
-| `moderation-reports-view.php`, `class-buddy-extras-moderation-list-table.php` | Reports: the queue, a reported thing, what is known about its author. |
-| `moderation-members-view.php`, `class-buddy-extras-members-list-table.php` | Members: who has a record, the search, the states. |
+| `moderation-reports-view.php`, `class-communitykit-moderation-list-table.php` | Reports: the queue, a reported thing, what is known about its author. |
+| `moderation-members-view.php`, `class-communitykit-members-list-table.php` | Members: who has a record, the search, the states. |
 | `moderation-record.php` | A member's record, its history, and the list of what can be done to a member. |
 | `moderation-forms.php` | The forms to warn and to suspend a member. |
-| `moderation-log-view.php`, `class-buddy-extras-log-list-table.php` | Log: the filters and the CSV. |
+| `moderation-log-view.php`, `class-communitykit-log-list-table.php` | Log: the filters and the CSV. |
 | `moderation-admin-parts.php` | What the views share: dates, quotes, words for log lines, tables that fold on a phone. |
 | `assets/css/moderation-admin.css`, `assets/js/moderation-admin.js` | Only on the Moderation page. Without the script the forms open through the address, the preview has a button and the filters stay open. |
 | `assets/js/moderation.js`, `assets/css/moderation.css` | The dialog and the plain form's look. |
 
 ## Reports: storage
 
-`{bp_core_get_table_prefix()}buddy_extras_reports` (BuddyPress's prefix, like
+`{bp_core_get_table_prefix()}communitykit_reports` (BuddyPress's prefix, like
 the relations layer: members and activity are network-wide on multisite):
 
 | Column | What |
@@ -62,8 +62,8 @@ Keys: `status_date` (`status`, `date_updated`) for the queue, `object`
 "has this member reported this".
 
 The table is created with `dbDelta()` by the module's `load` when it is on
-(`Buddy_Extras_Reports::maybe_install()`), checked against the schema number in
-the option `buddy_extras_moderation_schema`. `Buddy_Extras_Migration::DB_VERSION`
+(`CommunityKit_Reports::maybe_install()`), checked against the schema number in
+the option `communitykit_moderation_schema`. `CommunityKit_Migration::DB_VERSION`
 is not touched. The same SQL is the registration's `tables`.
 
 ## Reports: decisions
@@ -82,7 +82,7 @@ is not touched. The same SQL is the registration's `tables`.
   reasons get a key from their label. Unchanged defaults store `''`, so they
   stay translated.
 - **The capability is mapped, never stored.** `user_has_cap` grants
-  `buddy_extras_moderate` to users with `bp_moderate` (and super admins) and to
+  `communitykit_moderate` to users with `bp_moderate` (and super admins) and to
   the roles the setting names, only while the module is active. Nothing is
   written to the roles table, so switching the module off, changing the
   setting or uninstalling leaves nothing behind.
@@ -100,19 +100,19 @@ is not touched. The same SQL is the registration's `tables`.
 - **Who sees a Report button.** Logged-in members, not on their own things.
   Under entries the layer's `show` callback is cheap (not the author, not
   spam, an update, a reply or an entry with content); the handler checks
-  everything again (`buddy_extras_moderation_cannot_report()`: logged out,
+  everything again (`communitykit_moderation_cannot_report()`: logged out,
   module off, unknown type, gone, own, unseen, then the filter
-  `buddy_extras_moderation_cannot_report`). Headers and bbPress links run the
+  `communitykit_moderation_cannot_report`). Headers and bbPress links run the
   full check before printing. "Unseen" uses BuddyPress's
   `bp_activity_user_can_read()` (a reply: its post), hidden groups'
   membership, bbPress's `bbp_user_can_view_forum()` and `read_topic`/`read_reply`,
-  and `buddy_extras_member_hides()` (blocks and mutes). The answer for gone,
+  and `communitykit_member_hides()` (blocks and mutes). The answer for gone,
   unseen and unknown is the same ("This cannot be reported.", a 404 on the
   plain form), so nobody learns about content they cannot see.
 - **Rate limit.** `moderation_rate_limit` reports (new or updated) per member
   per rolling hour, default 10, `0` = none; moderators are exempt.
 - **Notifications.** `moderation_report` (moderators; web and email, email
-  type `buddy-extras-moderation-report`, installed lazily by the service) and
+  type `communitykit-moderation-report`, installed lazily by the service) and
   `moderation_reviewed` (the reporter; web only; plain text "Thanks, we
   reviewed your report." with no actor and no link, so it never says what was
   done or by whom). Handled reports delete the moderators' notifications of
@@ -134,39 +134,39 @@ is not touched. The same SQL is the registration's `tables`.
   localized reasons, opened with `showModal()` (the page behind is inert,
   Escape closes), Tab kept inside, focus returned to the button, a status
   line with a fixed height (no layout shift). The button's `href` is the plain
-  form page (`?buddy_extras_report=<type>&report_id=<id>`), printed by the
-  plugin without the theme, posting to `admin-post.php?action=buddy_extras_report`
+  form page (`?communitykit_report=<type>&report_id=<id>`), printed by the
+  plugin without the theme, posting to `admin-post.php?action=communitykit_report`
   and redirecting back with BuddyPress's message. Ctrl/Cmd-click opens the
   form in a new tab.
 - **Header button order.** `bp_member_header_actions` and
   `bp_group_header_actions` at priority 20, after Block and Mute (default
-  priority). Markup `div.generic-button > a#buddy-extras-report-member|group`,
+  priority). Markup `div.generic-button > a#communitykit-report-member|group`,
   which both packs and Buddy Classic style as their own buttons.
 - **The page lives under Settings.** `add_submenu_page( 'options-general.php', ... )`
-  with `buddy_extras_moderate`: WordPress shows the Settings menu to a user who
+  with `communitykit_moderate`: WordPress shows the Settings menu to a user who
   can open any of its pages, so a community moderator sees Settings >
   Moderation and nothing else there. The number in the menu is the things with
-  open reports (cached in the object cache group `buddy_extras_reports`) and what
+  open reports (cached in the object cache group `communitykit_reports`) and what
   other views add, see "The views".
 
 ## Reports: hooks
 
-- `buddy_extras_moderation_types` (action): register more types with
-  `buddy_extras_register_reportable_type( $type, $args )` (`label`, `load`,
+- `communitykit_moderation_types` (action): register more types with
+  `communitykit_register_reportable_type( $type, $args )` (`label`, `load`,
   `author`, `can_see` required; `link`, `excerpt`, `actions`, `available`,
-  `order`). Also `buddy_extras_unregister_reportable_type()`,
-  `buddy_extras_reportable_types()`, `buddy_extras_get_reportable_type()`.
+  `order`). Also `communitykit_unregister_reportable_type()`,
+  `communitykit_reportable_types()`, `communitykit_get_reportable_type()`.
   A Photos type, for example, loads the photo row, gives its uploader as
-  author, uses `buddy_media_photos_viewer_can_see()` for `can_see` and offers
+  author, uses `mediakit_bp_photos_viewer_can_see()` for `can_see` and offers
   "Delete photo" where the moderator may delete it.
-- `buddy_extras_moderation_reasons` (filter): the reasons.
-- `buddy_extras_moderation_cannot_report` (filter): refuse a report
+- `communitykit_moderation_reasons` (filter): the reasons.
+- `communitykit_moderation_cannot_report` (filter): refuse a report
   (`$reason`, `$user_id`, `$type`, `$object_id`).
-- `buddy_extras_moderation_moderator_ids` (filter): who is told of new reports.
-- `buddy_extras_moderation_reported` (action, after a report is saved) and
-  `buddy_extras_moderation_handled` (action, after a thing's reports are
+- `communitykit_moderation_moderator_ids` (filter): who is told of new reports.
+- `communitykit_moderation_reported` (action, after a report is saved) and
+  `communitykit_moderation_handled` (action, after a thing's reports are
   handled).
-- `buddy_extras_moderation_thing_gone` (action, 1.7.0: `$type`, `$object_id`,
+- `communitykit_moderation_thing_gone` (action, 1.7.0: `$type`, `$object_id`,
   `$ids`): a thing was deleted outside the queue, so its open reports were
   closed.
 
@@ -180,22 +180,22 @@ send nothing themselves: what the member is told hooks their actions (`tell*.php
 ### Tables
 
 BuddyPress's prefix, dates in UTC, created at the first write
-(`Buddy_Extras_Safety_Schema::ready()`; network option
-`buddy_extras_safety_schema`). The `moderation` module declares them in its
+(`CommunityKit_Safety_Schema::ready()`; network option
+`communitykit_safety_schema`). The `moderation` module declares them in its
 `tables`, so uninstalling with "delete" ticked drops them.
 
-- `buddy_extras_member_actions`: a row per warning or suspension (`user_id`,
+- `communitykit_member_actions`: a row per warning or suspension (`user_id`,
   `kind` `warning`|`suspension`, `reason` key, `message` to the member, `note`
   for moderators, `object_type`/`object_id` what it is about, `created_by`,
   `date_created`, `date_end` NULL = no end, `date_lifted`, `lifted_by`,
   `date_seen` = "I understand").
-- `buddy_extras_moderation_log`: `actor_id` (0 = a rule), `event`, `user_id`,
+- `communitykit_moderation_log`: `actor_id` (0 = a rule), `event`, `user_id`,
   `object_type`, `object_id`, `related_id` (the row of the first table, or the
   first report), `note`, `date_recorded`.
 
 The tables are the record; the state of now is in user meta, which is already
-loaded for the current user: `buddy_extras_suspended`
-(`array( 'id', 'until' )`, 0 = no end) and `buddy_extras_warning_open` (id of the
+loaded for the current user: `communitykit_suspended`
+(`array( 'id', 'until' )`, 0 = no end) and `communitykit_warning_open` (id of the
 oldest unread warning). Read them through the functions: the meta of a
 suspension that is over is still there until the first read.
 
@@ -203,18 +203,18 @@ suspension that is over is still there until the first read.
 
 | Function | What |
 | --- | --- |
-| `buddy_extras_is_suspended( $user_id = null )`, `buddy_extras_get_suspension( $user_id = null )` | In effect now; `false` and `null` for moderators and administrators. No query for a member who is not suspended. |
-| `buddy_extras_suspension_row( $user_id )` | The running suspension whoever the member is (for a screen that lifts it). |
-| `buddy_extras_suspend_member( $user_id, $args )` | `reason`, `message`, `note`, `until` (Unix time, 0 = no end; required), `object_type`, `object_id`, `by`. Replaces a running one. Row id or `WP_Error` with the sentence for the moderator. |
-| `buddy_extras_lift_suspension( $user_id, $by = null )` | |
-| `buddy_extras_warn_member( $user_id, $args )`, `buddy_extras_acknowledge_warning( $user_id )` | The second answers the oldest unread one: compare the id the form showed with the meta first. |
-| `buddy_extras_moderation_can_act_on( $member_id, $moderator_id = null, $what = 'warn' )` | `warn`, `suspend` or `lift`: `true` or the `WP_Error` to show. Every rule is here. |
-| `buddy_extras_safety_notice_lines( $row )` | What the member reads about a row of the first table (object or array, also what `buddy_extras_get_suspension()` returns): `title`, `reason`, `message`, `about`, `still`, `contact`, in this order, plain texts (escape them; `message` can have line breaks). A line with nothing to say is not there. The only place for these sentences. |
-| `buddy_extras_safety_about_line( $type, $id )` | "About your post of 16 December: “…”", "About your profile", "About your post" when it is deleted. |
-| `buddy_extras_moderation_log_enabled()` | Warnings, suspensions or Posting Rules on. The one place that decides. |
-| `buddy_extras_moderation_log( $event, $args )` | `actor_id`, `user_id`, `object_type`, `object_id`, `related_id`, `note`, `date`. 0 when the log is off or the event unknown. |
-| `buddy_extras_moderation_log_query( $args )` | `event`, `actor_id` (0 = rules; `''` = all), `user_id`, `from`, `to`, `per_page` (0 = all), `page`; returns `items` and `total`. |
-| `buddy_extras_moderation_log_csv_rows( $args )` | A generator, headings first; cells a spreadsheet would run as a formula start with `'`. |
+| `communitykit_is_suspended( $user_id = null )`, `communitykit_get_suspension( $user_id = null )` | In effect now; `false` and `null` for moderators and administrators. No query for a member who is not suspended. |
+| `communitykit_suspension_row( $user_id )` | The running suspension whoever the member is (for a screen that lifts it). |
+| `communitykit_suspend_member( $user_id, $args )` | `reason`, `message`, `note`, `until` (Unix time, 0 = no end; required), `object_type`, `object_id`, `by`. Replaces a running one. Row id or `WP_Error` with the sentence for the moderator. |
+| `communitykit_lift_suspension( $user_id, $by = null )` | |
+| `communitykit_warn_member( $user_id, $args )`, `communitykit_acknowledge_warning( $user_id )` | The second answers the oldest unread one: compare the id the form showed with the meta first. |
+| `communitykit_moderation_can_act_on( $member_id, $moderator_id = null, $what = 'warn' )` | `warn`, `suspend` or `lift`: `true` or the `WP_Error` to show. Every rule is here. |
+| `communitykit_safety_notice_lines( $row )` | What the member reads about a row of the first table (object or array, also what `communitykit_get_suspension()` returns): `title`, `reason`, `message`, `about`, `still`, `contact`, in this order, plain texts (escape them; `message` can have line breaks). A line with nothing to say is not there. The only place for these sentences. |
+| `communitykit_safety_about_line( $type, $id )` | "About your post of 16 December: “…”", "About your profile", "About your post" when it is deleted. |
+| `communitykit_moderation_log_enabled()` | Warnings, suspensions or Posting Rules on. The one place that decides. |
+| `communitykit_moderation_log( $event, $args )` | `actor_id`, `user_id`, `object_type`, `object_id`, `related_id`, `note`, `date`. 0 when the log is off or the event unknown. |
+| `communitykit_moderation_log_query( $args )` | `event`, `actor_id` (0 = rules; `''` = all), `user_id`, `from`, `to`, `per_page` (0 = all), `page`; returns `items` and `total`. |
+| `communitykit_moderation_log_csv_rows( $args )` | A generator, headings first; cells a spreadsheet would run as a formula start with `'`. |
 
 `by` and the moderator: `null` is the current user (nobody when logged out), `0`
 is a rule, which may do everything a switch allows.
@@ -223,12 +223,12 @@ Events: `warned`, `suspended`, `suspension_lifted`, `suspension_ended`,
 `post_approved`, `post_refused`, `approval_on`, `approval_off`, `trusted`,
 `reports_resolved`, `reports_dismissed`, `reports_closed`, `post_deleted`,
 `post_spammed`, `post_held`. A new one needs its label in
-`buddy_extras_moderation_log_events()`, or it is not written.
+`communitykit_moderation_log_events()`, or it is not written.
 
-Actions: `buddy_extras_member_warned` (`$user_id`, `$id`, `$args`),
-`buddy_extras_member_suspended` (the same; `$args['replaced']` is the id of the one
-it replaced, or 0), `buddy_extras_suspension_lifted` (`$user_id`, `$id`, `$by`),
-`buddy_extras_suspension_ended` (`$user_id`, `$id`, `$ended`).
+Actions: `communitykit_member_warned` (`$user_id`, `$id`, `$args`),
+`communitykit_member_suspended` (the same; `$args['replaced']` is the id of the one
+it replaced, or 0), `communitykit_suspension_lifted` (`$user_id`, `$id`, `$by`),
+`communitykit_suspension_ended` (`$user_id`, `$id`, `$ended`).
 
 ### Decisions of the layer
 
@@ -239,7 +239,7 @@ it replaced, or 0), `buddy_extras_suspension_lifted` (`$user_id`, `$id`, `$by`),
   moderators suspend at once, the newest row runs.
 - **Moderators and administrators are never suspended in effect**, also when
   they became one later; the row stays and holds again if they stop being one.
-- **Cleanup**: daily `buddy_extras_log_cleanup`, also while the log is off, at
+- **Cleanup**: daily `communitykit_log_cleanup`, also while the log is off, at
   most 1,000 lines and rows a run, older than `log_retention`. It keeps the
   lines and the row of a suspension that runs, and unread warnings. A
   suspension's age counts from its end. Deactivation unschedules it.
@@ -260,7 +260,7 @@ nothing. Three files, all without effect for anybody else:
 | `gate-writes.php` | Refuses in the functions that write, for what comes another way. Only when the author is the logged-in member, so WP-CLI, cron, imports and a moderator at work on their posts are not stopped. |
 | `gate-ui.php`, `assets/css/suspended.css` | Leaves out the buttons and forms, with a line for a form. |
 
-**What can be done** (`buddy_extras_gate_rules()`, one list per kind of request):
+**What can be done** (`communitykit_gate_rules()`, one list per kind of request):
 
 - reading: every GET, the lists and "load more", suggestions, who reacted;
 - reporting, blocking, muting, removing an own photo tag, "I understand";
@@ -287,21 +287,21 @@ BuddyPress counts as a write when it carries a field or argument with "nonce"
 in its name; a tab another plugin added to a profile or group passes.
 
 The answer has the format its caller reads: JSON for this plugin (403,
-`data.message`, `data.code` `buddy_extras_suspended`) and Nouveau (200), `-1`
+`data.message`, `data.code` `communitykit_suspended`) and Nouveau (200), `-1`
 and a notice or plain text for bp-legacy, `bbp_ajax_response()`, a `WP_Error`
-`buddy_extras_suspended` (403) for REST, and for a link or form BuddyPress's
+`communitykit_suspended` (403) for REST, and for a link or form BuddyPress's
 notice on the page they came from. It always says
-`buddy_extras_suspension_sentence()`.
+`communitykit_suspension_sentence()`.
 
 **For another plugin:**
 
-- *May this member take part?* `buddy_extras_is_suspended( $user_id = null )`;
-  it costs no query. The words: `buddy_extras_suspension_sentence()`.
+- *May this member take part?* `communitykit_is_suspended( $user_id = null )`;
+  it costs no query. The words: `communitykit_suspension_sentence()`.
 - *Let an action of this plugin, BuddyPress or bbPress through:*
 
   ```php
   add_filter(
-  	'buddy_extras_suspended_allowed_actions',
+  	'communitykit_suspended_allowed_actions',
   	function ( $rules, $kind ) {
   		if ( 'ajax' === $kind ) { // Or 'rest', 'page', 'bbpress'.
   			$rules['my_action'] = true; // Or a callable that looks at the request.
@@ -313,7 +313,7 @@ notice on the page they came from. It always says
   );
   ```
 
-- *Keep a button under posts:* `buddy_extras_suspended_entry_actions` (ids).
+- *Keep a button under posts:* `communitykit_suspended_entry_actions` (ids).
 
 **A new action in this plugin** fails `tests/integration/core/test-safety-gate.php`
 until it is on one of the lists there: decide whether it takes part.
@@ -333,13 +333,13 @@ somebody whose page was open before the suspension.
 Three files: `tell.php` (notifications and emails), `tell-notice.php` (the
 notice and "I understand") and `tell-page.php` (the page of one warning or
 suspension). They work with every module off, as the suspension does. The
-sentences come from `buddy_extras_safety_notice_lines()`.
+sentences come from `communitykit_safety_notice_lines()`.
 
 | | Notice on every page | Notification | Email |
 | --- | --- | --- | --- |
-| Warned (`member_warned`) | until "I understand" | yes | `buddy-extras-member-warned` |
-| Suspended (`member_suspended`) | while it runs | yes | `buddy-extras-member-suspended` |
-| Lifted (`suspension_lifted`) | goes | yes | `buddy-extras-suspension-lifted` |
+| Warned (`member_warned`) | until "I understand" | yes | `communitykit-member-warned` |
+| Suspended (`member_suspended`) | while it runs | yes | `communitykit-member-suspended` |
+| Lifted (`suspension_lifted`) | goes | yes | `communitykit-suspension-lifted` |
 | Ended by itself (`suspension_ended`) | goes | yes, dated at the end | no |
 
 - **The notice is the delivery**, the rest is extra: without BuddyPress's
@@ -349,13 +349,13 @@ sentences come from `buddy_extras_safety_notice_lines()`.
   the events are `required` (`docs/foundation/notifications.md`), so no
   preference and no pause does.
 - **No query for anybody else**: user meta that WordPress has loaded says
-  whether there is something (`buddy_extras_safety_has_notice()`). The
+  whether there is something (`communitykit_safety_has_notice()`). The
   stylesheet and the script load only then.
 - **Warnings come one at a time**, the oldest first. The form carries the id of
   the warning it stands under and a nonce for that id: a second press, or an
   old tab, never answers the next warning unread.
 - **A suspension folds** to its first sentence from the second page on. The
-  cookie `buddy_extras_suspension_seen` holds its id, set by the server, so it
+  cookie `communitykit_suspension_seen` holds its id, set by the server, so it
   needs no script and writes nothing to the database. It is a functional
   cookie and only a suspended member gets it.
 - **The page** is `{member}/notifications/from-moderators/{id}/`, for that
@@ -370,8 +370,8 @@ part, else at `wp_body_open`; in a theme without that, `wp_footer` prints it and
 a script moves it up. A theme can place it itself:
 
 ```php
-add_theme_support( 'buddy-extras-safety-notice' ); // In after_setup_theme.
-do_action( 'buddy_extras_safety_notice' );         // In the template.
+add_theme_support( 'communitykit-safety-notice' ); // In after_setup_theme.
+do_action( 'communitykit_safety_notice' );         // In the template.
 ```
 
 It is printed once: after the theme's place the automatic ones print nothing.
@@ -381,14 +381,14 @@ feeds or embeds.
 
 **Its look** is each pack's "warning" notice, copied in
 `assets/css/safety-notice.css`, because BuddyPress styles its notices inside
-its own pages only. A theme changes `.buddy-extras-safety-notice`; the box
-around it has `buddy-extras-safety-notices--legacy`, `--nouveau` or `--theme`.
+its own pages only. A theme changes `.communitykit-safety-notice`; the box
+around it has `communitykit-safety-notices--legacy`, `--nouveau` or `--theme`.
 
 | Function | |
 | --- | --- |
-| `buddy_extras_safety_has_notice( $user_id = null )` | Whether a member has something to read. |
-| `buddy_extras_safety_notices_html( $user_id )` | The notices, `''` for nothing. |
-| `buddy_extras_safety_page_url( $user_id, $id )` | The page of a row; `''` without the Notifications component. |
+| `communitykit_safety_has_notice( $user_id = null )` | Whether a member has something to read. |
+| `communitykit_safety_notices_html( $user_id )` | The notices, `''` for nothing. |
+| `communitykit_safety_page_url( $user_id, $id )` | The page of a row; `''` without the Notifications component. |
 
 ### With the module off
 
@@ -401,18 +401,18 @@ only "Members can be suspended" off.
 
 ## The Moderation page (1.7.0)
 
-Settings > Moderation (`options-general.php?page=buddy-extras-moderation`) has a
+Settings > Moderation (`options-general.php?page=communitykit-moderation`) has a
 view per tab: Reports (no `view`, as in the emails of 1.5.0), `&view=members`,
 `&view=members&member=ID` (a record) and `&view=log`. Everything checks
-`buddy_extras_moderate`; every action has a nonce of its own. Addresses:
-`buddy_extras_moderation_view_url( $view, $args )`,
-`buddy_extras_moderation_record_url( $user_id )` and
-`buddy_extras_moderation_queue_url( $type, $id )`.
+`communitykit_moderate`; every action has a nonce of its own. Addresses:
+`communitykit_moderation_view_url( $view, $args )`,
+`communitykit_moderation_record_url( $user_id )` and
+`communitykit_moderation_queue_url( $type, $id )`.
 
 ### The views
 
-Filter `buddy_extras_moderation_views`: id => `label`, `order` (Reports 10,
-Members 30, Log 40), `capability` (default `buddy_extras_moderate`), `count`,
+Filter `communitykit_moderation_views`: id => `label`, `order` (Reports 10,
+Members 30, Log 40), `capability` (default `communitykit_moderate`), `count`,
 `load` (before the page prints: check the nonce, act, redirect), `single`
 (prints a page without the tabs and returns true) and `render`.
 
@@ -420,7 +420,7 @@ Posting Rules adds `waiting` (order 20,
 `includes/posting-rules/approval-queue.php`) while it is on or something waits.
 
 ```php
-add_filter( 'buddy_extras_moderation_views', function ( $views ) {
+add_filter( 'communitykit_moderation_views', function ( $views ) {
 	$views['appeals'] = array(
 		'label'  => __( 'Appeals', 'my-plugin' ),
 		'order'  => 25,
@@ -432,29 +432,29 @@ add_filter( 'buddy_extras_moderation_views', function ( $views ) {
 } );
 ```
 
-The number in the menu is the sum of `buddy_extras_moderation_menu_counts`:
+The number in the menu is the sum of `communitykit_moderation_menu_counts`:
 
 ```php
-add_filter( 'buddy_extras_moderation_menu_counts', function ( $counts ) {
+add_filter( 'communitykit_moderation_menu_counts', function ( $counts ) {
 	$n                 = my_appeals_count();
 	$counts['appeals'] = array( 'count' => $n, 'text' => sprintf( '%d appeals', $n ) );
 	return $counts;
 } );
 ```
 
-`buddy_extras_moderation_flash( $html, $type )` keeps a notice for the page after
+`communitykit_moderation_flash( $html, $type )` keeps a notice for the page after
 the redirect. It is HTML: escape names.
 
 ### Members
 
 Two filters, which the page uses for its own lists and states too.
-`buddy_extras_moderation_member_lists`: who is in the view. One query for all
+`communitykit_moderation_member_lists`: who is in the view. One query for all
 ids; with a `label` the list is also a link with its number.
 
 ```php
-add_filter( 'buddy_extras_moderation_member_lists', function ( $lists ) {
+add_filter( 'communitykit_moderation_member_lists', function ( $lists ) {
 	$lists['approval'] = array(
-		'label' => __( 'On approval', 'buddy-extras' ),
+		'label' => __( 'On approval', 'communitykit-for-buddypress' ),
 		'order' => 20,
 		'ids'   => 'my_ids_on_approval',
 	);
@@ -462,16 +462,16 @@ add_filter( 'buddy_extras_moderation_member_lists', function ( $lists ) {
 } );
 ```
 
-`buddy_extras_moderation_member_states`: what is true of a member now, in the
+`communitykit_moderation_member_states`: what is true of a member now, in the
 column State, on the record and under a report. It runs for every row: no query
 unless `$details` is true (the record).
 
 ```php
-add_filter( 'buddy_extras_moderation_member_states', function ( $states, $user_id, $details ) {
+add_filter( 'communitykit_moderation_member_states', function ( $states, $user_id, $details ) {
 	if ( my_member_is_new( $user_id ) ) {
 		$states['new'] = array(
-			'text'  => __( 'New member, day 2 of 7', 'buddy-extras' ),
-			'title' => __( 'New member, day 2 of 7.', 'buddy-extras' ),
+			'text'  => __( 'New member, day 2 of 7', 'communitykit-for-buddypress' ),
+			'title' => __( 'New member, day 2 of 7.', 'communitykit-for-buddypress' ),
 			'more'  => $details ? my_sentence( $user_id ) : '',
 		);
 	}
@@ -485,19 +485,19 @@ whom) and `new`, and the lists of both
 
 ### What can be done to a member
 
-Filter `buddy_extras_moderation_member_actions`: the buttons on the record
+Filter `communitykit_moderation_member_actions`: the buttons on the record
 (`where` `record`) and under "About the author" on a report (`report`). "Lift
 the suspension" (order 20) is the example in `moderation-record.php`.
 
 ```php
-add_filter( 'buddy_extras_moderation_member_actions', function ( $actions, $context ) {
+add_filter( 'communitykit_moderation_member_actions', function ( $actions, $context ) {
 	$actions['warn'] = array(
-		'label'  => __( 'Warn...', 'buddy-extras' ),
+		'label'  => __( 'Warn...', 'communitykit-for-buddypress' ),
 		'order'  => 10,
 		'where'  => array( 'record', 'report' ),
-		'show'   => fn( $context ) => true === buddy_extras_moderation_can_act_on( $context['member_id'], null, 'warn' ),
+		'show'   => fn( $context ) => true === communitykit_moderation_can_act_on( $context['member_id'], null, 'warn' ),
 		'form'   => 'my_warn_fields', // ( $context, $values, $error ): h2 with tabindex="-1", then the fields.
-		'submit' => __( 'Send the warning', 'buddy-extras' ),
+		'submit' => __( 'Send the warning', 'communitykit-for-buddypress' ),
 		'handle' => 'my_warn_handle', // ( $context, $values ): the notice as HTML, or a WP_Error.
 	);
 	return $actions;
@@ -520,14 +520,14 @@ and on a report with open reports. Fields: `reason`, `message`, `about`
 (`type:id`), `resolve_reports`, `moderation_note`, and for a suspension
 `duration` (`1`, `3`, `7`, `30`, `date`, `lift`) with `until_date`.
 
-- **Who may** is asked of `buddy_extras_moderation_can_act_on()`, by `show` and
+- **Who may** is asked of `communitykit_moderation_can_act_on()`, by `show` and
   again by the functions that warn and suspend. A refusal stands at its field
-  (`buddy_extras_moderation_mistakes()` maps the error codes), others at the top
+  (`communitykit_moderation_mistakes()` maps the error codes), others at the top
   of the form.
-- **The preview** is printed with `buddy_extras_safety_notice_lines()`. The
-  script fills the sentences of `buddy_extras_safety_notice_sentences()`, which
-  are in `data-buddy-extras-sanction` as JSON, and writes dates with `wp.date`.
-  A new line in the notice needs a place in `buddy_extras_moderation_preview()`
+- **The preview** is printed with `communitykit_safety_notice_lines()`. The
+  script fills the sentences of `communitykit_safety_notice_sentences()`, which
+  are in `data-communitykit-sanction` as JSON, and writes dates with `wp.date`.
+  A new line in the notice needs a place in `communitykit_moderation_preview()`
   and, when it depends on a field, in `follow()` of the script.
 - **Without JavaScript** it cannot follow, so it is hidden until "Preview" is
   pressed.
@@ -544,7 +544,7 @@ and on a report with open reports. Fields: `reason`, `message`, `about`
 
 ### Words in the log
 
-`buddy_extras_moderation_log_what` (`$what`, `$line`) changes the words for a line,
+`communitykit_moderation_log_what` (`$what`, `$line`) changes the words for a line,
 for "Held a post: new member". The CSV has the event's own label.
 
 ### Decisions of the page
@@ -569,7 +569,7 @@ for "Held a post: new member". The CSV has the event's own label.
 - **Word filters:** a reportable "automatic" reporter (`reporter_id` 0 with a
   reason such as `filter`) fits the table as is.
 - **Appeals:** a new status (`appealed`) and the reporter/author notification
-  events; the statuses are a constant list in `Buddy_Extras_Reports::STATUSES`.
+  events; the statuses are a constant list in `CommunityKit_Reports::STATUSES`.
 
 ## Tests
 

@@ -10,8 +10,8 @@ default, experimental.
 | --- | --- |
 | `includes/bookmarks/module.php` | The registration. `load` always requires the functions and registers the relation type (so the export names bookmarks while the module is off); hooks only while active. No settings, no tab, no options, no table. |
 | `includes/bookmarks/bookmarks-functions.php` | Data, permissions, the Saved tab and scope, the button, the AJAX and no-JavaScript handlers. |
-| `assets/js/bookmarks.js` | Handle `buddy_extras_bookmarks` (depends on `buddy_extras_entry_actions`): the toggle through admin-ajax. |
-| `assets/css/bookmarks.css` | Handle `buddy_extras_bookmarks`: Nouveau's icon becomes a tick when saved. |
+| `assets/js/bookmarks.js` | Handle `communitykit_bookmarks` (depends on `communitykit_entry_actions`): the toggle through admin-ajax. |
+| `assets/css/bookmarks.css` | Handle `communitykit_bookmarks`: Nouveau's icon becomes a tick when saved. |
 | `tests/integration/features/test-bookmarks.php`, `tests/e2e/specs/feature-bookmarks.spec.js` | Tests. |
 
 ## Storage
@@ -19,17 +19,17 @@ default, experimental.
 A content relation of type `bookmark` (single-valued, value `''`) on object
 type `activity`, through the relations layer. Nothing else is stored. The
 relations layer removes the rows of deleted posts and members, exports them
-(group "Saved posts", `buddy-extras-relations-content-bookmark`) and erases
+(group "Saved posts", `communitykit-relations-content-bookmark`) and erases
 them.
 
 ## How it works, and the decisions
 
-- **Who may save.** `buddy_extras_bookmarks_can_save( $activity, $user_id )`
-  (filter `buddy_extras_bookmarks_can_save`): logged in, a post (not
+- **Who may save.** `communitykit_bookmarks_can_save( $activity, $user_id )`
+  (filter `communitykit_bookmarks_can_save`): logged in, a post (not
   `activity_comment`), not spam, and visible to them by
-  `buddy_extras_bookmarks_user_can_see()`: their own post; moderators
-  anything; nobody's post hidden from them (`buddy_extras_member_hides()`);
-  a group post when `buddy_extras_visibility_group_allows()`; otherwise not
+  `communitykit_bookmarks_user_can_see()`: their own post; moderators
+  anything; nobody's post hidden from them (`communitykit_member_hides()`);
+  a group post when `communitykit_visibility_group_allows()`; otherwise not
   `hide_sitewide`. Unsaving is always allowed.
 - **The Saved tab** is a subnav `saved` under Activity, registered on
   `bp_setup_nav` only when `bp_is_my_profile()`, so it does not exist on
@@ -40,8 +40,8 @@ them.
   pagination are BuddyPress's own.
 - **Scope `saved`** (`bp_activity_set_saved_scope_args`): the member's
   bookmarked ids are resolved first to the posts they may still see
-  (`buddy_extras_bookmarks_visible_ids()`, one query for the rows, filter
-  `buddy_extras_bookmarks_visible_ids`), then passed as `id IN (...)` with
+  (`communitykit_bookmarks_visible_ids()`, one query for the rows, filter
+  `communitykit_bookmarks_visible_ids`), then passed as `id IN (...)` with
   `show_hidden` (as BuddyPress's favorites scope does). So a post that
   became invisible (left a hidden group, blocked, spam, deleted) is not in
   the query at all: no gap on a page, totals right. Anyone but the
@@ -57,10 +57,10 @@ them.
 - **The button** is an entry action `bookmark` (order 40: after Edit 10,
   Album 20, Tag 30; Pin is 45 and 46; Report can take 50+), label
   Save/Saved, icon `book-alt`, `aria-pressed`. Its `href` is a working
-  no-JavaScript link (`?buddy_extras_bookmark=ID&buddy_extras_save=1|0&_wpnonce`
+  no-JavaScript link (`?communitykit_bookmark=ID&communitykit_save=1|0&_wpnonce`
   on the activity directory, handled on `bp_actions`, then back to the
-  referer with a message). The script posts `buddy_extras_bookmark` to
-  admin-ajax (nonce `buddy_extras_bookmark_{id}`), answer `{ saved }`, and
+  referer with a message). The script posts `communitykit_bookmark` to
+  admin-ajax (nonce `communitykit_bookmark_{id}`), answer `{ saved }`, and
   puts the state back on a refusal. On the Saved tab an unsaved entry stays
   until the next load, with its button back on **Save** (so a mistaken
   click can be undone and focus is not lost).
@@ -69,8 +69,8 @@ them.
 
 ## Hooks added
 
-- Filters `buddy_extras_bookmarks_can_save`, `buddy_extras_bookmarks_visible_ids`.
-- Action `buddy_extras_bookmarks_screen` (the Saved screen loads).
+- Filters `communitykit_bookmarks_can_save`, `communitykit_bookmarks_visible_ids`.
+- Action `communitykit_bookmarks_screen` (the Saved screen loads).
 
 ## Not built
 
@@ -80,8 +80,8 @@ them.
 
 ## Who may see a post (1.6.0)
 
-Saving asks `buddy_extras_user_can_see_activity()` and, for `hide_sitewide`,
-`buddy_extras_activity_is_hidden()` (a limited post carries `hide_sitewide = 1`
+Saving asks `communitykit_user_can_see_activity()` and, for `hide_sitewide`,
+`communitykit_activity_is_hidden()` (a limited post carries `hide_sitewide = 1`
 for its audience only). The Saved list primes the audiences of the whole list
 in one query and leaves out a post the member may no longer see; the bookmark
 itself stays in the relations table, so the post is back when it opens.

@@ -1,6 +1,6 @@
 # Rich Text Editor (`rich_text`)
 
-> **Moved.** This module is in Buddy Extras Pro (`totallywp/buddy-extras-pro`) since the split ([`../pro.md`](../pro.md)), and
+> **Moved.** This module is in CommunityKit Pro (`totallywp/communitykit-pro`) since the split ([`../pro.md`](../pro.md)), and
 > its notes are kept up there. This copy is not.
 
 Developer notes. The owner chose the "Quiet box" from five mockups: the post
@@ -16,17 +16,17 @@ Guide for site owners and members: `docs/user-guide/rich-text-editor.md`.
 | File | What |
 | --- | --- |
 | `includes/rich-text/module.php` | The registration: off by default, experimental, since 1.5.0, requires the activity component, the six settings below, tab `rich_text` (order 60), `load_order` 115. No option, table or user meta of its own |
-| `includes/rich-text/rich-text.php` | Setup, `buddy_extras_rich_text_enabled()`, `buddy_extras_rich_text_hint()`, `buddy_extras_rich_text_help()`, the assets and the script's data and strings, the link filter before kses, the edit box's stored form, the settings page |
+| `includes/rich-text/rich-text.php` | Setup, `communitykit_rich_text_enabled()`, `communitykit_rich_text_hint()`, `communitykit_rich_text_help()`, the assets and the script's data and strings, the link filter before kses, the edit box's stored form, the settings page |
 | `includes/rich-text/rich-text-layout.php` | The post form's tools laid out anew: where the toolbar is printed, the short names, its switch on the settings page |
-| `assets/js/rich-text.js` | Handle `buddy_extras_rich_text` (footer; depends on `jquery` and `buddy_extras_composer`), global `buddyExtras.richText`: the stored form's converters, the engine, the Quiet box controls, `attach()`, the post form, reply forms, the edit box, the phone bar |
-| `assets/css/rich-text.css` | Handle `buddy_extras_rich_text_style`: the hidden textarea, the surface's formats, the strip and the phone bar, the hint, the help panel, the `?` button |
-| `assets/css/rich-text-content.css` | Handle `buddy_extras_rich_text_content`: lists, quotes, code and struck text inside `.activity-inner` and `.acomment-content` in the stream (also in the edit box, reply forms and a reply's list on an entry's own page) |
+| `assets/js/rich-text.js` | Handle `communitykit_rich_text` (footer; depends on `jquery` and `communitykit_composer`), global `communityKit.richText`: the stored form's converters, the engine, the Quiet box controls, `attach()`, the post form, reply forms, the edit box, the phone bar |
+| `assets/css/rich-text.css` | Handle `communitykit_rich_text_style`: the hidden textarea, the surface's formats, the strip and the phone bar, the hint, the help panel, the `?` button |
+| `assets/css/rich-text-content.css` | Handle `communitykit_rich_text_content`: lists, quotes, code and struck text inside `.activity-inner` and `.acomment-content` in the stream (also in the edit box, reply forms and a reply's list on an entry's own page) |
 | `assets/js/rich-text-layout.js`, `assets/css/rich-text-layout.css` | The tools' layout: short names, icons when tight, panels under the text, a tool on the folded bp-legacy form |
-| `assets/js/composer.js` | The text-field layer (`buddyExtras.composer.field()`, `fieldProvider()`, `keepCaret()`), part of the interface layer |
+| `assets/js/composer.js` | The text-field layer (`communityKit.composer.field()`, `fieldProvider()`, `keepCaret()`), part of the interface layer |
 | `tests/integration/features/test-rich-text.php`, `test-rich-text-layout.php` | Integration tests: the hint and help settings (defaults, switches, script data, filters), the stored form through BuddyPress, the link filter, the edit box's round trips; the layout byte for byte off, the toolbar's place |
 | `tests/e2e/specs/feature-rich-text.spec.js`, `feature-rich-text-tools.spec.js`, `feature-rich-text-places.spec.js` (reply forms, the edit box, the phone bar, right-to-left), `feature-rich-text-layout.spec.js` (`RTL_SHOTS=<folder>` saves screenshots of the forms) | Browser tests; Emoji and Mentions in a reply form and the edit box with the editor on are in `feature-emoji.spec.js` and `feature-mentions.spec.js` |
 
-### Settings (in `bc_extras_settings`, the module's tab)
+### Settings (in `communitykit_settings`, the module's tab)
 
 | Key | Label | Default | What |
 | --- | --- | --- | --- |
@@ -41,23 +41,23 @@ The hint and the help work without each other ("The hint"). The script gets
 both as `data.show` (`{ hint: bool, help: bool }`); a missing `show` (an
 older cached data block) shows both.
 
-`uninstall.php` needs nothing: the settings are keys of `bc_extras_settings`.
+`uninstall.php` needs nothing: the settings are keys of `communitykit_settings`.
 
 ### Hooks and API
 
 | Name | Kind | What |
 | --- | --- | --- |
-| `buddy_extras_rich_text_enabled( $enabled, $context )` | filter | Switch the editor off for a kind of box on a screen (`post`, `comment`, `edit`); see "Switching it off" |
-| `buddy_extras_rich_text_hint( $show )` | filter | Show the hint line under the post form (default: setting `rich_text_hint`) |
-| `buddy_extras_rich_text_help( $show )` | filter | Show the formatting help: the post form's button and the `?` of reply fields and the edit box (default: setting `rich_text_help`) |
-| `buddy_extras_rich_text_tools_layout` | filter | The layout for the current setup: `legacy`, `nouveau`, `classic` (Buddy Classic's icon area) or '' (none) |
-| `buddy_extras_rich_text_tools_layout_labels` | filter | Short visible names of tools, by tool id (`emoji`, `gif`, `poll`) |
-| `buddy_extras_rich_text_tab_fields` | action | More fields on the module's tab, inside its form (the layout's switch uses it) |
-| `buddy_extras_edit_activity_text`, `buddy_extras_edit_activity_form` | filters of Edit Activity | Used by `buddy_extras_rich_text_edit_text()` and `buddy_extras_rich_text_edit_form()` ("The edit box") |
-| `buddy_extras_ui_print_toolbar_here( $css_class )` | interface layer | Print the post form's toolbar somewhere else; the fallback stands down for that form |
-| `buddyExtras.richText.attach()`, `.detach()`, `.get()`, `.createEngine()`, `.convert` | JavaScript | "The JavaScript API" |
-| `buddyExtras.composer.field( el )`, `.fieldProvider( fn )` | JavaScript, interface layer | How every tool reads and writes the text (`docs/foundation/ui.md`) |
-| `data-buddy-extras-rich-text="off"` | attribute | Keeps one textarea plain |
+| `communitykit_rich_text_enabled( $enabled, $context )` | filter | Switch the editor off for a kind of box on a screen (`post`, `comment`, `edit`); see "Switching it off" |
+| `communitykit_rich_text_hint( $show )` | filter | Show the hint line under the post form (default: setting `rich_text_hint`) |
+| `communitykit_rich_text_help( $show )` | filter | Show the formatting help: the post form's button and the `?` of reply fields and the edit box (default: setting `rich_text_help`) |
+| `communitykit_rich_text_tools_layout` | filter | The layout for the current setup: `legacy`, `nouveau`, `classic` (Buddy Classic's icon area) or '' (none) |
+| `communitykit_rich_text_tools_layout_labels` | filter | Short visible names of tools, by tool id (`emoji`, `gif`, `poll`) |
+| `communitykit_rich_text_tab_fields` | action | More fields on the module's tab, inside its form (the layout's switch uses it) |
+| `communitykit_edit_activity_text`, `communitykit_edit_activity_form` | filters of Edit Activity | Used by `communitykit_rich_text_edit_text()` and `communitykit_rich_text_edit_form()` ("The edit box") |
+| `communitykit_ui_print_toolbar_here( $css_class )` | interface layer | Print the post form's toolbar somewhere else; the fallback stands down for that form |
+| `communityKit.richText.attach()`, `.detach()`, `.get()`, `.createEngine()`, `.convert` | JavaScript | "The JavaScript API" |
+| `communityKit.composer.field( el )`, `.fieldProvider( fn )` | JavaScript, interface layer | How every tool reads and writes the text (`docs/foundation/ui.md`) |
+| `data-communitykit-rich-text="off"` | attribute | Keeps one textarea plain |
 
 ## What members get
 
@@ -94,7 +94,7 @@ older cached data block) shows both.
   text links it. Dropped text goes the same way; dropped files are left to
   the photo uploader.
 - **The hint** under the open post form: "Select text to format it. Type -
-  for a list, > for a quote." (`span.buddy-extras-rt-hinttext`, the
+  for a list, > for a quote." (`span.communitykit-rt-hinttext`, the
   surface's description) and a `Formatting help` button that opens a
   panel listing the formats, their shortcuts and what to type (shortcut
   column hidden under 480 px). Escape or × closes it; focus goes back to the
@@ -102,7 +102,7 @@ older cached data block) shows both.
   when Escape closed the panel with the pointer elsewhere).
   - Settings `rich_text_hint` and `rich_text_help` (`shows( part )` in the
     script): hint alone = the line without the button; help alone = the
-    line `div.buddy-extras-rt-hint.is-help-only` holding only the button,
+    line `div.communitykit-rt-hint.is-help-only` holding only the button,
     which keeps the end of the line under the field (where it sits next to
     the hint; the screenshots of the six setups chose it: under the field's
     right edge it reads as the field's own link, at the start it looked like
@@ -114,7 +114,7 @@ older cached data block) shows both.
     none); otherwise the line's text colour stays. No underline; underlined
     on hover and keyboard focus. Only the hint's text is faded (75 %), not
     the button.
-  - The line shows while the form is open (`buddy-extras-rt-open`) or has
+  - The line shows while the form is open (`communitykit-rt-open`) or has
     the focus. Where the form does not open (Buddy Classic; bp-legacy after
     Escape) it hangs on the focus alone, and a press below the form took
     the focus, hid the line and moved the page up under the pointer before
@@ -122,7 +122,7 @@ older cached data block) shows both.
     nothing). `holdHint()` keeps the line (`is-held`) from a press outside
     the form until that click has been delivered (or a second, for a
     drag).
-- Announcements through one polite live region (`div.buddy-extras-rt-live`):
+- Announcements through one polite live region (`div.communitykit-rt-live`):
   "Format buttons shown: Alt+F10" when the strip first appears, "Bold on",
   "Link added", "Link removed".
 
@@ -153,7 +153,7 @@ with WordPress's added slashes, and BuddyPress runs kses on that slashed
 text (`bp_activity_content_before_save`, priority 1; the slashes come off
 at display). kses reads `<a href=\"https://…\">` as an unquoted value and
 keeps `//…\"`: every link written in the editor would lose its address.
-`buddy_extras_rich_text_unslash_links()` (priority 0, only while the module
+`communitykit_rich_text_unslash_links()` (priority 0, only while the module
 is active) takes the slashes off exactly those link tags (http, https or
 mailto, no quote, backslash or space in the address); the rest of the text
 keeps its slashes, as BuddyPress expects, and text that arrives unslashed is
@@ -165,7 +165,7 @@ saves through `bp_activity_add()`).
 ## How it works
 
 - **The plain textarea stays in the page** and in its form, visually hidden
-  (`textarea.buddy-extras-rt-hidden`: absolutely positioned, `clip-path`,
+  (`textarea.communitykit-rt-hidden`: absolutely positioned, `clip-path`,
   `opacity: 0`, `pointer-events: none`, `tabindex=-1`, `aria-hidden`), and
   always holds the stored form: after every change
   `textarea.value = stored` and an `input` event on it. **Not
@@ -252,16 +252,16 @@ reply form under a post and under each reply, in the three setups).
   Escape is needed to fold the form. A folded form keeps its text, as the
   plain textarea does.
 - **Help and emoji inside the field**: no hint line; a small `?` button
-  (`button.buddy-extras-rt-corner`, named "Formatting help",
+  (`button.communitykit-rt-corner`, named "Formatting help",
   `aria-expanded`) and the field's Emoji Picker button
-  (`.buddy-extras-emoji-button[data-buddy-extras-emoji-for]`, the Emoji
-  module's own element, moved) sit in `span.buddy-extras-rt-inset`, right
+  (`.communitykit-emoji-button[data-communitykit-emoji-for]`, the Emoji
+  module's own element, moved) sit in `span.communitykit-rt-inset`, right
   after the surface, positioned absolutely at the end of the field's first
   line inside its border (`insetIcons()` / `placeInset()`: on every frame
   for half a second after the editor attaches and after the surface gets
   focus, since the packs move the field while it opens without resizing
   it; whenever its height follows the textarea; on resize. The surface's
-  parent gets `buddy-extras-rt-insetbox`, `position: relative`). Only the
+  parent gets `communitykit-rt-insetbox`, `position: relative`). Only the
   buttons take clicks. A field that would keep less than 120 px for the
   text (the default theme's reply column on a phone is about 85 px) gets
   the box under it, at its end (`is-below`), and keeps its own padding. The surface's end
@@ -291,35 +291,35 @@ reply form under a post and under each reply, in the three setups).
 ## The edit box
 
 Setting `rich_text_edit` (and Edit Activity on). Edit Activity fetches its
-form by AJAX (`buddy_extras_edit_activity_form()`) and fills the textarea
-with `buddy_extras_edit_activity_text()`: for the plain box that is the
+form by AJAX (`communitykit_edit_activity_form()`) and fills the textarea
+with `communitykit_edit_activity_text()`: for the plain box that is the
 stored content made readable (mentions unlinked, old photo links out,
 entities **decoded**, so tags show as characters). The editor cannot read
 decoded text: a typed `<` would become a tag. So, while the editor works
 in the edit box:
 
-- `buddy_extras_rich_text_edit_text()` (filter `buddy_extras_edit_activity_text`,
+- `communitykit_rich_text_edit_text()` (filter `communitykit_edit_activity_text`,
   priority 5) gives the box the **stored form** instead:
-  `buddy_extras_edit_activity_html()` (Edit Activity's steps before the
+  `communitykit_edit_activity_html()` (Edit Activity's steps before the
   decoding: unslashed, mentions back to `@name`, photo links out, outer
-  paragraph off) through `buddy_extras_rich_text_to_stored()`, which leaves
+  paragraph off) through `communitykit_rich_text_to_stored()`, which leaves
   what the editor wrote unchanged and maps older content to the eight
   formats: `b` to `strong`, `i` to `em`, `del`/`strike` to `s`, `p` and `br`
   to empty lines and newlines, links only with an http, https or mailto
   address and only their `href`; any other tag (span, ...) goes and its
   text stays. One kind of post is not given to the editor at all: a post
   with a picture in its text (an `<img>` typed by hand, or put there by
-  another plugin; Buddy Extras' own photo links are already out), because
+  another plugin; CommunityKit's own photo links are already out), because
   a picture has no text to keep and saving would lose it
-  (`buddy_extras_rich_text_can_hold()`). Its box stays plain: the decoded
+  (`communitykit_rich_text_can_hold()`). Its box stays plain: the decoded
   text with the tags as characters, no mark, as without the module. Numeric entities of characters past ASCII (BuddyPress stores
   emoji as `&#x1f600;`) become the characters, because an entity sent back
   would come out of kses as `&#x1F600;`, while a character is encoded again
   exactly as the first time.
-- `buddy_extras_rich_text_edit_form()` (filter `buddy_extras_edit_activity_form`)
-  marks the textarea `data-buddy-extras-rt-stored="1"`. The script takes
-  over **only marked** edit boxes (`form.buddy-extras-edit-form
-  textarea[data-buddy-extras-rt-stored]`), when the form is added to the
+- `communitykit_rich_text_edit_form()` (filter `communitykit_edit_activity_form`)
+  marks the textarea `data-communitykit-rt-stored="1"`. The script takes
+  over **only marked** edit boxes (`form.communitykit-edit-form
+  textarea[data-communitykit-rt-stored]`), when the form is added to the
   page, with the `?` and the emoji button inside the box like the reply
   forms (at the end of its first line: in the taller box they looked
   detached from the text at the bottom, and crossed the second line in the
@@ -413,30 +413,30 @@ textarea, and what the editor does instead:
 | | Opens on | Editor | Folds on | Editor |
 | --- | --- | --- | --- | --- |
 | bp-legacy | `focus` of `#whats-new` (jQuery, bound on the element): options slide down, height 3.8em, button enabled | on focus of the surface from outside its controls: `jQuery( textarea ).triggerHandler( 'focus' )`, which runs those handlers without moving focus | `focusout` of `#whats-new-form` with an empty textarea and nothing hovered | leaving the editor reaches the form as before; moving between the text and its strip, hint or help does not. bp-legacy listens with jQuery, which does not use the browser's `focusout`: it hears every `blur` in a capturing listener on the document and walks its own handlers up from the element. So the editor stops jQuery's event at its own elements (`quietFocus()`: a jQuery `focusout` handler on the surface, strip, hint or `?` and help panel that stops propagation when focus stays inside the editor), and stops the native event at the form too (a capture listener) for scripts that listen natively. Without the first, Escape in the help panel with the pointer away from an empty form folded it and disabled Post Update |
-| Buddy Classic | the same `focus` handler (75 px) | the same `triggerHandler( 'focus' )` | a document click outside the textarea, its options and preview; any Escape keyup; its own textarea `focusout` shrinks it to 20 px | clicks on the surface, strip, hint and help do not reach the document (only with Buddy Classic); the strip and help use `buddyExtras.composer.ownEscape()`; on leaving the surface the textarea's own `focusout` handler is run with `triggerHandler( 'focusout' )` |
+| Buddy Classic | the same `focus` handler (75 px) | the same `triggerHandler( 'focus' )` | a document click outside the textarea, its options and preview; any Escape keyup; its own textarea `focusout` shrinks it to 20 px | clicks on the surface, strip, hint and help do not reach the document (only with Buddy Classic); the strip and help use `communityKit.composer.ownEscape()`; on leaving the surface the textarea's own `focusout` handler is run with `triggerHandler( 'focusout' )` |
 | Nouveau | `focus #whats-new`, a delegated Backbone event (jQuery maps it to `focusin`) running `displayFull` | `jQuery( textarea ).trigger( 'focusin' )`: the delegated handler runs with the textarea as target, nothing native happens | Cancel (`reset`); after a post the form is **built anew** with a new `textarea#whats-new` | the editor's `MutationObserver` takes over the new textarea and drops the old editor when its textarea leaves the page; Ctrl+Enter bubbles from the surface to the form's `keydown` (`postUpdate`), which reads the textarea. Nouveau replaces a post sent before the stream's first load has answered (with the plain textarea too), so the Ctrl+Enter test waits for that load |
 
 Buddy Classic matches its own textarea also where that is odd: an outside
 click shrinks the box but leaves Post Update enabled, and at phone width
 the box does not fold at all.
 
-## The JavaScript API (`buddyExtras.richText`)
+## The JavaScript API (`communityKit.richText`)
 
 - `attach( textarea, options )` → the attached editor's record `d`
   (`d.editor`, `d.field`, `d.textarea`, `d.strip`, `d.hint`, …) or `null`
   (not a connected textarea, the textarea has
-  `data-buddy-extras-rich-text="off"`, or the browser lacks
+  `data-communitykit-rich-text="off"`, or the browser lacks
   `getSelection`/`execCommand`). Attaching twice returns the same record.
   Options:
   - `kind`: `'post'`, `'reply'`, `'edit'` or your own (class
-    `buddy-extras-rt-surface--<kind>` on the surface);
+    `communitykit-rt-surface--<kind>` on the surface);
   - `hint`: `true` puts the hint line with `Formatting help` under the box
     (each part as the site's `rich_text_hint` / `rich_text_help` say);
   - `helpButton`: instead of the hint, an element (your small `?` button)
     that opens and closes the help panel (`aria-expanded` is set for you);
   - `root`: the element whose `focusout` must not see moves between the text
-    and its controls, and which gets `buddy-extras-rt-form` and
-    `buddy-extras-rt-open` (default: the textarea's form);
+    and its controls, and which gets `communitykit-rt-form` and
+    `communitykit-rt-open` (default: the textarea's form);
   - `maxHeight`: px (default 320);
   - `onFocus( d )` / `onBlur( d )`: the surface gained focus from, or lost it
     to, somewhere outside the editor's own controls (the post form runs the
@@ -458,7 +458,7 @@ the box does not fold at all.
   `help`), `shortcutLabel( 'Shift+X' )` (⌘⇧X / Ctrl+Shift+X),
   `toolbar( el )` (role, roving tab stop, arrows mirrored in RTL),
   `announce( text )`, `toggleHelp( textarea, opener )`, `isMac`.
-- The record's strip is `d.strip` (`div.buddy-extras-rt-strip`, with
+- The record's strip is `d.strip` (`div.communitykit-rt-strip`, with
   `data-mode` `buttons` or `link`), appended to the closest `#buddypress` /
   `.buddypress-wrap` (so the theme's button styles apply) or the body, and
   placed with `position: absolute` against its offset parent; on a phone
@@ -473,26 +473,26 @@ stays the form's field; the editor keeps it up to date, so the form's own
 posting code works.
 
 ```js
-// After rich-text.js (depend on 'buddy_extras_rich_text'). Reply forms
+// After rich-text.js (depend on 'communitykit_rich_text'). Reply forms
 // arrive by AJAX and Nouveau clones them: attach when one shows up.
 function attachReply( textarea ) {
-	if ( ! window.buddyExtrasRichText.where.comments ) {
+	if ( ! window.communityKitRichText.where.comments ) {
 		return;
 	}
 	var help = document.createElement( 'button' );
 	help.type = 'button';
-	help.className = 'buddy-extras-rt-corner';   // your class and look
+	help.className = 'communitykit-rt-corner';   // your class and look
 	help.setAttribute( 'aria-label', 'Formatting help' );
-	help.innerHTML = buddyExtras.richText.icon( 'help' );
+	help.innerHTML = communityKit.richText.icon( 'help' );
 	textarea.parentNode.appendChild( help );
 
-	var d = buddyExtras.richText.attach( textarea, {
+	var d = communityKit.richText.attach( textarea, {
 		kind: 'reply',
 		helpButton: help,
 		root: textarea.form,
 		maxHeight: 200
 	} );
-	// d.field is what buddyExtras.composer.field( textarea ) now returns.
+	// d.field is what communityKit.composer.field( textarea ) now returns.
 }
 ```
 
@@ -501,30 +501,30 @@ Then:
 - Empty the editor after the reply is posted: the packs empty
   `textarea.value` themselves, which the value hook already turns into an
   empty editor; if a pack replaces the textarea instead, `detach()` the old
-  one (`buddyExtras.richText.get()` tells whether it had one).
+  one (`communityKit.richText.get()` tells whether it had one).
 - Opening and folding: copy the post form's way (`onFocus`/`onBlur` with
   `triggerHandler`) only if the pack has handlers on that textarea;
   bp-legacy's reply form has its own Escape (it closes the form):
-  `buddyExtras.composer.ownEscape()` is already used by the strip.
+  `communityKit.composer.ownEscape()` is already used by the strip.
 - `options.owned`: elements you created for the editor (your `?` button);
   `detach()` removes them.
 
 ### Switching it off
 
 - For a kind of box on a screen: the PHP filter
-  `buddy_extras_rich_text_enabled( $enabled, $context )`, `$context`
+  `communitykit_rich_text_enabled( $enabled, $context )`, `$context`
   `post`, `comment` or `edit` (the script is told through
-  `buddyExtrasRichText.where`, and is not loaded when all three are off).
-- For one textarea: give it `data-buddy-extras-rich-text="off"`.
+  `communityKitRichText.where`, and is not loaded when all three are off).
+- For one textarea: give it `data-communitykit-rich-text="off"`.
 
 ## Assets
 
 - `rich-text-content.css` loads for everyone (visitors too) on the screens
-  where entries can appear (`buddy_extras_ui_is_screen()`), while the module
+  where entries can appear (`communitykit_ui_is_screen()`), while the module
   is on: the stream's look of formatted posts.
 - `rich-text.js` and `rich-text.css` load for logged-in members on the same
-  screens when one of the three places is on (`buddy_extras_rich_text_enabled()`).
-  The script depends on `buddy_extras_composer`, so `composer.js` loads there
+  screens when one of the three places is on (`communitykit_rich_text_enabled()`).
+  The script depends on `communitykit_composer`, so `composer.js` loads there
   too (also where no toolbar is printed: a member without tools still gets
   the editor and the composer's posting events).
 - Module off: no hook is added, nothing is printed or loaded, no query.
@@ -537,12 +537,12 @@ Then:
   "on" hard to see. When the strip goes into the page the script reads a
   format button's computed background (`quietLook()`): opaque and darker
   than mid-grey (relative luminance under 0.5) gives the strip `is-quiet`
-  and `--buddy-extras-rt-accent` (that background), `--buddy-extras-rt-accent-text`
-  (the button's text colour) and `--buddy-extras-rt-quiet-icon` (the accent
+  and `--communitykit-rt-accent` (that background), `--communitykit-rt-accent-text`
+  (the button's text colour) and `--communitykit-rt-quiet-icon` (the accent
   when it has 3:1 on the strip, else the strip's text colour). Then the
   buttons have no fill and the icon in that colour, "on" is filled with
   the accent, the focus ring is the accent; the link line's Apply
-  (`.buddy-extras-rt-apply`) keeps the theme's primary button. `!important`,
+  (`.communitykit-rt-apply`) keeps the theme's primary button. `!important`,
   because the themes' button rules carry ids with `:hover` and `:focus`
   variants. A light theme button (the default themes) keeps the theme's
   look; "on" there is a ring in the text colour over a slightly darker
@@ -581,7 +581,7 @@ Then:
 ## Other tools and the editor
 
 Every tool that reads or writes the text goes through the interface
-layer's text field (`buddyExtras.composer.field()`, `docs/foundation/ui.md`),
+layer's text field (`communityKit.composer.field()`, `docs/foundation/ui.md`),
 so the same code works on a plain textarea (editor off, or a field the
 editor has not taken over) and on the editor's surface. With the editor off
 the tools behave as before: their existing specs pass unchanged.
@@ -595,7 +595,7 @@ the tools behave as before: their existing specs pass unchanged.
 | Add Photos, GIF Picker, Polls | Unchanged: they read the form's state and their own fields, not the text (`feature-rich-text-tools.spec.js`) |
 | Hashtags | Linked at display inside `<strong>`, `<em>`, `<s>`, list items and quotes (the walker is HTML-aware); not inside `<code>` or links, by design |
 | Sharing | Its dialog has its own text box, which the editor never takes over |
-| The Wall on a friend's profile | The `@name` the Wall puts in front (Legacy handler; Nouveau `buddy_extras_nouveau_wall_mention()`) goes before the stored form: `@bob <strong>…</strong>`. A post that starts with a list or quote gets `@bob <ul>…` on one line; `wpautop` still shows the list as a list, but a notification e-mail reads `@bob` straight before the first item. Not changed here (the Wall's and the Nouveau layer's files) |
+| The Wall on a friend's profile | The `@name` the Wall puts in front (Legacy handler; Nouveau `communitykit_nouveau_wall_mention()`) goes before the stored form: `@bob <strong>…</strong>`. A post that starts with a list or quote gets `@bob <ul>…` on one line; `wpautop` still shows the list as a list, but a notification e-mail reads `@bob` straight before the first item. Not changed here (the Wall's and the Nouveau layer's files) |
 | Edit Activity's "text or photo required" | Reads the edit box's textarea, which always holds the stored form; the server checks `wp_strip_all_tags()` of it, so a post of only tags is refused as before |
 
 The layer got one method for this: `field.keepCaret()` (`composer.js`),
@@ -609,28 +609,28 @@ Poll and any other composer tool) are laid out anew: the owner's decision
 of 16 December 2026 ("the new composer"). Setting `rich_text_tools_layout`
 ("Tidy tools layout" on the module's tab, on by default) keeps the old
 positions when off. Add Photos and its uploader (`photo-uploader.js`) are the
-plugin Buddy Media's since 2.0.0: they take their place in the line while it
+plugin MediaKit's since 2.0.0: they take their place in the line while it
 runs Photos, and the line has one tool less without it.
 
 | Setup | Where the tools are | How |
 | --- | --- | --- |
 | Module off or setting off | As before, byte for byte | Nothing of this prints or loads |
 | Buddy Classic (the interface layer's `theme` flavour; layout `classic`) | On the greeting's line, at its end, every tool with its full name ("Add Photos", "Add an emoji", "Add a GIF", "Add a poll"); short names, then icons only, when the line is too narrow; at the theme's phone width (720 px) under the greeting, at its end, wrapping, full names, 40 px targets | No markup moves: the theme prints the tools in its icon area (`#whats-new-icons`, after the greeting). CSS makes the form a grid while it holds that area (`:has()`; columns `auto / 1fr`, the greeting `nowrap` in the first, the icon area a flex line in the second), and restyles the tools with selectors carrying `#buddypress form#whats-new-form` (the theme's rules for `#whats-new-pic` carry ids). The emoji tool copies the photo button's computed look into its `style` attribute (`emoji.js`, `mirrorThemeTool()`, also on resize): the line's look is set with `!important` on that tool only. The script treats `#whats-new-icons` as the toolbar above the text (panels under the text, a link put into the greeting for a moment gives the link colour) and tries the classes `is-full`, then none (short names), then `is-icons`. Buddy Classic never folds "Post in" and Post Update, so there is nothing to open |
-| bp-legacy, any other theme | On the greeting's line, at its end, folded or open; on a phone on their own line under the greeting | Printed on `bp_before_activity_post_form` (priority 5) with the interface layer's `buddy_extras_ui_print_toolbar_here( 'buddy-extras-tools-line' )`, so the fallback on `bp_activity_post_form_options` stands down for that form. CSS makes the form a grid while it holds that toolbar (`:has()`): columns `0 / 1fr / auto`, the avatar in the zero-wide column overflowing into the margins the theme gives the greeting and the text, so both keep their places. Without `:has()` the toolbar floats to the line's end |
+| bp-legacy, any other theme | On the greeting's line, at its end, folded or open; on a phone on their own line under the greeting | Printed on `bp_before_activity_post_form` (priority 5) with the interface layer's `communitykit_ui_print_toolbar_here( 'communitykit-tools-line' )`, so the fallback on `bp_activity_post_form_options` stands down for that form. CSS makes the form a grid while it holds that toolbar (`:has()`): columns `0 / 1fr / auto`, the avatar in the zero-wide column overflowing into the margins the theme gives the greeting and the text, so both keep their places. Without `:has()` the toolbar floats to the line's end |
 | Nouveau | Once the form is open, one line under the text: the tools at its start, "Post in", "Cancel" and "Post Update" at its end; panels on lines of their own above it; on a phone tools / Post in / full-width buttons | Nothing moves in PHP: CSS makes `#whats-new-options` a wrapping flex line (`order`); a group search in "Post in" takes its own line (`:has()`) |
 
 - **One family of links.** `#whats-new-pic` (the uploader's own markup)
-  and the layer's `button.buddy-extras-composer-tool` are restyled inside
+  and the layer's `button.communitykit-composer-tool` are restyled inside
   the two toolbars only: no border or background, the theme's link colour
   (the script copies the computed colour of the avatar's link into
-  `--buddy-extras-tools-link`; the text colour without the script), a
+  `--communitykit-tools-link`; the text colour without the script), a
   Dashicon (`format-gallery` for Add Photos, on its `::before`), a label.
   The tools' own CSS files are untouched. Open (`aria-expanded="true"`): a
   2 px underline under the label, or under the icon in icon mode.
 - **Short names.** The layer's labels are screen-reader sentences ("Add an
   emoji"). The script adds a short name beside the icon (`Emoji`, `GIF`,
-  `Poll`; `buddy_extras_rich_text_layout_short_labels()`, filter
-  `buddy_extras_rich_text_tools_layout_labels`, by tool id) with
+  `Poll`; `communitykit_rich_text_layout_short_labels()`, filter
+  `communitykit_rich_text_tools_layout_labels`, by tool id) with
   `aria-hidden`, so the buttons keep their names. A tool without a short
   name shows its label.
 - **Icons only when tight** (class `is-icons`, 40 px targets, the label as
@@ -642,8 +642,8 @@ runs Photos, and the line has one tool less without it.
   bp-legacy keeps the labels.
 - **Panels under the text.** The photo queue lives inside the uploader's
   element (in the toolbar): the script builds the uploader first
-  (`BuddyExtrasUploader.get()`; it keeps references to its queue) and moves
-  the queue and its message into `div.buddy-extras-tools-panels`, under
+  (`MediaKitBpUploader.get()`; it keeps references to its queue) and moves
+  the queue and its message into `div.communitykit-tools-panels`, under
   the text (bp-legacy: before `#whats-new-options`; Nouveau: first in the
   options area, its own line). Anything a tool inserts right after the
   toolbar (the GIF panel and chosen GIF) is moved there too, by a

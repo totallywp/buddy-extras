@@ -1,10 +1,10 @@
 # Trending posts
 
-> **Important:** This feature is part of the add-on Buddy Extras Pro, not of Buddy Extras itself. See [Buddy Extras Pro](pro.md).
+> **Important:** This feature is part of the add-on CommunityKit Pro, not of CommunityKit itself. See [CommunityKit Pro](pro.md).
 
 Trending posts shows the community's most active posts of the moment: those that got the most likes, reactions and comments recently. Members find them under a **Trending** tab of the site's activity, and you can put a **Trending posts** block in a page or a widget area.
 
-> **Note:** Trending Posts is an experimental module and is off on a new site. A site owner switches it on under **Settings > Buddy Extras > Features**, with the **Trending Posts** switch.
+> **Note:** Trending Posts is an experimental module and is off on a new site. A site owner switches it on under **Settings > CommunityKit > Features**, with the **Trending Posts** switch.
 
 ## The Trending tab
 
@@ -44,7 +44,7 @@ The ranking is worked out again every ten minutes, so a new like can take up to 
 
 ## Settings
 
-Under **Settings > Buddy Extras > Trending Posts**:
+Under **Settings > CommunityKit > Trending Posts**:
 
 | Setting | What it does | Default |
 | --- | --- | --- |

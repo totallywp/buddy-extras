@@ -2,11 +2,11 @@
 
 BuddyPress announces many events in the activity stream on its own: a new member, a new profile photo, an updated profile, two members who became friends, someone who joined or created a group, a new forum topic or reply, a new blog post or comment. Activity Announcements lets you choose which of these are published.
 
-> **Note:** Activity Announcements is an experimental module and is off on a new site. A site owner switches it on under **Settings > Buddy Extras > Features**, with the **Activity Announcements** switch.
+> **Note:** Activity Announcements is an experimental module and is off on a new site. A site owner switches it on under **Settings > CommunityKit > Features**, with the **Activity Announcements** switch.
 
 ## Choosing the announcements
 
-Under **Settings > Buddy Extras > Activity Announcements**, the table lists every kind of announcement the site's components and plugins have registered, with where it comes from. Everything is ticked at first, which is how BuddyPress behaves anyway.
+Under **Settings > CommunityKit > Activity Announcements**, the table lists every kind of announcement the site's components and plugins have registered, with where it comes from. Everything is ticked at first, which is how BuddyPress behaves anyway.
 
 1. Untick the announcements you do not want, for example **New Members** or **Group Memberships**.
 2. Click **Save changes**.
@@ -23,7 +23,7 @@ Announcements recorded before you unticked their kind are hidden from every acti
 
 ## Always published
 
-Posts and replies members write (**Updates**, in profiles and groups, and **Activity Comments**, including posts with photos) are never switched off, nor are **Shares** while Sharing, of the add-on [Buddy Extras Pro](pro.md), is on. They are marked **Always published** in the table.
+Posts and replies members write (**Updates**, in profiles and groups, and **Activity Comments**, including posts with photos) are never switched off, nor are **Shares** while Sharing, of the add-on [CommunityKit Pro](pro.md), is on. They are marked **Always published** in the table.
 
 ## When the module is off
 

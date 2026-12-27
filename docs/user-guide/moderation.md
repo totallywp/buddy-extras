@@ -1,10 +1,10 @@
 # Reporting and Moderation
 
-> **Important:** This feature is part of the add-on Buddy Extras Pro, not of Buddy Extras itself. See [Buddy Extras Pro](pro.md).
+> **Important:** This feature is part of the add-on CommunityKit Pro, not of CommunityKit itself. See [CommunityKit Pro](pro.md).
 
 Members can report a post, a reply, a member, a group or a forum post they think breaks the rules. Moderators see every report on one page in the dashboard, and can warn or suspend a member. The first part of this page is for members, the rest for moderators and the site owner.
 
-> **Note:** Reporting and Moderation is experimental and off by default. Switch it on under **Settings > Buddy Extras > Features**.
+> **Note:** Reporting and Moderation is experimental and off by default. Switch it on under **Settings > CommunityKit > Features**.
 
 ## Reporting something
 
@@ -179,7 +179,7 @@ The log keeps its lines for 12 months, unless the site owner chose otherwise. Ol
 
 ## Settings
 
-Under **Settings > Buddy Extras > Reporting and Moderation**:
+Under **Settings > CommunityKit > Reporting and Moderation**:
 
 - **Reasons:** the reasons members choose from when they report, and moderators when they warn, suspend or refuse. The defaults are Spam, Harassment or bullying, Hate speech, Nudity or sexual content, Violence or threats, False information, and Something else. Change a reason's text in its field, empty a field to remove that reason, or type a new one in an empty field. Reports already sent keep their reason when you change its text. Empty every field to get the defaults back.
 - **Community moderators:** the user roles that may work on the Moderation page besides administrators. They can do everything on this page, except what **Who may suspend** keeps for administrators. They delete posts or mark them as spam only where BuddyPress or bbPress already lets them do that; otherwise the page tells them an administrator must do it. They get no other new power in the dashboard.

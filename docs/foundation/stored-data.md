@@ -1,8 +1,8 @@
 # Shared layer: stored data (`includes/core/stored-data/`)
 
-What the modules of Buddy Extras Pro stored about members stays on a site that has Pro no
+What the modules of CommunityKit Pro stored about members stays on a site that has Pro no
 more ([`../pro.md`](../pro.md)). A member's export and erasure, and what goes with a deleted
-post or account, must be right then too. So Buddy Extras does this **with and without Pro**,
+post or account, must be right then too. So CommunityKit does this **with and without Pro**,
 and Pro does nothing of it. One place, so nothing is exported twice and nothing is missed on
 the day Pro is switched off. `load.php` loads it on `bp_include` (6), whatever is on.
 
@@ -27,7 +27,7 @@ see nothing of it. `composer no-pro` guards that Pro's own code stays out.
 
 - Votes are removed and listed by the relations layer ([`relations.md`](relations.md)); this
   layer only puts the words of the option in the place of its id
-  (`buddy_extras_relations_export_item`).
+  (`communitykit_relations_export_item`).
 - Warnings, suspensions and the log are the safety layer's.
 - Nothing here says which moderator decided.
 - Posting Rules' user meta (trusted, needs approval, the times of the last requests) goes
@@ -36,34 +36,34 @@ see nothing of it. `composer no-pro` guards that Pro's own code stays out.
 
 ## Files
 
-`reports.php` works on the table `{bp prefix}buddy_extras_reports`, and does nothing on a
-site without the option `buddy_extras_moderation_schema`; the hashtag rows in `posts.php` ask
-`buddy_extras_hashtags_schema` in the same way, and `paid-groups.php` (table
-`{bp prefix}buddy_extras_paid_members`) asks `buddy_extras_paid_groups_schema`. So a site that
+`reports.php` works on the table `{bp prefix}communitykit_reports`, and does nothing on a
+site without the option `communitykit_moderation_schema`; the hashtag rows in `posts.php` ask
+`communitykit_hashtags_schema` in the same way, and `paid-groups.php` (table
+`{bp prefix}communitykit_paid_members`) asks `communitykit_paid_groups_schema`. So a site that
 never had Pro gets no query.
 
-- Exporters: `buddy-extras-moderation`, `buddy-extras-points` (`points.php`, the ledger
-  `{bp prefix}buddy_extras_points`, only with the option `buddy_extras_points_schema`) and
-  `buddy-extras-paid-groups`. The rest is added to BuddyPress's own activity export
+- Exporters: `communitykit-moderation`, `communitykit-points` (`points.php`, the ledger
+  `{bp prefix}communitykit_points`, only with the option `communitykit_points_schema`) and
+  `communitykit-paid-groups`. The rest is added to BuddyPress's own activity export
   (`bp_activity_personal_data_export_item_data`, 20).
-- Erasers: `buddy-extras-moderation`, `buddy-extras-approval`, `buddy-extras-sharing`,
-  `buddy-extras-points`, `buddy-extras-paid-groups`. The
+- Erasers: `communitykit-moderation`, `communitykit-approval`, `communitykit-sharing`,
+  `communitykit-points`, `communitykit-paid-groups`. The
   keys are those these modules had, so a Pro of the same names would replace them, never
   double them.
 - Notifications of events that only Pro registers are deleted with
-  `buddy_extras_stored_notifications_delete()`.
-- `buddy_extras_share_count` follows every share that is saved or deleted
-  (`buddy_extras_stored_posts_count_shares()`), so it is right when Pro comes back.
+  `communitykit_stored_notifications_delete()`.
+- `communitykit_share_count` follows every share that is saved or deleted
+  (`communitykit_stored_posts_count_shares()`), so it is right when Pro comes back.
 
 ## Hooks
 
-- f `buddy_extras_stored_reports_thing( $thing, $type, $object_id )`: the name and address
+- f `communitykit_stored_reports_thing( $thing, $type, $object_id )`: the name and address
   of a reported thing of another type than post, reply, member, group or blog post. Pro
   answers it for the types other plugins add to its reports.
-- `buddy_extras_moderation_thing_gone( $type, $object_id )`, a function: a plugin that added
+- `communitykit_moderation_thing_gone( $type, $object_id )`, a function: a plugin that added
   a reportable type calls it when it deletes such a thing, and the open reports about it are
-  closed. Buddy Media does for its files.
-- a `buddy_extras_moderation_thing_gone( $type, $object_id, $ids )`: a reported thing was
+  closed. MediaKit does for its files.
+- a `communitykit_moderation_thing_gone( $type, $object_id, $ids )`: a reported thing was
   deleted and its open reports are closed. Pro's event of the same name, fired here now.
 
 ## What Pro still does itself

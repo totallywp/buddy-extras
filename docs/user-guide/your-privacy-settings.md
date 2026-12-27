@@ -2,7 +2,7 @@
 
 Decide who can open your profile, who can send you friend requests and private messages, whether you are in the members list, and whether others see when you were last active.
 
-> **Note:** Member Privacy is an experimental module and is off on a new site. A site owner switches it on under **Settings > Buddy Extras > Features**, with the **Member Privacy** switch. See [For the site owner](#for-the-site-owner) below.
+> **Note:** Member Privacy is an experimental module and is off on a new site. A site owner switches it on under **Settings > CommunityKit > Features**, with the **Member Privacy** switch. See [For the site owner](#for-the-site-owner) below.
 
 ## The Privacy page
 
@@ -52,13 +52,13 @@ Your posts are not part of your profile's privacy: they keep their own audience 
 
 ## For the site owner
 
-Switch the module on under **Settings > Buddy Extras > Features** with the **Member Privacy** switch. It needs BuddyPress's **Account Settings** component (**Settings > BuddyPress > Components**), which gives members their Settings tab.
+Switch the module on under **Settings > CommunityKit > Features** with the **Member Privacy** switch. It needs BuddyPress's **Account Settings** component (**Settings > BuddyPress > Components**), which gives members their Settings tab.
 
-Its page, **Settings > Buddy Extras > Member Privacy**, has one switch per question, all on: **Members can choose who can open their profile**, **… who can send them friend requests**, **… who can send them private messages**, **… whether they are in the members list** and **… whether others see when they were last active**. A question you switch off is neither asked nor applied; the answers members gave stay stored and apply again when you switch it back on.
+Its page, **Settings > CommunityKit > Member Privacy**, has one switch per question, all on: **Members can choose who can open their profile**, **… who can send them friend requests**, **… who can send them private messages**, **… whether they are in the members list** and **… whether others see when they were last active**. A question you switch off is neither asked nor applied; the answers members gave stay stored and apply again when you switch it back on.
 
 ![The Member Privacy page of the settings with its five switches, all on, and its Good to know notes](images/settings-member-privacy.png)
 
-Theme authors can give the closed profile their own look: copy `members/single/closed-profile.php` from the plugin's `templates/buddypress/` folder into the theme's `buddypress` folder. See [Customising Buddy Extras](customisation.md).
+Theme authors can give the closed profile their own look: copy `members/single/closed-profile.php` from the plugin's `templates/buddypress/` folder into the theme's `buddypress` folder. See [Customising CommunityKit](customisation.md).
 
 ## Related
 

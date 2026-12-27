@@ -2,11 +2,11 @@
 
 This page is for site owners. It shows how to choose the order of the tabs on member profiles and in groups, which tab opens first, and the order of the Toolbar's account menu.
 
-The feature is called **Profile & Group Tabs**. It is off on a new install. Switch it on under **Settings > Buddy Extras > Features**. It needs BuddyPress and works with any template pack and any set of components. The tab lists are on its own page, which is in the menu while the feature is on. The order you saved is kept when you switch the feature off.
+The feature is called **Profile & Group Tabs**. It is off on a new install. Switch it on under **Settings > CommunityKit > Features**. It needs BuddyPress and works with any template pack and any set of components. The tab lists are on its own page, which is in the menu while the feature is on. The order you saved is kept when you switch the feature off.
 
 ## Reorder the profile tabs
 
-1. Go to **Settings > Buddy Extras > Profile & Group Tabs**.
+1. Go to **Settings > CommunityKit > Profile & Group Tabs**.
 2. In the **Profile tabs** card, change the order. Drag a tab by its handle, or select the up or down arrow button next to it. Each row shows the tab's name and its slug.
 3. Select **Save changes**.
 
@@ -48,7 +48,7 @@ Select **Reset to BuddyPress's order** to forget the order of the tabs and sub-t
 
 - The profile list is built from your own profile, as the admin who opens the settings, plus the tabs the site has seen before. A tab that other members have but you do not (for example one a plugin shows only to some members) appears once that member opens their own profile, or an admin opens it, while the feature is on.
 - Group tabs from other plugins appear once a logged-in member has opened a group page that has them while the feature is on.
-- The Photos tab of the plugin Buddy Media keeps its place even if you change its address there, also while Buddy Media is switched off for a time.
+- The Photos tab of the plugin MediaKit keeps its place even if you change its address there, also while MediaKit is switched off for a time.
 
 ## Why a tab cannot be chosen as the default
 
@@ -64,7 +64,7 @@ While this feature is on, the tab order set in Nouveau's own Customizer settings
 
 ## If you used the BuddyPress Reorder Tabs plugin
 
-Profile & Group Tabs stays off while the old BuddyPress Reorder Tabs plugin is active. **Settings > Buddy Extras > Tools** then shows a card, **BuddyPress Reorder Tabs is active**, with these steps (while Profile & Group Tabs is switched on, the card is on its own page too):
+Profile & Group Tabs stays off while the old BuddyPress Reorder Tabs plugin is active. **Settings > CommunityKit > Tools** then shows a card, **BuddyPress Reorder Tabs is active**, with these steps (while Profile & Group Tabs is switched on, the card is on its own page too):
 
 1. Select **Copy the settings of BuddyPress Reorder Tabs**. The copy changes nothing in the old plugin's own settings.
 2. Deactivate BuddyPress Reorder Tabs on the **Plugins** screen.
@@ -76,4 +76,4 @@ The copy brings over the tab and sub-tab orders, the default tabs and the Toolba
 
 - [The settings page and switching features on](settings-overview.md)
 - [Moving from BuddyBoss 3.x and its add-on plugins](moving-from-buddyboss.md)
-- [Photos and the plugin Buddy Media](photos.md)
+- [Photos and the plugin MediaKit](photos.md)

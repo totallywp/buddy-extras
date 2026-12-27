@@ -1,7 +1,7 @@
 # Interface layer (`includes/core/ui/`)
 
-> Since 2.0.0 Photos is the plugin Buddy Media. Where this page names a file,
-> function or test of Photos, look for it there. What Buddy Extras still does
+> Since 2.0.0 Photos is the plugin MediaKit. Where this page names a file,
+> function or test of Photos, look for it there. What CommunityKit still does
 > about photos is in [photos-elsewhere.md](../features/photos-elsewhere.md).
 
 Developer notes for layer 5 of [`../foundation.md`](../foundation.md): the
@@ -12,29 +12,29 @@ BuddyPress's Legacy and Nouveau template packs and with Buddy Classic.
 | File | What |
 | --- | --- |
 | `includes/core/ui/load.php` | Requires the three files below; hooks the assets on `wp_enqueue_scripts` (1: register, 20: enqueue) |
-| `includes/core/ui/ui-functions.php` | `buddy_extras_ui_flavour()`, `buddy_extras_ui_is_screen()`, `buddy_extras_ui_enqueue_for()`, the assets |
-| `includes/core/ui/entry-actions.php` | `buddy_extras_register_entry_action()` and printing on `bp_activity_entry_meta` / `bp_activity_comment_options` |
-| `includes/core/ui/composer-tools.php` | `buddy_extras_register_composer_tool()` and the toolbar |
-| `assets/js/entry-actions.js` | `buddyExtras.entryActions` (handle `buddy_extras_entry_actions`) |
-| `assets/js/composer.js` | `buddyExtras.composer` (handle `buddy_extras_composer`, in the footer, where a toolbar is printed or a script that needs the text field loads) |
-| `assets/css/ui.css` | Default look of the layer's own buttons (handle `buddy_extras_ui`) |
+| `includes/core/ui/ui-functions.php` | `communitykit_ui_flavour()`, `communitykit_ui_is_screen()`, `communitykit_ui_enqueue_for()`, the assets |
+| `includes/core/ui/entry-actions.php` | `communitykit_register_entry_action()` and printing on `bp_activity_entry_meta` / `bp_activity_comment_options` |
+| `includes/core/ui/composer-tools.php` | `communitykit_register_composer_tool()` and the toolbar |
+| `assets/js/entry-actions.js` | `communityKit.entryActions` (handle `communitykit_entry_actions`) |
+| `assets/js/composer.js` | `communityKit.composer` (handle `communitykit_composer`, in the footer, where a toolbar is printed or a script that needs the text field loads) |
+| `assets/css/ui.css` | Default look of the layer's own buttons (handle `communitykit_ui`) |
 
 ## What each pack does, and how the layer hides it
 
-| | bp-legacy (default theme) | Nouveau (default theme) | Buddy Classic (bp-legacy, `add_theme_support( 'buddy-extras' )`) |
+| | bp-legacy (default theme) | Nouveau (default theme) | Buddy Classic (bp-legacy, `add_theme_support( 'communitykit' )`) |
 | --- | --- | --- | --- |
 | Entry buttons hook | `bp_activity_entry_meta` in `activity/entry.php`, inside `div.activity-meta` | `bp_activity_entry_meta` inside `bp_nouveau_activity_entry_buttons()` (also inside `div.activity-meta`) | the theme's `entry-default.php` / `entry-wall.php` fire `bp_activity_entry_meta` |
 | Reply buttons hook | `bp_activity_comment_options` in `activity/comment.php` (`div.acomment-options`) | `bp_activity_comment_options` in `bp_nouveau_activity_comment_buttons()` | as bp-legacy |
 | Button markup (layer's default) | `<a class="button bp-secondary-action …">Label</a>`; replies a plain `a.bp-secondary-action` | `<div class="generic-button"><a class="button bp-secondary-action bp-tooltip …" data-bp-tooltip><span class="dashicons …"></span><span class="bp-screen-reader-text">Label</span></a></div>`; replies `<div class="generic-button"><a class="bp-secondary-action …">Label</a></div>`, like its Reply and Delete | as bp-legacy; an action with `theme_prints` is left out |
 | Stream | printed with the page; "Load more" and new posts come by AJAX | the whole stream comes by AJAX after the page | as bp-legacy |
-| Assets of an action | the `enqueue` callback runs when the action is first printed; `script`/`style` load with the page | everything loads with the page (`buddy_extras_ui_enqueue_assets()`): nothing can wait for the first button | as bp-legacy |
+| Assets of an action | the `enqueue` callback runs when the action is first printed; `script`/`style` load with the page | everything loads with the page (`communitykit_ui_enqueue_assets()`): nothing can wait for the first button | as bp-legacy |
 | Post form | printed with the page and kept | built in the browser from `BP_Nouveau.activity` when first used, built anew after every post or when closed; `bp_activity_post_form_options` is printed into the `tmpl-activity-post-form-options` template, but only if that hook has a callback | the theme's form, with an icon area that fires `buddy_classic_activity_post_form_icons` |
-| Toolbar | `div.buddy-extras-photo-tools` on `bp_activity_post_form_options`, the tools as links with the pack's `button` class | the same place, inside Nouveau's `#whats-new-options`, the tools as `<button>`s | the theme's `#whats-new-icons` (no wrapper), `<button>`s |
-| Toolbar with the Rich Text Editor's "Tidy tools layout" | on the greeting's line, above the text (`buddy_extras_ui_print_toolbar_here()`), `<button>`s | the same element, as one line under the text with "Post in" and Post Update | the same element, at the end of the greeting's line |
+| Toolbar | `div.communitykit-photo-tools` on `bp_activity_post_form_options`, the tools as links with the pack's `button` class | the same place, inside Nouveau's `#whats-new-options`, the tools as `<button>`s | the theme's `#whats-new-icons` (no wrapper), `<button>`s |
+| Toolbar with the Rich Text Editor's "Tidy tools layout" | on the greeting's line, above the text (`communitykit_ui_print_toolbar_here()`), `<button>`s | the same element, as one line under the text with "Post in" and Post Update | the same element, at the end of the greeting's line |
 | Sending | legacy JS posts `post_update` with chosen fields | Nouveau serialises the form's own fields into `post_update` | as bp-legacy (the theme's JS) |
 | Answer | HTML, or `-1…` for a refusal | JSON, `success: false` for a refusal | as bp-legacy |
 
-`buddy_extras_ui_flavour()` (filter `buddy_extras_ui_flavour`) answers
+`communitykit_ui_flavour()` (filter `communitykit_ui_flavour`) answers
 `theme`, `nouveau` or `legacy`. The layer adds its four hooks only when the
 first action or tool registers, so a site without any keeps exactly the
 hooks BuddyPress has (Nouveau decides from `has_action()` whether its form
@@ -43,16 +43,16 @@ gets an options area at all).
 **One toolbar per form.** The fallback toolbar on
 `bp_activity_post_form_options` stands down for a form that fired
 `buddy_classic_activity_post_form_icons`, while the theme integrates
-Buddy Extras: the rule the photo uploader had since 1.1.0, now for every
+CommunityKit: the rule the photo uploader had since 1.1.0, now for every
 tool. A child theme's copy of bp-legacy's or BuddyBoss 4.x's form (no
 icon action) still gets the fallback.
 
 **Printing the toolbar somewhere else.** A module that lays the form out
-anew calls `buddy_extras_ui_print_toolbar_here( $css_class )` inside the
+anew calls `communitykit_ui_print_toolbar_here( $css_class )` inside the
 `<form id="whats-new-form">`, before its `bp_activity_post_form_options`
 (the Rich Text Editor does on bp-legacy's `bp_before_activity_post_form`,
 `includes/rich-text/rich-text-layout.php`). It prints the same
-`div.buddy-extras-photo-tools` with the same tools and assets, plus the
+`div.communitykit-photo-tools` with the same tools and assets, plus the
 given classes, and the fallback on `bp_activity_post_form_options` then
 stands down for that form: still one toolbar per form, and a form whose
 template never fires the early hook (a child theme's copy) keeps the
@@ -69,25 +69,25 @@ and events stay the same; a script moves what a tool puts right after the
 toolbar (a panel, the photo queue) under the text. So a tool must not count on
 where its button is: open a panel from `ctx.tool`, and give the tool an icon
 and, when its label is a sentence, a short name (filter
-`buddy_extras_rich_text_tools_layout_labels`). Details:
-`docs/features/rich-text.md` of Buddy Extras Pro, "The tools' layout".
+`communitykit_rich_text_tools_layout_labels`). Details:
+`docs/features/rich-text.md` of CommunityKit Pro, "The tools' layout".
 
 **The toolbar's class.** The fallback toolbar keeps the class
-`buddy-extras-photo-tools` it had when the uploader was its only content:
+`communitykit-photo-tools` it had when the uploader was its only content:
 Buddy Classic's `css/extras.css` and child themes style it (AGENTS.md,
 "CSS classes and ids are shared with the theme").
 
 ## Adding an entry action: a Bookmark toggle
 
 PHP, in the module's loader (`bp_include` or later; the module's
-`buddy_extras_bookmarks_*` functions are imaginary):
+`communitykit_bookmarks_*` functions are imaginary):
 
 ```php
-buddy_extras_register_entry_action(
+communitykit_register_entry_action(
 	'bookmark',
 	array(
-		'label'         => __( 'Bookmark', 'buddy-extras' ),
-		'label_pressed' => __( 'Bookmarked', 'buddy-extras' ),
+		'label'         => __( 'Bookmark', 'communitykit-for-buddypress' ),
+		'label_pressed' => __( 'Bookmarked', 'communitykit-for-buddypress' ),
 		'icon'          => 'star-empty',        // Nouveau shows the icon, the text for screen readers
 		'where'         => 'activity',           // or 'comment', 'both'
 		'order'         => 40,                   // Edit 10, Album 20, Tag 30
@@ -96,33 +96,33 @@ buddy_extras_register_entry_action(
 			return $user_id > 0 && 'activity_update' === $activity->type;
 		},
 		'pressed'       => function ( $activity, $user_id ) {
-			return buddy_extras_bookmarks_has( $user_id, (int) $activity->id );
+			return communitykit_bookmarks_has( $user_id, (int) $activity->id );
 		},
 		'count'         => null,                 // or callable( $activity ): int
 		'attributes'    => function ( $activity ) {
-			return array( 'data-nonce' => wp_create_nonce( 'buddy_extras_bookmark_' . $activity->id ) );
+			return array( 'data-nonce' => wp_create_nonce( 'communitykit_bookmark_' . $activity->id ) );
 		},
-		'script'        => 'buddy_extras_bookmarks', // registered by then; loaded where entries can appear
+		'script'        => 'communitykit_bookmarks', // registered by then; loaded where entries can appear
 	)
 );
 ```
 
-The button carries `data-buddy-extras-action="bookmark"`, `data-activity-id`,
-`data-buddy-extras-context` (`activity` or `comment`), `role="button"`,
+The button carries `data-communitykit-action="bookmark"`, `data-activity-id`,
+`data-communitykit-context` (`activity` or `comment`), `role="button"`,
 `aria-pressed`, and the labels as `data-label` / `data-label-pressed`.
 
-Script (`buddy_extras_bookmarks`, depending on `buddy_extras_entry_actions`):
+Script (`communitykit_bookmarks`, depending on `communitykit_entry_actions`):
 
 ```js
-buddyExtras.entryActions.on( 'bookmark', function ( button, activityId ) {
+communityKit.entryActions.on( 'bookmark', function ( button, activityId ) {
 	var pressed = 'true' !== button.getAttribute( 'aria-pressed' );
-	buddyExtras.entryActions.toggle( button, pressed ); // label, aria-pressed, is-pressed, tooltip
+	communityKit.entryActions.toggle( button, pressed ); // label, aria-pressed, is-pressed, tooltip
 	fetch( ajaxurl, { method: 'POST', body: new URLSearchParams( {
-		action: 'buddy_extras_bookmark', activity_id: activityId,
+		action: 'communitykit_bookmark', activity_id: activityId,
 		nonce: button.getAttribute( 'data-nonce' ), on: pressed ? '1' : '0'
 	} ) } ).then( function ( r ) { return r.json(); } ).then( function ( json ) {
 		if ( ! json.success ) {
-			buddyExtras.entryActions.toggle( button, ! pressed ); // put it back
+			communityKit.entryActions.toggle( button, ! pressed ); // put it back
 		}
 	} );
 } );
@@ -142,64 +142,64 @@ Buddy Classic prints in its own templates sets `theme_prints => true`.
 ### Who may use it, and taking back
 
 Since 1.7.0 an action or a tool with a `module` also asks
-`buddy_extras_member_can_use( $module )` (Who Can Use What,
-in Buddy Extras Pro): a member whose role may not use the module
+`communitykit_member_can_use( $module )` (Who Can Use What,
+in CommunityKit Pro): a member whose role may not use the module
 gets no button. Photos' items are the exception: they ask Photos' own permission
 function, because one of them also holds "Remove tag". The handler behind a button
 asks again.
 
 A button that also takes something back (Unfollow, Unsave, Unpin) has the argument
 `undo`, a callable like `show`: the member keeps the button while it answers true.
-It then carries `data-buddy-extras-undo="1"`. After the request succeeded the script
-calls `buddyExtras.entryActions.undone( button )`, which removes the button once it is
+It then carries `data-communitykit-undo="1"`. After the request succeeded the script
+calls `communityKit.entryActions.undone( button )`, which removes the button once it is
 no longer pressed, and leaves every other button alone.
 
 On a post that waits for approval every entry action is hidden, except the ids in the
-filter `buddy_extras_waiting_entry_actions`; for a suspended member, except those in
-`buddy_extras_suspended_entry_actions`.
+filter `communitykit_waiting_entry_actions`; for a suspended member, except those in
+`communitykit_suspended_entry_actions`.
 
 ## Adding a composer tool: an Emoji picker
 
 ```php
-buddy_extras_register_composer_tool(
+communitykit_register_composer_tool(
 	'emoji',
 	array(
-		'label'  => __( 'Add an emoji', 'buddy-extras' ), // screen-reader text when there is an icon
+		'label'  => __( 'Add an emoji', 'communitykit-for-buddypress' ), // screen-reader text when there is an icon
 		'icon'   => 'smiley',
 		'order'  => 20,                                   // the photo uploader is 10
 		'module' => 'emoji',
 		'show'   => function ( $context ) {               // 'post'
 			return is_user_logged_in();
 		},
-		'script' => 'buddy_extras_emoji',                 // depends on buddy_extras_composer
+		'script' => 'communitykit_emoji',                 // depends on communitykit_composer
 	)
 );
 ```
 
-The layer prints `<button type="button" class="buddy-extras-composer-tool
-buddy-extras-composer-tool--emoji" data-buddy-extras-tool="emoji"
+The layer prints `<button type="button" class="communitykit-composer-tool
+communitykit-composer-tool--emoji" data-communitykit-tool="emoji"
 aria-expanded="false">` with the icon and label in the toolbar of every
 post form.
 
 In bp-legacy's own place for the tools it prints `<a href="#" role="button"
-class="button buddy-extras-composer-tool …">` instead, because that pack
+class="button communitykit-composer-tool …">` instead, because that pack
 styles links and submit inputs as buttons in its forms, never a `<button>`.
 `composer.js` stops the link's `#` and lets Space press it. So find a tool by
-`[data-buddy-extras-tool="emoji"]` or `ctx.tool`, never by `button`. A tool
+`[data-communitykit-tool="emoji"]` or `ctx.tool`, never by `button`. A tool
 with its own `render` gets this as its third argument, `$links`
 (callable( `$context`, `$flavour`, `$links` ): string), and prints the same
 kind of link when it is true (the photo uploader does).
 
 ```js
 var picked = '';
-buddyExtras.composer.register( 'emoji', {
+communityKit.composer.register( 'emoji', {
 	onOpen: function ( ctx ) {           // the toolbar is in the form (each time with Nouveau)
 		if ( ctx.tool ) {
-			ctx.tool.addEventListener( 'click', function () { /* open the picker, then buddyExtras.composer.field( ctx.form ).insertText() */ } );
+			ctx.tool.addEventListener( 'click', function () { /* open the picker, then communityKit.composer.field( ctx.form ).insertText() */ } );
 		}
 	},
 	onSubmit: function ( data, ctx ) {   // the update is being sent
-		data.buddy_extras_emoji_used = picked;   // added unless the request has it already
+		data.communitykit_emoji_used = picked;   // added unless the request has it already
 		ctx.state.picked = picked;               // kept until onPosted/onReset of this post
 	},
 	onPosted: function ( response, ctx ) {}, // response: Nouveau's JSON or Legacy's HTML
@@ -229,11 +229,11 @@ Nouveau, whose form (and toolbar) is already gone when the answer arrives.
 
 A tool that reads or writes what the member types (Emoji, Mentions, Link
 Previews, anything new) goes through the text field, never the textarea:
-the Rich Text Editor (in Buddy Extras Pro) puts its own surface
+the Rich Text Editor (in CommunityKit Pro) puts its own surface
 over the textarea, which then stays hidden and only holds what is sent.
 
 ```js
-var field = buddyExtras.composer.field( textareaOrElementInsideItsForm );
+var field = communityKit.composer.field( textareaOrElementInsideItsForm );
 ```
 
 returns one object per textarea (the same object every time, also for an
@@ -270,7 +270,7 @@ A module that replaces a textarea registers a provider, called with the
 textarea, returning its field (an object with the methods above) or null:
 
 ```js
-buddyExtras.composer.fieldProvider( function ( textarea ) {
+communityKit.composer.fieldProvider( function ( textarea ) {
 	return myEditors.get( textarea ) || null;
 } );
 ```
@@ -278,9 +278,9 @@ buddyExtras.composer.fieldProvider( function ( textarea ) {
 Example, a mention list:
 
 ```js
-buddyExtras.composer.register( 'mentions', {
+communityKit.composer.register( 'mentions', {
 	onOpen: function ( ctx ) {
-		var field = buddyExtras.composer.field( ctx.form );
+		var field = communityKit.composer.field( ctx.form );
 		field.onChange( function () {
 			var m = /@(\w*)$/.exec( field.textBeforeCaret( 40 ) );
 			if ( m ) {
@@ -304,7 +304,7 @@ field layer").
 
 ## What is printed
 
-The layer prints the markup of entry actions and composer tools (from `buddy_extras_ui_entry_action_markup()` or a `render` callback) through `wp_kses()` with `buddy_extras_allowed_html()`, at the moment it echoes it (since 4.0.0). That list is what a post may hold plus the parts of an interface: `button`, `input`, `select`, `textarea`, `label`, `form`, `details`, `dialog`, small inline SVG icons, and on every tag `class`, `id`, `style`, `title`, `role`, `hidden`, `tabindex`, `data-*` and the `aria-*` attributes. A `render` callback that needs another tag or attribute adds it with the filter `buddy_extras_allowed_html`; anything else is taken out. A `<script>` never passes: a tool's script is an enqueued file.
+The layer prints the markup of entry actions and composer tools (from `communitykit_ui_entry_action_markup()` or a `render` callback) through `wp_kses()` with `communitykit_allowed_html()`, at the moment it echoes it (since 4.0.0). That list is what a post may hold plus the parts of an interface: `button`, `input`, `select`, `textarea`, `label`, `form`, `details`, `dialog`, small inline SVG icons, and on every tag `class`, `id`, `style`, `title`, `role`, `hidden`, `tabindex`, `data-*` and the `aria-*` attributes. A `render` callback that needs another tag or attribute adds it with the filter `communitykit_allowed_html`; anything else is taken out. A `<script>` never passes: a tool's script is an enqueued file.
 
 ## Assets
 
@@ -312,7 +312,7 @@ The rule: a script loads only on pages that need it, which is where 1.4.0
 loaded the moved buttons' scripts.
 
 - **Composer tools** load when their toolbar is printed
-  (`buddy_extras_ui_composer_tools_html()`): `composer.js` (footer), and
+  (`communitykit_ui_composer_tools_html()`): `composer.js` (footer), and
   each printed tool's `script`, `style` and `enqueue` callback. bp-legacy
   prints the form in the page and Nouveau prints its form templates on
   `wp_footer` 10, both before the footer scripts are printed at 20, so
@@ -320,15 +320,15 @@ loaded the moved buttons' scripts.
   loads none of it.
 - **Entry actions**: the layer registers its handles on `wp_enqueue_scripts`
   priority 1 and, at 20, for logged-in members on the screens where entries
-  can appear (`buddy_extras_ui_is_screen()`: BuddyPress pages and the Photos
-  screens; filter `buddy_extras_ui_is_screen`), enqueues `entry-actions.js`
+  can appear (`communitykit_ui_is_screen()`: BuddyPress pages and the Photos
+  screens; filter `communitykit_ui_is_screen`), enqueues `entry-actions.js`
   and `ui.css` when an action without `render` is active, and every active
   action's `script`/`style`. Entries come by AJAX ("Load More", a new post,
   all of Nouveau's stream), so these cannot wait for the first button.
-- `buddy_extras_ui_enqueue_for( $handle, 'script'|'style' )` adds any other
+- `communitykit_ui_enqueue_for( $handle, 'script'|'style' )` adds any other
   handle to the entry screens. Emoji (reply forms, the edit box), Mentions,
   Hashtags' suggestions and Link Previews load this way and depend on
-  `buddy_extras_composer`, so with one of them on `composer.js` is there for
+  `communitykit_composer`, so with one of them on `composer.js` is there for
   members on every screen with entries, also without a post form.
 
 Measured with both packs, as an admin and as a visitor, with the new modules
@@ -341,25 +341,25 @@ on a profile's Friends tab, a page, the front page, or for visitors.
 
 | Button | Registration | Markup |
 | --- | --- | --- |
-| Edit (posts and replies) | entry action `edit`, `where` both, order 10, module `edit_activity`, `show` = `buddy_extras_edit_activity_user_can()`, `enqueue` = `buddy_extras_edit_activity_enqueue()` | `buddy_extras_edit_activity_button_html()`: the pack's link in bp-legacy and Nouveau (there a pencil icon under a post), the 1.2.0 `<button>` in Buddy Classic |
-| Album | entry action `photos-album`, order 20, module `photos` | `buddy_extras_photos_album_move_button()` |
-| Tag friends / Remove tag | entry action `photos-tag`, order 30, module `photos` | `buddy_extras_photos_tag_buttons()` |
-| "Add Photos" in the post form | composer tool `photos`, order 10, no module (its file only loads while Photos is active, and the uploader always printed when it was) | `buddy_extras_photos_post_form_button_html()` (`#whats-new-pic`, a link in bp-legacy's own place, else a `<button>`) |
+| Edit (posts and replies) | entry action `edit`, `where` both, order 10, module `edit_activity`, `show` = `communitykit_edit_activity_user_can()`, `enqueue` = `communitykit_edit_activity_enqueue()` | `communitykit_edit_activity_button_html()`: the pack's link in bp-legacy and Nouveau (there a pencil icon under a post), the 1.2.0 `<button>` in Buddy Classic |
+| Album | entry action `photos-album`, order 20, module `photos` | `communitykit_photos_album_move_button()` |
+| Tag friends / Remove tag | entry action `photos-tag`, order 30, module `photos` | `communitykit_photos_tag_buttons()` |
+| "Add Photos" in the post form | composer tool `photos`, order 10, no module (its file only loads while Photos is active, and the uploader always printed when it was) | `communitykit_photos_post_form_button_html()` (`#whats-new-pic`, a link in bp-legacy's own place, else a `<button>`) |
 
 Registered on the layer since, next to these (1.6.0):
 
 | Button | Registration | Markup |
 | --- | --- | --- |
-| Change who can see this (Post Audience) | entry action `audience`, `where` `activity`, order 35 (after Edit, Album and Tag), module `audience`, icon `visibility`, `show` = `buddy_extras_audience_edit_action_shown()` (the author's own post in the profile or a public group, only when Edit Activity's form is not available for it; no query), `enqueue` = `buddy_extras_audience_edit_enqueue()` | the layer's own: the pack's link in bp-legacy and Buddy Classic, an eye icon with a tooltip in Nouveau; `assets/js/audience-edit.js` opens the list under the post's text (`docs/features/audience.md`, "Changing it afterwards") |
+| Change who can see this (Post Audience) | entry action `audience`, `where` `activity`, order 35 (after Edit, Album and Tag), module `audience`, icon `visibility`, `show` = `communitykit_audience_edit_action_shown()` (the author's own post in the profile or a public group, only when Edit Activity's form is not available for it; no query), `enqueue` = `communitykit_audience_edit_enqueue()` | the layer's own: the pack's link in bp-legacy and Buddy Classic, an eye icon with a tooltip in Nouveau; `assets/js/audience-edit.js` opens the list under the post's text (`docs/features/audience.md`, "Changing it afterwards") |
 
 The orders reproduce the order the hooks had (Edit Activity was set up
 before the Photos files loaded, then albums, then tags). The old print
 functions stay, unhooked, for themes that call them;
-`buddy_extras_nouveau_edit_activity_assets()` too (the layer now loads
+`communitykit_nouveau_edit_activity_assets()` too (the layer now loads
 every action's assets with the page in Nouveau). `photos.js` sends the post
 form's photo ids and the album field from the composer's `onSubmit` and
 empties the uploader in `onPosted`. It is enqueued exactly as in 1.4.0 (no
-dependency on `buddy_extras_composer`) and registers with the composer on
+dependency on `communitykit_composer`) and registers with the composer on
 DOM ready, once the footer's `composer.js` is there; a page without a post
 form has no composer and needs none.
 
@@ -386,7 +386,7 @@ form has no composer and needs none.
 - `tests/integration/core/test-ui.php`: registration, order, `show`,
   inactive modules, the markup per flavour, toggles, `theme_prints`, the
   one-toolbar rule, the assets. The toolbar printed elsewhere
-  (`buddy_extras_ui_print_toolbar_here()`):
+  (`communitykit_ui_print_toolbar_here()`):
   `tests/integration/features/test-rich-text-layout.php`.
 - `tests/e2e/specs/core-ui.spec.js`, with a test-only entry action and
   composer tool (`tests/e2e/fixtures/core-ui-items.php` and `.js`, which

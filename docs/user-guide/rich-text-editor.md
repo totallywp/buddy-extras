@@ -1,6 +1,6 @@
 # Rich Text Editor
 
-> **Important:** This feature is part of the add-on Buddy Extras Pro, not of Buddy Extras itself. See [Buddy Extras Pro](pro.md).
+> **Important:** This feature is part of the add-on CommunityKit Pro, not of CommunityKit itself. See [CommunityKit Pro](pro.md).
 
 Members can make words bold or italic, add links, lists and quotes in their posts and replies. The post box looks exactly as before: there is no row of buttons. Select some text and a small strip of format buttons appears right above it. This page covers switching it on, formatting text, links, replies and editing, phones, the new place of the post form's tools, and what happens to formatted posts later.
 
@@ -8,8 +8,8 @@ Members can make words bold or italic, add links, lists and quotes in their post
 
 ## Switch it on
 
-1. Go to **Settings > Buddy Extras > Features** and switch on **Rich Text Editor**. Save.
-2. Open **Settings > Buddy Extras > Rich Text Editor** to choose where the editor works. Everything is on by default:
+1. Go to **Settings > CommunityKit > Features** and switch on **Rich Text Editor**. Save.
+2. Open **Settings > CommunityKit > Rich Text Editor** to choose where the editor works. Everything is on by default:
    - **Post forms**: the post form on the activity page, profiles, groups and Walls.
    - **Reply forms**: the reply field under each post.
    - **Edit box**: Edit Activity's edit box, while Edit Activity is on.
@@ -63,7 +63,7 @@ Press **Enter** on an empty list item or quote line to leave the list or quote. 
 
 Under the open post form a short line says "Select text to format it. Type - for a list, > for a quote." Next to it, **Formatting help**, in the theme's link colour, opens a panel with every format, its shortcut and what to type. Close it with the **×** or **Escape**.
 
-The site owner can switch off the hint and the button separately, under **Settings > Buddy Extras > Rich Text Editor**:
+The site owner can switch off the hint and the button separately, under **Settings > CommunityKit > Rich Text Editor**:
 
 - **Hint** off: the button stays, alone at the end of the line under the form.
 - **Formatting help button** off: the hint stays without it, and reply fields and the edit box have no **?**. The shortcuts, typing to format and **Alt + F10** work as before.
@@ -125,9 +125,9 @@ The bar slides sideways if the buttons do not fit. It goes away when nothing is 
 
 ## The tools in the post form
 
-While the Rich Text Editor is on, the post form's tools (**Emoji**, **GIF**, **Poll** and the tools of other plugins, such as **Add Photos** of Buddy Media) get a new, tidier place:
+While the Rich Text Editor is on, the post form's tools (**Emoji**, **GIF**, **Poll** and the tools of other plugins, such as **Add Photos** of MediaKit) get a new, tidier place:
 
-- **Buddy Classic theme**: the greeting starts the line and all the tools sit at its end, on that one line above the text: **Add an emoji**, **Add a GIF**, **Add a poll** and, with Buddy Media, **Add Photos**, as links with an icon and their full names in the theme's link colour (before, they were spread over three lines, the poll as a filled button). When the line is too narrow they show short names, then only their icons. On a phone they sit under the greeting, at its end, on one or two lines. A tool's panel (a GIF search, a poll, the photos you picked) opens under the text.
+- **Buddy Classic theme**: the greeting starts the line and all the tools sit at its end, on that one line above the text: **Add an emoji**, **Add a GIF**, **Add a poll** and, with MediaKit, **Add Photos**, as links with an icon and their full names in the theme's link colour (before, they were spread over three lines, the poll as a filled button). When the line is too narrow they show short names, then only their icons. On a phone they sit under the greeting, at its end, on one or two lines. A tool's panel (a GIF search, a poll, the photos you picked) opens under the text.
 - **BuddyPress Legacy with any other theme**: the same arrangement as Buddy Classic, in your theme's style. The tools sit at the end of the greeting's line as links with an icon and a short name, whether the form is open or not. Clicking a tool while the form is folded opens the form. Under the text only **Post in** and **Post Update** remain. On a phone the tools take their own line under the greeting, and show only their icons when the names do not fit.
 
 ![The post form with BuddyPress Legacy and a default theme: Add Photos, Emoji and Poll at the end of the "What's new, Alice?" line, the text below](images/rich-text-legacy.png)
@@ -136,7 +136,7 @@ While the Rich Text Editor is on, the post form's tools (**Emoji**, **GIF**, **P
 
 ![The open Nouveau post form: the text, then one line with the Add Photos, Emoji and Poll icons at its start and Post in, Cancel and Post Update at its end](images/rich-text-nouveau.png)
 
-To keep the tools where they were, switch off **Tidy tools layout** under **Settings > Buddy Extras > Rich Text Editor**. Switching the module off also puts every form back exactly as it was.
+To keep the tools where they were, switch off **Tidy tools layout** under **Settings > CommunityKit > Rich Text Editor**. Switching the module off also puts every form back exactly as it was.
 
 ## When the module is switched off
 
@@ -148,7 +148,7 @@ E-mails about a post (a mention, a reply) are plain text, so they show the words
 
 ## Good to know
 
-- The editor has eight formats. There is no underline, no headings, no colours or text sizes, no lists inside lists, and no pictures inside the text (members add pictures to a post with the plugin Buddy Media).
+- The editor has eight formats. There is no underline, no headings, no colours or text sizes, no lists inside lists, and no pictures inside the text (members add pictures to a post with the plugin MediaKit).
 - The editor takes its look from your theme's own text box: font, colours, border and focus ring.
 - The [Emoji picker](emoji-picker.md), [Mentions](mentions.md) and [Link Previews](link-previews.md) work in the editor: an emoji goes in where your cursor is, the mention list opens at the cursor, and a link made with the link line gets its preview card.
 - With the Mentions module off, BuddyPress's own list of names does not open in the editor. A typed `@name` is still linked and the member is still notified when the post is saved.

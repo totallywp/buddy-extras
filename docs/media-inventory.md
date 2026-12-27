@@ -1,7 +1,7 @@
 # BuddyBoss Media 3.2.9: inventory
 
-> Since 2.0.0 Photos is the plugin Buddy Media. Where this page names a file,
-> function or test of Photos, look for it there. What Buddy Extras still does
+> Since 2.0.0 Photos is the plugin MediaKit. Where this page names a file,
+> function or test of Photos, look for it there. What CommunityKit still does
 > about photos is in [photos-elsewhere.md](features/photos-elsewhere.md).
 
 Read-only analysis of the plugin as shipped (paths relative to the buddyboss-media plugin folder). The parity plan built on it is docs/media-parity.md.

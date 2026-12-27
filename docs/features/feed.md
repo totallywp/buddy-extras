@@ -9,14 +9,14 @@ default, a setting per part.
 | File | Loaded | What |
 | --- | --- | --- |
 | `includes/feed/module.php` | always (registry) | The registration: switch, requirement `activity`, seven settings, the settings page, the loaders, the personal data handlers. |
-| `includes/feed/feed-common.php` | `load_always` | The settings page, `buddy_extras_feed_autoload_enabled()`, the preference's exporter and eraser (the privacy tools find them with the module off). |
+| `includes/feed/feed-common.php` | `load_always` | The settings page, `communitykit_feed_autoload_enabled()`, the preference's exporter and eraser (the privacy tools find them with the module off). |
 | `includes/feed/feed-preferences.php` | `bp_include`, module on or off | The "Load more posts as I scroll" row on Settings > Email (hooked only while the module and its scrolling part are on). |
-| `includes/feed/feed-scope.php` | module on | The scopes `buddy_extras_feed` and `buddy_extras_feed_top`, the Top order, the directory tabs, opening the directory on a tab. |
+| `includes/feed/feed-scope.php` | module on | The scopes `communitykit_feed` and `communitykit_feed_top`, the Top order, the directory tabs, opening the directory on a tab. |
 | `includes/feed/feed-refresh.php` | module on | The new-posts check of profiles and the Wall's feeds: which streams, Heartbeat's answer, the entries' dates; keeps BuddyPress's check out of the ranked tabs. |
-| `includes/feed/feed-assets.php` | module on | `buddy_extras_feed_setup()`, the script's settings, enqueueing. |
+| `includes/feed/feed-assets.php` | module on | `communitykit_feed_setup()`, the script's settings, enqueueing. |
 | `assets/js/feed.js`, `assets/css/feed.css` | BuddyPress member, group and activity pages, module on, a part on | Scrolling, the bar, the live region. No library, `wp-i18n` for plurals; jQuery and `heartbeat` only when the bar is on. |
 
-## Settings (`bc_extras_settings`)
+## Settings (`communitykit_settings`)
 
 `feed_infinite` (true), `feed_autoload_limit` (3, 1 to 20), `feed_refresh`
 (true), `feed_title_count` (true), `feed_personal` (true),
@@ -24,12 +24,12 @@ default, a setting per part.
 
 ## Stored names
 
-- User meta `buddy_extras_feed_autoload`: `no` when the member switched
+- User meta `communitykit_feed_autoload`: `no` when the member switched
   automatic loading off; no row means on. Saved by BuddyPress's own
-  Settings > Email handler (the field is `notifications[buddy_extras_feed_autoload]`;
+  Settings > Email handler (the field is `notifications[communitykit_feed_autoload]`;
   BuddyPress saves every key printed on `bp_notification_settings`).
 - No option, no table (`options` and `tables` are empty).
-- Query argument `buddy_extras_scope` (`feed` or `top`) on the activity
+- Query argument `communitykit_scope` (`feed` or `top`) on the activity
   directory's address: opens it on that tab.
 
 ## What each pack already did (checked before changing anything)
@@ -68,8 +68,8 @@ Classic, it inserts the entries itself, as bp-legacy's script would).
   more posts." Focus is never moved; there is no scrolling of our own.
 - Every stream: directory tabs, profiles, groups, the Wall's feeds,
   filtered views. The script loads on BuddyPress pages of the activity
-  component, members and groups (filter `buddy_extras_feed_page_has_stream`).
-- Off for a member who said no (`buddy_extras_feed_autoload_enabled()`,
+  component, members and groups (filter `communitykit_feed_page_has_stream`).
+- Off for a member who said no (`communitykit_feed_autoload_enabled()`,
   filter of the same name); logged-out visitors get the site's setting.
 
 ### The "new posts" bar (ACT-03)
@@ -106,8 +106,8 @@ Classic, it inserts the entries itself, as bp-legacy's script would).
   counted as new. While a pinned entry is in the list the script sends the
   newest entry's time instead, after the packs' own handlers.
 - **Ranked tabs have no bar**: in Top and Trending (filter
-  `buddy_extras_feed_ranked_scopes`) "newer than the first post" means
-  nothing. `buddy_extras_feed_heartbeat()` keeps BuddyPress's answer out
+  `communitykit_feed_ranked_scopes`) "newer than the first post" means
+  nothing. `communitykit_feed_heartbeat()` keeps BuddyPress's answer out
   there. My Feed and a hashtag's page are ordered by date and BuddyPress
   answers with their own query, so their count is right as it is.
 - Limits that were there before: a check answers with at most 20 posts (one
@@ -119,11 +119,11 @@ Classic, it inserts the entries itself, as bp-legacy's script would).
 
 BuddyPress runs no check there. `feed-refresh.php` answers for `just-me`
 (Personal, or the Wall), `news-feed`, `mentions`, `friends`, `groups` and
-`following` (filter `buddy_extras_feed_profile_streams`). Favorites and
+`following` (filter `communitykit_feed_profile_streams`). Favorites and
 Saved are left out: a post gets there because the member picks it, not by
 being new.
 
-- **The page asks** with `buddy_extras_feed`: `user`, `stream`, `since` (the
+- **The page asks** with `communitykit_feed`: `user`, `stream`, `since` (the
   newest entry's time) and `search`, next to the pack's own `bp_heartbeat`
   (its filter). In every pack the script asks and inserts itself; the packs'
   Heartbeat parts are not used.
@@ -137,7 +137,7 @@ being new.
   BuddyPress's own answer, which would be the directory's posts, or all of
   the Wall's (a list of ids ignores `since`).
 - **The Wall** picks its ids itself; its existing filter
-  `buddy_extras_wall_ids_where` narrows that query to newer posts.
+  `communitykit_wall_ids_where` narrows that query to newer posts.
 - **Cost**: one activity query when nothing is new. The pace is
   BuddyPress's (`bp_activity_heartbeat_pulse`, 15 seconds); WordPress slows
   down and pauses Heartbeat in a background tab, and no page without the bar
@@ -146,7 +146,7 @@ being new.
   tab. `since` is taken when the stream appears and then only moves with the
   answers: a post of their own, put on top by the pack, must not hide what
   another member posted just before it.
-- Entries carry `buddy-extras-feed-date-<time>`, a class of our own:
+- Entries carry `communitykit-feed-date-<time>`, a class of our own:
   bp-legacy's post form acts on BuddyPress's `date-recorded-` class.
 - An answer that arrives after the list was replaced (another filter) is
   dropped, and a post already in the list is never added again.
@@ -155,27 +155,27 @@ being new.
 
 ### My Feed (ACT-04)
 
-- Scope `buddy_extras_feed` (`bp_activity_set_buddy_extras_feed_scope_args`):
+- Scope `communitykit_feed` (`bp_activity_set_communitykit_feed_scope_args`):
   the clauses of BuddyPress's own scopes `friends`, `groups`, `mentions`,
   `just-me`, and Following's `following` while Following is active
-  (filter `buddy_extras_feed_parts`), each from its own filter, joined with
+  (filter `communitykit_feed_parts`), each from its own filter, joined with
   `OR`, then `AND user_id NOT IN (hidden members)`
-  (`buddy_extras_hidden_member_ids()`: blocks both ways and mutes). Each
+  (`communitykit_hidden_member_ids()`: blocks both ways and mutes). Each
   part keeps its rule: friends and followed members only as shown
   site-wide (`hide_sitewide = 0`), all of the member's own groups (also
   private and hidden), own posts. **Mentions are limited to
   `hide_sitewide = 0`** (BuddyPress's Mentions tab is not): a mention in a
   group the member is not in must not reach them; mentions in their own
   groups come in through the groups part. The whole is filtered by
-  `buddy_extras_feed_scope_clauses`.
+  `communitykit_feed_scope_clauses`.
 - The member is the query's `filter.user_id`, else the logged-in member;
   logged out, nothing.
-- Tabs: bp-legacy and Buddy Classic `<li id="activity-buddy_extras_feed">`
+- Tabs: bp-legacy and Buddy Classic `<li id="activity-communitykit_feed">`
   on `bp_before_activity_type_tab_friends` (after All Members; bp-legacy's
   script reads the scope from the id); Nouveau
   `bp_nouveau_get_activity_directory_nav_items`, positions 6 and 7 (All
   Members is 5). Only for logged-in members. Their link is the directory
-  with `?buddy_extras_scope=feed`, which opens it on the tab, also without
+  with `?communitykit_scope=feed`, which opens it on the tab, also without
   JavaScript in bp-legacy (its first page is printed with the page).
 - Opening on a tab: bp-legacy keeps the tab in the cookie
   `bp-activity-scope`, so `bp_actions` sets it (for this page and the
@@ -185,7 +185,7 @@ being new.
   address, only when empty for the default).
 - **Relation to the Wall's News Feed**: unchanged, and no tab is added to
   profiles. The News Feed is the Wall's profile sub-tab, built from its own
-  id list (`Buddy_Extras_Wall::get_feed_activities()`); My Feed is the
+  id list (`CommunityKit_Wall::get_feed_activities()`); My Feed is the
   directory's tab and works without the Wall. The two show the same
   friends, groups and followed members (both use the hidden-group rule
   above); My Feed adds own posts and mentions. Moving the News Feed onto
@@ -194,9 +194,9 @@ being new.
 
 ### Top
 
-- Scope `buddy_extras_feed_top` (setting `feed_top`): My Feed's clauses plus
+- Scope `communitykit_feed_top` (setting `feed_top`): My Feed's clauses plus
   BuddyPress's own `date_query` (`after` = now − 7 days, filter
-  `buddy_extras_feed_top_days`, 1 to 30) through the scope's `override`.
+  `communitykit_feed_top_days`, 1 to 30) through the scope's `override`.
 - Order: `bp_activity_paged_activities_sql` replaces BuddyPress's `ORDER BY`
   for that scope only with
   `score DESC, a.date_recorded DESC, a.id DESC`, where
@@ -240,24 +240,24 @@ handles as a range over the `user_id` index, but the query grows to
 the `OR` with the `content LIKE` part (BuddyPress's mentions scope) means
 MySQL cannot use one index for the whole condition and may scan by
 `date_recorded` until it has a page. For very large networks a site can
-drop mentions with `buddy_extras_feed_parts`. Top adds two correlated
+drop mentions with `communitykit_feed_parts`. Top adds two correlated
 subqueries per row in the 7-day window (indexed: `item_id`,
 `activity_id` + `meta_key`).
 
 ## Hooks
 
-Filters: `buddy_extras_feed_parts`, `buddy_extras_feed_scope_clauses`,
-`buddy_extras_feed_top_days`, `buddy_extras_feed_autoload_enabled`,
-`buddy_extras_feed_page_has_stream`, `buddy_extras_feed_profile_streams`,
-`buddy_extras_feed_ranked_scopes`. Script global `window.buddyExtrasFeed`
+Filters: `communitykit_feed_parts`, `communitykit_feed_scope_clauses`,
+`communitykit_feed_top_days`, `communitykit_feed_autoload_enabled`,
+`communitykit_feed_page_has_stream`, `communitykit_feed_profile_streams`,
+`communitykit_feed_ranked_scopes`. Script global `window.communityKitFeed`
 (`infinite`, `limit`, `refresh`, `titleCount`, `flavour`, `heartbeat`,
 `topScope`, `stream`: `name`, `user` and `pulse` on a profile, else null).
 
 ## Who may see a post (1.6.0)
 
-The scopes (`buddy_extras_feed`, `following`) and the new-posts check go
+The scopes (`communitykit_feed`, `following`) and the new-posts check go
 through `bp_has_activities()`, where the audience rule applies: nothing of
-their own. The Wall's two id queries (`includes/wall/class-buddy-extras-wall.php`,
+their own. The Wall's two id queries (`includes/wall/class-communitykit-wall.php`,
 which the News Feed and the Wall's new-posts check use) add the rule and the
 unhidden test themselves, so a friend's post for friends is in the News Feed
 and pages stay full.

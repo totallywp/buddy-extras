@@ -12,7 +12,7 @@ stay as they are.
 | File | Loaded | What |
 | --- | --- | --- |
 | `includes/following/module.php` | always (registry) | The registration: switch, requirement `buddypress-followers`, settings `following_private_lists` and `following_news_feed`, the settings page, the loaders. |
-| `includes/following/following-common.php` | `load_always` | `buddy_extras_following_followers_plugin_active()` (asked by the requirements before BuddyPress loads) and the settings page. |
+| `includes/following/following-common.php` | `load_always` | `communitykit_following_followers_plugin_active()` (asked by the requirements before BuddyPress loads) and the settings page. |
 | `includes/following/following-functions.php` | `bp_include`, module on or off | The relation type, the public API, the gate, the block side effect, the stored totals. |
 | `includes/following/following-notifications.php` | `bp_include`, module on or off | The `follow` event and its email. |
 | `includes/following/following-buttons.php` | module on | The button in every place, the AJAX action, the no-JavaScript link, the assets. |
@@ -25,27 +25,27 @@ stay as they are.
 All in `following-functions.php`, `@since 1.5.0`. None checks capabilities or
 nonces; the writes refuse while the module is not active.
 
-- `buddy_extras_following_is_following( $follower_id, $followed_id ): bool`
-- `buddy_extras_following_follow( $follower_id, $followed_id ): bool`: whether
+- `communitykit_following_is_following( $follower_id, $followed_id ): bool`
+- `communitykit_following_follow( $follower_id, $followed_id ): bool`: whether
   the follower follows afterwards. Refused for oneself, a member who does not
-  exist, a spammer, across a block (`buddy_extras_can_interact( …, 'follow' )`),
-  and by the filter `buddy_extras_following_can_follow`. A repeat is `true` and
+  exist, a spammer, across a block (`communitykit_can_interact( …, 'follow' )`),
+  and by the filter `communitykit_following_can_follow`. A repeat is `true` and
   changes nothing.
-- `buddy_extras_following_unfollow( $follower_id, $followed_id ): bool`
-- `buddy_extras_following_get_following( $user_id, $args )` and
-  `buddy_extras_following_get_followers( $user_id, $args )`: ids, newest
+- `communitykit_following_unfollow( $follower_id, $followed_id ): bool`
+- `communitykit_following_get_following( $user_id, $args )` and
+  `communitykit_following_get_followers( $user_id, $args )`: ids, newest
   follow first; `viewer_id` (default the current member; `false` for the
   plain list), `per_page` (0 = all), `page`.
-- `buddy_extras_following_count( $user_id, 'followers'|'following', $viewer_id = null )`.
-- Also: `buddy_extras_following_can_follow()`, `_lists_visible( $user_id, $viewer_id )`,
+- `communitykit_following_count( $user_id, 'followers'|'following', $viewer_id = null )`.
+- Also: `communitykit_following_can_follow()`, `_lists_visible( $user_id, $viewer_id )`,
   `_tab_url( $user_id, 'followers'|'following' )`, `_get_button( $user_id )`,
   `_counts_html( $user_id )`.
 
-Filters: `buddy_extras_following_can_follow`, `buddy_extras_following_button_args`
-(the BP_Button arguments, `null` for none), `buddy_extras_following_lists_visible`,
-`buddy_extras_following_slugs`, `buddy_extras_following_notification`,
-`buddy_extras_following_followers_plugin_active`. Added to the Wall:
-`buddy_extras_wall_feed_member_ids` (in `Buddy_Extras_Wall::get_feed_activities()`).
+Filters: `communitykit_following_can_follow`, `communitykit_following_button_args`
+(the BP_Button arguments, `null` for none), `communitykit_following_lists_visible`,
+`communitykit_following_slugs`, `communitykit_following_notification`,
+`communitykit_following_followers_plugin_active`. Added to the Wall:
+`communitykit_wall_feed_member_ids` (in `CommunityKit_Wall::get_feed_activities()`).
 
 ## Data
 
@@ -54,12 +54,12 @@ Filters: `buddy_extras_following_can_follow`, `buddy_extras_following_button_arg
   layer's unique key stops duplicates, its cleanup removes a deleted member's
   rows, its exporter exports the follows a member made (as "Members you
   follow") and not who follows them, its eraser removes both.
-- **Stored totals**: user meta `buddy_extras_following_count` and
-  `buddy_extras_followers_count`, as BuddyPress's `total_friend_count`.
+- **Stored totals**: user meta `communitykit_following_count` and
+  `communitykit_followers_count`, as BuddyPress's `total_friend_count`.
   BuddyPress loads a displayed member's meta with the member, so the counts in
   the tab labels and the header cost no query. They are a cache: recounted on
   every follow and unfollow of the two members, counted when missing; after a
-  bulk delete of a member's relations (`buddy_extras_relations_deleted`: a
+  bulk delete of a member's relations (`communitykit_relations_deleted`: a
   deleted member, an erasure) the affected members are unknown, so every
   stored total is deleted (one query) and counted again when next shown.
 - No option, no table of its own (`options` and `tables` are empty in the
@@ -67,10 +67,10 @@ Filters: `buddy_extras_following_can_follow`, `buddy_extras_following_button_arg
 
 ## Decisions
 
-- **The gate is enforced twice**: in `buddy_extras_following_follow()` and in
-  the relations layer's veto filter `buddy_extras_member_relation_allowed`, so
+- **The gate is enforced twice**: in `communitykit_following_follow()` and in
+  the relations layer's veto filter `communitykit_member_relation_allowed`, so
   a module writing the relation directly cannot follow across a block either.
-- **A block removes follows both ways**, on `buddy_extras_member_relation_added`
+- **A block removes follows both ways**, on `communitykit_member_relation_added`
   for type `block`, also while the module is off (the hook is in the file
   loaded either way): switching Following on later must not revive them.
 - **Who sees the lists**: whoever can see the profile, logged-out visitors
@@ -105,7 +105,7 @@ Filters: `buddy_extras_following_can_follow`, `buddy_extras_following_button_arg
   renaming of tabs exists in it). The tabs are keyed by their slugs
   (`following`, `followers`) like other component-less tabs, so stored orders
   survive; the label it records is the name without the count. With private
-  lists they join `buddy_extras_tabs_private_profile_keys` (not offered as the
+  lists they join `communitykit_tabs_private_profile_keys` (not offered as the
   default tab).
 - **Notifications**: item and secondary item are the follower. Unfollowing
   deletes the notification; following again notifies again (and emails again,

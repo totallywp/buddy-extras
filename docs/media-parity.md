@@ -1,7 +1,7 @@
 # Photos 2.0: parity with BuddyBoss Media
 
-> Since 2.0.0 Photos is the plugin Buddy Media. Where this page names a file,
-> function or test of Photos, look for it there. What Buddy Extras still does
+> Since 2.0.0 Photos is the plugin MediaKit. Where this page names a file,
+> function or test of Photos, look for it there. What CommunityKit still does
 > about photos is in [photos-elsewhere.md](features/photos-elsewhere.md).
 
 Status: all 14 stories done on `feat/media-parity`, not released yet (1.1.0,
@@ -76,7 +76,7 @@ Defaults
 
 ## Goal
 
-Buddy Extras replaces the BuddyBoss Media plugin (3.2.9) completely. A site
+CommunityKit replaces the BuddyBoss Media plugin (3.2.9) completely. A site
 that ran BuddyBoss 4.x with Media switches to Buddy Classic + Extras, its photos,
 albums, tags and settings are copied over, and it can delete Media. Extras is the
 supported product; Media is not. Everything Media offered that works is in Extras;
@@ -91,9 +91,9 @@ The full inventory of Media this is based on is in `docs/media-inventory.md`.
 Photos 1.0 (from BuddyBoss 3.x) stored one photo per activity item in activity
 meta. Media needs many photos per post, albums, per-photo queries and counts, so
 Photos 2.0 has two tables (per site, `$wpdb->prefix`, created with `dbDelta` by
-the plugin migration, schema version in `Buddy_Extras_Migration::DB_VERSION`):
+the plugin migration, schema version in `CommunityKit_Migration::DB_VERSION`):
 
-`{prefix}bc_extras_photos`: one row per photo in a post.
+`{prefix}mediakit_bp_photos`: one row per photo in a post.
 
 | column | type | |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ the plugin migration, schema version in `Buddy_Extras_Migration::DB_VERSION`):
 
 Indexes: `attachment_id`, `activity_id`, `(user_id, date_created)`, `(album_id, date_created)`, `(group_id, date_created)`, `post_id` (Story 10).
 
-Refinements made in Story 1 (`includes/photos/class-buddy-extras-photos-schema.php`):
+Refinements made in Story 1 (`includes/photos/class-communitykit-photos-schema.php`):
 the `activity_id` index is a UNIQUE KEY `(activity_id, attachment_id)`, so one
 post can't hold the same image twice (the Media migration reads three overlapping
 sources; adding an existing pair returns the existing row instead of a duplicate).
@@ -118,13 +118,13 @@ sources; adding an existing pair returns the existing row instead of a duplicate
 WordPress core's zero default. A photo's date defaults to its post's
 `date_recorded` (a forum photo: its topic's or reply's `post_date_gmt`), else
 the attachment's `post_date_gmt`, else now. Story 10 added the `post_id` column
-and its index (schema version 5, `Buddy_Extras_Photos_Schema::POST_ID_DB_VERSION`;
+and its index (schema version 5, `CommunityKit_Photos_Schema::POST_ID_DB_VERSION`;
 dbDelta adds them to existing tables): forum photos have `activity_id` 0 and
 `post_id` set, every other photo has `post_id` NULL. A row never has both. The
 unique key `(activity_id, attachment_id)` therefore also means one image belongs
 to at most one forum post.
 
-`{prefix}bc_extras_albums`
+`{prefix}mediakit_bp_albums`
 
 | column | type | |
 | --- | --- | --- |
@@ -145,13 +145,13 @@ when the album is edited and when photos are added or moved into it.
 
 Counts are computed (cached in object cache), never stored, so they can't drift.
 
-Schema version: tables are created by `Buddy_Extras_Migration` step "tables" from
-`DB_VERSION` 2 (`Buddy_Extras_Photos_Schema::SINCE_DB_VERSION`). dbDelta runs on
+Schema version: tables are created by `CommunityKit_Migration` step "tables" from
+`DB_VERSION` 2 (`CommunityKit_Photos_Schema::SINCE_DB_VERSION`). dbDelta runs on
 every migration run (it never drops anything and changes nothing when the schema
 is current). On multisite each site gets its tables on its own first `init`
 after the update (the runner is per site, like the version option); network
 activation runs it for the current site only. The cleanup hooks wait until the
-tables exist (`buddy_extras_photos_tables_ready()`), e.g. while a BuddyBoss 3.x
+tables exist (`communitykit_photos_tables_ready()`), e.g. while a BuddyBoss 3.x
 theme keeps the migration waiting.
 
 The tables are the source of truth. Activity meta stays for compatibility only:
@@ -169,8 +169,8 @@ Album privacy, values: `public` (everyone), `loggedin` (logged-in members),
 albums: group members). Media's `members` maps to `loggedin`, `private` to
 `onlyme`, NULL/empty to `onlyme` (that is what Media effectively showed).
 
-Enforced in one place, `buddy_extras_photos_viewer_can_see()` / the SQL clause
-`buddy_extras_photos_privacy_sql()`, used by every Extras photo listing (profile
+Enforced in one place, `communitykit_photos_viewer_can_see()` / the SQL clause
+`communitykit_photos_privacy_sql()`, used by every Extras photo listing (profile
 Uploads, Albums, single album, group Photos, the global page, counts, the viewer,
 REST/AJAX). Photos in a private group are only visible to its members. The owner
 and site admins always see everything. Activity streams show posts as BuddyPress
@@ -193,16 +193,16 @@ Exact rules, as built in Story 1 (`includes/photos/photos-privacy.php`):
   unknown: nobody else.
 - A photo follows its album; a photo in no album, or whose album no longer
   exists, is public apart from the group rule.
-- Media values are mapped by `buddy_extras_photos_map_media_privacy()` (the
-  migration uses it); our own input by `buddy_extras_photos_sanitize_privacy()`.
+- Media values are mapped by `communitykit_photos_map_media_privacy()` (the
+  migration uses it); our own input by `communitykit_photos_sanitize_privacy()`.
 - Both functions take a viewer id (`null` = current user, `0` = logged out); the
-  SQL fragment is filterable (`buddy_extras_photos_privacy_sql`, as is
-  `buddy_extras_photos_viewer_can_see`), and the integration test checks every case
+  SQL fragment is filterable (`communitykit_photos_privacy_sql`, as is
+  `communitykit_photos_viewer_can_see`), and the integration test checks every case
   against both. Not yet covered: photos of activity items marked as spam or
   hidden by BuddyPress (`is_spam`, `hide_sitewide` outside groups); listings
   that need that (global page, Story 8) should add it. (Story 5: the query
   argument `visible_posts` adds it; every listing built on
-  `buddy_extras_photos_list()` uses it. Story 8: it also leaves out photos of
+  `communitykit_photos_list()` uses it. Story 8: it also leaves out photos of
   replies on a post marked as spam, since BuddyPress marks only the post;
   the global page, the profile and group tabs, albums and the counts all
   go through it.)
@@ -215,7 +215,7 @@ Exact rules, as built in Story 1 (`includes/photos/photos-privacy.php`):
   members with `read_private_forums`, hidden for `read_hidden_forums`), no
   password on the forum or an ancestor, and for a group's forum (the
   `_bbp_group_ids` meta on the forum or an ancestor) the group rule above.
-  Filter `buddy_extras_photos_forum_can_read`. The SQL compares the topic's forum
+  Filter `communitykit_photos_forum_can_read`. The SQL compares the topic's forum
   with the list of forums the viewer may read (computed once per request and
   viewer, flushed when posts, meta, roles or group memberships change). With
   bbPress inactive, forum photos are hidden from everyone but the owner and
@@ -232,8 +232,8 @@ Exact rules, as built in Story 1 (`includes/photos/photos-privacy.php`):
 - Group tab: same slug, `uploads` and `albums` subnavs.
 - Global page: the WordPress page chosen in settings; `{page}/albums/` for the
   album directory. (Story 8: also `{page}/albums/page/{n}/`; with plain
-  permalinks `?page_id={id}&bc_extras_photos_view=albums` and
-  `&bc_extras_albums_page={n}`.)
+  permalinks `?page_id={id}&mediakit_bp_photos_view=albums` and
+  `&mediakit_bp_albums_page={n}`.)
 - Story 13: Media's own addresses are the same shape
   (`{member}/{slug}/`, `{member}/{slug}/albums/{id}/`,
   `{group}/{slug}/albums/{id}/`, the page), the copy keeps album ids and
@@ -290,7 +290,7 @@ Albums
 - [x] Album directory per member, per group, and global; pagination. (Story 6:
       per member, with the setting "Albums" (`photos_albums`, default on; its
       switch on the settings page is Story 11); per group: Story 7; global:
-      Story 8, both with `buddy_extras_photos_albums_directory()`.)
+      Story 8, both with `communitykit_photos_albums_directory()`.)
 - [x] Single album page with the post form to add photos. (Story 6: profile
       albums; Story 7: group album pages, for members who may see the album.)
 - [x] Move photos (one or the whole post) between albums or out of an album.
@@ -329,7 +329,7 @@ Management
 - [x] GDPR: personal data exporter (photos and albums) and eraser. (Story 11:
       also tags; what the eraser removes, anonymises and keeps is in "Story 11
       done".)
-- [x] Settings in Settings > Buddy Extras > Photos. (Story 11.)
+- [x] Settings in Settings > CommunityKit > Photos. (Story 11.)
 - [x] BuddyPress Edit Activity plugin: editing the text of a photo post or
       reply keeps its photos, and old photo links stay out of the edit box.
       (Story 11.)
@@ -362,7 +362,7 @@ Compatibility
 - [x] While Media is active, Extras' Photos stays off and the settings page says
       to run the migration and deactivate Media.
       (Story 12: the copy button itself is Story 13, on the action
-      `buddy_extras_media_migration_box`.)
+      `communitykit_media_migration_box`.)
 
 Migration (one-way, copy, never delete, rerunnable)
 - [x] From Media: union of `buddyboss_media` rows, activity meta
@@ -374,7 +374,7 @@ Migration (one-way, copy, never delete, rerunnable)
       (Tags and tag notifications: the target format is in "Story 9 done".)
       (Story 13: batches of 500 items; see "Story 13 done".)
 - [x] From Photos 1.0 (BuddyBoss 3.x data already in Extras' meta).
-- [x] `wp buddy-extras migrate --media [--dry-run] [--verbose]`, and an
+- [x] `wp communitykit migrate --media [--dry-run] [--verbose]`, and an
       admin notice with a "Copy BuddyBoss Media data" button that runs it in
       batches over AJAX.
 - [x] Report: counts per kind, skipped items with reasons.
@@ -392,7 +392,7 @@ Migration (one-way, copy, never delete, rerunnable)
 
 ## Stories
 
-1. Schema + data layer (`Buddy_Extras_Photo`, `Buddy_Extras_Album`, queries, privacy SQL, counts) with integration tests.
+1. Schema + data layer (`CommunityKit_Photo`, `CommunityKit_Album`, queries, privacy SQL, counts) with integration tests.
 2. Migration of Photos 1.0 data into the tables; activity rendering (grid) and action from the tables.
 3. Multi-photo uploader (post form, comments), queued removal, content-link hiding.
 4. Viewer (PhotoSwipe 5) with favorite/comment/download/delete.
@@ -410,59 +410,59 @@ Migration (one-way, copy, never delete, rerunnable)
 ### Story 1 done: data layer API
 
 Loaded whenever BuddyPress is active (Photos on or off), from
-`Buddy_Extras_Plugin::load_buddypress_modules()`; the schema class always. No
+`CommunityKit_Plugin::load_buddypress_modules()`; the schema class always. No
 function checks permissions: screens/AJAX check capabilities and nonces, and
-pass `viewer_id` (or call `buddy_extras_photos_viewer_can_see()`) for privacy.
+pass `viewer_id` (or call `communitykit_photos_viewer_can_see()`) for privacy.
 Nothing deletes attachments or files.
 
-- Schema: `Buddy_Extras_Photos_Schema::photos_table()`, `::albums_table()`,
+- Schema: `CommunityKit_Photos_Schema::photos_table()`, `::albums_table()`,
   `::install( $execute = true )` (dbDelta, returns changes), `::tables_exist()`,
-  `::SINCE_DB_VERSION`; `buddy_extras_photos_tables_ready()`.
-- Photos (`includes/photos/photos-data.php`, wrapping `Buddy_Extras_Photo`):
-  `buddy_extras_add_photo( $args )` → id|WP_Error (args `attachment_id`, `user_id`
+  `::SINCE_DB_VERSION`; `communitykit_photos_tables_ready()`.
+- Photos (`includes/photos/photos-data.php`, wrapping `CommunityKit_Photo`):
+  `communitykit_add_photo( $args )` → id|WP_Error (args `attachment_id`, `user_id`
   required; `activity_id`, `album_id`, `group_id`, `position`, `date_created`;
   an existing activity+attachment pair returns its id);
-  `buddy_extras_get_photo( $id )` → `Buddy_Extras_Photo|null`;
-  `buddy_extras_update_photo( $id, $args )` → true|WP_Error;
-  `buddy_extras_delete_photo( $id )` → bool;
-  `buddy_extras_get_photos( $args )` → `array{photos, total}` with `include`,
+  `communitykit_get_photo( $id )` → `CommunityKit_Photo|null`;
+  `communitykit_update_photo( $id, $args )` → true|WP_Error;
+  `communitykit_delete_photo( $id )` → bool;
+  `communitykit_get_photos( $args )` → `array{photos, total}` with `include`,
   `user_id`, `activity_id`, `album_id` (0 = none), `group_id` (0 = none),
   `attachment_id` (each int or int[]), `viewer_id` (null current user, 0 logged
   out, false no privacy), `orderby` (date_created|id|position|activity_id|user_id),
   `order`, `per_page` (0 = all), `page`, `count_total`, `fields` (all|ids);
-  `buddy_extras_move_photo_to_album( $photo_id, $album_id )` and
-  `buddy_extras_move_activity_photos_to_album( $activity_id, $album_id )` → count|WP_Error
+  `communitykit_move_photo_to_album( $photo_id, $album_id )` and
+  `communitykit_move_activity_photos_to_album( $activity_id, $album_id )` → count|WP_Error
   (album 0/null = out of the album).
-- Albums (wrapping `Buddy_Extras_Album`): `buddy_extras_add_album( $args )` (`user_id`,
+- Albums (wrapping `CommunityKit_Album`): `communitykit_add_album( $args )` (`user_id`,
   `title` required; `group_id`, `description`, `privacy` (default public),
   `cover_attachment_id`, `date_created`, `date_updated`, `id` to keep Media's id),
-  `buddy_extras_get_album( $id )`, `buddy_extras_update_album( $id, $args )` (creator and
-  group never change), `buddy_extras_delete_album( $id )` (photos stay, in no album),
-  `buddy_extras_get_albums( $args )` → `array{albums, total}` (`include`, `user_id`,
+  `communitykit_get_album( $id )`, `communitykit_update_album( $id, $args )` (creator and
+  group never change), `communitykit_delete_album( $id )` (photos stay, in no album),
+  `communitykit_get_albums( $args )` → `array{albums, total}` (`include`, `user_id`,
   `group_id` (0 = profile albums), `viewer_id`, `orderby`
   date_created|date_updated|title|id, `order`, `per_page`, `page`, `count_total`,
-  `fields`), `buddy_extras_get_album_photo_count( $id )`,
-  `buddy_extras_get_album_cover_id( $id )` (chosen cover while it is in the album,
+  `fields`), `communitykit_get_album_photo_count( $id )`,
+  `communitykit_get_album_cover_id( $id )` (chosen cover while it is in the album,
   else newest photo, else 0); also `$album->get_photo_count()`,
   `$album->get_cover_attachment_id()`. Counts/covers are cached in group
-  `buddy_extras_photos` and invalidated by every write above.
-- Low level: `Buddy_Extras_Photo::delete_by( $column, $ids )`,
+  `communitykit_photos` and invalidated by every write above.
+- Low level: `CommunityKit_Photo::delete_by( $column, $ids )`,
   `::move_to_album( $ids, $album_id )`, `::clean_cache()`;
-  `Buddy_Extras_Album::delete_by( $column, $ids, $profile_only )`, `::touch()`.
-- Privacy: `buddy_extras_photos_viewer_can_see( $photo_or_album, $viewer_id = null )`,
-  `buddy_extras_photos_privacy_sql( $viewer_id = null, array( 'type' => 'photo'|'album', 'alias' => 'p' ) )`,
-  `buddy_extras_photos_map_media_privacy( $value, $is_group_album )`,
-  `buddy_extras_photos_sanitize_privacy( $value, $is_group_album )`,
-  `buddy_extras_photos_privacy_levels()`.
-- Hooks fired: `buddy_extras_photo_added`, `buddy_extras_photo_updated`,
-  `buddy_extras_photos_deleted`, `buddy_extras_photos_moved`, `buddy_extras_album_added`,
-  `buddy_extras_album_updated`, `buddy_extras_album_deleted`. Cleanup listens to
+  `CommunityKit_Album::delete_by( $column, $ids, $profile_only )`, `::touch()`.
+- Privacy: `communitykit_photos_viewer_can_see( $photo_or_album, $viewer_id = null )`,
+  `communitykit_photos_privacy_sql( $viewer_id = null, array( 'type' => 'photo'|'album', 'alias' => 'p' ) )`,
+  `communitykit_photos_map_media_privacy( $value, $is_group_album )`,
+  `communitykit_photos_sanitize_privacy( $value, $is_group_album )`,
+  `communitykit_photos_privacy_levels()`.
+- Hooks fired: `communitykit_photo_added`, `communitykit_photo_updated`,
+  `communitykit_photos_deleted`, `communitykit_photos_moved`, `communitykit_album_added`,
+  `communitykit_album_updated`, `communitykit_album_deleted`. Cleanup listens to
   `bp_activity_after_delete`, `deleted_user`, `groups_delete_group`.
 - Tests: `tests/integration/test-photos-data.php` (part of `composer test`).
 
 ### Story 2 done: Photos 1.0 copy, grid and action
 
-- Migration step `photos_1` (`Buddy_Extras_Migration::migrate_photos_1()`,
+- Migration step `photos_1` (`CommunityKit_Migration::migrate_photos_1()`,
   `DB_VERSION` 3): reads `buddy_classic_pics_aid`, `buddyboss_pics_aid`,
   `bboss_pics_aid` (`photos_1_keys()`, first wins, so a dry run sees 3.x data
   before the meta copy) and adds one row per post (activity member, date, group
@@ -472,37 +472,37 @@ Nothing deletes attachments or files.
   the table count as `exists`. Passes of `PHOTOS_1_BATCH` (500) posts by
   activity id; the automatic runner does one pass per request
   (`set_photos_batches( 500, 1 )`), stores the last id in
-  `bc_extras_photos_1_cursor` and keeps `bc_extras_db_version` below 3 until the
+  `mediakit_bp_photos_1_cursor` and keeps `communitykit_db_version` below 3 until the
   copy is finished (then the cursor is deleted, so a later rerun starts from the
   beginning and only adds what is missing). The CLI runs every pass;
   `--batch-size=<n>` changes the pass size. The step loads the data classes
   itself when BuddyPress is off. The Media migration (Story 13) can reuse the
   same pattern (cursor option, `is_complete()`, notices).
-- Posting a photo (`buddy_extras_photos_input_filter()`) adds a row (and still
+- Posting a photo (`communitykit_photos_input_filter()`) adds a row (and still
   writes the 1.0 meta and stored action, with the old "posted a new picture"
   text, for compatibility).
 - `includes/photos/photos-activity.php` (loaded with Photos on):
-  `buddy_extras_photos_get_activity_photos( $activity_id )` (all rows of a post,
+  `communitykit_photos_get_activity_photos( $activity_id )` (all rows of a post,
   ordered by position; in a loop the rows of every post in the loop are read in
   one query and kept per request, flushed by the photo hooks),
-  `buddy_extras_photos_get_visible_activity_photos( $id, $viewer )`,
-  `buddy_extras_photos_activity_display_photos( $activity )` (rows the viewer may
+  `communitykit_photos_get_visible_activity_photos( $id, $viewer )`,
+  `communitykit_photos_activity_display_photos( $activity )` (rows the viewer may
   see, or the 1.0 meta photo for a post without rows),
-  `buddy_extras_photos_activity_action( $activity, $count )` (filter
-  `buddy_extras_photos_activity_action`), `buddy_extras_photos_activity_grid( $photos,
-  $activity )`, `buddy_extras_photos_alt_text()`,
-  `buddy_extras_photos_strip_photo_links( $html, $attachment_ids )`. Story 3
+  `communitykit_photos_activity_action( $activity, $count )` (filter
+  `communitykit_photos_activity_action`), `communitykit_photos_activity_grid( $photos,
+  $activity )`, `communitykit_photos_alt_text()`,
+  `communitykit_photos_strip_photo_links( $html, $attachment_ids )`. Story 3
   (comments) can reuse the grid and the link stripping as they are.
-- Grid markup: `div.buddy-extras-photo-grid.buddy-extras-photo-grid--{1|2|3|4}`
+- Grid markup: `div.mediakit-bp-photo-grid.mediakit-bp-photo-grid--{1|2|3|4}`
   (`--4` = four or more; `--tall` when both of two photos are portrait),
   `role="group"`, `aria-label="N photos"`, `data-count`. Tiles are
-  `a.photos-picture-wrap.buddy-extras-photo-grid__item[--wide]` linking to the
+  `a.photos-picture-wrap.mediakit-bp-photo-grid__item[--wide]` linking to the
   full-size image (as 1.0 did; the fallback without JavaScript), around
   `img.photos-picture[data-permalink]` from `wp_get_attachment_image()` (srcset,
   sizes, `loading="lazy"`). Photos after the fourth are in the markup with
   `hidden`, so the viewer can page to them; the fourth tile carries
-  `span.buddy-extras-photo-grid__more` ("+N", `aria-hidden`) and
-  `span.buddy-extras-screen-reader-text` ("N more photos"). The layout is CSS grid
+  `span.mediakit-bp-photo-grid__more` ("+N", `aria-hidden`) and
+  `span.communitykit-screen-reader-text` ("N more photos"). The layout is CSS grid
   in `photos.css`, with `aspect-ratio`/`object-fit` on the images so the
   themes' `height: auto` rules don't need overriding; one photo keeps its own
   shape (its width/height attributes: WordPress adds `sizes="auto"`, which
@@ -526,9 +526,9 @@ Nothing deletes attachments or files.
   `href="8881/wp-content/uploads/2026/12/photo-501x376.jpg\&quot;"`), hence the
   "contains" match. Story 3's uploader should stop adding a link to the text.
 - Not done here (later stories): the Photos tab grid, the viewer page
-  (`buddy_extras_photos_viewer_image()`) and `buddy_extras_photos_count()` still read
+  (`communitykit_photos_viewer_image()`) and `communitykit_photos_count()` still read
   the 1.0 meta (Stories 4/5). (Story 4: the viewer page is gone and
-  `buddy_extras_photos_viewer_image()` is deprecated and reads the table.) BuddyPress prints no content block (and so no
+  `communitykit_photos_viewer_image()` is deprecated and reads the table.) BuddyPress prints no content block (and so no
   grid) for a post whose stored text is empty; 1.0 and Media posts always carry
   their link, but Story 3's uploader (if it stops adding the link) and Story 13
   must check this. (Done in Story 3: the grid of a post without text is
@@ -549,98 +549,98 @@ look in the theme's `css/extras.css` and `css/styles/classic-306/extras.css`.
 
 Component API (for Stories 6-10):
 
-- PHP: `buddy_extras_photos_uploader( $args )` prints, `buddy_extras_photos_get_uploader( $args )`
+- PHP: `communitykit_photos_uploader( $args )` prints, `communitykit_photos_get_uploader( $args )`
   returns the markup (empty for visitors and members who may not upload) and
-  enqueues `buddy_extras_photo_uploader` (deps `jquery`, core `plupload`) and the
-  `buddy_extras_photos` style. Args: `context` (post, comment, album, ...; class
-  `buddy-extras-uploader--{context}`, `data-context`, passed to the max-files
+  enqueues `communitykit_photo_uploader` (deps `jquery`, core `plupload`) and the
+  `communitykit_photos` style. Args: `context` (post, comment, album, ...; class
+  `mediakit-bp-uploader--{context}`, `data-context`, passed to the max-files
   filter), `id`, `button_id` (the post form uses `whats-new-pic`), `label`,
   `size` (normal|small), `autostart` (default true for `post`: started on
   load; others start on the first focus/mouseover/touch/drag in their form).
   Put it inside the form that posts the photos: the queue keeps hidden fields
-  `buddy_extras_photo_ids[]` in it. Filter `buddy_extras_photos_uploader_html`.
-- Markup: `div.buddy-extras-uploader[data-buddy-extras-uploader='{"context","maxFiles","autostart"}']`
-  > `.buddy-extras-uploader__bar` > `button.buddy-extras-uploader__button`
+  `mediakit_bp_photo_ids[]` in it. Filter `communitykit_photos_uploader_html`.
+- Markup: `div.mediakit-bp-uploader[data-mediakit-bp-uploader='{"context","maxFiles","autostart"}']`
+  > `.mediakit-bp-uploader__bar` > `button.mediakit-bp-uploader__button`
   (described by a screen-reader hint: limit, types, size, drop), then
-  `ul.buddy-extras-uploader__queue` of `li.buddy-extras-uploader__item.is-uploading|is-done`
-  (thumbnail `img` with the file name as alt, `progress`, `button.buddy-extras-uploader__remove`
-  labelled "Remove {name}", the hidden field), `p.buddy-extras-uploader__message`
+  `ul.mediakit-bp-uploader__queue` of `li.mediakit-bp-uploader__item.is-uploading|is-done`
+  (thumbnail `img` with the file name as alt, `progress`, `button.mediakit-bp-uploader__remove`
+  labelled "Remove {name}", the hidden field), `p.mediakit-bp-uploader__message`
   (`role="alert"`: limit, type, size and server errors) and a polite
   `role="status"` region (uploading / uploaded / removed / all uploaded).
   The element gets `has-photos`, `is-uploading`, `is-started`; the form
-  `buddy-extras-uploader-dragover` while files are dragged over it.
-- JS: `BuddyExtrasUploader.get( el )` (an uploader element, an element inside one
-  or a form containing one) returns the instance; `BuddyExtrasUploader.init( el )`
-  also starts it; `BuddyExtrasUploader.scan( context )` starts the autostart ones
+  `mediakit-bp-uploader-dragover` while files are dragged over it.
+- JS: `MediaKitBpUploader.get( el )` (an uploader element, an element inside one
+  or a form containing one) returns the instance; `MediaKitBpUploader.init( el )`
+  also starts it; `MediaKitBpUploader.scan( context )` starts the autostart ones
   (call it after inserting markup). Instance: `ids()`, `count()`, `isBusy()`,
   `reset()` (forget the queue after posting, uploads kept), `clear()` (remove
   and delete all), `message( text )`, `start()`; event
-  `buddy-extras-uploader:change` on the element. Settings in
-  `BuddyExtrasUploaderSettings` (ajaxUrl, actions, nonce, field, maxFiles,
+  `mediakit-bp-uploader:change` on the element. Settings in
+  `MediaKitBpUploaderSettings` (ajaxUrl, actions, nonce, field, maxFiles,
   maxFileSize = `wp_max_upload_size()`, extensions, strings).
 - Posting: `photos.js` adds the ids to BuddyPress's `post_update` (post form
   uploader) and `new_activity_comment` (uploader in `#ac-form-{form_id}`) AJAX
   data, blocks the submit button while a photo uploads, keeps bp-legacy's
   form open while photos are queued, and resets the uploader after a
   successful post. A screen with its own form (album page, bbPress) sends
-  `buddy_extras_photo_ids[]` with its own request and attaches them itself with
-  `buddy_extras_photos_attach_pending_uploads()` (or relies on the activity
+  `mediakit_bp_photo_ids[]` with its own request and attaches them itself with
+  `communitykit_photos_attach_pending_uploads()` (or relies on the activity
   hooks below when it posts through BuddyPress).
 
 Server:
 
-- AJAX `buddy_extras_photo_upload` (multipart `file`, `_wpnonce` for
-  `buddy_extras_photo_upload`, logged-in members only, `buddy_extras_photos_user_can_upload()`:
-  active, not a spammer, filter `buddy_extras_photos_user_can_upload`):
-  `media_handle_upload()` with `buddy_extras_photos_allowed_mimes()` (now with
+- AJAX `mediakit_bp_photo_upload` (multipart `file`, `_wpnonce` for
+  `mediakit_bp_photo_upload`, logged-in members only, `communitykit_photos_user_can_upload()`:
+  active, not a spammer, filter `communitykit_photos_user_can_upload`):
+  `media_handle_upload()` with `communitykit_photos_allowed_mimes()` (now with
   WebP), attachment author = current user, parent 0, marked pending; answers
   `{success, data: {id, thumb, name}}` or `{success: false, data: {message}}`
   with 400/403/405/429. At most 100 pending uploads per member (filter
-  `buddy_extras_photos_max_pending_uploads`). Fires `buddy_extras_photo_uploaded`.
-- AJAX `buddy_extras_photo_remove` (`id`, same nonce): deletes the attachment and
+  `communitykit_photos_max_pending_uploads`). Fires `communitykit_photo_uploaded`.
+- AJAX `communitykit_photo_remove` (`id`, same nonce): deletes the attachment and
   its files only if it is a pending upload of the current member (else 403).
 - Pending uploads (`photos-uploads.php`): attachment meta
-  `_bc_extras_pending_upload` (= upload time); `buddy_extras_photos_mark_pending()`,
-  `buddy_extras_photos_is_pending_upload( $id, $user_id )`,
-  `buddy_extras_photos_validate_pending_uploads( $ids, $user_id, $limit )` (own
+  `_mediakit_bp_pending_upload` (= upload time); `communitykit_photos_mark_pending()`,
+  `communitykit_photos_is_pending_upload( $id, $user_id )`,
+  `communitykit_photos_validate_pending_uploads( $ids, $user_id, $limit )` (own
   pending images, given order, deduplicated, first `$limit`),
-  `buddy_extras_photos_attach_pending_uploads( $activity, $ids )` (rows with
+  `communitykit_photos_attach_pending_uploads( $activity, $ids )` (rows with
   positions 0..n, `group_id` of a group update or of the update a comment is
-  on (`buddy_extras_photos_activity_group_id()`), clears the mark; returns the ids
-  added). Daily cron `bc_extras_photos_cleanup_pending_uploads` →
-  `buddy_extras_photos_cleanup_pending_uploads( $max_age = DAY_IN_SECONDS, $limit = 200 )`
+  on (`communitykit_photos_activity_group_id()`), clears the mark; returns the ids
+  added). Daily cron `mediakit_bp_photos_cleanup_pending_uploads` →
+  `communitykit_photos_cleanup_pending_uploads( $max_age = DAY_IN_SECONDS, $limit = 200 )`
   deletes pending uploads older than a day (filter
-  `buddy_extras_photos_pending_upload_max_age`); one that is somehow in a row only
+  `communitykit_photos_pending_upload_max_age`); one that is somehow in a row only
   loses its mark. Unscheduled on deactivation.
 - Posting (`photos-uploader.php`): before the AJAX handlers (priority 1 on
   `wp_ajax_post_update` / `wp_ajax_new_activity_comment`, after verifying
   their nonce) and in BuddyPress's no-JS form actions
   (`bp_activity_post_update_content` / `bp_activity_post_comment_content`),
-  the ids in `buddy_extras_photo_ids[]` are validated (limit "Max files per
+  the ids in `mediakit_bp_photo_ids[]` are validated (limit "Max files per
   post") and kept for the request. A post or comment with valid photos and no
-  text gets the stand-in text `bc-extras-photo-post` so BuddyPress's (and the
+  text gets the stand-in text `mediakit-bp-photo-post` so BuddyPress's (and the
   Wall's) "Please enter some content" checks pass; it is removed on
   `bp_activity_content_before_save` (priority 0) and from the latest update,
   and `bp_activity_type_requires_content` is false for that update. Without
   valid photos an empty post is still refused. `bp_activity_after_save`
-  (`buddy_extras_photos_input_filter()`) attaches the photos to the first
+  (`communitykit_photos_input_filter()`) attaches the photos to the first
   `activity_update` (or `activity_comment`) of the poster saved in the
   request; for updates it writes the 1.0 meta (`buddy_classic_pics_aid` =
-  first photo, `buddy_classic_pics_action`) and fires `buddy_extras_photo_posted`
-  (first photo); for both it fires `buddy_extras_photos_posted( $activity, $ids )`.
+  first photo, `buddy_classic_pics_action`) and fires `communitykit_photo_posted`
+  (first photo); for both it fires `communitykit_photos_posted( $activity, $ids )`.
   No link is added to the post text any more.
 - Showing: a post without text has no content block in BuddyPress, so
-  `bp_activity_entry_content` prints `div.activity-inner.buddy-extras-photos-only`
+  `bp_activity_entry_content` prints `div.activity-inner.communitykit-photos-only`
   with the grid when `bp_activity_has_content()` is false (stream and single
   permalink). Comments: `bp_activity_comment_content` (get, priority 20, after
-  BuddyPress's filters) appends `buddy_extras_photos_activity_grid( $photos, $comment,
-  array( 'context' => 'comment' ) )` (class `buddy-extras-photo-grid--comment`,
+  BuddyPress's filters) appends `communitykit_photos_activity_grid( $photos, $comment,
+  array( 'context' => 'comment' ) )` (class `mediakit-bp-photo-grid--comment`,
   max 375 px, medium images). A loop reads the rows of its posts and their
-  comments in one query (`buddy_extras_photos_loop_item_ids()`).
-- Setting: `photos_max_files` in `bc_extras_settings` (default 10, 1-50;
-  `buddy_extras_sanitize_setting()`, `buddy_extras_get_setting()`;
-  `buddy_extras_photos_max_files( $context )` with filter
-  `buddy_extras_photos_max_files`). The settings form keeps the value when it
+  comments in one query (`communitykit_photos_loop_item_ids()`).
+- Setting: `photos_max_files` in `communitykit_settings` (default 10, 1-50;
+  `communitykit_sanitize_setting()`, `communitykit_get_setting()`;
+  `communitykit_photos_max_files( $context )` with filter
+  `communitykit_photos_max_files`). The settings form keeps the value when it
   does not submit the field (the UI is Story 11).
 
 Decisions:
@@ -653,14 +653,14 @@ Decisions:
   comment photos, and the 1.0 Photos tab, still in use until Story 5, would
   list them as posts).
 - The uploader is placed in the theme's icon row (`buddy_classic_activity_post_form_icons`)
-  or, with other themes, in bp-legacy's options row (`.buddy-extras-photo-tools`,
+  or, with other themes, in bp-legacy's options row (`.communitykit-photo-tools`,
   shown when the text field is focused, kept open while photos are queued).
   The old `.photos-progress` bar and `#whats-new-pic-preview` image are gone;
   `#whats-new-pic` is now a `<button>`. The 1.0 AJAX action
-  `buddy_extras_post_picture` and the `has_pic[...]` fields are gone (only the
+  `communitykit_post_picture` and the `has_pic[...]` fields are gone (only the
   1.0 script used them).
 - No uploader without JavaScript (Plupload needs it); BuddyPress's no-JS
-  form actions do accept `buddy_extras_photo_ids[]` (tested over HTTP).
+  form actions do accept `mediakit_bp_photo_ids[]` (tested over HTTP).
 - Tests: `tests/integration/test-photos-uploads.php` (setting, validation,
   posting with and without text, group and comment rows, 1.0 meta, latest
   update, grid of a post without text, cleanup); e2e `other-theme.spec.js`
@@ -701,32 +701,32 @@ in `assets/js/vendor/photoswipe/` (`photoswipe.esm.js`, `.esm.min.js`,
 PhotoSwipe 3.0.5, Klass, PhotoSwipe 3's CSS and images, the photo page
 (`templates/single-picture.php`, `assets/js/photo-page.js`,
 `assets/css/photo-page.css`) and the `single_pic_*` code of
-`Buddy_Extras_Photos`; `assets/js/photos.js` keeps only the post form binding
-(and a no-op `window.BuddyExtrasPhotosSwiper` for old callers).
+`CommunityKit_Photos`; `assets/js/photos.js` keeps only the post form binding
+(and a no-op `window.CommunityKitPhotosSwiper` for old callers).
 
 Viewer data-attribute contract (for Stories 5-10; any markup, any screen):
 
-- Gallery: any element with `data-buddy-extras-gallery` = a JSON object (may be
+- Gallery: any element with `data-communitykit-gallery` = a JSON object (may be
   `{}`) of defaults for every photo in it. When all its photos belong to one
-  post, put the post's values here, and `data-buddy-extras-activity="{post or
+  post, put the post's values here, and `data-communitykit-activity="{post or
   comment id}"` so the viewer can swap the grid after a delete. Build both
-  with `buddy_extras_photos_viewer_gallery_attributes( $activity = null,
+  with `communitykit_photos_viewer_gallery_attributes( $activity = null,
   $viewer_id = null )` (returns an escaped attribute string).
-- Photo: a link `a[data-buddy-extras-photo]` inside the gallery = a JSON object
-  merged over the gallery's, plus `data-buddy-extras-photo-id="{row id}"`; its
+- Photo: a link `a[data-mediakit-bp-photo]` inside the gallery = a JSON object
+  merged over the gallery's, plus `data-mediakit-bp-photo-id="{row id}"`; its
   `href` is the full-size image (fallback without JavaScript), and its `img`
   is the thumbnail (alt text and the zoom-from image). Links with `hidden`
   are part of the gallery (the "+N" photos). Wrap a tile in
-  `[data-buddy-extras-item]` to have the wrapper removed with the link after a
-  delete. Build it with `buddy_extras_photos_viewer_photo_attributes( $photo,
+  `[data-communitykit-item]` to have the wrapper removed with the link after a
+  delete. Build it with `communitykit_photos_viewer_photo_attributes( $photo,
   $activity = null, $viewer_id = null )`; pass `$activity` when the gallery
   mixes posts (Uploads grid, albums, the global page) so each photo carries
   its own post's values.
-- Keys. Photo (`buddy_extras_photos_viewer_photo_data()`, filter
-  `buddy_extras_photos_viewer_photo_data`): `id`, `src`, `width`, `height`
+- Keys. Photo (`communitykit_photos_viewer_photo_data()`, filter
+  `communitykit_photos_viewer_photo_data`): `id`, `src`, `width`, `height`
   (full size), `srcset`, `download` (`wp_get_original_image_url()`),
-  `canDelete`. Post (`buddy_extras_photos_viewer_post_data()`, filter
-  `buddy_extras_photos_viewer_post_data`): `activityId`, `rootId` (the post a
+  `canDelete`. Post (`communitykit_photos_viewer_post_data()`, filter
+  `communitykit_photos_viewer_post_data`): `activityId`, `rootId` (the post a
   comment is on), `comment`, `caption` (the post's text as plain text, photo
   links removed), `permalink`, `canFavorite`, `favorite`, `replyUrl`,
   `deletesPost` (the confirm dialog warns that the post goes too),
@@ -738,47 +738,47 @@ Viewer data-attribute contract (for Stories 5-10; any markup, any screen):
   keys hide their button (no `replyUrl` → no Comment, no `canDelete` → no
   Delete, no `activityId` → no Favorite).
 - Scripts: the viewer loads on every front-end page while Photos is on (with
-  `photos.js`); elsewhere call `buddy_extras_photos_enqueue_viewer()`. Clicks are
+  `photos.js`); elsewhere call `communitykit_photos_enqueue_viewer()`. Clicks are
   caught on the document, so markup added later (load more, AJAX) needs no
   set-up. Ctrl/Cmd/Shift/middle clicks follow the link.
-- After a delete the viewer removes `[data-buddy-extras-photo-id]` links (and
-  their `[data-buddy-extras-item]` or `#photos-grid .gallery-item`), replaces
-  `[data-buddy-extras-activity]` grids with the server's new grid, updates the
+- After a delete the viewer removes `[data-mediakit-bp-photo-id]` links (and
+  their `[data-communitykit-item]` or `#photos-grid .gallery-item`), replaces
+  `[data-communitykit-activity]` grids with the server's new grid, updates the
   post's action, removes `#activity-{id}` / `#acomment-{id}` when the post
-  went, and fires `buddy-extras-photo-deleted` on `document` (detail `photoId`,
+  went, and fires `communitykit-photo-deleted` on `document` (detail `photoId`,
   `activityId`, `postDeleted`, `fileDeleted`, `grid`, `action`, `photoCount`:
   the photos the post has left, which the viewer uses for the next delete). Screens with
   their own counts or layout listen to it.
-- URLs: `?bc_extras_reply={id}` on a post's page opens and focuses its reply
-  form; `?bc_extras_view={id}` opens its photos in the viewer. Both are
+- URLs: `?mediakit_bp_reply={id}` on a post's page opens and focuses its reply
+  form; `?mediakit_bp_view={id}` opens its photos in the viewer. Both are
   removed from the address bar afterwards. The 1.0 photo page
-  (`?bc_extras_photo_page=true`, `?bc_extras_photo=true` on a single activity)
-  redirects (301) to `?bc_extras_view={id}`.
+  (`?mediakit_bp_photo_page=true`, `?mediakit_bp_photo=true` on a single activity)
+  redirects (301) to `?mediakit_bp_view={id}`.
 
 Server:
 
-- AJAX `buddy_extras_photo_favorite` (`activity_id`, `favorite` 1|0) and
-  `buddy_extras_photo_delete` (`photo_id`), `_wpnonce` for
-  `buddy_extras_photo_viewer`, POST, logged in (403/405 otherwise). Favorite
+- AJAX `communitykit_photo_favorite` (`activity_id`, `favorite` 1|0) and
+  `communitykit_photo_delete` (`photo_id`), `_wpnonce` for
+  `communitykit_photo_viewer`, POST, logged in (403/405 otherwise). Favorite
   uses BuddyPress's `bp_activity_add_user_favorite()` /
   `bp_activity_remove_user_favorite()` on the root post after
   `bp_activity_can_favorite()` and `bp_activity_user_can_read()`; answers
   `{activityId, favorite, count}`. Delete answers as the event above.
-- `buddy_extras_photos_user_can_delete( $photo, $user_id )`: the uploader or
-  `bp_moderate` (filter `buddy_extras_photos_user_can_delete`).
-  `buddy_extras_photos_delete_photo_as( $photo_id, $user_id )` does the delete
+- `communitykit_photos_user_can_delete( $photo, $user_id )`: the uploader or
+  `bp_moderate` (filter `communitykit_photos_user_can_delete`).
+  `communitykit_photos_delete_photo_as( $photo_id, $user_id )` does the delete
   for any caller (array or `WP_Error` with status 404/403/500; action
-  `buddy_extras_photo_deleted_by_user`): the row goes; the 1.0 meta follows
+  `communitykit_photo_deleted_by_user`): the row goes; the 1.0 meta follows
   (`buddy_classic_pics_aid` moves to the next photo; BuddyBoss 3.x keys that
   point to the deleted image go; with the last photo all 1.0 keys and the
   stored action go); the last photo deletes the post (or the comment with its
   replies, via `bp_activity_delete_comment()`) when the deleter owns it or no
   text is left; the image is deleted only with `photos_delete_files` on and
   no other row using it.
-- Setting `photos_delete_files` in `bc_extras_settings` (default false). The
+- Setting `photos_delete_files` in `communitykit_settings` (default false). The
   settings form keeps it in a hidden field until Story 11 adds its switch.
-- `buddy_extras_photos_viewer_image()` (1.0 photo page) is deprecated and reads
-  the table. Template tag `buddy_extras_photo_viewer_attributes()` prints a
+- `communitykit_photos_viewer_image()` (1.0 photo page) is deprecated and reads
+  the table. Template tag `communitykit_photo_viewer_attributes()` prints a
   1.0 Photos tab link's attributes inside the `pictures-loop.php` loop.
 
 Decisions:
@@ -828,65 +828,65 @@ What exists (plugin `includes/photos/photos-profile.php`,
 `includes/photos/photos-list.php`, `assets/js/photo-list.js`, templates
 `members/single/photos/uploads.php` and `photos/list.php`):
 
-- Settings in `bc_extras_settings`: `photos_slug` (default `photos`; a URL
+- Settings in `communitykit_settings`: `photos_slug` (default `photos`; a URL
   slug, BuddyPress's own tab slugs fall back to `photos`, filter
-  `buddy_extras_photos_reserved_slugs`) and `photos_layout` (`grid`, the default,
-  or `posts`; filter `buddy_extras_photos_layout`). The settings form keeps both
+  `communitykit_photos_reserved_slugs`) and `photos_layout` (`grid`, the default,
+  or `posts`; filter `communitykit_photos_layout`). The settings form keeps both
   as they are (unsent non-switch values are kept) until Story 11 adds fields.
-  `BUDDY_EXTRAS_PHOTOS_SLUG` is defined from the setting on load; a
-  `BUDDY_EXTRAS_PHOTOS_SLUG`, `BUDDY_CLASSIC_PICS_SLUG` or `BUDDYBOSS_PICS_SLUG`
-  the site defines itself still wins. `buddy_extras_photos_slug()` reads it.
+  `COMMUNITYKIT_PHOTOS_SLUG` is defined from the setting on load; a
+  `COMMUNITYKIT_PHOTOS_SLUG`, `BUDDY_CLASSIC_PICS_SLUG` or `BUDDYBOSS_PICS_SLUG`
+  the site defines itself still wins. `communitykit_photos_slug()` reads it.
 - Migration step `photos_slug` (schema version 4) stores `pictures` when the
   site had the 1.0 tab: an older version ran with Photos on, Photos 1.0 /
   BuddyBoss 3.x photo meta exists, or a BuddyBoss 3.x / pre-split Buddy
   Classic switch had Photos on. Other sites store nothing and get `photos`;
   until the migration ran, a site with stored version 1-3 reads `pictures`
-  (`buddy_extras_photos_default_slug()`). The settings step no longer writes a
+  (`communitykit_photos_default_slug()`). The settings step no longer writes a
   slug so this step can decide.
 - Nav: "Photos <span class="count">N</span>" (`no-count` at 0), CSS id
   `pictures` (`#pictures-personal-li`, `#user-pictures`, as Photos 1.0 and
-  the themes' CSS expect), position 80. N is `buddy_extras_photos_count(
+  the themes' CSS expect), position 80. N is `communitykit_photos_count(
   $user_id, $viewer_id = null )`: the photos that viewer may see, replies
   included, without spam posts, posts hidden from the sitewide stream (except
   group posts, the owner and admins) and missing images.
-- Subnavs come from `buddy_extras_photos_member_subnavs( $user_id )`: slug =>
+- Subnavs come from `communitykit_photos_member_subnavs( $user_id )`: slug =>
   `name`, `position`, `screen_function`; the first is the default and Story 5
   has only `my-gallery` ("Uploads"). **Story 6 adds Albums** with the filter:
 
-      add_filter( 'buddy_extras_photos_member_subnavs', function ( $subnavs ) {
-          $subnavs['albums'] = array( 'name' => __( 'Albums', ... ), 'position' => 20, 'screen_function' => 'buddy_extras_photos_albums_screen' );
+      add_filter( 'communitykit_photos_member_subnavs', function ( $subnavs ) {
+          $subnavs['albums'] = array( 'name' => __( 'Albums', ... ), 'position' => 20, 'screen_function' => 'communitykit_photos_albums_screen' );
           return $subnavs;
       } );
-      function buddy_extras_photos_albums_screen() {
-          buddy_extras_photos_load_screen( 'members/single/photos/albums' );
+      function communitykit_photos_albums_screen() {
+          communitykit_photos_load_screen( 'members/single/photos/albums' );
       }
 
   The Toolbar (My Account > Photos) lists the same subnavs (ids
   `my-account-photos`, `my-account-photos-uploads`, then
-  `my-account-photos-{slug}`). `buddy_extras_photos_load_screen( $part )` prints
+  `my-account-photos-{slug}`). `communitykit_photos_load_screen( $part )` prints
   the template part (BuddyPress template stack, theme-overridable) inside
-  `members/single/plugins` (filter `buddy_extras_photos_template`).
-  `buddy_extras_photos_member_url( $user_id, $path = array() )` builds tab URLs.
+  `members/single/plugins` (filter `communitykit_photos_template`).
+  `communitykit_photos_member_url( $user_id, $path = array() )` builds tab URLs.
 - Listings, for reuse by albums, groups and the global page:
-  `buddy_extras_photos_list( array( 'context' => ..., 'params' => array(...),
+  `communitykit_photos_list( array( 'context' => ..., 'params' => array(...),
   'layout' => 'grid'|'posts', 'id' => 'photos-grid', 'label' => ...,
   'empty' => ..., 'count_target' => CSS selector ) )` prints
   `photos/list.php`: a `#photos-grid` gallery (tiles carry the Story 4 viewer
   attributes; the page's photos are one gallery) or BuddyPress
   `activity/entry` items in `div.activity > ul#activity-stream`, then a
-  "Load more" link (`?bc_extras_page=N`, works without JavaScript) that
-  `photo-list.js` turns into a button (AJAX action `buddy_extras_photo_list`,
+  "Load more" link (`?mediakit_bp_page=N`, works without JavaScript) that
+  `photo-list.js` turns into a button (AJAX action `communitykit_photo_list`,
   focus on the first new item, announced in a status line). Contexts are
   named query presets: `member` (`user_id`) is built in; Stories 6-8 add
-  `album`, `group`, `global` with `buddy_extras_photos_list_query_args` (return
-  `buddy_extras_get_photos()` arguments, or null when the parameters are not
+  `album`, `group`, `global` with `communitykit_photos_list_query_args` (return
+  `communitykit_get_photos()` arguments, or null when the parameters are not
   valid). Privacy (`viewer_id` of the current user), `visible_posts`, order
   and paging are always added after the filter, so an AJAX caller cannot
-  widen them. Per page: 20 (filter `buddy_extras_photos_list_per_page`, at most
-  100). Tile markup: filter `buddy_extras_photos_list_grid_item`. JS:
-  `window.BuddyExtrasPhotoList.refreshAll()` reloads page 1 (called after a post
-  with photos), and the count follows a `buddy-extras-photo-deleted` event.
-- Data layer: `buddy_extras_get_photos()` gained `visible_posts`,
+  widen them. Per page: 20 (filter `communitykit_photos_list_per_page`, at most
+  100). Tile markup: filter `communitykit_photos_list_grid_item`. JS:
+  `window.CommunityKitPhotoList.refreshAll()` reloads page 1 (called after a post
+  with photos), and the count follows a `communitykit-photo-deleted` event.
+- Data layer: `communitykit_get_photos()` gained `visible_posts`,
   `exclude_comments` and `fields => 'activity_ids'` (one row per post, newest
   photo first, `total` counts posts).
 - On your own tab the post form (with the uploader) is above the grid; a new
@@ -894,7 +894,7 @@ What exists (plugin `includes/photos/photos-profile.php`,
   `buddy_classic_extras_is_photos_screen()` (theme `inc/extras.php`).
 - Redirects (301, on `bp_actions`): `/members/{name}/pictures/...` and
   `/members/{name}/photos/...`, whichever is not the current slug (filter
-  `buddy_extras_photos_old_slugs`; a slug another tab uses is skipped), go to
+  `communitykit_photos_old_slugs`; a slug another tab uses is skipped), go to
   the same subpath under the current slug with the query string kept.
 - Members directory: `bp_get_member_latest_update` puts "posted a photo" /
   "posted N photos" (linked to the post) before the text, or alone for a
@@ -904,7 +904,7 @@ What exists (plugin `includes/photos/photos-profile.php`,
   A theme's `buddypress/members/single/pictures-loop.php` (the Photos 1.0
   override) still replaces the whole Uploads screen; the plugin's own copy is
   now a wrapper that loads `members/single/photos/uploads`.
-  `buddy_extras_photos_grid_content()` (used by such copies) now reads the
+  `communitykit_photos_grid_content()` (used by such copies) now reads the
   photos table, 15 per page as before.
 
 Decisions:
@@ -942,97 +942,97 @@ What exists (plugin `includes/photos/photos-albums.php`,
 `photos/album-card.php`, `photos/album.php`, `photos/album-form.php`,
 `photos/album-delete.php`):
 
-- Setting `photos_albums` in `bc_extras_settings` (default on; filter
-  `buddy_extras_photos_albums_enabled`, read by `buddy_extras_photos_albums_enabled()`).
+- Setting `photos_albums` in `communitykit_settings` (default on; filter
+  `communitykit_photos_albums_enabled`, read by `communitykit_photos_albums_enabled()`).
   The settings form sends it as a hidden field with its current value until
   Story 11 adds the switch. While off there is no Albums subnav, the screens
   are 404s, nobody creates or moves, and the viewer and posts get no move
   button. Album privacy still applies to the photos.
 - Subnav `albums` ("Albums", position 20) through
-  `buddy_extras_photos_member_subnavs`, screen `buddy_extras_photos_albums_screen()`;
+  `communitykit_photos_member_subnavs`, screen `communitykit_photos_albums_screen()`;
   the Toolbar gets `my-account-photos-albums`. Addresses (all under
   `{member}/{photos-slug}/albums/`): the directory; `{id}/` an album;
   `?album=new` the create form; `?album={id}` the edit form; `?delete={id}`
-  the delete confirmation. `buddy_extras_photos_member_albums_route( $user_id,
+  the delete confirmation. `communitykit_photos_member_albums_route( $user_id,
   $variables, $query )` decides, for the current user, which of `directory`,
   `album`, `create`, `edit`, `delete` or `404` an address is: an unknown,
   hidden or group album, another member's album under this member's address,
   extra path parts, or a form the visitor may not use are all 404s (BuddyPress
   `bp_do_404()`), so the forms don't reveal that an album exists.
-- URLs: `buddy_extras_photos_member_albums_url( $user_id )`,
-  `buddy_extras_photos_album_directory_url( $album )` (filter; `''` for group
-  albums until Story 7 adds theirs), `buddy_extras_photos_album_url( $album )`
+- URLs: `communitykit_photos_member_albums_url( $user_id )`,
+  `communitykit_photos_album_directory_url( $album )` (filter; `''` for group
+  albums until Story 7 adds theirs), `communitykit_photos_album_url( $album )`
   (filter; `{directory}{id}/`), `..._album_edit_url()`, `..._album_delete_url()`,
   `..._album_create_url( $directory_url )`.
 - Permissions, each with a filter of the same name (Story 7 adds group rules
-  there): `buddy_extras_photos_user_can_create_album( $owner_id, $group_id = 0,
+  there): `communitykit_photos_user_can_create_album( $owner_id, $group_id = 0,
   $user_id = null )` (own profile, may upload; 0 for any group album);
   `..._user_can_edit_album( $album, $user_id )` (creator or `bp_moderate`; also
   delete); `..._user_can_post_to_album()` (a profile album's creator);
   `..._user_can_move_photo( $photo, $user_id )` (uploader or admin, photos
-  without a group); `buddy_extras_photos_album_accepts_photo( $album, $photo )`
+  without a group); `communitykit_photos_album_accepts_photo( $album, $photo )`
   (same owner outside groups, or the same group);
-  `buddy_extras_photos_move_targets( $photo )` (filter; the uploader's profile
+  `communitykit_photos_move_targets( $photo )` (filter; the uploader's profile
   albums by title, minus those that don't accept the photo). Privacy choices:
-  `buddy_extras_photos_album_privacy_options( $is_group_album )` (filter; Friends
+  `communitykit_photos_album_privacy_options( $is_group_album )` (filter; Friends
   only while the Friends component is active; `grouponly` only for group
-  albums); labels `buddy_extras_photos_album_privacy_label( $album )`.
+  albums); labels `communitykit_photos_album_privacy_label( $album )`.
 - Actions for any caller, which check rights and values and return
-  `WP_Error`s with a `status`: `buddy_extras_photos_album_save( $input, $owner,
+  `WP_Error`s with a `status`: `communitykit_photos_album_save( $input, $owner,
   $album_id = 0, $user_id = null )` (input `title`, `description`, `privacy`,
   `cover`; error codes are the field names, or `forbidden` / `missing`);
-  `buddy_extras_photos_album_delete_as( $album_id, $user_id )` (photos stay, in no
-  album; no file is touched); `buddy_extras_photos_move_as( $photo_id, $album_id,
+  `communitykit_photos_album_delete_as( $album_id, $user_id )` (photos stay, in no
+  album; no file is touched); `communitykit_photos_move_as( $photo_id, $album_id,
   $scope = 'photo'|'post', $user_id )` (album 0 = out of any album; every
   photo must be movable and accepted, or nothing moves). Story 7's group forms
   can call these directly.
-- Form handling on `bp_actions` (priority 5), field `buddy_extras_album_action`
-  = `save` | `delete`, nonces `buddy_extras_album_save_{id|new}` and
-  `buddy_extras_album_delete_{id}`. A POST the user may not make, or with a bad
+- Form handling on `bp_actions` (priority 5), field `mediakit_bp_album_action`
+  = `save` | `delete`, nonces `communitykit_album_save_{id|new}` and
+  `communitykit_album_delete_{id}`. A POST the user may not make, or with a bad
   nonce, is a 403 (`wp_die`); invalid values show the form again with an
   error summary (`role="alert"`, links to the fields) and `aria-invalid` /
   `aria-describedby` on each field; success sets a BuddyPress message and
   redirects (to the album after saving, to the directory after deleting).
-  `buddy_extras_photos_albums_state()` holds the route, errors and sent values
-  for the templates (`buddy_extras_photos_albums_template_args()`).
-- Directory: `buddy_extras_photos_albums_directory( array( 'query' =>
-  buddy_extras_get_albums() arguments (user_id, group_id), 'base_url',
+  `communitykit_photos_albums_state()` holds the route, errors and sent values
+  for the templates (`communitykit_photos_albums_template_args()`).
+- Directory: `communitykit_photos_albums_directory( array( 'query' =>
+  communitykit_get_albums() arguments (user_id, group_id), 'base_url',
   'per_page' => 20, 'label', 'empty', 'create_url', 'show_owner' ) )` lists
   the albums the current user may see, newest first, as cards
   (`photos/album-card.php`: cover, title, "N photos", privacy, short
   description, created date, optional owner), with `paginate_links()` pages in
-  a `nav` (`?bc_extras_albums_page=N`; Media's `grpage` is read too), 20 per
-  page (filter `buddy_extras_photos_albums_per_page`, at most 100). Works without
-  JavaScript. Covers: `buddy_extras_photos_album_cover_html( $album, $size )`
+  a `nav` (`?mediakit_bp_albums_page=N`; Media's `grpage` is read too), 20 per
+  page (filter `communitykit_photos_albums_per_page`, at most 100). Works without
+  JavaScript. Covers: `communitykit_photos_album_cover_html( $album, $size )`
   (filter; the chosen photo, else the newest, else a placeholder icon). The
   count is the data layer's album stats (all photos in the album, as Media
   showed), so it can differ from what a visitor sees inside when some posts
   are hidden.
 - Album page (`photos/album.php`): "All albums" link, title, "N photos",
   "Visible to: …", created date, description, Edit / Delete for those who
-  may, then for the owner the post form, then `buddy_extras_photos_album_photos(
-  $album )` = `buddy_extras_photos_list()` with the context `album` (`album_id`;
-  `buddy_extras_photos_list_query_args` returns null for an album the viewer may
+  may, then for the owner the post form, then `communitykit_photos_album_photos(
+  $album )` = `communitykit_photos_list()` with the context `album` (`album_id`;
+  `communitykit_photos_list_query_args` returns null for an album the viewer may
   not see), the profile's layout setting, the viewer and "Load more".
-  Posting: the form gets a hidden `buddy_extras_album_id` (filter
-  `buddy_extras_photos_album_for_post_form` lets group album pages set theirs),
+  Posting: the form gets a hidden `mediakit_bp_album_id` (filter
+  `communitykit_photos_album_for_post_form` lets group album pages set theirs),
   `photos.js` adds it to BuddyPress's `post_update` AJAX request, and on
-  `buddy_extras_photos_posted` the post's photos go into the album when the
+  `communitykit_photos_posted` the post's photos go into the album when the
   `post_update` nonce is valid and the poster may post into it.
-- Moving: `window.BuddyExtrasAlbumMove.open( { photoId, scope: 'photo'|'post'|
+- Moving: `window.CommunityKitAlbumMove.open( { photoId, scope: 'photo'|'post'|
   'choose', trigger, container } )` opens a modal `<dialog>` (focus inside,
   Escape and Cancel close it and return focus to the trigger; an album list
   with "No album", and a "This photo / All N photos of this post" choice for
   `choose`) and resolves with the result. AJAX actions
-  `buddy_extras_photo_move_targets` and `buddy_extras_photo_move` (nonce
-  `buddy_extras_photo_move`, logged in only) check the same rights as
-  `buddy_extras_photos_move_as()`. Two triggers: the viewer's "Move to
+  `communitykit_photo_move_targets` and `communitykit_photo_move` (nonce
+  `communitykit_photo_move`, logged in only) check the same rights as
+  `communitykit_photos_move_as()`. Two triggers: the viewer's "Move to
   album" button (`canMove` and `albumId` added to the viewer data through
-  `buddy_extras_photos_viewer_photo_data`; scope `choose`) and an "Album" button
-  in the post's meta (`.buddy-extras-album-button`, scope `post`). That
+  `communitykit_photos_viewer_photo_data`; scope `choose`) and an "Album" button
+  in the post's meta (`.mediakit-bp-album-button`, scope `post`). That
   button has `hidden` and is shown by CSS only once the script runs
-  (`html.buddy-extras-albums-js`), so it is never a dead button without
-  JavaScript. After a move a `buddy-extras-photos-moved` event fires; the album
+  (`html.communitykit-albums-js`), so it is never a dead button without
+  JavaScript. After a move a `communitykit-photos-moved` event fires; the album
   page updates its count and removes moved-out tiles (the posts layout
   reloads its list).
 - Template override contract: themes override any of the six templates above
@@ -1081,58 +1081,58 @@ Decisions:
 ### Story 7 done: group photos and group albums
 
 What exists (plugin `includes/photos/photos-groups.php`,
-`includes/photos/class-buddy-extras-group-photos.php`, templates
+`includes/photos/class-communitykit-group-photos.php`, templates
 `groups/single/photos.php`, `groups/single/photos/uploads.php`,
 `groups/single/photos/albums.php`; the album pieces of Story 6 are reused):
 
-- Settings `photos_groups` and `photos_group_albums` in `bc_extras_settings`
-  (both default on; filters `buddy_extras_photos_groups_enabled` and
-  `buddy_extras_photos_group_albums_enabled`, read by the functions of the same
+- Settings `photos_groups` and `photos_group_albums` in `communitykit_settings`
+  (both default on; filters `communitykit_photos_groups_enabled` and
+  `communitykit_photos_group_albums_enabled`, read by the functions of the same
   name). Group albums need Group photos and Albums (`photos_albums`) on too.
   The settings form sends both as hidden fields until Story 11 adds switches.
   While Group photos is off there is no tab and every address under it is a
   404; while group albums are off there is no Albums subnav, the album screens
   are 404s, nobody creates, edits, posts into or moves into group albums, and
   "Who may create albums" is not shown. Album privacy still applies.
-- The tab is a `BP_Group_Extension` (`Buddy_Extras_Group_Photos`), not the BP 12+
+- The tab is a `BP_Group_Extension` (`CommunityKit_Group_Photos`), not the BP 12+
   API: it works on every BuddyPress version the plugin supports, and
   BuddyPress then adds the tab, routes `/groups/{group}/{photos-slug}/...` to
   it and guards it like the group's other tabs (everyone in public groups,
   members in private and hidden groups, `bp_moderate` everywhere). It is
   registered on `bp_init` 5, has no create step or Manage screen, slug
-  `buddy_extras_photos_slug()`, position 105, and overrides `_register()` to
-  name the tab `buddy_extras_photos_group_nav_name()` = "Photos
+  `communitykit_photos_slug()`, position 105, and overrides `_register()` to
+  name the tab `communitykit_photos_group_nav_name()` = "Photos
   <span class="count">N</span>" (`no-count` for 0, as on the profile tab)
   once the group is known, and `_display_hook()` to `bp_do_404()` on
   addresses it does not know. The nav item is `#nav-{slug}-groups-li`.
-  `buddy_extras_photos_group_count( $group_id, $viewer_id )` counts the photos
+  `communitykit_photos_group_count( $group_id, $viewer_id )` counts the photos
   the viewer may see (album privacy, hidden and spam posts), 0 when the viewer
-  may not see the group (`buddy_extras_photos_group_is_visible()`).
-- Subnav (`buddy_extras_photos_group_subnav()`, from
-  `buddy_extras_photos_group_subnavs( $group_id )`, filter of the same name):
+  may not see the group (`communitykit_photos_group_is_visible()`).
+- Subnav (`communitykit_photos_group_subnav()`, from
+  `communitykit_photos_group_subnavs( $group_id )`, filter of the same name):
   `uploads` ("Uploads", the default, so `{slug}/` shows it) and `albums`
   ("Albums") as a `nav` list with `aria-current` (li ids
   `photos-{subnav}-groups-li`). Addresses: `{group}/{slug}/uploads/`,
   `albums/`, `albums/{id}/`, `albums/?album=new`, `albums/?album={id}`,
-  `albums/?delete={id}`. `buddy_extras_photos_group_route( $group_id,
+  `albums/?delete={id}`. `communitykit_photos_group_route( $group_id,
   $variables, $query )` decides, for the current user, which of `uploads`,
   `directory`, `album`, `create`, `edit`, `delete` or `404` an address is (an
   unknown, hidden or other group's or profile album, extra parts, a form the
   user may not use, a group the user may not see, or the feature off are
   404s). It feeds the Story 6 form handler through the
-  `buddy_extras_photos_albums_current_route` filter (the route now carries
+  `communitykit_photos_albums_current_route` filter (the route now carries
   `owner` = `user_id`/`group_id` and `directory_url`), so saving and deleting
   group albums use the same code, nonces and messages; deleting a group album
   says its photos are still in the group's uploads. URLs:
-  `buddy_extras_photos_group_url( $group, $path )`,
-  `buddy_extras_photos_group_albums_url( $group )`;
-  `buddy_extras_photos_album_directory_url()` returns the group's for group
+  `communitykit_photos_group_url( $group, $path )`,
+  `communitykit_photos_group_albums_url( $group )`;
+  `communitykit_photos_album_directory_url()` returns the group's for group
   albums.
-- Uploads: `buddy_extras_photos_group_uploads( $group_id )` =
-  `buddy_extras_photos_list()` with the context `group` (`group_id`; null query
+- Uploads: `communitykit_photos_group_uploads( $group_id )` =
+  `communitykit_photos_list()` with the context `group` (`group_id`; null query
   for a group the viewer may not see), the profile's layout setting, the
   viewer and "Load more"; new posts update the tab's count. Members who may
-  post in the group (`buddy_extras_photos_group_user_can_post()`, filter of the
+  post in the group (`communitykit_photos_group_user_can_post()`, filter of the
   same name: logged in, may upload, a member and not banned) get the post form
   above the grid. Because the Legacy pack and the theme print the hidden
   `whats-new-post-object`/`whats-new-post-in` fields only on the group's
@@ -1149,20 +1149,20 @@ What exists (plugin `includes/photos/photos-groups.php`,
     group and may see the album;
   - move a group photo: site admins, the group's admins and mods, and its
     uploader while still a member, when they may see the photo; targets are
-    the group's albums the user may see (`buddy_extras_photos_move_targets`),
+    the group's albums the user may see (`communitykit_photos_move_targets`),
     and the dialog's "Create an album" link (new filter
-    `buddy_extras_photos_move_create_url`) goes to the group's create form for
-    those who may create there. `buddy_extras_photos_move_as()` also refuses a
+    `communitykit_photos_move_create_url`) goes to the group's create form for
+    those who may create there. `communitykit_photos_move_as()` also refuses a
     group album the mover may not see; group photos never go into profile
-    albums or another group's albums (`buddy_extras_photos_album_accepts_photo()`).
-- "Who may create albums": group meta `bc_extras_album_creators` =
+    albums or another group's albums (`communitykit_photos_album_accepts_photo()`).
+- "Who may create albums": group meta `mediakit_bp_album_creators` =
   `members` (default) | `mods` | `admins`
-  (`buddy_extras_photos_album_creators( $group_id )`, filter of the same name;
-  labels `buddy_extras_photos_album_creator_options()`). A fieldset "Group
+  (`communitykit_photos_album_creators( $group_id )`, filter of the same name;
+  labels `communitykit_photos_album_creator_options()`). A fieldset "Group
   Albums" in Manage > Settings (`bp_after_group_settings_admin`) and in the
   creation step's Settings (`bp_after_group_settings_creation_step`), for
   group admins and site admins, with its own nonce
-  (`buddy_extras_album_creators_{group_id}` in `buddy_extras_album_creators_nonce`);
+  (`communitykit_album_creators_{group_id}` in `communitykit_album_creators_nonce`);
   saved on `groups_group_settings_edited` and
   `groups_create_group_step_save_group-settings`.
 - Group deletion is as Story 1 built it (the group's photos and albums rows go,
@@ -1170,7 +1170,7 @@ What exists (plugin `includes/photos/photos-groups.php`,
 - Template override contract: `groups/single/photos.php` (subnav, then the
   screen), `groups/single/photos/uploads.php` and
   `groups/single/photos/albums.php` (picks the Story 6 template for the
-  view; arguments from `buddy_extras_photos_group_albums_template_args()`).
+  view; arguments from `communitykit_photos_group_albums_template_args()`).
 
 Decisions:
 
@@ -1208,49 +1208,49 @@ templates `photos/global.php`, `photos/global/photos.php`,
 `photos/global/albums.php`; the listing, directory, cards and post form of
 Stories 3-7 are reused):
 
-- Setting `photos_page` in `bc_extras_settings`: a page id, 0 (default) =
-  no photos page (`buddy_extras_sanitize_setting()` keeps only ids of pages).
+- Setting `photos_page` in `communitykit_settings`: a page id, 0 (default) =
+  no photos page (`communitykit_sanitize_setting()` keeps only ids of pages).
   The settings form keeps the stored value until Story 11 adds a page
-  dropdown. `buddy_extras_photos_page_id()` (filter of the same name) is the
+  dropdown. `communitykit_photos_page_id()` (filter of the same name) is the
   id while the page is published and is neither the posts page nor a
   BuddyPress directory page, else 0. It does not check Photos;
-  `buddy_extras_photos_is_global_page()` (Photos on) asks whether the current
+  `communitykit_photos_is_global_page()` (Photos on) asks whether the current
   page is it.
 - The page keeps its own content; the plugin appends to `the_content`
   (priority 100, after shortcodes, so nothing in members' posts runs as a
   shortcode) for the page itself in the main query, once per request, not
   inside `get_the_excerpt` and not before a protected page's password. It
-  prints `photos/global.php` = `div#buddypress.buddy-extras-global-photos`
-  with the tabs (`buddy_extras_photos_global_nav()`: BuddyPress's legacy
+  prints `photos/global.php` = `div#buddypress.communitykit-global-photos`
+  with the tabs (`communitykit_photos_global_nav()`: BuddyPress's legacy
   second-level tab markup, `role="navigation"` labelled "Photos and
   albums", real links, `aria-current="page"` and `current selected` on the
   current one, li ids `photos-all` / `albums-personal` as in Media) and
   then `photos/global/{photos|albums}.php`. Views:
-  `buddy_extras_photos_global_views()` (filter of the same name; All Albums
+  `communitykit_photos_global_views()` (filter of the same name; All Albums
   only while Albums is on; one view = no tabs), the current one
-  `buddy_extras_photos_global_view()` ('' off the page), addresses
-  `buddy_extras_photos_global_url( $view, $page )`.
+  `communitykit_photos_global_view()` ('' off the page), addresses
+  `communitykit_photos_global_url( $view, $page )`.
 - All Photos: for members who may upload, BuddyPress's post form (the
   theme's or bp-legacy's `activity/post-form`; a normal profile post, or a
-  group through "Post in"), then `buddy_extras_photos_global_photos()` =
-  `buddy_extras_photos_list()` with the context `global` (no parameters;
-  `buddy_extras_photos_list_query_args` returns `array()`, or
+  group through "Post in"), then `communitykit_photos_global_photos()` =
+  `communitykit_photos_list()` with the context `global` (no parameters;
+  `communitykit_photos_list_query_args` returns `array()`, or
   `group_id => 0` while "Group photos" is off, and null without a photos
   page, so "Load more" answers 400 then), the "Photo layout" setting,
   "Load more", the viewer, and the refresh after posting from Story 5.
-- All Albums: `buddy_extras_photos_global_albums()` =
-  `buddy_extras_photos_albums_directory()` with `show_owner`, profile albums
+- All Albums: `communitykit_photos_global_albums()` =
+  `communitykit_photos_albums_directory()` with `show_owner`, profile albums
   only while "Group albums" is off, and pages at `{page}/albums/page/{n}/`
   (new directory argument `page_format`, e.g. `page/%#%/`; page 1 is the
   directory itself). Cards link to the album's own profile or group
-  address (`buddy_extras_photos_album_url()`).
+  address (`communitykit_photos_album_url()`).
 - Addresses: `{page}/albums/` and `{page}/albums/page/{n}/` through rewrite
   rules built in `rewrite_rules_array` from the page's current path
   (`get_page_uri()`, so nested pages work) and the settings of that moment,
-  put first; query vars `bc_extras_photos_view` (`albums`) and
-  `bc_extras_albums_page` (the same name as every album directory's page
+  put first; query vars `mediakit_bp_photos_view` (`albums`) and
+  `mediakit_bp_albums_page` (the same name as every album directory's page
   argument). With plain permalinks there are no rules and the same query
-  vars are query arguments (`?page_id={id}&bc_extras_photos_view=albums`).
+  vars are query arguments (`?page_id={id}&mediakit_bp_photos_view=albums`).
   For a page that is the static front page the address keeps the page's
   path (`/{path}/albums/`), and `redirect_canonical` is stopped for the
   page's views (WordPress would send them to `/`); nothing else is changed
@@ -1261,14 +1261,14 @@ Stories 3-7 are reused):
   parent gets another slug or parent, when the page is published or leaves
   publication, on activation and deactivation, and when the migration
   finishes a run.
-- Other: body classes `buddy-extras-photos-page` and
-  `buddy-extras-photos-page-{photos|albums}`; All Albums while Albums is off
+- Other: body classes `communitykit-photos-page` and
+  `communitykit-photos-page-{photos|albums}`; All Albums while Albums is off
   is a 404 (`template_redirect`, without WordPress's guess redirect); on
   the page BuddyPress loads its template pack assets
   (`bp_enqueue_assets_in_bp_pages_only`) and @mention suggestions. Buddy
   Classic shows its post form there through
   `buddy_classic_extras_is_photos_screen()`, which now also asks
-  `buddy_extras_photos_is_global_page()` (theme `inc/extras.php`).
+  `communitykit_photos_is_global_page()` (theme `inc/extras.php`).
 - Privacy: `visible_posts` (see Privacy above) now also drops photos of
   replies on spam posts, centrally; the global listing, the album
   directory and the counts use the Story 1 rules with the current viewer,
@@ -1285,7 +1285,7 @@ Decisions:
 - Appended after the page's content (keeps an intro text), as Media did.
 - Media's `{page}/{x}/page/{n}` pattern is covered for `albums` only; other
   `{page}/{x}/` addresses are WordPress's own (a child page or a 404).
-  All Photos pages with "Load more" (`?bc_extras_page=N` without
+  All Photos pages with "Load more" (`?mediakit_bp_page=N` without
   JavaScript), as everywhere else.
 - While "Group photos" is off the page lists no group photos (the feature
   is off, as its tab is), and while "Group albums" is off no group albums.
@@ -1322,49 +1322,49 @@ is on; `assets/js/photo-tags.js`; section 5 of `assets/css/photos.css`;
 the "N others" focus helper in `assets/js/photos.js`; Buddy Classic styles
 the buttons in `css/extras.css` and the 3.0 style's `extras.css`):
 
-- Setting `photos_tagging` in `bc_extras_settings`, default **on** (Media's
+- Setting `photos_tagging` in `communitykit_settings`, default **on** (Media's
   `enable_tagging` defaulted to off; tagging here only ever reaches friends
   who may see the post, each post is opt-in by its poster, and the tagged
   member can remove the tag, so on is a safe default for new sites; Story
   13 maps Media's `enable_tagging` (`yes` → true, absent → false) for sites
-  that move). `buddy_extras_photos_tagging_enabled()` (filter of the same name)
+  that move). `communitykit_photos_tagging_enabled()` (filter of the same name)
   = the setting and the Friends (and Activity) component. The settings
   form sends it as a hidden field until Story 11 adds the switch. While
   it is off: no buttons, no "with …" in actions, the notification
   component is not registered (BuddyPress then neither lists nor counts
   the notifications), the AJAX actions answer 403; tags and notifications
   stay stored.
-- Which posts carry tags (`buddy_extras_photos_taggable_activity( $activity )`):
+- Which posts carry tags (`communitykit_photos_taggable_activity( $activity )`):
   `activity_update` items (profile posts, group updates, Wall posts on a
   friend's profile) with photo rows, not spam. Not replies with photos
   (Media tagged posts only, too).
 - Rules, each with a filter of the same name:
-  `buddy_extras_photos_user_can_tag( $activity, $user_id )` = the poster, while
+  `communitykit_photos_user_can_tag( $activity, $user_id )` = the poster, while
   tagging is on and they may upload (not a spammer); site admins don't tag
-  in others' posts. `buddy_extras_photos_member_can_be_tagged( $activity,
+  in others' posts. `communitykit_photos_member_can_be_tagged( $activity,
   $member_id )` = a confirmed friend of the poster (never the poster), an
   existing non-spammer, who did not remove their own tag from this post,
-  and who may see it: `buddy_extras_photos_tag_user_can_see( $activity,
+  and who may see it: `communitykit_photos_tag_user_can_see( $activity,
   $user_id )` (not spam; posts hidden from the stream outside groups only
   for their poster; private/hidden groups for members; at least one photo
   the member may see under the Story 1 album/group rules; the poster and
   site admins always). Checked on the server on every save, not only in
   the picker.
-- API: `buddy_extras_photos_get_tags( $activity_id )` (int[], tagging order),
-  `buddy_extras_photos_get_untagged( $activity_id )`,
-  `buddy_extras_photos_set_tags( $activity_id, $member_ids, $user_id )` →
+- API: `communitykit_photos_get_tags( $activity_id )` (int[], tagging order),
+  `communitykit_photos_get_untagged( $activity_id )`,
+  `communitykit_photos_set_tags( $activity_id, $member_ids, $user_id )` →
   `array{tags, added, removed}` | `WP_Error` (`missing` 404, `forbidden` 403,
   `too_many` / `not_taggable` 400; all or nothing; members tagged before
-  stay even if they no longer qualify), `buddy_extras_photos_remove_tag(
+  stay even if they no longer qualify), `communitykit_photos_remove_tag(
   $activity_id, $member_id, $user_id )` → true | `WP_Error`,
-  `buddy_extras_photos_tag_candidates( $activity, array( search, page, per_page ) )`
+  `communitykit_photos_tag_candidates( $activity, array( search, page, per_page ) )`
   (the poster's friends who may be tagged, `BP_User_Query` alphabetical,
-  20 per page), `buddy_extras_photos_display_tags( $activity_id, $viewer_id )`,
-  `buddy_extras_photos_tags_text( $tags, $viewer_id )`,
-  `buddy_extras_photos_max_tags()` (50, filter of the same name). Action
-  `buddy_extras_photos_tags_updated( $activity_id, $tags, $added, $removed,
+  20 per page), `communitykit_photos_display_tags( $activity_id, $viewer_id )`,
+  `communitykit_photos_tags_text( $tags, $viewer_id )`,
+  `communitykit_photos_max_tags()` (50, filter of the same name). Action
+  `communitykit_photos_tags_updated( $activity_id, $tags, $added, $removed,
   $user_id )`.
-- Action text: through the Story 2 filter `buddy_extras_photos_activity_action`,
+- Action text: through the Story 2 filter `communitykit_photos_activity_action`,
   so the stream, the posts layout, the 1.0 grid and the viewer's refreshed
   action all get it: "X posted a photo with A", "with A and B", "with A, B
   and C", "with A, B and N others"; the viewer, when tagged, is "you" and
@@ -1372,18 +1372,18 @@ the buttons in `css/extras.css` and the 3.0 style's `extras.css`):
   out. BuddyPress prints actions through `wp_kses()` with
   `bp_activity_action_allowed_html()` (span: class only; WordPress 7.2's
   kses does not filter an explicit allow-list), so "N others" is
-  `span.buddy-extras-tagged__others` holding `span.buddy-extras-tagged__names`
+  `span.mediakit-bp-tagged__others` holding `span.mediakit-bp-tagged__names`
   (screen-reader text: ": D and E"), shown as a tooltip under the action on
   hover and focus; `photos.js` gives the span `tabindex="0"` (also for
   posts added later, with a MutationObserver).
 - UI: in the post's meta (`bp_activity_entry_meta`),
-  `.buddy-extras-tag-button[data-buddy-extras-tag-activity]` "Tag friends"
+  `.mediakit-bp-tag-button[data-communitykit-tag-activity]` "Tag friends"
   for the poster (with at least one friend) and
-  `button.buddy-extras-untag-button[data-buddy-extras-untag-activity]` "Remove tag"
+  `button.mediakit-bp-untag-button[data-mediakit-bp-untag-activity]` "Remove tag"
   for a tagged member; both `hidden` until `photo-tags.js` adds
-  `html.buddy-extras-tags-js` (the script is enqueued for logged-in members on
+  `html.communitykit-tags-js` (the script is enqueued for logged-in members on
   every front-end page while tagging is on, so posts added later work).
-  The dialog (`window.BuddyExtrasPhotoTags.open( { activityId, trigger } )`) is
+  The dialog (`window.CommunityKitPhotoTags.open( { activityId, trigger } )`) is
   a modal `<dialog>` labelled by its title and described by its intro: the
   current tags as a list with "Remove {name}" buttons, a labelled search
   field (300 ms debounce, Enter searches at once), the friends as a
@@ -1392,49 +1392,49 @@ the buttons in `css/extras.css` and the 3.0 style's `extras.css`):
   friends found", "No friend matches your search.", "There is no friend
   to tag in this post.", "{name} removed.", errors as `role="alert"`), Save
   and Cancel; Escape and Cancel close it, focus returns to the button.
-  It takes the move dialog's look (class `buddy-extras-album-dialog` too),
+  It takes the move dialog's look (class `communitykit-album-dialog` too),
   44 px targets, and scrolls its list at phone width. After saving, the
   post's action is replaced with the server's and
-  `buddy-extras-photo-tags-saved` fires on `document`.
-- AJAX (admin-ajax, POST, logged in, nonce `buddy_extras_photo_tags` in
-  `_wpnonce`, tagging on, else 403/405): `buddy_extras_photo_tag_friends`
+  `mediakit-bp-photo-tags-saved` fires on `document`.
+- AJAX (admin-ajax, POST, logged in, nonce `communitykit_photo_tags` in
+  `_wpnonce`, tagging on, else 403/405): `communitykit_photo_tag_friends`
   (`activity_id`, `search`, `page` → `{activityId, members[{id,name,avatar}],
-  total, page, hasMore, tagged (page 1)}`), `buddy_extras_photo_tags_save`
+  total, page, hasMore, tagged (page 1)}`), `communitykit_photo_tags_save`
   (`activity_id`, `members[]` → `{activityId, tags, added, removed, action}`),
-  `buddy_extras_photo_untag` (`activity_id`; the current member's own tag →
+  `communitykit_photo_untag` (`activity_id`; the current member's own tag →
   `{activityId, action}`). Errors carry `code` and `message`.
 
 **Storage (Story 13 copies Media's tags into it):**
 
-- Activity meta `bc_extras_tagged_member` on the post: **one row per
+- Activity meta `mediakit_bp_tagged_member` on the post: **one row per
   tagged member**, `meta_value` = the user id (as a string), rows in the
   order the members were tagged (meta_id). One row per member (not a
   serialized array like Media's `bboss_media_tagged_friends`) so a member's
   tags can be found by value (`deleted_user` cleanup; GDPR export in Story
   11). Write with `bp_activity_add_meta( $activity_id,
-  BUDDY_EXTRAS_TAG_META, (string) $user_id )`, never twice for one member.
-- Activity meta `bc_extras_untagged_member`: one row per member who removed
+  COMMUNITYKIT_TAG_META, (string) $user_id )`, never twice for one member.
+- Activity meta `mediakit_bp_untagged_member`: one row per member who removed
   their own tag (they can't be tagged in that post again). Media has no
   equivalent; the migration writes none.
 - Migration recipe: for each activity with `bboss_media_tagged_friends`
   (an array of user ids; skip ids that are not existing users, the poster,
-  duplicates and ids already in `bc_extras_tagged_member`), add one row per
+  duplicates and ids already in `mediakit_bp_tagged_member`), add one row per
   id in the array's order. Don't re-check friendship or visibility (Media
   didn't either; the display and the notification link check visibility
   when shown). Only for activities that still exist.
 
 **Notifications (Story 13 converts Media's):**
 
-- Ours: `component_name` = `bc_extras_photos` (constant
-  `BUDDY_EXTRAS_TAG_NOTIFICATION_COMPONENT`; fixed, not the configurable tab
-  slug), `component_action` = `bc_extras_photo_tagged`
-  (`BUDDY_EXTRAS_TAG_NOTIFICATION_ACTION`), `user_id` = tagged member,
+- Ours: `component_name` = `mediakit_bp_photos` (constant
+  `COMMUNITYKIT_TAG_NOTIFICATION_COMPONENT`; fixed, not the configurable tab
+  slug), `component_action` = `mediakit_bp_photo_tagged`
+  (`COMMUNITYKIT_TAG_NOTIFICATION_ACTION`), `user_id` = tagged member,
   `item_id` = the post's activity id, `secondary_item_id` = the poster.
 - Media's: `component_name` = `photos` (`buddyboss_media_default_component_slug()`,
   always `photos` whatever its tab slug), `component_action` =
   `buddyboss_media_tagged`, same `user_id` / `item_id` / `secondary_item_id`
   meaning. Conversion: `UPDATE {bp_notifications} SET component_name =
-  'bc_extras_photos', component_action = 'bc_extras_photo_tagged' WHERE
+  'mediakit_bp_photos', component_action = 'mediakit_bp_photo_tagged' WHERE
   component_name = 'photos' AND component_action = 'buddyboss_media_tagged'`
   (keeps `is_new` and dates); optionally only where the tag row exists
   after the tag copy. Rows for deleted activities can be deleted.
@@ -1445,9 +1445,9 @@ the buttons in `css/extras.css` and the 3.0 style's `extras.css`):
   (`bp_activity_screen_single_activity_permalink`). Registered through
   `bp_notifications_get_registered_components` and formatted on
   `bp_notifications_get_notifications_for_user` (filter
-  `buddy_extras_photos_tag_notification` for text and link): "X tagged you in a
+  `communitykit_photos_tag_notification` for text and link): "X tagged you in a
   photo" linking to the post while the member is still tagged and may see
-  it (`buddy_extras_photos_tag_user_can_see()` for the notification's own
+  it (`communitykit_photos_tag_user_can_see()` for the notification's own
   member, not the current user); otherwise plain text (object format:
   their notifications page), so a notification never leaks a post that
   became private. Several at once (the Toolbar groups them): "You were
@@ -1466,7 +1466,7 @@ Decisions (for the owner to review):
   dialog); a tagged member removes their own tag ("Remove tag") and is then
   never offered or accepted again for that post (so a poster can't keep
   re-tagging someone who declined); site admins may remove any tag through
-  `buddy_extras_photos_remove_tag()` but have no button and don't add tags
+  `communitykit_photos_remove_tag()` but have no button and don't add tags
   (they aren't the poster's friends). A poster removing a tag does not
   block re-tagging.
 - Tags stay when the friendship ends or the post later becomes private;
@@ -1496,41 +1496,41 @@ Decisions (for the owner to review):
 
 What exists (plugin `includes/photos/photos-forums.php`, loaded while Photos
 is on; the forum rules in `photos-privacy.php` and `photos-data.php`; the
-`post_id` column in `class-buddy-extras-photo.php`; existing and restored items
+`post_id` column in `class-communitykit-photo.php`; existing and restored items
 in `photos-uploader.php` and `assets/js/photo-uploader.js`; the shared grid
-markup `buddy_extras_photos_grid_markup()` in `photos-activity.php`):
+markup `communitykit_photos_grid_markup()` in `photos-activity.php`):
 
-- Setting `photos_forums` in `bc_extras_settings`, default **on** (Media's
+- Setting `photos_forums` in `communitykit_settings`, default **on** (Media's
   `bbpress_media_support` defaulted to off; here the photos follow the
   forum's own access rules everywhere they are listed, so on is a safe
   default, and a site without bbPress never sees the setting's effect).
-  `buddy_extras_photos_forums_enabled()` (filter of the same name) = the
+  `communitykit_photos_forums_enabled()` (filter of the same name) = the
   setting and bbPress active. The settings form sends it as a hidden field
   until Story 11 adds the switch. While it is off: no uploader in the forms,
   no grid in the posts, forum photos left out of every listing and count
   (`visible_posts`), and the forms' photo fields are ignored. Rows stay, and
   turning it back on shows them again.
-- `buddy_extras_photos_forum_ready()`: the `post_id` column exists (schema
+- `communitykit_photos_forum_ready()`: the `post_id` column exists (schema
   version 5); every forum function waits for it.
 - Storage: one row per photo with `activity_id` 0, `post_id` = the topic or
   reply, `position` in the form's order, `group_id` = the group of a group's
-  forum (`buddy_extras_photos_forum_group_id( $forum_id )`, from `_bbp_group_ids`
+  forum (`communitykit_photos_forum_group_id( $forum_id )`, from `_bbp_group_ids`
   on the forum or an ancestor), so the photos also show in that group's
   Photos tab, `album_id` NULL (forum photos never go into albums: no Move
   button, `album_accepts_photo` and the group move refuse them), `user_id` =
   the member who saved the form, date = the post's `post_date_gmt`.
-  `buddy_extras_add_photo( array( 'post_id' => … ) )` and
-  `buddy_extras_get_photos( array( 'post_id' => … ) )` work like `activity_id`.
+  `communitykit_add_photo( array( 'post_id' => … ) )` and
+  `communitykit_get_photos( array( 'post_id' => … ) )` work like `activity_id`.
   The same image added again to the same post returns the existing row; to
-  another post it is the `WP_Error` `buddy_extras_photo_in_use`.
+  another post it is the `WP_Error` `communitykit_photo_in_use`.
 - Form (`bbp_theme_before_topic_form_submit_wrapper`,
   `bbp_theme_before_reply_form_submit_wrapper`, so in bbPress's own
-  templates and the theme's): `div.buddy-extras-forum-photos` holding the
-  marker field `buddy_extras_forum_photos` and the Story 3 uploader (context
-  `forum`, button "Add Photos", limit `buddy_extras_photos_max_files( 'forum' )`).
+  templates and the theme's): `div.communitykit-forum-photos` holding the
+  marker field `communitykit_forum_photos` and the Story 3 uploader (context
+  `forum`, button "Add Photos", limit `communitykit_photos_max_files( 'forum' )`).
   On the edit form the post's photos are in the queue as
-  `li.is-existing[data-buddy-extras-existing]` with a hidden
-  `buddy_extras_photo_keep[]` field and a "Remove {file}" button. When bbPress
+  `li.is-existing[data-communitykit-existing]` with a hidden
+  `mediakit_bp_photo_keep[]` field and a "Remove {file}" button. When bbPress
   shows the form again after an error, the kept photos and the member's
   pending uploads (`li.is-restored`) are still there. A form with an
   uploader is not sent while a photo is uploading ("Please wait until your
@@ -1539,23 +1539,23 @@ markup `buddy_extras_photos_grid_markup()` in `photos-activity.php`):
   `bbp_edit_reply`): only with the marker field and bbPress's own nonce for
   that form (`bbp-new-topic`, `bbp-new-reply`, `bbp-edit-topic_{id}`,
   `bbp-edit-reply_{id}`; bbPress checked the member may post or edit before
-  the hook). `buddy_extras_photos_forum_save_photos( $post_id, $uploads, $keep,
+  the hook). `communitykit_photos_forum_save_photos( $post_id, $uploads, $keep,
   $user_id )` → `array{added, removed}` | `WP_Error`: on an edit, photos not
   in `$keep` are deleted (row; the file too when "Delete files with photos"
   is on and no other row uses it), the kept ones are reordered; new ids
   must be the member's own pending uploads (Story 3 rules), up to the limit
-  minus the kept photos. Action `buddy_extras_photos_forum_saved( $post_id,
+  minus the kept photos. Action `communitykit_photos_forum_saved( $post_id,
   $added, $removed, $user_id )`.
 - Grid: printed on `bbp_theme_after_topic_content` and
   `bbp_theme_after_reply_content` (not the content filters, so excerpts,
   feeds, search results and bbPress's notification emails stay text only),
-  in `div.buddy-extras-forum-photos-grid`, not behind a post password. The
-  markup is the activity grid's (`buddy_extras_photos_grid_markup()`); only the
-  photos the viewer may see are in it. `buddy_extras_photos_forum_grid(
-  $post_id, $viewer_id )`, filter `buddy_extras_photos_forum_grid`.
+  in `div.communitykit-forum-photos-grid`, not behind a post password. The
+  markup is the activity grid's (`communitykit_photos_grid_markup()`); only the
+  photos the viewer may see are in it. `communitykit_photos_forum_grid(
+  $post_id, $viewer_id )`, filter `communitykit_photos_forum_grid`.
 - Viewer (Story 4 contract): the gallery carries
-  `data-buddy-extras-forum-post`; the post data
-  (`buddy_extras_photos_forum_viewer_post_data()`, filter of the same name)
+  `data-communitykit-forum-post`; the post data
+  (`communitykit_photos_forum_viewer_post_data()`, filter of the same name)
   has `forumPostId`, `caption` (the post's text), `permalink` (the reply's
   or topic's address), `canFavorite` false (no Favorite: bbPress posts have
   no BuddyPress favorite), `replyUrl` = the topic + `#new-post` when the
@@ -1581,10 +1581,10 @@ markup `buddy_extras_photos_grid_markup()` in `photos-activity.php`):
   topic or reply: an array of attachment ids (strings). Recipe: for each
   topic or reply with the meta, add rows with `post_id` = the post,
   `activity_id` 0, `user_id` = the post's author, `group_id` from
-  `buddy_extras_photos_forum_group_id()` for the topic's forum, `position` in
+  `communitykit_photos_forum_group_id()` for the topic's forum, `position` in
   array order. Skip ids that aren't existing image attachments, duplicates,
   and attachments already used by another forum post's row (the add returns
-  `buddy_extras_photo_in_use`).
+  `communitykit_photo_in_use`).
 - Media also appended the photos to the bbPress activity item it created
   (`_bbp_activity_id` on the post), so the same attachments may be in
   `buddyboss_media` rows and `buddyboss_media_aid` meta of that activity.
@@ -1630,44 +1630,44 @@ Decisions (for the owner to review):
 
 ### Story 11 done: settings, files, personal data, Edit Activity
 
-**Settings page** (`includes/class-buddy-extras-settings.php`, `assets/css/admin.css`):
+**Settings page** (`includes/class-communitykit-settings.php`, `assets/css/admin.css`):
 
-- A "Photos" card (`section#buddy-extras-photos-settings`) between Features and
-  Uninstall with one field per `photos_*` key of `buddy_extras_default_settings()`:
-  "Photos slug" (text, `#buddy-extras-photos-slug`), "Photo layout" (radio
+- A "Photos" card (`section#communitykit-photos-settings`) between Features and
+  Uninstall with one field per `photos_*` key of `communitykit_default_settings()`:
+  "Photos slug" (text, `#communitykit-photos-slug`), "Photo layout" (radio
   buttons in a fieldset), "Max photos per post" (number 1-50), switches
   "Albums", "Group photos", "Group albums", "Friend tagging", "Forum photos",
   "Delete files with photos", and "Photos page" (`wp_dropdown_pages()` of
   published pages without the posts page and BuddyPress's directory pages;
   a stored page that is no longer published stays in the list, marked with
   its status, with a note, so saving doesn't drop it; "View the photos page"
-  when it is live). Field ids are `buddy-extras-` + the key with hyphens. Every
+  when it is live). Field ids are `communitykit-` + the key with hyphens. Every
   field has a label (or legend) and a description tied with
   `aria-describedby`. The Photos module switch stays in Features; the card
   says when Photos is off. A "Good to know" list documents rotation
   (WordPress turns JPEGs upright on upload since 5.3, nothing to set) and
   the personal data tools. The six hidden stopgap fields are gone.
-- Disabled fields: `Buddy_Extras_Settings::photos_field_unavailable( $key )`
+- Disabled fields: `CommunityKit_Settings::photos_field_unavailable( $key )`
   explains why a field can't be changed: "Group photos"/"Group albums"
   without the Groups component, "Friend tagging" without Friends, "Forum
   photos" without bbPress, "Photos slug" when a constant
-  (`BUDDY_EXTRAS_PHOTOS_SLUG`, `BUDDY_CLASSIC_PICS_SLUG`, `BUDDYBOSS_PICS_SLUG`)
+  (`COMMUNITYKIT_PHOTOS_SLUG`, `BUDDY_CLASSIC_PICS_SLUG`, `BUDDYBOSS_PICS_SLUG`)
   sets it. The field is `disabled`, the reason is a note in its description,
   and a hidden field sends the current value so saving keeps it.
-- Validation (`Buddy_Extras_Settings::sanitize_field()`): an empty slug, a slug
-  in `buddy_extras_photos_reserved_slugs()` or a max outside 1-50 keeps the
+- Validation (`CommunityKit_Settings::sanitize_field()`): an empty slug, a slug
+  in `communitykit_photos_reserved_slugs()` or a max outside 1-50 keeps the
   current value and adds a settings error (once per save) instead of the old
   silent fallback to the default. The browser also stops an empty slug and a
   number out of range (`required`, `min`, `max`). Other values still go
-  through `buddy_extras_sanitize_setting()`.
-- Rewrites: `buddy_extras_photos_page_settings_updated()` now also drops the
+  through `communitykit_sanitize_setting()`.
+- Rewrites: `communitykit_photos_page_settings_updated()` now also drops the
   rewrite rules when `photos_slug` changes (as for `photos_page` and
   `photos`). BuddyPress itself reads the slug on each request.
 
 **Files on delete** (`includes/photos/photos-files.php`, loaded whenever
 BuddyPress is active; the cleanup in `photos-data.php`):
 
-- `buddy_extras_photos_attachment_in_use( $id )` (filter of the same name)
+- `communitykit_photos_attachment_in_use( $id )` (filter of the same name)
   replaces Story 4's row-only check, for every delete path (viewer, forum
   edit, cleanup, eraser). In use = a photo row uses it, it is a featured
   image (`_thumbnail_id` of any post), the site icon, `site_logo` or the
@@ -1678,56 +1678,56 @@ BuddyPress is active; the cleanup in `photos-data.php`):
   "in use" keeps a file. Not checked: activity text (photo links there are
   the posts' own and hidden), gallery shortcodes by id, other plugins'
   meta; the filter is the hook for those.
-- `buddy_extras_photos_delete_unused_files( $ids, $force = false )` deletes the
+- `communitykit_photos_delete_unused_files( $ids, $force = false )` deletes the
   attachments (with their files) nothing uses, only while
-  `photos_delete_files` is on unless `$force`. `buddy_extras_photos_delete_rows(
+  `photos_delete_files` is on unless `$force`. `communitykit_photos_delete_rows(
   $column, $values, $keep_files )` reads the rows' images, deletes the rows
   and then the unused images; `bp_activity_after_delete`, `deleted_user`,
   `groups_delete_group` and `deleted_post` (forum posts) use it. A group's
   forum photos are still unlinked, not deleted (Story 10).
 - Members: when a member is deleted with "Attribute all content to"
   (`delete_user` with `$reassign`), their images are kept even while
-  BuddyPress deletes their posts (`buddy_extras_photos_kept_authors()` for the
+  BuddyPress deletes their posts (`communitykit_photos_kept_authors()` for the
   request), because WordPress gives the attachments to the other user. With
   "Delete all content" WordPress deletes the member's attachments itself,
   whatever the setting; that was already so.
-- `buddy_extras_photos_sync_legacy_meta()` moved to `photos-data.php` (the
+- `communitykit_photos_sync_legacy_meta()` moved to `photos-data.php` (the
   eraser needs it while Photos is off). Code that takes a photo out of a
   post deletes the image last, when the rows, the meta and any new photos are
   in place: an image that a post still points to counts as its photo when it is
   deleted (next point).
 - An image deleted in the media library (since 1.5.0,
-  `buddy_extras_photos_attachment_deleted()`; also in bulk, or with a member's
+  `communitykit_photos_attachment_deleted()`; also in bulk, or with a member's
   content): its photo rows go, the 1.0 meta moves to the next photo, and a
   link to it in the text of an old post goes. The post or reply is deleted only
-  when nothing is left in it (`buddy_extras_photos_nothing_left()`, filter of
+  when nothing is left in it (`communitykit_photos_nothing_left()`, filter of
   the same name: no text besides the stand-in, no other photo, no image or
   embed in the text, no poll, GIF or link preview, and not a share). Unlike in
   the viewer, a post with text stays whoever deletes the image. A forum topic
-  or reply always stays. Until 1.4 (`buddy_extras_photos_cleanup_db()`) every
+  or reply always stays. Until 1.4 (`communitykit_photos_cleanup_db()`) every
   post whose `buddy_classic_pics_aid` pointed to a missing attachment was
   deleted, with its text and its other photos.
 
 **Personal data** (`includes/photos/photos-personal-data.php`, loaded
 whenever BuddyPress is active):
 
-- Exporters `buddy-extras-photos` ("Photos": image address, alt text, date,
-  the post/reply/forum post it is in, album, group), `buddy-extras-photo-albums`
+- Exporters `communitykit-photos` ("Photos": image address, alt text, date,
+  the post/reply/forum post it is in, album, group), `communitykit-photo-albums`
   ("Photo albums": title, description, who can see it, group, dates,
-  address) and `buddy-extras-photo-tags` ("Photo tags": the posts the member is
+  address) and `mediakit-bp-photo-tags` ("Photo tags": the posts the member is
   tagged in, who posted them, when). 100 items per page; eraser batches of
-  20 photos; filter `buddy_extras_photos_personal_data_per_page( $n, 'export'|'erase' )`.
-- Eraser `buddy-extras-photos` ("Photos, albums and tags"), decisions:
+  20 photos; filter `communitykit_photos_personal_data_per_page( $n, 'export'|'erase' )`.
+- Eraser `communitykit-photos` ("Photos, albums and tags"), decisions:
   - **Removes**: the member's photo rows; their images, whatever "Delete
     files with photos" says (the member asked), unless used elsewhere; the
     member's own posts and replies left with neither photos nor text; their
     profile albums; their tags in others' posts
-    (`bc_extras_tagged_member` rows) and the tag notifications they got.
+    (`mediakit_bp_tagged_member` rows) and the tag notifications they got.
   - **Anonymises**: albums they created in a group: kept for the group
     (they hold other members' photos) with `user_id` 0; the group's admins
     and mods and site admins still manage them.
   - **Keeps, and says so in the response**: images used elsewhere; the
-    `bc_extras_untagged_member` rows (they only stop the member from being
+    `mediakit_bp_untagged_member` rows (they only stop the member from being
     tagged in that post again). Post and reply text is BuddyPress's and
     forum posts are bbPress's: not erased here (BuddyPress has no activity
     eraser).
@@ -1754,7 +1754,7 @@ loaded while Photos is on):
 - What works: editing the text of a photo post keeps its grid (the plugin
   rebuilds the post through `bp_activity_content_body()`, where the grid is
   added); after editing a reply, the grid is put back
-  (`buddy_extras_photos_bea_comment_grid()` on `bp_activity_comment_content`
+  (`communitykit_photos_bea_comment_grid()` on `bp_activity_comment_content`
   during its save; the plugin builds the reply outside the comment loop);
   the edit box (`bea_get_activity_content`) leaves out Photos 1.0 / Media
   photo links and the stray `</p>` the plugin leaves before them, so they
@@ -1805,29 +1805,29 @@ long tail where cheap.
 
 **Stand-down while Media is active** (`includes/functions.php`):
 
-- `buddy_extras_media_plugin_active()` (filter of the same name): Media's
+- `communitykit_media_plugin_active()` (filter of the same name): Media's
   constant `BUDDYBOSS_MEDIA_PLUGIN_VERSION` or `buddyboss_media_init()`
   exists, or a plugin file named `buddyboss-media.php` is in
   `active_plugins` / `active_sitewide_plugins` (any folder). The plugin
   list matters because this plugin's folder sorts before Media's, so its
   code runs before Media's file is loaded.
-- `buddy_extras_module_missing_requirements( 'photos' )` adds
+- `communitykit_module_missing_requirements( 'photos' )` adds
   `buddyboss-media`: Photos isn't loaded (no uploader, grid, Photos tabs,
   global page, tagging or forum photos of this plugin), the Wall and
   Slides are not affected. The data layer, cleanup and personal data stay
   loaded (they work on this plugin's tables only). The setting itself
   keeps its value.
-- The "Photos off" filter (`buddy_extras_photos_off_content_filter()`, a file
+- The "Photos off" filter (`communitykit_photos_off_content_filter()`, a file
   link under a photo post; since 1.4.1 only for who may see the photo) adds nothing to posts that carry Media's meta
   (`buddyboss_media_aid`, `buddyboss_pics_aid`, `bboss_pics_aid`) while
   Media is active: Media shows those itself.
-- Settings page: a card `section#buddy-extras-media` ("BuddyBoss Media is
-  active", `.buddy-extras-admin-card.is-warning`), above the grid and outside
+- Settings page: a card `section#communitykit-media` ("BuddyBoss Media is
+  active", `.communitykit-admin-card.is-warning`), above the grid and outside
   the settings form, with three steps (copy, deactivate on the Plugins
   screen, turn Photos on) and, in the Photos row of Features, "Needs the
   BuddyBoss Media plugin to be deactivated, after its photos are copied".
   **Story 13 hook:** the card fires the action
-  `buddy_extras_media_migration_box` after the steps; Story 13 prints its
+  `communitykit_media_migration_box` after the steps; Story 13 prints its
   "Copy BuddyBoss Media data" button, progress and report there (it may
   print its own `<form>`; the card is outside the settings form). Until a
   callback is hooked, the card shows a note that this version can't copy
@@ -1845,17 +1845,17 @@ long tail where cheap.
   `buddyboss_media_db_version`; Media has no uninstall, so they stay.
 
 **The compatibility layer** (`includes/media/`: `media-compat.php` with
-the functions, `class-buddy-extras-media-compat.php`,
-`class-buddy-extras-media-compat-null.php`,
-`class-buddy-extras-media-albums-loop.php`):
+the functions, `class-communitykit-media-compat.php`,
+`class-communitykit-media-compat-null.php`,
+`class-communitykit-media-albums-loop.php`):
 
-- Loaded by `buddy_extras_media_compat_load()` (once per request; decides
-  with `buddy_extras_media_compat_should_load()`, filter
-  `buddy_extras_media_compat_load`) only while BuddyPress is active, Media is
+- Loaded by `communitykit_media_compat_load()` (once per request; decides
+  with `communitykit_media_compat_should_load()`, filter
+  `communitykit_media_compat_load`) only while BuddyPress is active, Media is
   not, and no BuddyBoss 3.x theme is; and only on the front end
   (`template_redirect`, priority 0, before BuddyPress's screens) and in
   BuddyPress's template AJAX actions
-  (`buddy_extras_media_compat_ajax_actions()`, filter of the same name:
+  (`communitykit_media_compat_ajax_actions()`, filter of the same name:
   `activity_get_older_updates`, `activity_widget_filter`, `post_update`,
   `new_activity_comment`, `get_single_activity_content`,
   `members_filter`, `groups_filter`, `blogs_filter`, `forums_filter`).
@@ -1880,22 +1880,22 @@ Provided (Media's signatures and return types):
 
 | Function / object | Backed by |
 | --- | --- |
-| `buddyboss_media()` and global `$buddyboss_media` | `Buddy_Extras_Media_Compat`: `option( $key )` (lower-cased, through Media's filters `buddyboss_media_option` and `buddyboss_media_option_{key}`), `is_group_media_enabled()`, `is_group_albums_enabled()`, `types->photo->slug`, `types->photo->hooks` (answers null), `templates_dir` ''. Any other method or property is null, as on Media's object (`__call`/`__get`) |
-| `option()` keys | `component-slug` = Photos slug; `all-media-page` = `buddy_extras_photos_page_id()` or null; `activity-custom-template` yes/no from "Photo layout"; `files-per-batch` = max photos per post; `enable_tagging`, `delete_media_permanently`, `bbpress_media_support` = 'yes' or null; `group_media_support`, `group_albums` = 'on' or ''. Others null |
-| `buddyboss_media_has_albums( $args )`, `buddyboss_media_albums()`, `buddyboss_media_the_album()`, global `$buddyboss_media_albums_template` | `Buddy_Extras_Media_Albums_Loop` over `buddy_extras_get_albums()` with the current user as viewer. Defaults as Media: the current group's albums in a group, the displayed member's elsewhere (0 = everyone's, the global page). Args `page`, `per_page` (`?num=`, capped at 100), `page_arg` (`grpage`), `user_id`, `group_id`, `include`, `orderby` (`a.date_created`/`a.title`/`a.id`), `order`. Filters `buddyboss_media_albums_loop_args`, `buddyboss_media_has_albums`. Rows are shaped like Media's (`id`, `user_id`, `group_id`, `date_created`, `title`, `description`, `total_items`, `privacy`, plus `date_updated`, `cover_attachment_id`); `->album_photos` holds the covers. Empty while Photos or Albums is off; no group albums while Group albums is off |
+| `buddyboss_media()` and global `$buddyboss_media` | `CommunityKit_Media_Compat`: `option( $key )` (lower-cased, through Media's filters `buddyboss_media_option` and `buddyboss_media_option_{key}`), `is_group_media_enabled()`, `is_group_albums_enabled()`, `types->photo->slug`, `types->photo->hooks` (answers null), `templates_dir` ''. Any other method or property is null, as on Media's object (`__call`/`__get`) |
+| `option()` keys | `component-slug` = Photos slug; `all-media-page` = `communitykit_photos_page_id()` or null; `activity-custom-template` yes/no from "Photo layout"; `files-per-batch` = max photos per post; `enable_tagging`, `delete_media_permanently`, `bbpress_media_support` = 'yes' or null; `group_media_support`, `group_albums` = 'on' or ''. Others null |
+| `buddyboss_media_has_albums( $args )`, `buddyboss_media_albums()`, `buddyboss_media_the_album()`, global `$buddyboss_media_albums_template` | `CommunityKit_Media_Albums_Loop` over `communitykit_get_albums()` with the current user as viewer. Defaults as Media: the current group's albums in a group, the displayed member's elsewhere (0 = everyone's, the global page). Args `page`, `per_page` (`?num=`, capped at 100), `page_arg` (`grpage`), `user_id`, `group_id`, `include`, `orderby` (`a.date_created`/`a.title`/`a.id`), `order`. Filters `buddyboss_media_albums_loop_args`, `buddyboss_media_has_albums`. Rows are shaped like Media's (`id`, `user_id`, `group_id`, `date_created`, `title`, `description`, `total_items`, `privacy`, plus `date_updated`, `cover_attachment_id`); `->album_photos` holds the covers. Empty while Photos or Albums is off; no group albums while Group albums is off |
 | `buddyboss_media_albums_pagination_links()` / `_get_` | `paginate_links()` with `?grpage=N` on the current address, as Media |
 | `buddyboss_media_album_id()` / `_get_id()` | id (int) |
-| `buddyboss_media_album_permalink()` / `_get_` | `buddy_extras_photos_album_url()` (profile or group album page), filter `buddyboss_media_album_permalink` |
+| `buddyboss_media_album_permalink()` / `_get_` | `communitykit_photos_album_url()` (profile or group album page), filter `buddyboss_media_album_permalink` |
 | `buddyboss_media_album_avatar( $args )` / `_get_` | `<img>` of the cover (chosen cover or newest photo, thumbnail size), height/width/class args; placeholder `assets/images/album-placeholder.svg` (filter `buddyboss_media_album_default_image`) with class `fallback_image` |
 | `buddyboss_media_album_title()`, `_description()`, `_short_description( $n = 100 )`, `_date()` ("created N ago"), `_photos_count()` ("N photos"), `_privacy()`, each with `_get_` | the album; short description cuts characters (multibyte safe) and adds "..", as Media; privacy in Media's words: `public`, `members` (our `loggedin`), `friends`, `grouponly`, `private` (our `onlyme` on a profile album) / `onlyme` (on a group album) |
 | `buddyboss_media_default_component_slug()`, `buddyboss_media_component_slug()` | 'photos'; the Photos slug |
 | `buddyboss_media_is_media_listing()`, `buddyboss_media_check_custom_activity_template_load()` | global photos page, a member's or group's Photos tab; and "Photo layout" is Grid |
-| `buddyboss_media_is_single_album()`, `buddyboss_media_single_album_id()` | an album page or its edit form (`buddy_extras_photos_albums_current_route()`) |
-| `buddyboss_media_user_can_access_album()` | `buddy_extras_photos_viewer_can_see()` of the loop's album (Media checked the group only) |
+| `buddyboss_media_is_single_album()`, `buddyboss_media_single_album_id()` | an album page or its edit form (`communitykit_photos_albums_current_route()`) |
+| `buddyboss_media_user_can_access_album()` | `communitykit_photos_viewer_can_see()` of the loop's album (Media checked the group only) |
 | `buddyboss_media_btn_delete_album( $id )`, `bbm_group_media_btn_delete_album( $id )` | a "Delete Album" link to this plugin's delete confirmation page, for members who may edit the album; Media's filters of the same names |
-| `bbm_groups_user_can_create_albums( $group, $user )`, `bbm_groups_user_can_delete_albums( $album, $group, $user )` | `buddy_extras_photos_user_can_create_album()`, `buddy_extras_photos_user_can_edit_album()` |
+| `bbm_groups_user_can_create_albums( $group, $user )`, `bbm_groups_user_can_delete_albums( $album, $group, $user )` | `communitykit_photos_user_can_create_album()`, `communitykit_photos_user_can_edit_album()` |
 | `bbm_activity_media_ids( $activity_id )` | attachment ids of the post's photos the current user may see, in order |
-| `bbm_total_photos_count()`, `bbm_groups_media_photo_count( $group )` | `buddy_extras_photos_count()` of the displayed member, `buddy_extras_photos_group_count()` (what the current user may see) |
+| `bbm_total_photos_count()`, `bbm_groups_media_photo_count( $group )` | `communitykit_photos_count()` of the displayed member, `communitykit_photos_group_count()` (what the current user may see) |
 | `buddyboss_media_locate_template( $name )`, `buddyboss_media_load_template( $name )` | the theme's `buddyboss-media/{name}.php` (child theme first, through `locate_template()`), '' / nothing otherwise (Media's own templates are gone) |
 
 Not provided (calling them still fatals; none is used by the reference
@@ -1927,10 +1927,10 @@ as on Media when the Photos slug is `photos` (the component id is the
 slug for both); `$bp->media` never existed.
 
 **Child theme templates on the global photos page**
-(`buddy_extras_photos_global_render()`, new, used by
-`buddy_extras_photos_global_content()`):
+(`communitykit_photos_global_render()`, new, used by
+`communitykit_photos_global_content()`):
 
-- `buddy_extras_media_global_template( $view )` (filter of the same name)
+- `communitykit_media_global_template( $view )` (filter of the same name)
   finds `buddyboss-media/global-media.php` (All Photos) or
   `buddyboss-media/global-media-albums.php` (All Albums) with
   `locate_template()` (child theme, then parent; Media looked in the child
@@ -1946,7 +1946,7 @@ slug for both); `$bp->media` never existed.
 - While it runs, `bp_get_template_part` swaps
   `activity/buddyboss-media-activity-loop` and `activity/activity-loop`
   for `photos/global/media-loop.php` (new template, overridable), which is
-  `buddy_extras_photos_global_photos()`: this plugin's listing with its
+  `communitykit_photos_global_photos()`: this plugin's listing with its
   privacy, "Photo layout", "Load more" and viewer. Media filtered the
   activity stream to photo posts on its page; BuddyBoss's plain loop would
   list every post. A theme's own copy of Media's
@@ -1975,11 +1975,11 @@ Decisions for the owner to review:
 Tests: `tests/integration/test-media-compat.php` (182 assertions: the
 stand-down with Media listed in the active plugins, in any folder; the
 settings card, its Plugins link, the note and the
-`buddy_extras_media_migration_box` hook; the file link for Media's posts;
+`communitykit_media_migration_box` hook; the file link for Media's posts;
 every provided function exists and comes from this plugin, no Media
 constant; `buddyboss_media()` options and filters; the album loop for a
 visitor, a member, a friend in a private group, the owner, an admin and
-another member against `buddy_extras_photos_viewer_can_see()`, ordering,
+another member against `communitykit_photos_viewer_can_see()`, ordering,
 user, group and include arguments, Media's `privacy` argument not
 widening, Albums and Group albums off; every field tag and its escaping
 with a title holding `&`, quotes and markup, multibyte short
@@ -1999,7 +1999,7 @@ the post form with the uploader).
 
 ### Story 13 done: migration from BuddyBoss Media
 
-**Running it.** `wp buddy-extras migrate --media` copies everything
+**Running it.** `wp communitykit migrate --media` copies everything
 (all passes in one run); `--dry-run` reports without writing, `--verbose`
 also lists every skipped or changed item (step, item, reason) and implies
 `--all`, `--null-privacy=onlyme|loggedin|public` chooses who sees albums
@@ -2010,31 +2010,31 @@ After a real, complete copy with Media still active it warns:
 "BuddyBoss Media is still active, so Photos stays off. Deactivate it now:
 wp plugin deactivate buddyboss-media".
 
-On the settings page, the Media card (`section#buddy-extras-media`) holds the
-copy tool (`Buddy_Extras_Media_Migration_Admin::render_box()`, hooked on
-`buddy_extras_media_migration_box`): `div#buddy-extras-media-copy` with a form
+On the settings page, the Media card (`section#communitykit-media`) holds the
+copy tool (`CommunityKit_Media_Migration_Admin::render_box()`, hooked on
+`communitykit_media_migration_box`): `div#communitykit-media-copy` with a form
 (posts to `admin-post.php` without JavaScript, one pass per press), the
-select `#buddy-extras-media-null-privacy` (only before a first copy and when
-albums without privacy exist), the button `#buddy-extras-media-copy-button`
+select `#communitykit-media-null-privacy` (only before a first copy and when
+albums without privacy exist), the button `#communitykit-media-copy-button`
 ("Copy BuddyBoss Media data", "Continue copying" or "Copy again"), a
 `progress` named "Copy progress", a `role="status"` line and a
 `role="alert"` line, and the last report. `assets/js/admin-media-copy.js`
-posts to `admin-ajax.php?action=buddy_extras_media_copy` (nonce, `manage_options`)
+posts to `admin-ajax.php?action=communitykit_media_copy` (nonce, `manage_options`)
 until `done`, one pass of `data-batch-size` items (500) per request, and
 puts the report in place with the focus on its heading
-(`h3#buddy-extras-media-report-title`, `tabindex="-1"`). The report is a table
+(`h3#communitykit-media-report-title`, `tabindex="-1"`). The report is a table
 (caption "What the copy did, per kind of data"; Data, Result, Items) and a
 `<details>` list of skipped items (200 at most; the CLI lists all). The card
 is shown while Media is active, while a copy is unfinished, and while Media
 is inactive but its data was never copied ("BuddyBoss Media's photos are
 not copied yet"); after a copy with Media inactive it is gone. A Dashboard
-and Plugins-screen notice (`.buddy-extras-media-notice`) says what to do:
+and Plugins-screen notice (`.communitykit-media-notice`) says what to do:
 copy, continue the copy, or (copied, Media still active) deactivate Media.
 Activating or deactivating Media flushes the rewrite rules (Media's own
 page rules stay stored otherwise).
 
-**API** (`includes/class-buddy-extras-media-migration.php`,
-`Buddy_Extras_Media_Migration extends Buddy_Extras_Migration`):
+**API** (`includes/class-communitykit-media-migration.php`,
+`CommunityKit_Media_Migration extends CommunityKit_Migration`):
 `run_media()` (one run of passes; runs the parent `run()` first when the
 schema is older than `DB_VERSION`), `run_step( $batch, $null_privacy )`
 (one locked pass for a request: `rows`, `done`, `progress`, `details`, or a
@@ -2042,11 +2042,11 @@ schema is older than `DB_VERSION`), `run_step( $batch, $null_privacy )`
 `set_max_details()`, `get_details()`, `get_progress()`, and the static
 `has_media_data()`, `needs_copy()`, `in_progress()`, `last_copy()`,
 `media_options()`, `settings_map()`, `stored_album_map()`,
-`albums_without_privacy()`. Options: `bc_extras_media_copy_state`
+`albums_without_privacy()`. Options: `mediakit_bp_media_copy_state`
 (unfinished copy: phase, cursor, counts; removed when done),
-`bc_extras_media_copied` (the last complete copy: time, report rows,
-details), `bc_extras_media_album_map` (Media album id => album id here),
-`bc_extras_media_settings_copied`; transient `bc_extras_media_copy_lock`.
+`mediakit_bp_media_copied` (the last complete copy: time, report rows,
+details), `mediakit_bp_media_album_map` (Media album id => album id here),
+`mediakit_bp_media_settings_copied`; transient `mediakit_bp_media_copy_lock`.
 Report steps: `media_settings`, `media_albums`, `media_photos`,
 `media_forum_photos`, `media_tags`, `media_notifications`,
 `media_group_settings`; results `copied`/`would copy`, `exists`,
@@ -2060,7 +2060,7 @@ resumed from a cursor; Media's data is only read):
 2. Albums, by id: same id, title and description unslashed (title also
    without tags; empty title "Album N"), owner, group, creation date (a
    zero date becomes the copy's date), privacy mapped by
-   `buddy_extras_photos_map_media_privacy()` (`members` → `loggedin`,
+   `communitykit_photos_map_media_privacy()` (`members` → `loggedin`,
    `private` → `onlyme`), NULL or empty → the chosen level. Skipped: the
    member's profile album of a deleted member, an album of a deleted group.
    A group album whose creator is deleted stays in its group without
@@ -2086,16 +2086,16 @@ resumed from a cursor; Media's data is only read):
    forum photos (`post_id`, the post's author and date, its forum's
    group). Skipped: deleted posts or other post types, deleted authors,
    missing images, non-images, an image already in another forum post.
-5. Tags: `bboss_media_tagged_friends` → one `bc_extras_tagged_member`
+5. Tags: `bboss_media_tagged_friends` → one `mediakit_bp_tagged_member`
    meta row per member (Story 9 format). Skipped: deleted posts, deleted
    members, the poster.
 6. Tag notifications: `photos` / `buddyboss_media_tagged` are copied (not
    converted, so Media's stay as they were; BuddyPress lists only
    registered components, so nobody sees both) to
-   `buddy_extras_photos` / `bc_extras_photo_tagged`, with their date and read
+   `communitykit_photos` / `mediakit_bp_photo_tagged`, with their date and read
    state. A copy made before is marked read when Media's was read since.
 7. Group settings: `media_status` (`members`, `mods`, `admins`) →
-   `bc_extras_album_creators`, unless the group already has one. Skipped:
+   `mediakit_bp_album_creators`, unless the group already has one. Skipped:
    deleted groups, other values.
 8. Finish: each touched album's `date_updated` = its newest photo (or its
    creation date), caches flushed, rewrite rules flushed.
@@ -2179,7 +2179,7 @@ second copy through WP-CLI, the notice before and after), and the
 Media-active test now expects the copy button and the Dashboard notice.
 
 **On the owner's live site** (from its counts; run
-`wp buddy-extras migrate --media --dry-run --verbose` there for the
+`wp communitykit migrate --media --dry-run --verbose` there for the
 exact numbers before copying):
 
 - Settings: slug `collection`, photos page 74, max photos 10, grid layout,
@@ -2227,7 +2227,7 @@ exact numbers before copying):
 - Plugin `management.spec.js` (new, `@slow`, site project): deleting a group
   and a member with "Delete files with photos" on (rows, albums and files
   gone), Tools > Export and Erase Personal Data through the admin screens,
-  and a Photos 1.0 post showing on the tab after `wp buddy-extras
+  and a Photos 1.0 post showing on the tab after `wp communitykit
   migrate`.
 - Plugin `test-photos-uploads.php` "Post form placement" (below).
 
@@ -2249,7 +2249,7 @@ site was restored afterwards):
 - Found and fixed here: the child theme's own `buddypress/activity/post-form.php`
   (copied from bp-legacy) fires `bp_activity_post_form_options` but not
   Buddy Classic's `buddy_classic_activity_post_form_icons`, so no uploader
-  was shown. **Decision:** `buddy_extras_photos_fallback_post_form_button()`
+  was shown. **Decision:** `communitykit_photos_fallback_post_form_button()`
   now steps aside only for a form that fired the theme's icons action
   itself (tracked per form), so such forms get the fallback uploader and the
   theme's own form still gets exactly one.
@@ -2276,22 +2276,22 @@ Extras' own Edit Activity (`includes/edit-activity/edit-activity.php`,
 `edit_activity`, off by default) replaces the BuddyPress Edit Activity
 plugin. `photos-edit-activity.php` (above) is now loaded only while that
 plugin is active, and the module stands down then
-(`buddy_extras_module_missing_requirements( 'edit_activity' )` lists
+(`communitykit_module_missing_requirements( 'edit_activity' )` lists
 `buddypress-edit-activity`).
 
-- An Edit button (`button.buddy-extras-edit-button`, `data-buddy-extras-edit-activity`)
+- An Edit button (`button.communitykit-edit-button`, `data-communitykit-edit-activity`)
   on posts and replies the member may edit opens a form in place of the text:
   a textarea (with BuddyPress's @mention suggestions) and, while Photos is on,
   the Story 3 uploader in context `edit` with the post's photos as
-  `existing` items. Save posts `buddy_extras_edit_activity_save` (nonce
-  `buddy_extras_edit_activity`); the answer has the re-rendered entry.
-- Photos: the hidden `buddy_extras_photo_keep[]` fields are the photos kept (in
-  their order), `buddy_extras_photo_ids[]` the new uploads (pending uploads of
-  the editor, `buddy_extras_photos_validate_pending_uploads()`). Removed photos
-  go through `buddy_extras_delete_photo()` (so "Delete files with photos"
+  `existing` items. Save posts `communitykit_edit_activity_save` (nonce
+  `communitykit_edit_activity`); the answer has the re-rendered entry.
+- Photos: the hidden `mediakit_bp_photo_keep[]` fields are the photos kept (in
+  their order), `mediakit_bp_photo_ids[]` the new uploads (pending uploads of
+  the editor, `communitykit_photos_validate_pending_uploads()`). Removed photos
+  go through `communitykit_delete_photo()` (so "Delete files with photos"
   applies), kept ones are renumbered, new ones are added with
-  `buddy_extras_add_photo()`; the Photos 1.0 meta is synced and
-  `buddy_extras_photos_posted` fires for the new ones. At most "Max photos per
+  `communitykit_add_photo()`; the Photos 1.0 meta is synced and
+  `communitykit_photos_posted` fires for the new ones. At most "Max photos per
   post" in total. A post may end up with photos and no text, or text and no
   photos, not neither.
 - Text: the edit box gets the stored text without the old photo links and
@@ -2299,9 +2299,9 @@ plugin is active, and the module stands down then
   BuddyPress's own filters (kses, mentions), and only members mentioned for
   the first time get a notification. No `utf8_decode()`: UTF-8 (CJK, emoji)
   stays as it is.
-- Stored: activity meta `bc_extras_edited` (last edit, GMT) and
-  `bc_extras_edited_by` (user id); posts and replies show "Edited … ago" with
+- Stored: activity meta `communitykit_edited` (last edit, GMT) and
+  `communitykit_edited_by` (user id); posts and replies show "Edited … ago" with
   the time in a `<time>`. No history of earlier versions.
-- Action `buddy_extras_activity_edited( $activity, $user_id, $old_content, $photos )`;
-  filter `buddy_extras_edit_activity_user_can( $can, $activity, $user_id )`.
+- Action `communitykit_activity_edited( $activity, $user_id, $old_content, $photos )`;
+  filter `communitykit_edit_activity_user_can( $can, $activity, $user_id )`.
 

@@ -1,34 +1,34 @@
-# Photos and the plugin Buddy Media
+# Photos and the plugin MediaKit
 
-Photos and albums were part of earlier builds of Buddy Extras. They are now a plugin of their own, **Buddy Media**. This page explains what happens on your site until Buddy Media is installed, who can still see a photo in the meantime, and what to do.
+Photos and albums were part of earlier builds of CommunityKit. They are now a plugin of their own, **MediaKit**. This page explains what happens on your site until MediaKit is installed, who can still see a photo in the meantime, and what to do.
 
 > **Note:** If your site never used Photos, you have nothing to do. You see no notice, and nothing changes.
 
 ## Nothing is deleted
 
-Every photo, album and photo tag, and every setting of Photos, is still on your site. Buddy Extras does not show them, but it does not remove them either. That also holds when you switch features off, deactivate Buddy Extras or delete it, even with the **Uninstall** box ticked.
+Every photo, album and photo tag, and every setting of Photos, is still on your site. CommunityKit does not show them, but it does not remove them either. That also holds when you switch features off, deactivate CommunityKit or delete it, even with the **Uninstall** box ticked.
 
 ## What to do
 
-1. Install the plugin Buddy Media under **Plugins > Add Plugin > Upload Plugin**.
-2. Activate it. If it is installed already, the notice in wp-admin has the button **Activate Buddy Media**.
+1. Install the plugin MediaKit under **Plugins > Add Plugin > Upload Plugin**.
+2. Activate it. If it is installed already, the notice in wp-admin has the button **Activate MediaKit**.
 3. Open one of your profiles and check that the **Photos** tab is back.
 
-Your photos, albums and tags are then shown again, at the same addresses and with the same settings. You find the settings of Photos in Buddy Media. The row **Photos** under **Settings > Buddy Extras > Features** links to them.
+Your photos, albums and tags are then shown again, at the same addresses and with the same settings. You find the settings of Photos in MediaKit. The row **Photos** under **Settings > CommunityKit > Features** links to them.
 
 ### If your photos are from BuddyBoss Media
 
-Buddy Media copies the photos, albums and friend tags of the old BuddyBoss Media plugin. Buddy Extras no longer does. Keep BuddyBoss Media installed until Buddy Media has copied everything.
+MediaKit copies the photos, albums and friend tags of the old BuddyBoss Media plugin. CommunityKit no longer does. Keep BuddyBoss Media installed until MediaKit has copied everything.
 
 ## What you see until then
 
 ### In wp-admin
 
-Everyone who may activate plugins sees this notice on every screen: "Your photos are safe, but not shown. Install Buddy Media to show them." It cannot be dismissed. It goes away by itself when Buddy Media shows your photos.
+Everyone who may activate plugins sees this notice on every screen: "Your photos are safe, but not shown. Install MediaKit to show them." It cannot be dismissed. It goes away by itself when MediaKit shows your photos.
 
-![The Plugins screen with the notice that your photos are safe but not shown, and its button Activate Buddy Media](images/photos-not-shown-notice.png)
+![The Plugins screen with the notice that your photos are safe but not shown, and its button Activate MediaKit](images/photos-not-shown-notice.png)
 
-If Buddy Media is active and the notice is still there, it says that Buddy Media does not show photos yet. The settings page of Buddy Media tells you why.
+If MediaKit is active and the notice is still there, it says that MediaKit does not show photos yet. The settings page of MediaKit tells you why.
 
 ### On your community's pages
 
@@ -39,7 +39,7 @@ If Buddy Media is active and the notice is still there, it says that Buddy Media
 
 ## Who can still see a photo
 
-Without Buddy Media, nobody can tell who may see which photo. So Buddy Extras hides every community photo in WordPress's own lists, the photos of open albums too.
+Without MediaKit, nobody can tell who may see which photo. So CommunityKit hides every community photo in WordPress's own lists, the photos of open albums too.
 
 | Who | What they see |
 | --- | --- |
@@ -52,20 +52,20 @@ Two things stay as they were:
 - An image that a published post or page of your site shows is public, as any image there is.
 - A photo is a file on your site. Anyone who already has the address of that file can still open it. No page gives the address any more.
 
-> **Important:** Buddy Extras can only hide the photos while it is active. If you deactivate both Buddy Extras and Buddy Media, WordPress treats community photos like any other image and lists them.
+> **Important:** CommunityKit can only hide the photos while it is active. If you deactivate both CommunityKit and MediaKit, WordPress treats community photos like any other image and lists them.
 
 ## Photos and the other features
 
-With Buddy Media active, the features of Buddy Extras keep to the photos too:
+With MediaKit active, the features of CommunityKit keep to the photos too:
 
 - With [Post Audience](who-can-see-a-post.md), a photo is seen only by the people who may see its post.
 - With [Block and Mute](block-and-mute.md), members who blocked each other do not see each other's photos.
-- With **Who Can Use What**, in the add-on [Buddy Extras Pro](pro.md), you choose which roles may add photos.
+- With **Who Can Use What**, in the add-on [CommunityKit Pro](pro.md), you choose which roles may add photos.
 - With **Posting Rules**, in the same add-on, new members can be kept from adding photos in their first days.
 - With [Edit Activity](editing-posts.md), members change the photos of a post when they edit it.
 
 ## Related
 
-- [Requirements for Buddy Extras](requirements.md)
+- [Requirements for CommunityKit](requirements.md)
 - [Uninstalling, your data and privacy requests](uninstalling-and-data.md)
-- [Troubleshooting Buddy Extras](troubleshooting.md)
+- [Troubleshooting CommunityKit](troubleshooting.md)

@@ -21,13 +21,13 @@ off by default. Members' guide: [`../user-guide/link-previews.md`](../user-guide
 
 | Name | Kind | What |
 | --- | --- | --- |
-| `link_previews`, `link_previews_images` (`local`/`remote`/`none`), `link_previews_deny` (host per line), `link_previews_rate_limit` (int, per 10 minutes) | keys of `bc_extras_settings` | The switch and settings |
-| `buddy_extras_link_preview` | activity meta | The card: `url`, `title`, `description`, `site`, `image` (remote mode), `file` (local mode, relative to the uploads folder) |
-| `buddy_extras_link_preview_file` | activity meta | The copied picture's file again, alone, so "is another post still showing it" is one indexed count |
-| `buddy_extras_link_preview_removed` | activity meta | The URL whose card the author removed (an edit does not bring it back) |
-| `buddy_extras_lp_<md5(url)>` | transient | The per-URL cache: a card for a day, a failure (`array( 'error' => code )`) for an hour |
-| `buddy_extras_lp_rate_<user id>` | transient | The compose-time limit: `count`, `start` |
-| `uploads/buddy-extras/link-previews/<md5(picture url)>.<ext>` | files | Copied pictures, at most 800 px (GIFs untouched) |
+| `link_previews`, `link_previews_images` (`local`/`remote`/`none`), `link_previews_deny` (host per line), `link_previews_rate_limit` (int, per 10 minutes) | keys of `communitykit_settings` | The switch and settings |
+| `communitykit_link_preview` | activity meta | The card: `url`, `title`, `description`, `site`, `image` (remote mode), `file` (local mode, relative to the uploads folder) |
+| `communitykit_link_preview_file` | activity meta | The copied picture's file again, alone, so "is another post still showing it" is one indexed count |
+| `communitykit_link_preview_removed` | activity meta | The URL whose card the author removed (an edit does not bring it back) |
+| `communitykit_lp_<md5(url)>` | transient | The per-URL cache: a card for a day, a failure (`array( 'error' => code )`) for an hour |
+| `communitykit_lp_rate_<user id>` | transient | The compose-time limit: `count`, `start` |
+| `uploads/communitykit/link-previews/<md5(picture url)>.<ext>` | files | Copied pictures, at most 800 px (GIFs untouched) |
 
 No table, no option of its own. Transients expire; the uninstall does not list
 them (the registry has no place for transient prefixes).
@@ -56,7 +56,7 @@ Checked in BuddyPress 14.5.7 (`bp-core/classes/class-bp-embed.php`,
   overflows a 390 px phone and stays 500 px wide in a wider column. Neither
   pack's CSS has a rule for it. Fixed: `bp_embed_oembed_html` (priority 20)
   wraps any player with a numeric width and height in
-  `<div class="buddy-extras-embed" style="aspect-ratio: W / H">`, whose CSS
+  `<div class="communitykit-embed" style="aspect-ratio: W / H">`, whose CSS
   makes the iframe fill it. WordPress's own post embeds
   (`wp-embedded-content`, which size themselves) are left alone. The cache
   stores the raw HTML, so switching the module off removes the box at once.
@@ -72,12 +72,12 @@ Checked in BuddyPress 14.5.7 (`bp-core/classes/class-bp-embed.php`,
    `link-preview` of the interface layer, with a `render` that prints a hidden
    marker instead of a button, so the toolbar, `composer.js` and the script
    load only where a post form is): 700 ms after typing stops (50 ms after a
-   paste) the text goes to `admin-ajax.php?action=buddy_extras_link_preview`
-   (POST, nonce `buddy_extras_link_preview`, logged-in members who are not
+   paste) the text goes to `admin-ajax.php?action=communitykit_link_preview`
+   (POST, nonce `communitykit_link_preview`, logged-in members who are not
    spammers). The server picks the first URL that is not an embed and answers
    with the card's markup, which the script shows under `#whats-new-textarea`
    with a "Remove preview" button. Removing it sends
-   `buddy_extras_link_preview_off=1` with the post (composer `onSubmit`),
+   `communitykit_link_preview_off=1` with the post (composer `onSubmit`),
    only while the removed link is still the one that would get the card.
    **While the site fetches**, `showLoading()` puts a card with
    `is-loading` in the same box as the request starts: the site's name from
@@ -89,12 +89,12 @@ Checked in BuddyPress 14.5.7 (`bp-core/classes/class-bp-embed.php`,
    after the same link, whose fetch goes on, not for a removed link, not for
    a half-typed address. `firstUrl()` reads the link as the server does and
    skips links that become players with the server's own patterns
-   (`buddy_extras_link_previews_embed_patterns()`, in the script's data as
+   (`communitykit_link_previews_embed_patterns()`, in the script's data as
    `embeds`), so a video link shows no box. Which link gets the card stays
    the server's answer. The animation stops with
    `prefers-reduced-motion: reduce`.
    The text is read through the interface layer's text field
-   (`buddyExtras.composer.field()`, `docs/foundation/ui.md`): changes come
+   (`communityKit.composer.field()`, `docs/foundation/ui.md`): changes come
    from `field.onChange()`, whether there is an address at all from
    `field.links()` (typed ones and the addresses of links, so a link made
    with the Rich Text Editor's link line, whose address is only in its
@@ -104,7 +104,7 @@ Checked in BuddyPress 14.5.7 (`bp-core/classes/class-bp-embed.php`,
    reads the stored form in document order; `links()` lists links before
    typed addresses). Without `#whats-new-textarea` the card goes after the
    visible element (`field.el`).
-2. **Finding the address** (`buddy_extras_link_previews_urls()`): a regular
+2. **Finding the address** (`communitykit_link_previews_urls()`): a regular
    expression over the text that stops at white space, quotes, back-ticks,
    `<`, `>` and backslashes, and drops trailing punctuation. Backslashes
    matter because at `bp_activity_add` the content is still slashed, as
@@ -112,11 +112,11 @@ Checked in BuddyPress 14.5.7 (`bp-core/classes/class-bp-embed.php`,
    The stored post is never changed. Tested in `test-link-previews.php`
    ("The Rich Text Editor's stored form").
 3. **On save**: `bp_activity_add` for an `activity_update` whose author is
-   the current user (filter `buddy_extras_link_previews_fetch_on_save`; an
+   the current user (filter `communitykit_link_previews_fetch_on_save`; an
    import or another plugin's activity fetches nothing) calls
-   `buddy_extras_link_previews_attach()`. The card comes from the cache the
+   `communitykit_link_previews_attach()`. The card comes from the cache the
    compose request filled, so posting does not wait. After an Edit Activity
-   edit (`buddy_extras_activity_edited`), the same function: a new first link
+   edit (`communitykit_activity_edited`), the same function: a new first link
    gets its card, a link that went takes its card along, a removed card stays
    removed for that URL.
 4. **Printing**: after the entry's text (`bp_activity_entry_content` in
@@ -124,7 +124,7 @@ Checked in BuddyPress 14.5.7 (`bp-core/classes/class-bp-embed.php`,
    from meta only. **Nothing is ever fetched while a page is shown.**
 
 "Remove preview" under a posted card is shown to its author (and to who may
-delete the post): a link to `admin-post.php?action=buddy_extras_link_preview_remove`
+delete the post): a link to `admin-post.php?action=communitykit_link_preview_remove`
 with a per-post nonce, which works without JavaScript and comes back; the
 script sends it by AJAX instead and removes the card without a reload.
 
@@ -135,7 +135,7 @@ the picture arrives.
 
 ## Safe retrieval (`link-previews-http.php`)
 
-`buddy_extras_link_previews_validate_url()` runs before **every** request,
+`communitykit_link_previews_validate_url()` runs before **every** request,
 including each redirect hop:
 
 - `http` or `https` only (the scheme is checked before anything else, so
@@ -148,15 +148,15 @@ including each redirect hop:
   disguise that resolvers accept); `localhost`, `.local`, `.internal`,
   `.localdomain`, `.home.arpa` are refused by name;
 - the name's A and AAAA records (`gethostbynamel()`, `dns_get_record()`; the
-  filter `buddy_extras_link_previews_resolve` can answer instead, for tests)
-  must **all** be public: `buddy_extras_link_previews_ip_is_public()` refuses
+  filter `communitykit_link_previews_resolve` can answer instead, for tests)
+  must **all** be public: `communitykit_link_previews_ip_is_public()` refuses
   private, loopback, link-local (169.254.169.254, cloud metadata), shared
   (100.64/10), documentation, benchmarking, multicast and reserved ranges in
   IPv4 and IPv6 (`::1`, `fc00::/7`, `fe80::/10`, `ff00::/8`, `2001::/23`,
   ...), and judges IPv4-mapped (`::ffff:a.b.c.d`), NAT64 (`64:ff9b::/96`)
   and 6to4 (`2002::/16`) addresses by the IPv4 address they carry;
 - the site owner's deny list (a domain covers its subdomains) and the filter
-  `buddy_extras_link_previews_url_allowed`.
+  `communitykit_link_previews_url_allowed`.
 
 What `wp_http_validate_url()` (WordPress's `reject_unsafe_urls`, which still
 runs too) does not cover, and this does: IPv6 at all, link-local and shared
@@ -173,7 +173,7 @@ the name and the socket hook cannot pass it) the name is resolved again right
 before the connection and refused unless every address is still public: a
 much smaller window, not none. Recorded as a known limit.
 
-`buddy_extras_link_previews_request()`: `wp_safe_remote_get()` with
+`communitykit_link_previews_request()`: `wp_safe_remote_get()` with
 `redirection => 0`, `timeout => 5`, `limit_response_size` 512 KB for a page,
 2 MB for a picture (the transport stops reading; a stub or transport that
 ignores it is cut afterwards), at most 3 redirects followed by hand, each
@@ -190,7 +190,7 @@ description 300, site 80 characters); a picture URL is made absolute and must
 be http(s). No title, no card. The card's markup escapes everything again.
 
 **Limits**: a per-URL cache (a transient, a day; a failure for an hour,
-filters `buddy_extras_link_previews_cache_ttl` / `_failure_ttl`), so a link
+filters `communitykit_link_previews_cache_ttl` / `_failure_ttl`), so a link
 posted many times is fetched once; and per member, while writing, the
 setting "Previews while writing" (30 new URLs per 10 minutes by default;
 cached URLs do not count).
@@ -200,7 +200,7 @@ cached URLs do not count).
 The brief left two ways open; both were cheap, so both are a setting:
 
 - **Copy (default)**: the picture is fetched under the same rules and saved
-  as `uploads/buddy-extras/link-previews/<md5>.<ext>` through
+  as `uploads/communitykit/link-previews/<md5>.<ext>` through
   `WP_Filesystem`, shrunk to 800 px by the image editor (GIFs kept as they
   are). It is not an attachment, so it never shows in the Media Library and
   needs no hiding. Why the default: members' browsers never contact the other
@@ -208,7 +208,7 @@ The brief left two ways open; both were cheap, so both are a setting:
   disappears there does not change the post, and a tracking pixel tracks
   nothing. Posts of the same URL share the file; `bp_activity_after_delete`
   (run whether or not the module is on, while the meta still exists) deletes
-  it when no other post's `buddy_extras_link_preview_file` names it. A
+  it when no other post's `communitykit_link_preview_file` names it. A
   cached card whose file went is fetched again.
 - **Show from the other site**: the URL is stored and printed with
   `referrerpolicy="no-referrer"` and `loading="lazy"`.
@@ -216,13 +216,13 @@ The brief left two ways open; both were cheap, so both are a setting:
 
 ## Hooks added
 
-- Filters: `buddy_extras_link_previews_resolve`, `buddy_extras_link_previews_url_allowed`,
-  `buddy_extras_link_previews_is_embed`, `buddy_extras_link_previews_parsed`,
-  `buddy_extras_link_previews_cache_ttl`, `buddy_extras_link_previews_failure_ttl`,
-  `buddy_extras_link_previews_fetch_on_save`, `buddy_extras_link_previews_card_html`,
-  `buddy_extras_link_previews_responsive_embed`.
-- AJAX: `buddy_extras_link_preview`, `buddy_extras_link_preview_remove`;
-  admin-post: `buddy_extras_link_preview_remove`.
+- Filters: `communitykit_link_previews_resolve`, `communitykit_link_previews_url_allowed`,
+  `communitykit_link_previews_is_embed`, `communitykit_link_previews_parsed`,
+  `communitykit_link_previews_cache_ttl`, `communitykit_link_previews_failure_ttl`,
+  `communitykit_link_previews_fetch_on_save`, `communitykit_link_previews_card_html`,
+  `communitykit_link_previews_responsive_embed`.
+- AJAX: `communitykit_link_preview`, `communitykit_link_preview_remove`;
+  admin-post: `communitykit_link_preview_remove`.
 
 ## Privacy and personal data
 

@@ -2,7 +2,7 @@
 
 With **Following** switched on, members follow other members without asking. Following is one-way and needs no approval: the member followed does not follow back unless they choose to. Friendships stay as they are.
 
-> **Note:** Following is marked **Experimental**. It is off until a site owner switches it on under **Settings > Buddy Extras > Features**.
+> **Note:** Following is marked **Experimental**. It is off until a site owner switches it on under **Settings > CommunityKit > Features**.
 
 ## Following a member
 
@@ -69,7 +69,7 @@ You also get an email, "Alice is now following you", with a link to their profil
 
 ## Settings
 
-Under **Settings > Buddy Extras > Following**:
+Under **Settings > CommunityKit > Following**:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
