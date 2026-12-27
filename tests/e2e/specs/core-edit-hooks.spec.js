@@ -56,17 +56,17 @@ test('edit form: another plugin adds a field, makes Save wait and keeps a post w
 	const item = page.locator('#activity-' + id);
 	const edit = item.getByRole('button', { name: 'Edit', exact: true });
 	await edit.click();
-	const form = item.locator('form.buddy-extras-edit-form');
+	const form = item.locator('form.communitykit-edit-form');
 	const place = form.getByLabel('Place');
 	const find = form.getByRole('button', { name: 'Find' });
-	const message = form.locator('.buddy-extras-edit-form__message');
+	const message = form.locator('.communitykit-edit-form__message');
 	await expect(form.getByRole('textbox', { name: 'Edit your update' })).toBeFocused();
 	expect(await heard(page)).toEqual(['open']);
 
 	// Busy: Save waits, with the plugin's text, and sends nothing.
 	let sent = 0;
 	page.on('request', (r) => {
-		sent += (r.postData() || '').includes('buddy_extras_edit_activity_save') ? 1 : 0;
+		sent += (r.postData() || '').includes('communitykit_edit_activity_save') ? 1 : 0;
 	});
 	await find.click();
 	await form.getByRole('textbox', { name: 'Edit your update' }).fill('');
@@ -111,7 +111,7 @@ test('edit form: a field that changed asks before it is dropped', async ({ as })
 	});
 
 	// Nothing changed: closes without a question.
-	const form = item.locator('form.buddy-extras-edit-form');
+	const form = item.locator('form.communitykit-edit-form');
 	await item.getByRole('button', { name: 'Edit', exact: true }).click();
 	await expect(form).toBeVisible();
 	await form.getByRole('button', { name: 'Cancel' }).click();
@@ -146,21 +146,21 @@ test('edit form: Save waits for a photo that is still uploading; Cancel deletes 
 	let saves = 0;
 	await page.route('**/admin-ajax.php', async (route) => {
 		const data = (route.request().postDataBuffer() || Buffer.from('')).toString('latin1');
-		saves += data.includes('buddy_extras_edit_activity_save') ? 1 : 0;
-		if (data.includes('buddy_extras_photo_upload')) {
+		saves += data.includes('communitykit_edit_activity_save') ? 1 : 0;
+		if (data.includes('mediakit_bp_photo_upload')) {
 			await gate;
 		}
 		await route.continue();
 	});
 	await item.getByRole('button', { name: 'Edit', exact: true }).click();
-	const form = item.locator('form.buddy-extras-edit-form');
-	await form.locator('.buddy-extras-uploader input[type=file]').first().setInputFiles(photoFile('e2e-eh-slow.jpg'));
-	await expect(form.locator('.buddy-extras-uploader__item.is-uploading')).toHaveCount(1);
+	const form = item.locator('form.communitykit-edit-form');
+	await form.locator('.mediakit-bp-uploader input[type=file]').first().setInputFiles(photoFile('e2e-eh-slow.jpg'));
+	await expect(form.locator('.mediakit-bp-uploader__item.is-uploading')).toHaveCount(1);
 	await form.getByRole('button', { name: 'Save' }).click();
-	await expect(form.locator('.buddy-extras-edit-form__message')).toHaveText(/^Please wait until your .+ finished uploading\.$/);
+	await expect(form.locator('.communitykit-edit-form__message')).toHaveText(/^Please wait until your .+ finished uploading\.$/);
 	expect(saves).toBe(0);
 	release();
-	await expect(form.locator('.buddy-extras-uploader__item.is-done')).toHaveCount(1);
+	await expect(form.locator('.mediakit-bp-uploader__item.is-done')).toHaveCount(1);
 	const uploads = () => php('return count( get_posts( array( "post_type" => "attachment", "post_status" => "any", "author" => (int) $args, "numberposts" => -1, "fields" => "ids" ) ) );', A.id);
 	expect(uploads()).toBe(1);
 

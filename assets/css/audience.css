@@ -1,5 +1,5 @@
 /**
- * Buddy Extras: who can see a post (Post Audience, docs/features/audience.md).
+ * CommunityKit: who can see a post (Post Audience, docs/features/audience.md).
  * Colours and fonts come from the theme; only the order and the room of the
  * post form's options line are set here, while it holds the list.
  *
@@ -12,58 +12,58 @@
  */
 
 /* 1. "Group members" stays together when the line breaks. */
-.buddy-extras-audience-mark__words {
+.communitykit-audience-mark__words {
 	white-space: nowrap;
 }
 
 /* 2. */
-.buddy-extras-audience {
+.communitykit-audience {
 	/* The script reads this: whether the words are in the list. */
-	--buddy-extras-audience-in-list: 0;
+	--communitykit-audience-in-list: 0;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.25em 0.4em;
 	min-width: 0;
 }
-.buddy-extras-audience label {
+.communitykit-audience label {
 	display: inline;
 	margin: 0;
 }
-.buddy-extras-audience[hidden],
-.buddy-extras-audience-note[hidden] {
+.communitykit-audience[hidden],
+.communitykit-audience-note[hidden] {
 	display: none !important;
 }
-.buddy-extras-audience select {
+.communitykit-audience select {
 	max-width: 100%;
 }
 /* bp-legacy: the label and the list share a line, as "Post in" does. When
    they can't (a narrow phone), the script puts the words in the list. */
-.buddy-extras-audience--legacy {
+.communitykit-audience--legacy {
 	flex-wrap: nowrap;
 }
-.buddy-extras-audience--legacy label {
+.communitykit-audience--legacy label {
 	flex: none;
 	white-space: nowrap;
 }
-.buddy-extras-audience--legacy select {
+.communitykit-audience--legacy select {
 	flex: 0 0 auto;
 }
-.buddy-extras-audience-note {
+.communitykit-audience-note {
 	margin: 0.4em 0 0;
 	font-size: 0.875em;
 	line-height: 1.45;
 }
-.buddy-extras-audience-note__small {
+.communitykit-audience-note__small {
 	opacity: 0.8;
 }
-.buddy-extras-audience-note--warning {
+.communitykit-audience-note--warning {
 	border-inline-start: 3px solid #b26200;
 	padding-inline-start: 8px;
 }
 
 /* 3. The packs float the button and give the parts a margin each. */
-#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience) {
+#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience) {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -72,93 +72,93 @@
 	overflow: visible;
 }
 /* Closed by the pack's script, which sets display itself. */
-#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience)::after {
+#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience)::after {
 	display: none;
 }
-#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience) > * {
+#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience) > * {
 	flex: 1 1 100%;
 	order: 5;
 	min-width: 0;
 	margin-block: 0;
 	box-sizing: border-box;
 }
-#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience) > #whats-new-post-in-box,
-#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience) > .buddy-extras-audience {
+#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience) > #whats-new-post-in-box,
+#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience) > .communitykit-audience {
 	flex: 0 1 auto;
 	order: 1;
 }
-#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience) select {
+#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience) select {
 	margin: 0;
 	max-width: 100%;
 }
 /* Buddy Classic's "Post in" is a list item in a filter box. */
 @media screen and (min-width: 721px) {
-	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience) > #whats-new-post-in-box :is(div, ul, li) {
+	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience) > #whats-new-post-in-box :is(div, ul, li) {
 		margin: 0;
 		padding: 0;
 	}
 }
-#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience) > #whats-new-submit {
+#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience) > #whats-new-submit {
 	flex: 0 0 auto;
 	order: 2;
 	float: none;
 	margin: 0;
 	margin-inline-start: auto;
 }
-#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience) > .buddy-extras-audience-note {
+#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience) > .communitykit-audience-note {
 	order: 3;
 }
 
 @media screen and (max-width: 480px) {
-	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience) > #whats-new-post-in-box,
-	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience) > .buddy-extras-audience {
+	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience) > #whats-new-post-in-box,
+	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience) > .communitykit-audience {
 		flex: 1 1 100%;
 	}
 	/* Both lists a little smaller, so "Who can see it:" and the longest
 	   choice share a line from about 390px; narrower, the script puts the
 	   words in the list. */
-	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience--legacy) select {
+	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience--legacy) select {
 		font-size: 12px;
 	}
-	#buddypress form#whats-new-form:not(.activity-form) .buddy-extras-audience--legacy {
+	#buddypress form#whats-new-form:not(.activity-form) .communitykit-audience--legacy {
 		column-gap: 0.3em;
 	}
 	/* The button closes the form. */
-	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience) > #whats-new-submit {
+	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience) > #whats-new-submit {
 		order: 4;
 	}
 }
 
 /* 4. The same line whether or not the Rich Text Editor lays out the tools. */
-.buddy-extras-audience--nouveau {
-	--buddy-extras-audience-in-list: 1;
+.communitykit-audience--nouveau {
+	--communitykit-audience-in-list: 1;
 }
-.activity-update-form #whats-new-options:has(> .buddy-extras-audience) {
+.activity-update-form #whats-new-options:has(> .communitykit-audience) {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.75em 10px;
 }
-.activity-update-form #whats-new-options:has(> .buddy-extras-audience) > #whats-new-post-in-box,
-.activity-update-form #whats-new-options:has(> .buddy-extras-audience) > .buddy-extras-audience {
+.activity-update-form #whats-new-options:has(> .communitykit-audience) > #whats-new-post-in-box,
+.activity-update-form #whats-new-options:has(> .communitykit-audience) > .communitykit-audience {
 	flex: 0 1 auto;
 	order: 2;
 	margin: 0;
 }
-.activity-update-form #whats-new-options:has(> .buddy-extras-audience) > #whats-new-post-in-box:has(#whats-new-post-in-box-items > *) {
+.activity-update-form #whats-new-options:has(> .communitykit-audience) > #whats-new-post-in-box:has(#whats-new-post-in-box-items > *) {
 	flex: 1 1 100%;
 }
-.activity-update-form #whats-new-options:has(> .buddy-extras-audience) > #whats-new-post-in-box select {
+.activity-update-form #whats-new-options:has(> .communitykit-audience) > #whats-new-post-in-box select {
 	margin: 0;
 }
-.activity-update-form #whats-new-options:has(> .buddy-extras-audience) > .buddy-extras-audience-note {
+.activity-update-form #whats-new-options:has(> .communitykit-audience) > .communitykit-audience-note {
 	flex: 1 1 100%;
 	order: 4;
 	margin: 0;
 }
 /* Two lists and two buttons do not fit on one line, and buttons that jump
    with the choice are worse: always a line of their own. */
-.activity-update-form #whats-new-options:has(> .buddy-extras-audience) > #whats-new-submit {
+.activity-update-form #whats-new-options:has(> .communitykit-audience) > #whats-new-submit {
 	display: flex;
 	flex: 1 1 100%;
 	align-items: center;
@@ -167,50 +167,50 @@
 	order: 5;
 	margin: 0;
 }
-.activity-update-form #whats-new-options:has(> .buddy-extras-audience) > #whats-new-submit #aw-whats-new-reset {
+.activity-update-form #whats-new-options:has(> .communitykit-audience) > #whats-new-submit #aw-whats-new-reset {
 	order: -1;
 }
 @media screen and (min-width: 46.8em) {
-	.activity-update-form #whats-new-options:has(> .buddy-extras-audience) {
+	.activity-update-form #whats-new-options:has(> .communitykit-audience) {
 		margin-inline-start: 55px;
 	}
-	.activity-update-form #whats-new-options:has(> .buddy-extras-audience) > #whats-new-submit input {
+	.activity-update-form #whats-new-options:has(> .communitykit-audience) > #whats-new-submit input {
 		width: auto;
 		margin: 0;
 		padding-inline: 1em;
 	}
 }
 @media screen and (max-width: 46.79em) {
-	.activity-update-form #whats-new-options:has(> .buddy-extras-audience) > #whats-new-post-in-box,
-	.activity-update-form #whats-new-options:has(> .buddy-extras-audience) > .buddy-extras-audience {
+	.activity-update-form #whats-new-options:has(> .communitykit-audience) > #whats-new-post-in-box,
+	.activity-update-form #whats-new-options:has(> .communitykit-audience) > .communitykit-audience {
 		flex: 1 1 100%;
 	}
-	.activity-update-form #whats-new-options:has(> .buddy-extras-audience) > #whats-new-submit {
+	.activity-update-form #whats-new-options:has(> .communitykit-audience) > #whats-new-submit {
 		flex-direction: column;
 		align-items: stretch;
 	}
-	.activity-update-form #whats-new-options:has(> .buddy-extras-audience) > #whats-new-submit #aw-whats-new-reset {
+	.activity-update-form #whats-new-options:has(> .communitykit-audience) > #whats-new-submit #aw-whats-new-reset {
 		order: 0;
 	}
 }
 
 /* 5. The theme turns its selects into white boxes on a phone (720px). */
 @media screen and (max-width: 720px) {
-	.buddy-extras-audience--theme {
-		--buddy-extras-audience-in-list: 1;
+	.communitykit-audience--theme {
+		--communitykit-audience-in-list: 1;
 		position: relative;
 	}
-	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience--theme) > #whats-new-post-in-box,
-	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience--theme) > .buddy-extras-audience {
+	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience--theme) > #whats-new-post-in-box,
+	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience--theme) > .communitykit-audience {
 		flex: 1 1 100%;
 	}
-	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .buddy-extras-audience--theme) > #whats-new-submit {
+	#buddypress form#whats-new-form:not(.activity-form) #whats-new-options:has(> .communitykit-audience--theme) > #whats-new-submit {
 		order: 4;
 		margin-inline-start: 0;
 	}
-	#buddypress #whats-new-options > .buddy-extras-audience--theme select,
-	#buddypress .buddy-extras-audience-edit .buddy-extras-audience--theme select,
-	.buddy-extras-audience-edit .buddy-extras-audience--theme select {
+	#buddypress #whats-new-options > .communitykit-audience--theme select,
+	#buddypress .communitykit-audience-edit .communitykit-audience--theme select,
+	.communitykit-audience-edit .communitykit-audience--theme select {
 		-webkit-appearance: none;
 		appearance: none;
 		display: block;
@@ -227,7 +227,7 @@
 		font-size: 13px;
 		font-weight: 600;
 	}
-	.buddy-extras-audience--theme::after {
+	.communitykit-audience--theme::after {
 		content: "\f0dc";
 		position: absolute;
 		inset-inline-end: 12px;
@@ -241,8 +241,8 @@
 }
 
 /* Nouveau's own look for "Post in", for the list beside it. */
-.buddypress-wrap .activity-update-form .buddy-extras-audience select,
-.buddypress-wrap .buddy-extras-audience-edit .buddy-extras-audience--nouveau select {
+.buddypress-wrap .activity-update-form .communitykit-audience select,
+.buddypress-wrap .communitykit-audience-edit .communitykit-audience--nouveau select {
 	border: 1px solid #d6d6d6;
 	font-size: 16px;
 }
@@ -252,31 +252,31 @@
  * form before Save, and under a post's text with the entry action. The list,
  * lines and buttons take the pack's and the theme's look; only room around.
  */
-.buddy-extras-audience-edit,
-.buddy-extras-audience-change {
+.communitykit-audience-edit,
+.communitykit-audience-change {
 	margin-block: 0.75em;
 }
 
-.buddy-extras-audience-change__message:empty {
+.communitykit-audience-change__message:empty {
 	display: none;
 }
 
-.buddy-extras-audience-edit,
-.buddy-extras-audience-edit .buddy-extras-audience {
+.communitykit-audience-edit,
+.communitykit-audience-edit .communitykit-audience {
 	min-width: 0;
 	max-width: 100%;
 	box-sizing: border-box;
 }
 /* With the words in the list it stands alone and is never wider than its
    column (bp-legacy's single post page on a narrow phone). */
-.buddy-extras-audience-edit .buddy-extras-audience--in-list select {
+.communitykit-audience-edit .communitykit-audience--in-list select {
 	flex: 0 1 auto;
 	min-width: 0;
 	max-width: 100%;
 }
 /* Room between the list and the lines under it, as in the post form (the
    packs clear the margins of paragraphs in a form). */
-#buddypress .buddy-extras-audience-edit > .buddy-extras-audience-note,
-.buddy-extras-audience-edit > .buddy-extras-audience-note {
+#buddypress .communitykit-audience-edit > .communitykit-audience-note,
+.communitykit-audience-edit > .communitykit-audience-note {
 	margin: 0.5em 0 0;
 }

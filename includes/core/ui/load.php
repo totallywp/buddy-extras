@@ -11,7 +11,7 @@
  * action or tool gets none of them (Nouveau decides from has_action() whether
  * its post form gets an options area).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -24,5 +24,5 @@ require_once __DIR__ . '/ui-functions.php';
 require_once __DIR__ . '/entry-actions.php';
 require_once __DIR__ . '/composer-tools.php';
 
-add_action( 'wp_enqueue_scripts', 'buddy_extras_ui_register_assets', 1 );
-add_action( 'wp_enqueue_scripts', 'buddy_extras_ui_enqueue_assets', 20 );
+add_action( 'wp_enqueue_scripts', 'communitykit_ui_register_assets', 1 );
+add_action( 'wp_enqueue_scripts', 'communitykit_ui_enqueue_assets', 20 );

@@ -2,20 +2,20 @@
 /**
  * Integration test of the Visibility layer (includes/core/visibility/,
  * docs/foundation/visibility.md):
- * - a truth table of buddy_extras_visibility_allows() for every level, in no
+ * - a truth table of communitykit_visibility_allows() for every level, in no
  *   group, a public, private and hidden group and a group that is gone,
  *   against every kind of viewer, and the same table through
- *   buddy_extras_visibility_sql() on a scratch table, so PHP and SQL agree;
+ *   communitykit_visibility_sql() on a scratch table, so PHP and SQL agree;
  *   with Friends off, Groups off and without the moderator bypass;
- * - the levels and buddy_extras_visibility_sanitize() with contexts;
+ * - the levels and communitykit_visibility_sanitize() with contexts;
  * - the member gates with and without block and mute relations, both
  *   directions, moderators, the request cache and priming;
  * - the activity audience storage's defaults and its replacement.
  *
  * Relations are seeded through the Relations layer when it exists, else
- * through the buddy_extras_visibility_member_relations filter.
+ * through the communitykit_visibility_member_relations filter.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -30,26 +30,26 @@ require __DIR__ . '/visibility-helpers.php';
 // This tests the gates themselves. While the Block and Mute module is off it
 // tells the gates to read no block or mute (includes/privacy/: the rows are
 // kept, nothing is enforced); take that switch out for this process.
-remove_filter( 'buddy_extras_visibility_member_relations', 'buddy_extras_privacy_relations_off', 1 );
+remove_filter( 'communitykit_visibility_member_relations', 'communitykit_privacy_relations_off', 1 );
 
 global $wpdb, $tvt_table, $tvt_rows;
 
-if ( ! function_exists( 'buddy_extras_visibility_allows' ) ) {
-	WP_CLI::error( 'Buddy Extras must be active, with BuddyPress.' );
+if ( ! function_exists( 'communitykit_visibility_allows' ) ) {
+	WP_CLI::error( 'CommunityKit must be active, with BuddyPress.' );
 }
 
-$tvt_table = $wpdb->prefix . 'buddy_extras_vis_test';
+$tvt_table = $wpdb->prefix . 'communitykit_vis_test';
 $tvt_rows  = array();
 
 $tv_cleanups[] = static function () {
 	global $wpdb, $tvt_table, $tvt_rows;
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $tvt_table ) );
-	if ( function_exists( 'buddy_extras_member_relation_remove' ) ) {
+	if ( function_exists( 'communitykit_member_relation_remove' ) ) {
 		foreach ( $tvt_rows as $row ) {
-			buddy_extras_member_relation_remove( $row[0], $row[1], $row[2] );
+			communitykit_member_relation_remove( $row[0], $row[1], $row[2] );
 		}
 	}
-	buddy_extras_visibility_flush_members();
+	communitykit_visibility_flush_members();
 };
 
 /**
@@ -79,16 +79,16 @@ function tvt_seed( $rows ) {
 	global $tvt_rows;
 	static $filter = null;
 
-	if ( function_exists( 'buddy_extras_member_relation_add' ) && function_exists( 'buddy_extras_member_relation_remove' ) ) {
+	if ( function_exists( 'communitykit_member_relation_add' ) && function_exists( 'communitykit_member_relation_remove' ) ) {
 		foreach ( $tvt_rows as $row ) {
-			buddy_extras_member_relation_remove( $row[0], $row[1], $row[2] );
+			communitykit_member_relation_remove( $row[0], $row[1], $row[2] );
 		}
 		foreach ( $rows as $row ) {
-			buddy_extras_member_relation_add( $row[0], $row[1], $row[2] );
+			communitykit_member_relation_add( $row[0], $row[1], $row[2] );
 		}
 	} else {
 		if ( $filter ) {
-			remove_filter( 'buddy_extras_visibility_member_relations', $filter );
+			remove_filter( 'communitykit_visibility_member_relations', $filter );
 		}
 		$filter = static function ( $relations, $user_id ) use ( $rows ) {
 			foreach ( $rows as $row ) {
@@ -101,10 +101,10 @@ function tvt_seed( $rows ) {
 			}
 			return $relations;
 		};
-		add_filter( 'buddy_extras_visibility_member_relations', $filter, 10, 2 );
+		add_filter( 'communitykit_visibility_member_relations', $filter, 10, 2 );
 	}
 	$tvt_rows = $rows;
-	buddy_extras_visibility_flush_members();
+	communitykit_visibility_flush_members();
 }
 
 try {
@@ -120,10 +120,10 @@ try {
 	 * Levels and sanitize.
 	 * -----------------------------------------------------------------------
 	 */
-	tv_equals( array( 'public', 'loggedin', 'friends', 'onlyme', 'grouponly' ), buddy_extras_visibility_levels(), 'levels, in order' );
-	tv_equals( array( 'public', 'loggedin', 'friends', 'onlyme' ), buddy_extras_visibility_levels( array( 'group' => false ) ), 'no grouponly outside a group' );
-	tv_equals( array( 'public', 'loggedin', 'friends', 'onlyme', 'grouponly' ), buddy_extras_visibility_levels( array( 'group' => true ) ), 'grouponly in a group' );
-	tv_equals( array( 'public', 'onlyme' ), buddy_extras_visibility_levels( array( 'levels' => array( 'onlyme', 'public', 'bogus' ) ) ), 'a module keeps a subset, in the layer order' );
+	tv_equals( array( 'public', 'loggedin', 'friends', 'onlyme', 'grouponly' ), communitykit_visibility_levels(), 'levels, in order' );
+	tv_equals( array( 'public', 'loggedin', 'friends', 'onlyme' ), communitykit_visibility_levels( array( 'group' => false ) ), 'no grouponly outside a group' );
+	tv_equals( array( 'public', 'loggedin', 'friends', 'onlyme', 'grouponly' ), communitykit_visibility_levels( array( 'group' => true ) ), 'grouponly in a group' );
+	tv_equals( array( 'public', 'onlyme' ), communitykit_visibility_levels( array( 'levels' => array( 'onlyme', 'public', 'bogus' ) ) ), 'a module keeps a subset, in the layer order' );
 	foreach ( array(
 		array( 'public', array(), 'public' ),
 		array( ' FRIENDS ', array(), 'friends' ),
@@ -140,7 +140,7 @@ try {
 		array( 'friends', array( 'levels' => array( 'public', 'onlyme' ) ), 'onlyme' ),
 		array( 'loggedin', 'activity', 'loggedin' ),
 	) as $t_case ) {
-		tv_equals( $t_case[2], buddy_extras_visibility_sanitize( $t_case[0], $t_case[1] ), 'sanitize ' . wp_json_encode( $t_case[0] ) . ' in ' . wp_json_encode( $t_case[1] ) );
+		tv_equals( $t_case[2], communitykit_visibility_sanitize( $t_case[0], $t_case[1] ), 'sanitize ' . wp_json_encode( $t_case[0] ) . ' in ' . wp_json_encode( $t_case[1] ) );
 	}
 	$t_add = static function ( $levels, $context ) {
 		if ( 'tv_test' === $context['name'] ) {
@@ -148,10 +148,10 @@ try {
 		}
 		return $levels;
 	};
-	add_filter( 'buddy_extras_visibility_levels', $t_add, 10, 2 );
-	tv_equals( 'mentioned', buddy_extras_visibility_sanitize( 'mentioned', 'tv_test' ), 'a filter adds a level in its context' );
-	tv_equals( 'onlyme', buddy_extras_visibility_sanitize( 'mentioned', 'photos_album' ), 'only in its context' );
-	remove_filter( 'buddy_extras_visibility_levels', $t_add, 10 );
+	add_filter( 'communitykit_visibility_levels', $t_add, 10, 2 );
+	tv_equals( 'mentioned', communitykit_visibility_sanitize( 'mentioned', 'tv_test' ), 'a filter adds a level in its context' );
+	tv_equals( 'onlyme', communitykit_visibility_sanitize( 'mentioned', 'photos_album' ), 'only in its context' );
+	remove_filter( 'communitykit_visibility_levels', $t_add, 10 );
 
 	/*
 	 * -----------------------------------------------------------------------
@@ -225,13 +225,13 @@ try {
 		global $wpdb, $tvt_table;
 		$sql_args = array( 'group_column' => 't.group_id' ) + $args;
 		foreach ( $viewers as $vname => $viewer ) {
-			$where  = buddy_extras_visibility_sql( 't.privacy', 't.user_id', $viewer, $sql_args );
+			$where  = communitykit_visibility_sql( 't.privacy', 't.user_id', $viewer, $sql_args );
 			$listed = array_map( 'intval', $wpdb->get_col( "SELECT t.id FROM {$tvt_table} t WHERE {$where}" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Test table; the fragment is prepared.
 			foreach ( $expected as $place => $levels ) {
 				foreach ( $levels as $level => $can ) {
 					$want = in_array( $vname, $can, true );
 					$what = "$level in $place group for $vname ($mode)";
-					tv_equals( $want, buddy_extras_visibility_allows( $level, $owner, $viewer, array( 'group_id' => (int) $places[ $place ] ) + $args ), 'allows: ' . $what );
+					tv_equals( $want, communitykit_visibility_allows( $level, $owner, $viewer, array( 'group_id' => (int) $places[ $place ] ) + $args ), 'allows: ' . $what );
 					tv_equals( $want, in_array( $items[ "$place $level" ], $listed, true ), 'sql: ' . $what );
 				}
 			}
@@ -270,14 +270,14 @@ try {
 	$check( $t_exp, 'no moderator bypass', array( 'moderator_bypass' => false ) );
 
 	// Defaults, the current user, bad columns, no group column.
-	tv_equals( false, buddy_extras_visibility_allows( 'onlyme', $owner ), 'allows defaults to the current (logged-out) user' );
+	tv_equals( false, communitykit_visibility_allows( 'onlyme', $owner ), 'allows defaults to the current (logged-out) user' );
 	wp_set_current_user( $owner );
-	tv_equals( true, buddy_extras_visibility_allows( 'onlyme', $owner ), 'allows reads the current user' );
+	tv_equals( true, communitykit_visibility_allows( 'onlyme', $owner ), 'allows reads the current user' );
 	wp_set_current_user( 0 );
-	tv_equals( '( 1 = 1 )', buddy_extras_visibility_sql( 't.privacy', 't.user_id', $viewers['moderator'] ), 'moderators get no restriction in SQL' );
-	tv_equals( '( 1 = 0 )', buddy_extras_visibility_sql( 't.privacy; DROP', 't.user_id', 0 ), 'a bad level column matches nothing' );
-	tv_equals( '( 1 = 0 )', buddy_extras_visibility_sql( 't.privacy', 't.user_id', 0, array( 'group_column' => '1=1 OR t.group_id' ) ), 'a bad group column matches nothing' );
-	$t_where = buddy_extras_visibility_sql( 't.privacy', 't.user_id', $viewers['member'] );
+	tv_equals( '( 1 = 1 )', communitykit_visibility_sql( 't.privacy', 't.user_id', $viewers['moderator'] ), 'moderators get no restriction in SQL' );
+	tv_equals( '( 1 = 0 )', communitykit_visibility_sql( 't.privacy; DROP', 't.user_id', 0 ), 'a bad level column matches nothing' );
+	tv_equals( '( 1 = 0 )', communitykit_visibility_sql( 't.privacy', 't.user_id', 0, array( 'group_column' => '1=1 OR t.group_id' ) ), 'a bad group column matches nothing' );
+	$t_where = communitykit_visibility_sql( 't.privacy', 't.user_id', $viewers['member'] );
 	$t_ids   = array_map( 'intval', $wpdb->get_col( "SELECT t.id FROM {$tvt_table} t WHERE t.group_id IS NULL AND {$t_where}" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Test table; the fragment is prepared.
 	sort( $t_ids );
 	tv_equals( array( $items['none public'], $items['none loggedin'] ), $t_ids, 'without a group column: no group rule, grouponly matches nothing' );
@@ -286,15 +286,15 @@ try {
 	$t_allow = static function ( $allowed, $level ) {
 		return 'bogus' === $level ? true : $allowed;
 	};
-	add_filter( 'buddy_extras_visibility_allows', $t_allow, 10, 2 );
-	tv_equals( true, buddy_extras_visibility_allows( 'bogus', $owner, 0 ), 'buddy_extras_visibility_allows filter' );
-	remove_filter( 'buddy_extras_visibility_allows', $t_allow, 10 );
+	add_filter( 'communitykit_visibility_allows', $t_allow, 10, 2 );
+	tv_equals( true, communitykit_visibility_allows( 'bogus', $owner, 0 ), 'communitykit_visibility_allows filter' );
+	remove_filter( 'communitykit_visibility_allows', $t_allow, 10 );
 	$t_sql = static function () {
 		return '( 1 = 2 )';
 	};
-	add_filter( 'buddy_extras_visibility_sql', $t_sql );
-	tv_equals( '( 1 = 2 )', buddy_extras_visibility_sql( 't.privacy', 't.user_id', 0 ), 'buddy_extras_visibility_sql filter' );
-	remove_filter( 'buddy_extras_visibility_sql', $t_sql );
+	add_filter( 'communitykit_visibility_sql', $t_sql );
+	tv_equals( '( 1 = 2 )', communitykit_visibility_sql( 't.privacy', 't.user_id', 0 ), 'communitykit_visibility_sql filter' );
+	remove_filter( 'communitykit_visibility_sql', $t_sql );
 
 	/*
 	 * -----------------------------------------------------------------------
@@ -311,14 +311,14 @@ try {
 	tvt_seed( array() );
 	foreach ( $viewers as $a_name => $a ) {
 		foreach ( $viewers as $b_name => $b ) {
-			if ( ! buddy_extras_members_blocked( $a, $b ) && ! buddy_extras_member_hides( $a, $b ) && buddy_extras_can_interact( $a, $b, 'mention' ) ) {
+			if ( ! communitykit_members_blocked( $a, $b ) && ! communitykit_member_hides( $a, $b ) && communitykit_can_interact( $a, $b, 'mention' ) ) {
 				continue;
 			}
 			tv_assert( false, "no relations: nothing blocked between $a_name and $b_name" );
 		}
-		tv_equals( array(), buddy_extras_hidden_member_ids( $a ), "no relations: nobody hidden from $a_name" );
+		tv_equals( array(), communitykit_hidden_member_ids( $a ), "no relations: nobody hidden from $a_name" );
 	}
-	tv_equals( '( 1 = 1 )', buddy_extras_hidden_members_sql( 'u.ID', $owner ), 'no relations: no SQL restriction' );
+	tv_equals( '( 1 = 1 )', communitykit_hidden_members_sql( 'u.ID', $owner ), 'no relations: no SQL restriction' );
 
 	// The owner blocks the stranger and mutes the friend; the member blocks
 	// the moderator; the stranger mutes the admin.
@@ -330,12 +330,12 @@ try {
 			array( $stranger, $admin, 'mute' ),
 		)
 	);
-	tv_equals( true, buddy_extras_members_blocked( $owner, $stranger ), 'blocked: blocker first' );
-	tv_equals( true, buddy_extras_members_blocked( $stranger, $owner ), 'blocked: blocked member first' );
-	tv_equals( false, buddy_extras_members_blocked( $owner, $friend ), 'a mute is not a block' );
-	tv_equals( true, buddy_extras_members_blocked( $member, $moderator ), 'blocked reports a block against a moderator (the fact)' );
-	tv_equals( false, buddy_extras_members_blocked( $owner, $owner ), 'nobody blocks themself' );
-	tv_equals( false, buddy_extras_members_blocked( 0, $owner ), 'logged out: no block' );
+	tv_equals( true, communitykit_members_blocked( $owner, $stranger ), 'blocked: blocker first' );
+	tv_equals( true, communitykit_members_blocked( $stranger, $owner ), 'blocked: blocked member first' );
+	tv_equals( false, communitykit_members_blocked( $owner, $friend ), 'a mute is not a block' );
+	tv_equals( true, communitykit_members_blocked( $member, $moderator ), 'blocked reports a block against a moderator (the fact)' );
+	tv_equals( false, communitykit_members_blocked( $owner, $owner ), 'nobody blocks themself' );
+	tv_equals( false, communitykit_members_blocked( 0, $owner ), 'logged out: no block' );
 
 	foreach ( array(
 		array( $owner, $stranger, true, 'the blocker does not see the blocked member' ),
@@ -349,7 +349,7 @@ try {
 		array( $owner, $owner, false, 'nobody is hidden from themself' ),
 		array( $friend, $stranger, false, 'no relation, not hidden' ),
 	) as $t_case ) {
-		tv_equals( $t_case[2], buddy_extras_member_hides( $t_case[0], $t_case[1] ), 'hides: ' . $t_case[3] );
+		tv_equals( $t_case[2], communitykit_member_hides( $t_case[0], $t_case[1] ), 'hides: ' . $t_case[3] );
 	}
 
 	foreach ( array(
@@ -361,22 +361,22 @@ try {
 		array( $moderator, $member, true, 'a moderator may always act' ),
 		array( $owner, $owner, true, 'a member may act on their own things' ),
 	) as $t_case ) {
-		tv_equals( $t_case[2], buddy_extras_can_interact( $t_case[0], $t_case[1], 'message' ), 'interact: ' . $t_case[3] );
+		tv_equals( $t_case[2], communitykit_can_interact( $t_case[0], $t_case[1], 'message' ), 'interact: ' . $t_case[3] );
 	}
 
 	$t_sorted = array( $friend, $stranger );
 	sort( $t_sorted );
-	tv_equals( $t_sorted, buddy_extras_hidden_member_ids( $owner ), 'hidden from the owner: the blocked and the muted member' );
-	tv_equals( array( $stranger ), buddy_extras_hidden_member_ids( $owner, array( 'mutes' => false ) ), 'hidden from the owner, blocks only' );
-	tv_equals( array( $owner ), buddy_extras_hidden_member_ids( $stranger ), 'hidden from the stranger: who blocked them (the muted admin is not)' );
-	tv_equals( array(), buddy_extras_hidden_member_ids( $member ), 'a blocked moderator is not hidden' );
-	tv_equals( array(), buddy_extras_hidden_member_ids( $moderator ), 'nothing is hidden from a moderator' );
-	tv_equals( array(), buddy_extras_hidden_member_ids( 0 ), 'nothing is hidden from a logged-out visitor' );
+	tv_equals( $t_sorted, communitykit_hidden_member_ids( $owner ), 'hidden from the owner: the blocked and the muted member' );
+	tv_equals( array( $stranger ), communitykit_hidden_member_ids( $owner, array( 'mutes' => false ) ), 'hidden from the owner, blocks only' );
+	tv_equals( array( $owner ), communitykit_hidden_member_ids( $stranger ), 'hidden from the stranger: who blocked them (the muted admin is not)' );
+	tv_equals( array(), communitykit_hidden_member_ids( $member ), 'a blocked moderator is not hidden' );
+	tv_equals( array(), communitykit_hidden_member_ids( $moderator ), 'nothing is hidden from a moderator' );
+	tv_equals( array(), communitykit_hidden_member_ids( 0 ), 'nothing is hidden from a logged-out visitor' );
 	wp_set_current_user( $owner );
-	tv_equals( $t_sorted, buddy_extras_hidden_member_ids(), 'hidden ids default to the current user' );
+	tv_equals( $t_sorted, communitykit_hidden_member_ids(), 'hidden ids default to the current user' );
 	wp_set_current_user( 0 );
 
-	$t_sql = buddy_extras_hidden_members_sql( 'u.ID', $owner );
+	$t_sql = communitykit_hidden_members_sql( 'u.ID', $owner );
 	tv_equals( '( u.ID NOT IN ( ' . implode( ', ', $t_sorted ) . ' ) )', $t_sql, 'hidden members SQL' );
 	$t_cast = implode( ', ', array_map( 'intval', $viewers ) );
 	$t_ids  = array_map( 'intval', $wpdb->get_col( "SELECT u.ID FROM {$wpdb->users} u WHERE u.ID IN ( {$t_cast} ) AND {$t_sql}" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Integers and a prepared fragment.
@@ -384,12 +384,12 @@ try {
 	$t_want = array_values( array_diff( array_map( 'intval', $viewers ), array( 0, $friend, $stranger ) ) );
 	sort( $t_want );
 	tv_equals( $t_want, $t_ids, 'hidden members SQL leaves them out of a query' );
-	tv_equals( '( 1 = 0 )', buddy_extras_hidden_members_sql( 'u.ID) OR (1', $owner ), 'a bad column matches nothing' );
+	tv_equals( '( 1 = 0 )', communitykit_hidden_members_sql( 'u.ID) OR (1', $owner ), 'a bad column matches nothing' );
 
 	// Each gate's filter.
 	foreach ( array(
-		array( 'buddy_extras_members_blocked', static fn() => buddy_extras_members_blocked( $friend, $member ) ),
-		array( 'buddy_extras_member_hides', static fn() => buddy_extras_member_hides( $friend, $member ) ),
+		array( 'communitykit_members_blocked', static fn() => communitykit_members_blocked( $friend, $member ) ),
+		array( 'communitykit_member_hides', static fn() => communitykit_member_hides( $friend, $member ) ),
 	) as $t_case ) {
 		add_filter( $t_case[0], '__return_true' );
 		tv_equals( true, call_user_func( $t_case[1] ), $t_case[0] . ' filter' );
@@ -398,19 +398,19 @@ try {
 	$t_ctx = static function ( $can, $actor, $target, $context ) {
 		return 'wall_post' === $context ? false : $can;
 	};
-	add_filter( 'buddy_extras_can_interact', $t_ctx, 10, 4 );
-	tv_equals( false, buddy_extras_can_interact( $friend, $member, 'wall_post' ), 'buddy_extras_can_interact filter gets the context' );
-	tv_equals( true, buddy_extras_can_interact( $friend, $member, 'mention' ), 'only for its context' );
-	remove_filter( 'buddy_extras_can_interact', $t_ctx, 10 );
+	add_filter( 'communitykit_can_interact', $t_ctx, 10, 4 );
+	tv_equals( false, communitykit_can_interact( $friend, $member, 'wall_post' ), 'communitykit_can_interact filter gets the context' );
+	tv_equals( true, communitykit_can_interact( $friend, $member, 'mention' ), 'only for its context' );
+	remove_filter( 'communitykit_can_interact', $t_ctx, 10 );
 	$t_more = static fn( $ids ) => array_merge( $ids, array( $member ) );
-	add_filter( 'buddy_extras_hidden_member_ids', $t_more );
-	tv_assert( in_array( $member, buddy_extras_hidden_member_ids( $owner ), true ), 'buddy_extras_hidden_member_ids filter' );
-	tv_assert( false !== strpos( buddy_extras_hidden_members_sql( 'u.ID', $owner ), (string) $member ), 'the SQL follows the ids filter' );
-	remove_filter( 'buddy_extras_hidden_member_ids', $t_more );
+	add_filter( 'communitykit_hidden_member_ids', $t_more );
+	tv_assert( in_array( $member, communitykit_hidden_member_ids( $owner ), true ), 'communitykit_hidden_member_ids filter' );
+	tv_assert( false !== strpos( communitykit_hidden_members_sql( 'u.ID', $owner ), (string) $member ), 'the SQL follows the ids filter' );
+	remove_filter( 'communitykit_hidden_member_ids', $t_more );
 	$t_sqlf = static fn() => '( 2 = 2 )';
-	add_filter( 'buddy_extras_hidden_members_sql', $t_sqlf );
-	tv_equals( '( 2 = 2 )', buddy_extras_hidden_members_sql( 'u.ID', $owner ), 'buddy_extras_hidden_members_sql filter' );
-	remove_filter( 'buddy_extras_hidden_members_sql', $t_sqlf );
+	add_filter( 'communitykit_hidden_members_sql', $t_sqlf );
+	tv_equals( '( 2 = 2 )', communitykit_hidden_members_sql( 'u.ID', $owner ), 'communitykit_hidden_members_sql filter' );
+	remove_filter( 'communitykit_hidden_members_sql', $t_sqlf );
 
 	// Request cache: the relations are read once per member until a change.
 	$t_reads = 0;
@@ -418,31 +418,31 @@ try {
 		++$t_reads;
 		return $relations;
 	};
-	add_filter( 'buddy_extras_visibility_member_relations', $t_count, 5 );
-	buddy_extras_visibility_flush_members();
-	buddy_extras_member_hides( $owner, $stranger );
-	buddy_extras_member_hides( $owner, $friend );
-	buddy_extras_members_blocked( $owner, $member );
-	buddy_extras_hidden_member_ids( $owner );
+	add_filter( 'communitykit_visibility_member_relations', $t_count, 5 );
+	communitykit_visibility_flush_members();
+	communitykit_member_hides( $owner, $stranger );
+	communitykit_member_hides( $owner, $friend );
+	communitykit_members_blocked( $owner, $member );
+	communitykit_hidden_member_ids( $owner );
 	tv_equals( 1, $t_reads, 'relations read once for the request' );
-	do_action( 'buddy_extras_member_relation_added', $owner, $member, 'block' );
-	buddy_extras_member_hides( $owner, $stranger );
+	do_action( 'communitykit_member_relation_added', $owner, $member, 'block' );
+	communitykit_member_hides( $owner, $stranger );
 	tv_equals( 2, $t_reads, 'a relation change clears the cache' );
 
 	// Priming: a page of authors costs no query and no read per entry.
-	buddy_extras_visibility_flush_members();
+	communitykit_visibility_flush_members();
 	wp_cache_flush();
 	$t_reads   = 0;
 	$t_authors = array_values( array_map( 'intval', $viewers ) );
-	buddy_extras_visibility_prime_members( $owner, $t_authors );
+	communitykit_visibility_prime_members( $owner, $t_authors );
 	$t_queries = $wpdb->num_queries;
 	foreach ( $t_authors as $t_author ) {
-		buddy_extras_member_hides( $owner, $t_author );
-		buddy_extras_can_interact( $owner, $t_author, 'react' );
+		communitykit_member_hides( $owner, $t_author );
+		communitykit_can_interact( $owner, $t_author, 'react' );
 	}
 	tv_equals( 1, $t_reads, 'priming read the relations once' );
 	tv_equals( $t_queries, $wpdb->num_queries, 'no query per author after priming' );
-	remove_filter( 'buddy_extras_visibility_member_relations', $t_count, 5 );
+	remove_filter( 'communitykit_visibility_member_relations', $t_count, 5 );
 	tvt_seed( array() );
 
 	/*
@@ -450,14 +450,14 @@ try {
 	 * Activity audience storage.
 	 * -----------------------------------------------------------------------
 	 */
-	$t_storage = buddy_extras_activity_audience_storage();
-	tv_assert( $t_storage instanceof Buddy_Extras_Activity_Audience_Default, 'default storage' );
+	$t_storage = communitykit_activity_audience_storage();
+	tv_assert( $t_storage instanceof CommunityKit_Activity_Audience_Default, 'default storage' );
 	tv_equals( false, $t_storage->stores(), 'the default storage stores nothing' );
-	tv_equals( 'public', buddy_extras_get_activity_audience( 123 ), 'every activity is public by default' );
-	tv_equals( false, buddy_extras_set_activity_audience( 123, 'friends' ), 'setting stores nothing by default' );
-	tv_equals( 'public', buddy_extras_get_activity_audience( 123 ), 'still public after set' );
+	tv_equals( 'public', communitykit_get_activity_audience( 123 ), 'every activity is public by default' );
+	tv_equals( false, communitykit_set_activity_audience( 123, 'friends' ), 'setting stores nothing by default' );
+	tv_equals( 'public', communitykit_get_activity_audience( 123 ), 'still public after set' );
 
-	$t_memory = new class() implements Buddy_Extras_Activity_Audience_Storage {
+	$t_memory = new class() implements CommunityKit_Activity_Audience_Storage {
 		/**
 		 * Stored levels.
 		 *
@@ -494,19 +494,19 @@ try {
 		}
 	};
 	$t_use    = static fn() => $t_memory;
-	add_filter( 'buddy_extras_activity_audience_storage', $t_use );
-	tv_equals( true, buddy_extras_set_activity_audience( 7, 'friends' ), 'a replacement storage stores' );
-	tv_equals( 'friends', buddy_extras_get_activity_audience( 7 ), 'and reads back' );
-	buddy_extras_set_activity_audience( 8, 'nonsense' );
+	add_filter( 'communitykit_activity_audience_storage', $t_use );
+	tv_equals( true, communitykit_set_activity_audience( 7, 'friends' ), 'a replacement storage stores' );
+	tv_equals( 'friends', communitykit_get_activity_audience( 7 ), 'and reads back' );
+	communitykit_set_activity_audience( 8, 'nonsense' );
 	tv_equals( 'onlyme', $t_memory->levels[8], 'an invalid level is stored as onlyme' );
 	$t_memory->levels[9] = 'nonsense';
-	tv_equals( 'onlyme', buddy_extras_get_activity_audience( 9 ), 'a stored level nobody knows reads as onlyme' );
-	tv_equals( false, buddy_extras_set_activity_audience( 0, 'public' ), 'no activity, nothing stored' );
-	remove_filter( 'buddy_extras_activity_audience_storage', $t_use );
+	tv_equals( 'onlyme', communitykit_get_activity_audience( 9 ), 'a stored level nobody knows reads as onlyme' );
+	tv_equals( false, communitykit_set_activity_audience( 0, 'public' ), 'no activity, nothing stored' );
+	remove_filter( 'communitykit_activity_audience_storage', $t_use );
 	$t_bad = static fn() => new stdClass();
-	add_filter( 'buddy_extras_activity_audience_storage', $t_bad );
-	tv_assert( buddy_extras_activity_audience_storage() instanceof Buddy_Extras_Activity_Audience_Default, 'a storage that is not one is ignored' );
-	remove_filter( 'buddy_extras_activity_audience_storage', $t_bad );
+	add_filter( 'communitykit_activity_audience_storage', $t_bad );
+	tv_assert( communitykit_activity_audience_storage() instanceof CommunityKit_Activity_Audience_Default, 'a storage that is not one is ignored' );
+	remove_filter( 'communitykit_activity_audience_storage', $t_bad );
 } catch ( Throwable $e ) {
 	tv_assert( false, 'uncaught ' . get_class( $e ) . ': ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine() );
 }

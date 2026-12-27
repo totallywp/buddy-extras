@@ -2,7 +2,7 @@
 /**
  * Plugin bootstrap: loads the modules at the right moment.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.0.0
  */
 
@@ -18,25 +18,25 @@ if ( ! defined( 'ABSPATH' ) ) {
  * BuddyPress is loaded. The Wall is a BuddyPress component and is created on
  * bp_include, once BuddyPress knows its active components.
  */
-final class Buddy_Extras_Plugin {
+final class CommunityKit_Plugin {
 
 	/**
 	 * Hooks everything. Called once from the main plugin file.
 	 */
 	public static function init() {
 		// The shared layers (docs/foundation.md), before everything that uses them.
-		require_once BUDDY_EXTRAS_DIR . 'includes/core/load.php';
-		require_once BUDDY_EXTRAS_DIR . 'includes/class-buddy-extras-settings.php';
-		require_once BUDDY_EXTRAS_DIR . 'includes/class-buddy-extras-migration.php';
-		require_once BUDDY_EXTRAS_DIR . 'includes/class-buddy-extras-old-plugins.php';
+		require_once COMMUNITYKIT_DIR . 'includes/core/load.php';
+		require_once COMMUNITYKIT_DIR . 'includes/class-communitykit-settings.php';
+		require_once COMMUNITYKIT_DIR . 'includes/class-communitykit-migration.php';
+		require_once COMMUNITYKIT_DIR . 'includes/class-communitykit-old-plugins.php';
 		// What the modules load with or without BuddyPress (Polls, say); a
-		// module registered later, on buddy_extras_register_modules, right
+		// module registered later, on communitykit_register_modules, right
 		// after that action.
-		buddy_extras_modules_load_always();
+		communitykit_modules_load_always();
 
-		Buddy_Extras_Settings::register();
-		Buddy_Extras_Migration::register();
-		Buddy_Extras_Old_Plugins::register();
+		CommunityKit_Settings::register();
+		CommunityKit_Migration::register();
+		CommunityKit_Old_Plugins::register();
 
 		// Who runs Photos is known once every plugin's file has loaded.
 		if ( did_action( 'plugins_loaded' ) ) {
@@ -49,13 +49,13 @@ final class Buddy_Extras_Plugin {
 		add_action( 'bp_include', array( __CLASS__, 'load_buddypress_modules' ) );
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			require_once BUDDY_EXTRAS_DIR . 'includes/class-buddy-extras-cli.php';
-			WP_CLI::add_command( 'buddy-extras', 'Buddy_Extras_CLI' );
+			require_once COMMUNITYKIT_DIR . 'includes/class-communitykit-cli.php';
+			WP_CLI::add_command( 'communitykit', 'CommunityKit_CLI' );
 		}
 	}
 
 	/**
-	 * Photos is the plugin Buddy Media since 2.0.0. While no plugin runs it,
+	 * Photos is the plugin MediaKit since 2.0.0. While no plugin runs it,
 	 * this loads what keeps the photos of the site private: without it
 	 * WordPress itself would show them to anyone. And the notice that says
 	 * what to install. With or without BuddyPress.
@@ -63,15 +63,15 @@ final class Buddy_Extras_Plugin {
 	 * @since 2.0.0
 	 */
 	public static function load_photo_safety() {
-		buddy_extras_photos_ask_elsewhere();
+		communitykit_photos_ask_elsewhere();
 
-		if ( buddy_extras_photos_run_elsewhere() ) {
+		if ( communitykit_photos_run_elsewhere() ) {
 			return;
 		}
 
-		require_once BUDDY_EXTRAS_DIR . 'includes/photo-safety/photos-library.php';
-		require_once BUDDY_EXTRAS_DIR . 'includes/photo-safety/photos-library-admin.php';
-		require_once BUDDY_EXTRAS_DIR . 'includes/photo-safety/photos-notice.php';
+		require_once COMMUNITYKIT_DIR . 'includes/photo-safety/photos-library.php';
+		require_once COMMUNITYKIT_DIR . 'includes/photo-safety/photos-library-admin.php';
+		require_once COMMUNITYKIT_DIR . 'includes/photo-safety/photos-notice.php';
 	}
 
 	/**
@@ -86,30 +86,30 @@ final class Buddy_Extras_Plugin {
 	 * @since 1.5.0 Through the module registry.
 	 */
 	public static function load_buddypress_modules() {
-		if ( ! buddy_extras_photos_run_elsewhere() && bp_is_active( 'activity' ) ) {
-			require_once BUDDY_EXTRAS_DIR . 'includes/photo-safety/photos-posts.php';
+		if ( ! communitykit_photos_run_elsewhere() && bp_is_active( 'activity' ) ) {
+			require_once COMMUNITYKIT_DIR . 'includes/photo-safety/photos-posts.php';
 		}
 
 		// How formatted posts look, and headers that fit a phone, whatever module is on.
-		if ( ! buddy_extras_buddyboss_theme_active() ) {
-			require_once BUDDY_EXTRAS_DIR . 'includes/activity-content.php';
-			require_once BUDDY_EXTRAS_DIR . 'includes/phone-header.php';
+		if ( ! communitykit_buddyboss_theme_active() ) {
+			require_once COMMUNITYKIT_DIR . 'includes/activity-content.php';
+			require_once COMMUNITYKIT_DIR . 'includes/phone-header.php';
 		}
 
 		// Our BuddyPress templates, after the theme's (10, 12) so a theme can override them.
-		bp_register_template_stack( 'Buddy_Extras_Plugin::template_dir', 13 );
+		bp_register_template_stack( 'CommunityKit_Plugin::template_dir', 13 );
 
 		// Each module loads what it needs whether or not it is on (Profile &
 		// Group Tabs and Edit Activity: their functions) and hooks the rest
 		// only while it is active (includes/<module>/module.php).
-		foreach ( buddy_extras_modules_in_load_order() as $id => $module ) {
+		foreach ( communitykit_modules_in_load_order() as $id => $module ) {
 			if ( null !== $module['load'] && is_callable( $module['load'] ) ) {
-				call_user_func( $module['load'], buddy_extras_is_module_active( $id ) );
+				call_user_func( $module['load'], communitykit_is_module_active( $id ) );
 			}
 		}
 
 		// What BuddyPress's Nouveau template pack does differently.
-		require_once BUDDY_EXTRAS_DIR . 'includes/nouveau.php';
+		require_once COMMUNITYKIT_DIR . 'includes/nouveau.php';
 	}
 
 	/**
@@ -118,7 +118,7 @@ final class Buddy_Extras_Plugin {
 	 * @return string
 	 */
 	public static function template_dir() {
-		return BUDDY_EXTRAS_DIR . 'templates';
+		return COMMUNITYKIT_DIR . 'templates';
 	}
 
 	/**
@@ -126,7 +126,7 @@ final class Buddy_Extras_Plugin {
 	 * Classic before the split.
 	 */
 	public static function activate() {
-		Buddy_Extras_Migration::run_locked();
+		CommunityKit_Migration::run_locked();
 	}
 
 	/**
@@ -135,7 +135,7 @@ final class Buddy_Extras_Plugin {
 	 * and its addresses belong to the plugin that runs it.
 	 */
 	public static function deactivate() {
-		// BUDDY_EXTRAS_LOG_CLEANUP_HOOK, which is not defined without BuddyPress.
-		wp_clear_scheduled_hook( 'buddy_extras_log_cleanup' );
+		// COMMUNITYKIT_LOG_CLEANUP_HOOK, which is not defined without BuddyPress.
+		wp_clear_scheduled_hook( 'communitykit_log_cleanup' );
 	}
 }

@@ -19,7 +19,7 @@ const tag = uniq('rel');
 
 /** The member's like row on an item: '' when there is one, null when not. */
 const likeRow = (user, id, objectType = 'activity') => php(
-	'wp_cache_flush(); return buddy_extras_content_relation_get( (int) $args[0], $args[2], (int) $args[1], "like" );',
+	'wp_cache_flush(); return communitykit_content_relation_get( (int) $args[0], $args[2], (int) $args[1], "like" );',
 	[user, id, objectType]
 );
 
@@ -35,7 +35,7 @@ test.beforeAll(() => {
 	withComment = postUpdate(B.id, 'Relations post with a comment ' + tag);
 	php('return (int) bp_activity_new_comment( array( "activity_id" => (int) $args[0], "parent_id" => (int) $args[0], "content" => $args[1], "user_id" => (int) $args[2] ) );', [withComment, 'Relations comment ' + tag, B.id]);
 	withoutComment = postUpdate(B.id, 'Relations post without comments ' + tag);
-	expect(php('return buddy_extras_relations_ready();'), 'the relation tables exist').toBe(true);
+	expect(php('return communitykit_relations_ready();'), 'the relation tables exist').toBe(true);
 });
 
 test.afterAll(() => {
@@ -71,6 +71,6 @@ for (const which of ['without comments', 'with a comment']) {
 		const after = page.locator('#activity-' + id);
 		await expect(after.locator('a.fav')).toHaveCount(1);
 		await expect(after.locator('.activity-like-count')).toHaveCount(0);
-		expect(php('return buddy_extras_relations_likes_in_sync( array( (int) $args ) );', A.id), 'favorites and likes in sync').toBe(true);
+		expect(php('return communitykit_relations_likes_in_sync( array( (int) $args ) );', A.id), 'favorites and likes in sync').toBe(true);
 	});
 }

@@ -1,6 +1,6 @@
 // Profile & Group Tabs (the module, 1.2.0) with a theme that does not
 // integrate the plugin (OTHER_THEME, bp-legacy's templates): an admin moves
-// tabs on Settings > Buddy Extras > Profile & Group Tabs by keyboard
+// tabs on Settings > CommunityKit > Profile & Group Tabs by keyboard
 // (the up and down buttons) and by dragging, picks the tab a profile and a
 // group open on, and saves; members then see the profile tabs, a sub-tab,
 // the group tabs and the Toolbar's account menu in that order, and land on
@@ -12,7 +12,7 @@ import { createGroup } from '../lib/data.js';
 import { activateTheme, restoreState } from '../lib/state.js';
 
 const THEME = process.env.OTHER_THEME || 'twentytwentyfour';
-const URL = '/wp-admin/options-general.php?page=buddy-extras&tab=tabs';
+const URL = '/wp-admin/options-general.php?page=communitykit&tab=tabs';
 
 let A;
 let B;
@@ -25,11 +25,11 @@ test.beforeAll(() => {
 	setExtrasModules({ tabs: true });
 	group = createGroup(A.id, 'e2etb');
 	activateTheme(THEME);
-	php('delete_option( "bc_extras_tabs" ); return true;');
+	php('delete_option( "communitykit_tabs" ); return true;');
 });
 
 test.afterAll(() => {
-	php('delete_option( "bc_extras_tabs" ); return true;');
+	php('delete_option( "communitykit_tabs" ); return true;');
 	if (group) {
 		php('groups_delete_group( (int) $args ); return true;', group.id);
 	}
@@ -38,10 +38,10 @@ test.afterAll(() => {
 });
 
 test.afterEach(() => {
-	php('delete_option( "bc_extras_tabs" ); return true;');
+	php('delete_option( "communitykit_tabs" ); return true;');
 });
 
-const saved = () => php('return get_option( "bc_extras_tabs", array() );');
+const saved = () => php('return get_option( "communitykit_tabs", array() );');
 const keys = (list) => list.locator(':scope > li').evaluateAll((items) => items.map((li) => li.getAttribute('data-key')));
 const ids = (locator) => locator.evaluateAll((items) => items.map((li) => li.id));
 
@@ -71,7 +71,7 @@ async function move(page, label, direction, times) {
 test('reordering by keyboard, the default tabs and the Toolbar follow', { tag: '@phone' }, async ({ as }) => {
 	const admin = await as(1);
 	await admin.goto(URL);
-	const profile = admin.locator('#buddy-extras-tabs-profile');
+	const profile = admin.locator('#communitykit-tabs-profile');
 	await expect(profile).toBeVisible();
 	const before = await keys(profile);
 	expect(before.slice(0, 2)).toEqual(['activity', 'xprofile']);
@@ -79,26 +79,26 @@ test('reordering by keyboard, the default tabs and the Toolbar follow', { tag: '
 	// Friends to the top.
 	const steps = before.indexOf('friends');
 	await move(admin, 'Friends', 'up', steps);
-	await expect(admin.locator('#buddy-extras-tabs-live')).toContainText('Friends');
+	await expect(admin.locator('#communitykit-tabs-live')).toContainText('Friends');
 	await expect.poll(async () => (await keys(profile))[0]).toBe('friends');
 	await expect(admin.getByRole('button', { name: 'Move Friends up', exact: true })).toBeDisabled();
 
 	// A sub-tab: Requests before Friendships.
-	const subs = admin.locator('details.buddy-extras-tabs-subs', { has: admin.locator('#buddy-extras-tabs-profile-friends') });
+	const subs = admin.locator('details.communitykit-tabs-subs', { has: admin.locator('#communitykit-tabs-profile-friends') });
 	await subs.locator('summary').click();
 	await move(admin, 'Requests', 'up', 1);
-	await expect.poll(() => keys(admin.locator('#buddy-extras-tabs-profile-friends'))).toEqual(['requests', 'my-friends']);
+	await expect.poll(() => keys(admin.locator('#communitykit-tabs-profile-friends'))).toEqual(['requests', 'my-friends']);
 
 	// Groups: Members first.
-	const groups = admin.locator('#buddy-extras-tabs-groups');
+	const groups = admin.locator('#communitykit-tabs-groups');
 	await move(admin, 'Members', 'up', (await keys(groups)).indexOf('members'));
 	await expect.poll(async () => (await keys(groups))[0]).toBe('members');
 
-	await admin.locator('#buddy-extras-tabs-profile-default').selectOption('friends');
-	await admin.locator('#buddy-extras-tabs-groups-default').selectOption('members');
+	await admin.locator('#communitykit-tabs-profile-default').selectOption('friends');
+	await admin.locator('#communitykit-tabs-groups-default').selectOption('members');
 	await admin.getByRole('button', { name: 'Save Changes' }).click();
 	await expect(admin.locator('#setting-error-settings_updated, .notice-success, .updated').first()).toBeVisible();
-	await expect.poll(async () => (await keys(admin.locator('#buddy-extras-tabs-profile')))[0]).toBe('friends');
+	await expect.poll(async () => (await keys(admin.locator('#communitykit-tabs-profile')))[0]).toBe('friends');
 
 	const option = saved();
 	expect(option.profile.order[0]).toBe('friends');
@@ -135,14 +135,14 @@ test('the Toolbar switch says On or Off, as the other switches do', async ({ as 
 	const admin = await as(1);
 	await admin.goto(URL);
 	// Its hidden input (sent when the box is unticked) comes before the box.
-	const toolbar = admin.locator('label.buddy-extras-admin-switch[for="buddy-extras-tabs-toolbar"]');
-	const box = admin.locator('#buddy-extras-tabs-toolbar');
+	const toolbar = admin.locator('label.communitykit-admin-switch[for="communitykit-tabs-toolbar"]');
+	const box = admin.locator('#communitykit-tabs-toolbar');
 	await expect(box).toBeChecked();
-	await expect(toolbar.locator('.buddy-extras-admin-switch-on')).toBeVisible();
-	await expect(toolbar.locator('.buddy-extras-admin-switch-off')).toBeHidden();
+	await expect(toolbar.locator('.communitykit-admin-switch-on')).toBeVisible();
+	await expect(toolbar.locator('.communitykit-admin-switch-off')).toBeHidden();
 	await box.uncheck();
-	await expect(toolbar.locator('.buddy-extras-admin-switch-off')).toBeVisible();
-	await expect(toolbar.locator('.buddy-extras-admin-switch-on')).toBeHidden();
+	await expect(toolbar.locator('.communitykit-admin-switch-off')).toBeVisible();
+	await expect(toolbar.locator('.communitykit-admin-switch-on')).toBeHidden();
 });
 
 test('reordering by dragging, and reset', async ({ as }) => {
@@ -154,13 +154,13 @@ test('reordering by dragging, and reset', async ({ as }) => {
 	// time. A taller window keeps both rows in view, whatever the tab count.
 	await admin.setViewportSize({ width: 1440, height: 1600 });
 	await admin.goto(URL);
-	const profile = admin.locator('#buddy-extras-tabs-profile');
+	const profile = admin.locator('#communitykit-tabs-profile');
 	const before = await keys(profile);
 	expect(before.indexOf('messages')).toBeGreaterThan(0);
 
 	// Drag Messages' handle above Activity's row.
-	const handle = profile.locator(':scope > li[data-key="messages"] > .buddy-extras-tabs-row .buddy-extras-tabs-handle');
-	const target = profile.locator(':scope > li[data-key="activity"] > .buddy-extras-tabs-row');
+	const handle = profile.locator(':scope > li[data-key="messages"] > .communitykit-tabs-row .communitykit-tabs-handle');
+	const target = profile.locator(':scope > li[data-key="activity"] > .communitykit-tabs-row');
 	await expect(handle).toBeInViewport({ ratio: 1 });
 	await expect(target).toBeInViewport({ ratio: 1 });
 	const from = await handle.boundingBox();
@@ -182,9 +182,9 @@ test('reordering by dragging, and reset', async ({ as }) => {
 
 	// Reset: the natural order again.
 	await admin.goto(URL);
-	await admin.locator('#buddy-extras-tabs-reset').click();
+	await admin.locator('#communitykit-tabs-reset').click();
 	await expect(admin.locator('#setting-error-settings_updated, .notice-success, .updated').first()).toBeVisible();
-	await expect.poll(() => keys(admin.locator('#buddy-extras-tabs-profile'))).toEqual(before);
+	await expect.poll(() => keys(admin.locator('#communitykit-tabs-profile'))).toEqual(before);
 	await page.goto(A.url + '/');
 	expect((await ids(page.locator('#object-nav li[id$="-personal-li"]')))[0]).toBe('activity-personal-li');
 });

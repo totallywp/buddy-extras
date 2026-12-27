@@ -10,7 +10,7 @@
  * (GRP-02) will be a third value, `group`. Developer notes:
  * docs/features/pinned-posts.md.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -19,42 +19,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const BUDDY_EXTRAS_PIN_TYPE = 'pin';
+const COMMUNITYKIT_PIN_TYPE = 'pin';
 
 /**
  * Registers the `pin` content relation type and the spam cleanup.
  *
  * @since 1.5.0
  */
-function buddy_extras_pinned_posts_register_type() {
-	if ( ! function_exists( 'buddy_extras_register_relation_type' ) ) {
+function communitykit_pinned_posts_register_type() {
+	if ( ! function_exists( 'communitykit_register_relation_type' ) ) {
 		return;
 	}
-	if ( ! buddy_extras_get_relation_type( 'content', BUDDY_EXTRAS_PIN_TYPE ) ) {
-		buddy_extras_register_relation_type(
+	if ( ! communitykit_get_relation_type( 'content', COMMUNITYKIT_PIN_TYPE ) ) {
+		communitykit_register_relation_type(
 			'content',
-			BUDDY_EXTRAS_PIN_TYPE,
+			COMMUNITYKIT_PIN_TYPE,
 			array(
 				'label'          => function () {
-					return __( 'Pinned posts', 'buddy-extras' );
+					return __( 'Pinned posts', 'communitykit-for-buddypress' );
 				},
 				'object_types'   => array( 'activity' ),
 				'multiple'       => true,
 				'sanitize_value' => function ( $value ) {
-					return in_array( $value, buddy_extras_pinned_posts_places(), true ) ? $value : '';
+					return in_array( $value, communitykit_pinned_posts_places(), true ) ? $value : '';
 				},
 			)
 		);
 	}
 
 	// The relations layer removes the rows of deleted posts; spam is ours.
-	add_action( 'bp_activity_mark_as_spam', 'buddy_extras_pinned_posts_spammed', 10, 1 );
-	add_action( 'buddy_extras_content_relation_set', 'buddy_extras_pinned_posts_flush_on_change', 10, 4 );
-	add_action( 'buddy_extras_content_relation_removed', 'buddy_extras_pinned_posts_flush_on_change', 10, 4 );
-	add_action( 'buddy_extras_relations_deleted', 'buddy_extras_pinned_posts_flush' );
+	add_action( 'bp_activity_mark_as_spam', 'communitykit_pinned_posts_spammed', 10, 1 );
+	add_action( 'communitykit_content_relation_set', 'communitykit_pinned_posts_flush_on_change', 10, 4 );
+	add_action( 'communitykit_content_relation_removed', 'communitykit_pinned_posts_flush_on_change', 10, 4 );
+	add_action( 'communitykit_relations_deleted', 'communitykit_pinned_posts_flush' );
 	// A post for less than everyone leaves the site stream (1.6.0); fired
 	// only while audiences count on the site.
-	add_action( 'buddy_extras_activity_audience_changed', 'buddy_extras_pinned_posts_audience_changed', 10, 2 );
+	add_action( 'communitykit_activity_audience_changed', 'communitykit_pinned_posts_audience_changed', 10, 2 );
 }
 
 /**
@@ -67,9 +67,9 @@ function buddy_extras_pinned_posts_register_type() {
  * @param int    $activity_id Post.
  * @param string $level       Its new level.
  */
-function buddy_extras_pinned_posts_audience_changed( $activity_id, $level ) {
-	if ( 'public' !== $level && function_exists( 'buddy_extras_content_relation_users' ) && buddy_extras_get_relation_type( 'content', BUDDY_EXTRAS_PIN_TYPE ) ) {
-		buddy_extras_pinned_posts_remove_all( (int) $activity_id, 'site' );
+function communitykit_pinned_posts_audience_changed( $activity_id, $level ) {
+	if ( 'public' !== $level && function_exists( 'communitykit_content_relation_users' ) && communitykit_get_relation_type( 'content', COMMUNITYKIT_PIN_TYPE ) ) {
+		communitykit_pinned_posts_remove_all( (int) $activity_id, 'site' );
 	}
 }
 
@@ -80,7 +80,7 @@ function buddy_extras_pinned_posts_audience_changed( $activity_id, $level ) {
  *
  * @return string[]
  */
-function buddy_extras_pinned_posts_places() {
+function communitykit_pinned_posts_places() {
 	return array( 'site', 'profile' );
 }
 
@@ -89,29 +89,29 @@ function buddy_extras_pinned_posts_places() {
  *
  * @since 1.5.0
  */
-function buddy_extras_pinned_posts_setup() {
-	add_action( 'wp_enqueue_scripts', 'buddy_extras_pinned_posts_register_assets', 5 );
-	add_filter( 'bp_after_has_activities_parse_args', 'buddy_extras_pinned_posts_parse_args', 20 );
-	add_filter( 'bp_has_activities', 'buddy_extras_pinned_posts_prepend', 20, 3 );
-	add_filter( 'bp_get_activity_action', 'buddy_extras_pinned_posts_label', 20, 2 );
-	add_filter( 'bp_get_activity_css_class', 'buddy_extras_pinned_posts_css_class' );
-	add_filter( 'bp_get_activity_load_more_link', 'buddy_extras_pinned_posts_load_more_link', 10, 3 );
-	add_action( 'wp_ajax_buddy_extras_pin', 'buddy_extras_pinned_posts_ajax' );
-	add_action( 'bp_actions', 'buddy_extras_pinned_posts_link_action' );
+function communitykit_pinned_posts_setup() {
+	add_action( 'wp_enqueue_scripts', 'communitykit_pinned_posts_register_assets', 5 );
+	add_filter( 'bp_after_has_activities_parse_args', 'communitykit_pinned_posts_parse_args', 20 );
+	add_filter( 'bp_has_activities', 'communitykit_pinned_posts_prepend', 20, 3 );
+	add_filter( 'bp_get_activity_action', 'communitykit_pinned_posts_label', 20, 2 );
+	add_filter( 'bp_get_activity_css_class', 'communitykit_pinned_posts_css_class' );
+	add_filter( 'bp_get_activity_load_more_link', 'communitykit_pinned_posts_load_more_link', 10, 3 );
+	add_action( 'wp_ajax_communitykit_pin', 'communitykit_pinned_posts_ajax' );
+	add_action( 'bp_actions', 'communitykit_pinned_posts_link_action' );
 
-	if ( ! function_exists( 'buddy_extras_register_entry_action' ) ) {
+	if ( ! function_exists( 'communitykit_register_entry_action' ) ) {
 		return;
 	}
 
-	foreach ( buddy_extras_pinned_posts_places() as $place ) {
-		buddy_extras_register_entry_action(
+	foreach ( communitykit_pinned_posts_places() as $place ) {
+		communitykit_register_entry_action(
 			'pin-' . $place,
 			array(
 				'label'         => function ( $activity ) use ( $place ) {
-					return buddy_extras_pinned_posts_button_label( $activity, $place, false );
+					return communitykit_pinned_posts_button_label( $activity, $place, false );
 				},
 				'label_pressed' => function ( $activity ) use ( $place ) {
-					return buddy_extras_pinned_posts_button_label( $activity, $place, true );
+					return communitykit_pinned_posts_button_label( $activity, $place, true );
 				},
 				'icon'          => 'admin-post',
 				'where'         => 'activity',
@@ -119,26 +119,26 @@ function buddy_extras_pinned_posts_setup() {
 				'order'         => 'site' === $place ? 45 : 46,
 				'module'        => 'pinned_posts',
 				'show'          => function ( $activity, $user_id ) use ( $place ) {
-					return buddy_extras_pinned_posts_can_pin( $activity, $user_id, $place );
+					return communitykit_pinned_posts_can_pin( $activity, $user_id, $place );
 				},
 				// Who may not pin (any more) can still unpin.
 				'undo'          => function ( $activity, $user_id ) use ( $place ) {
-					return buddy_extras_pinned_posts_can_unpin( $activity, $user_id, $place ) && buddy_extras_pinned_posts_is_pinned( (int) $activity->id, $place );
+					return communitykit_pinned_posts_can_unpin( $activity, $user_id, $place ) && communitykit_pinned_posts_is_pinned( (int) $activity->id, $place );
 				},
 				'pressed'       => function ( $activity ) use ( $place ) {
-					return buddy_extras_pinned_posts_is_pinned( (int) $activity->id, $place );
+					return communitykit_pinned_posts_is_pinned( (int) $activity->id, $place );
 				},
 				'attributes'    => function ( $activity ) use ( $place ) {
-					$pinned = buddy_extras_pinned_posts_is_pinned( (int) $activity->id, $place );
+					$pinned = communitykit_pinned_posts_is_pinned( (int) $activity->id, $place );
 
 					return array(
-						'href'                  => buddy_extras_pinned_posts_link( (int) $activity->id, $place, ! $pinned ),
-						'data-nonce'            => wp_create_nonce( 'buddy_extras_pin_' . (int) $activity->id ),
-						'data-buddy-extras-pin' => $place,
+						'href'                  => communitykit_pinned_posts_link( (int) $activity->id, $place, ! $pinned ),
+						'data-nonce'            => wp_create_nonce( 'communitykit_pin_' . (int) $activity->id ),
+						'data-communitykit-pin' => $place,
 					);
 				},
-				'script'        => 'buddy_extras_pinned_posts',
-				'style'         => 'buddy_extras_pinned_posts',
+				'script'        => 'communitykit_pinned_posts',
+				'style'         => 'communitykit_pinned_posts',
 			)
 		);
 	}
@@ -149,20 +149,20 @@ function buddy_extras_pinned_posts_setup() {
  *
  * @since 1.5.0
  */
-function buddy_extras_pinned_posts_register_assets() {
-	wp_register_script( 'buddy_extras_pinned_posts', BUDDY_EXTRAS_URL . 'assets/js/pinned-posts.js', array( 'buddy_extras_entry_actions' ), BUDDY_EXTRAS_VERSION, true );
+function communitykit_pinned_posts_register_assets() {
+	wp_register_script( 'communitykit_pinned_posts', COMMUNITYKIT_URL . 'assets/js/pinned-posts.js', array( 'communitykit_entry_actions' ), COMMUNITYKIT_VERSION, true );
 	wp_localize_script(
-		'buddy_extras_pinned_posts',
-		'buddyExtrasPinnedPosts',
+		'communitykit_pinned_posts',
+		'communityKitPinnedPosts',
 		array(
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-			'error'   => __( 'The post could not be pinned. Please try again.', 'buddy-extras' ),
+			'error'   => __( 'The post could not be pinned. Please try again.', 'communitykit-for-buddypress' ),
 		)
 	);
-	wp_register_style( 'buddy_extras_pinned_posts', BUDDY_EXTRAS_URL . 'assets/css/pinned-posts.css', array( 'dashicons' ), BUDDY_EXTRAS_VERSION );
+	wp_register_style( 'communitykit_pinned_posts', COMMUNITYKIT_URL . 'assets/css/pinned-posts.css', array( 'dashicons' ), COMMUNITYKIT_VERSION );
 	// The label is printed in every stream, also for visitors.
-	if ( function_exists( 'buddy_extras_ui_is_screen' ) && buddy_extras_ui_is_screen() ) {
-		wp_enqueue_style( 'buddy_extras_pinned_posts' );
+	if ( function_exists( 'communitykit_ui_is_screen' ) && communitykit_ui_is_screen() ) {
+		wp_enqueue_style( 'communitykit_pinned_posts' );
 	}
 }
 
@@ -180,8 +180,8 @@ function buddy_extras_pinned_posts_register_assets() {
  * @param string $place `site` or `profile`.
  * @return bool
  */
-function buddy_extras_pinned_posts_place_on( $place ) {
-	return in_array( $place, buddy_extras_pinned_posts_places(), true ) && (bool) buddy_extras_get_setting( 'pinned_posts_' . $place );
+function communitykit_pinned_posts_place_on( $place ) {
+	return in_array( $place, communitykit_pinned_posts_places(), true ) && (bool) communitykit_get_setting( 'pinned_posts_' . $place );
 }
 
 /**
@@ -191,8 +191,8 @@ function buddy_extras_pinned_posts_place_on( $place ) {
  *
  * @return int 1 to 5.
  */
-function buddy_extras_pinned_posts_site_limit() {
-	return max( 1, min( 5, (int) buddy_extras_get_setting( 'pinned_posts_site_limit' ) ) );
+function communitykit_pinned_posts_site_limit() {
+	return max( 1, min( 5, (int) communitykit_get_setting( 'pinned_posts_site_limit' ) ) );
 }
 
 /**
@@ -205,12 +205,12 @@ function buddy_extras_pinned_posts_site_limit() {
  * @param object|null $activity Activity item.
  * @return bool
  */
-function buddy_extras_pinned_posts_is_public( $activity ) {
-	if ( ! buddy_extras_pinned_posts_is_open( $activity ) ) {
+function communitykit_pinned_posts_is_public( $activity ) {
+	if ( ! communitykit_pinned_posts_is_open( $activity ) ) {
 		return false;
 	}
 
-	return ! function_exists( 'buddy_extras_get_activity_audience' ) || 'public' === buddy_extras_get_activity_audience( (int) $activity->id );
+	return ! function_exists( 'communitykit_get_activity_audience' ) || 'public' === communitykit_get_activity_audience( (int) $activity->id );
 }
 
 /**
@@ -224,12 +224,12 @@ function buddy_extras_pinned_posts_is_public( $activity ) {
  * @param object|null $activity Activity item.
  * @return bool
  */
-function buddy_extras_pinned_posts_is_open( $activity ) {
+function communitykit_pinned_posts_is_open( $activity ) {
 	if ( ! is_object( $activity ) || empty( $activity->id ) || ! empty( $activity->is_spam ) || 'activity_comment' === $activity->type ) {
 		return false;
 	}
 	// A limited post carries hide_sitewide = 1 for its audience only.
-	$hidden = function_exists( 'buddy_extras_activity_is_hidden' ) ? buddy_extras_activity_is_hidden( $activity ) : ! empty( $activity->hide_sitewide );
+	$hidden = function_exists( 'communitykit_activity_is_hidden' ) ? communitykit_activity_is_hidden( $activity ) : ! empty( $activity->hide_sitewide );
 	if ( $hidden ) {
 		return false;
 	}
@@ -256,8 +256,8 @@ function buddy_extras_pinned_posts_is_open( $activity ) {
  * @param string      $place    `site` or `profile`.
  * @return bool
  */
-function buddy_extras_pinned_posts_pinnable( $activity, $place ) {
-	return 'profile' === $place ? buddy_extras_pinned_posts_is_open( $activity ) : buddy_extras_pinned_posts_is_public( $activity );
+function communitykit_pinned_posts_pinnable( $activity, $place ) {
+	return 'profile' === $place ? communitykit_pinned_posts_is_open( $activity ) : communitykit_pinned_posts_is_public( $activity );
 }
 
 /**
@@ -272,14 +272,14 @@ function buddy_extras_pinned_posts_pinnable( $activity, $place ) {
  * @param string     $place    `site` or `profile`.
  * @return bool
  */
-function buddy_extras_pinned_posts_can_pin( $activity, $user_id, $place ) {
+function communitykit_pinned_posts_can_pin( $activity, $user_id, $place ) {
 	if ( ! is_object( $activity ) ) {
 		$activity = new BP_Activity_Activity( (int) $activity );
 	}
 	$user_id = (int) $user_id;
 	$can     = false;
 
-	if ( $user_id > 0 && buddy_extras_pinned_posts_place_on( $place ) && buddy_extras_pinned_posts_pinnable( $activity, $place ) ) {
+	if ( $user_id > 0 && communitykit_pinned_posts_place_on( $place ) && communitykit_pinned_posts_pinnable( $activity, $place ) ) {
 		if ( 'site' === $place ) {
 			$can = bp_user_can( $user_id, 'bp_moderate' );
 		} elseif ( 'profile' === $place ) {
@@ -289,7 +289,7 @@ function buddy_extras_pinned_posts_can_pin( $activity, $user_id, $place ) {
 
 	/**
 	 * Filters whether a member may pin a post to a place (and then also
-	 * unpin it; see buddy_extras_pinned_posts_can_unpin()).
+	 * unpin it; see communitykit_pinned_posts_can_unpin()).
 	 *
 	 * @since 1.5.0
 	 *
@@ -298,7 +298,7 @@ function buddy_extras_pinned_posts_can_pin( $activity, $user_id, $place ) {
 	 * @param int    $user_id  Member.
 	 * @param string $place    `site` or `profile`.
 	 */
-	return (bool) apply_filters( 'buddy_extras_pinned_posts_can_pin', $can, $activity, $user_id, $place );
+	return (bool) apply_filters( 'communitykit_pinned_posts_can_pin', $can, $activity, $user_id, $place );
 }
 
 /**
@@ -313,8 +313,8 @@ function buddy_extras_pinned_posts_can_pin( $activity, $user_id, $place ) {
  * @param string $place    `site` or `profile`.
  * @return bool
  */
-function buddy_extras_pinned_posts_can_unpin( $activity, $user_id, $place ) {
-	if ( (int) $user_id <= 0 || empty( $activity->id ) || ! buddy_extras_pinned_posts_place_on( $place ) ) {
+function communitykit_pinned_posts_can_unpin( $activity, $user_id, $place ) {
+	if ( (int) $user_id <= 0 || empty( $activity->id ) || ! communitykit_pinned_posts_place_on( $place ) ) {
 		return false;
 	}
 
@@ -332,18 +332,18 @@ function buddy_extras_pinned_posts_can_unpin( $activity, $user_id, $place ) {
  * @param bool   $pinned   Whether the text is for a pinned post.
  * @return string
  */
-function buddy_extras_pinned_posts_button_label( $activity, $place, $pinned ) {
+function communitykit_pinned_posts_button_label( $activity, $place, $pinned ) {
 	$user_id = get_current_user_id();
-	$both    = buddy_extras_pinned_posts_can_pin( $activity, $user_id, 'site' ) && buddy_extras_pinned_posts_can_pin( $activity, $user_id, 'profile' );
+	$both    = communitykit_pinned_posts_can_pin( $activity, $user_id, 'site' ) && communitykit_pinned_posts_can_pin( $activity, $user_id, 'profile' );
 
 	if ( ! $both ) {
-		return $pinned ? __( 'Unpin', 'buddy-extras' ) : __( 'Pin', 'buddy-extras' );
+		return $pinned ? __( 'Unpin', 'communitykit-for-buddypress' ) : __( 'Pin', 'communitykit-for-buddypress' );
 	}
 	if ( 'site' === $place ) {
-		return $pinned ? __( 'Unpin from site activity', 'buddy-extras' ) : __( 'Pin to site activity', 'buddy-extras' );
+		return $pinned ? __( 'Unpin from site activity', 'communitykit-for-buddypress' ) : __( 'Pin to site activity', 'communitykit-for-buddypress' );
 	}
 
-	return $pinned ? __( 'Unpin from my profile', 'buddy-extras' ) : __( 'Pin to my profile', 'buddy-extras' );
+	return $pinned ? __( 'Unpin from my profile', 'communitykit-for-buddypress' ) : __( 'Pin to my profile', 'communitykit-for-buddypress' );
 }
 
 /**
@@ -351,16 +351,16 @@ function buddy_extras_pinned_posts_button_label( $activity, $place, $pinned ) {
  *
  * @since 1.5.0
  */
-const BUDDY_EXTRAS_PIN_CACHE = 'buddy_extras_pinned_posts';
+const COMMUNITYKIT_PIN_CACHE = 'communitykit_pinned_posts';
 
 /**
  * Forgets the cached pins.
  *
  * @since 1.5.0
  */
-function buddy_extras_pinned_posts_flush() {
-	wp_cache_delete( 'site', BUDDY_EXTRAS_PIN_CACHE );
-	wp_cache_set( 'salt', microtime(), BUDDY_EXTRAS_PIN_CACHE );
+function communitykit_pinned_posts_flush() {
+	wp_cache_delete( 'site', COMMUNITYKIT_PIN_CACHE );
+	wp_cache_set( 'salt', microtime(), COMMUNITYKIT_PIN_CACHE );
 }
 
 /**
@@ -373,9 +373,9 @@ function buddy_extras_pinned_posts_flush() {
  * @param int    $object_id   Object id.
  * @param string $type        Relation type.
  */
-function buddy_extras_pinned_posts_flush_on_change( $user_id, $object_type, $object_id, $type ) {
-	if ( BUDDY_EXTRAS_PIN_TYPE === $type ) {
-		buddy_extras_pinned_posts_flush();
+function communitykit_pinned_posts_flush_on_change( $user_id, $object_type, $object_id, $type ) {
+	if ( COMMUNITYKIT_PIN_TYPE === $type ) {
+		communitykit_pinned_posts_flush();
 	}
 }
 
@@ -387,19 +387,19 @@ function buddy_extras_pinned_posts_flush_on_change( $user_id, $object_type, $obj
  *
  * @return int[]
  */
-function buddy_extras_pinned_posts_site_ids() {
+function communitykit_pinned_posts_site_ids() {
 	global $wpdb;
 
-	if ( ! function_exists( 'buddy_extras_relations_ready' ) || ! buddy_extras_relations_ready() ) {
+	if ( ! function_exists( 'communitykit_relations_ready' ) || ! communitykit_relations_ready() ) {
 		return array();
 	}
 
-	$ids = wp_cache_get( 'site', BUDDY_EXTRAS_PIN_CACHE );
+	$ids = wp_cache_get( 'site', COMMUNITYKIT_PIN_CACHE );
 	if ( false === $ids ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Cached above; the relations API lists one member's rows, this is every moderator's.
-		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT object_id FROM %i WHERE object_type = %s AND type = %s AND value = %s GROUP BY object_id ORDER BY MAX(date_recorded) DESC, MAX(id) DESC', Buddy_Extras_Relations_Schema::content_table(), 'activity', BUDDY_EXTRAS_PIN_TYPE, 'site' ) );
+		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT object_id FROM %i WHERE object_type = %s AND type = %s AND value = %s GROUP BY object_id ORDER BY MAX(date_recorded) DESC, MAX(id) DESC', CommunityKit_Relations_Schema::content_table(), 'activity', COMMUNITYKIT_PIN_TYPE, 'site' ) );
 		$ids = array_map( 'intval', (array) $ids );
-		wp_cache_set( 'site', $ids, BUDDY_EXTRAS_PIN_CACHE );
+		wp_cache_set( 'site', $ids, COMMUNITYKIT_PIN_CACHE );
 	}
 
 	return $ids;
@@ -413,14 +413,14 @@ function buddy_extras_pinned_posts_site_ids() {
  * @param int $user_id Member.
  * @return int
  */
-function buddy_extras_pinned_posts_profile_id( $user_id ) {
-	if ( (int) $user_id <= 0 || ! function_exists( 'buddy_extras_content_relation_objects' ) ) {
+function communitykit_pinned_posts_profile_id( $user_id ) {
+	if ( (int) $user_id <= 0 || ! function_exists( 'communitykit_content_relation_objects' ) ) {
 		return 0;
 	}
-	$ids = buddy_extras_content_relation_objects(
+	$ids = communitykit_content_relation_objects(
 		(int) $user_id,
 		'activity',
-		BUDDY_EXTRAS_PIN_TYPE,
+		COMMUNITYKIT_PIN_TYPE,
 		array(
 			'value'    => 'profile',
 			'per_page' => 1,
@@ -439,15 +439,15 @@ function buddy_extras_pinned_posts_profile_id( $user_id ) {
  * @param string $place       `site` or `profile`.
  * @return bool
  */
-function buddy_extras_pinned_posts_is_pinned( $activity_id, $place ) {
+function communitykit_pinned_posts_is_pinned( $activity_id, $place ) {
 	$activity_id = (int) $activity_id;
 	if ( 'site' === $place ) {
-		return in_array( $activity_id, buddy_extras_pinned_posts_site_ids(), true );
+		return in_array( $activity_id, communitykit_pinned_posts_site_ids(), true );
 	}
-	if ( 'profile' === $place && function_exists( 'buddy_extras_content_relation_get' ) ) {
+	if ( 'profile' === $place && function_exists( 'communitykit_content_relation_get' ) ) {
 		$activity = new BP_Activity_Activity( $activity_id );
 
-		return ! empty( $activity->id ) && in_array( 'profile', (array) buddy_extras_content_relation_get( (int) $activity->user_id, 'activity', $activity_id, BUDDY_EXTRAS_PIN_TYPE ), true );
+		return ! empty( $activity->id ) && in_array( 'profile', (array) communitykit_content_relation_get( (int) $activity->user_id, 'activity', $activity_id, COMMUNITYKIT_PIN_TYPE ), true );
 	}
 
 	return false;
@@ -463,13 +463,13 @@ function buddy_extras_pinned_posts_is_pinned( $activity_id, $place ) {
  * @param int    $activity_id Activity id.
  * @param string $place       Place, or '' for all.
  */
-function buddy_extras_pinned_posts_remove_all( $activity_id, $place = '' ) {
+function communitykit_pinned_posts_remove_all( $activity_id, $place = '' ) {
 	$args  = '' === $place ? array() : array( 'value' => $place );
-	$users = buddy_extras_content_relation_users( 'activity', (int) $activity_id, BUDDY_EXTRAS_PIN_TYPE, $args );
+	$users = communitykit_content_relation_users( 'activity', (int) $activity_id, COMMUNITYKIT_PIN_TYPE, $args );
 	foreach ( $users as $user_id ) {
-		buddy_extras_content_relation_remove( (int) $user_id, 'activity', (int) $activity_id, BUDDY_EXTRAS_PIN_TYPE, '' === $place ? null : $place );
+		communitykit_content_relation_remove( (int) $user_id, 'activity', (int) $activity_id, COMMUNITYKIT_PIN_TYPE, '' === $place ? null : $place );
 	}
-	buddy_extras_pinned_posts_flush();
+	communitykit_pinned_posts_flush();
 }
 
 /**
@@ -485,48 +485,48 @@ function buddy_extras_pinned_posts_remove_all( $activity_id, $place = '' ) {
  * @param bool   $pin         True to pin, false to unpin.
  * @return bool|WP_Error Whether the post is pinned there afterwards, or an error.
  */
-function buddy_extras_pinned_posts_set( $user_id, $activity_id, $place, $pin ) {
+function communitykit_pinned_posts_set( $user_id, $activity_id, $place, $pin ) {
 	$user_id     = (int) $user_id;
 	$activity_id = (int) $activity_id;
 	$activity    = new BP_Activity_Activity( $activity_id );
 
 	// Unpinning also when it could not be pinned now: the post is no longer
 	// public (made spam, its group made private), or the member may not pin.
-	$may = buddy_extras_pinned_posts_can_pin( $activity, $user_id, $place ) || ( ! $pin && buddy_extras_pinned_posts_can_unpin( $activity, $user_id, $place ) );
+	$may = communitykit_pinned_posts_can_pin( $activity, $user_id, $place ) || ( ! $pin && communitykit_pinned_posts_can_unpin( $activity, $user_id, $place ) );
 	if ( ! $may ) {
-		$waiting = buddy_extras_activity_waiting_refusal( $activity, $user_id );
+		$waiting = communitykit_activity_waiting_refusal( $activity, $user_id );
 
-		return new WP_Error( 'buddy_extras_pin_forbidden', '' !== $waiting ? $waiting : __( 'You cannot pin this post there.', 'buddy-extras' ) );
+		return new WP_Error( 'communitykit_pin_forbidden', '' !== $waiting ? $waiting : __( 'You cannot pin this post there.', 'communitykit-for-buddypress' ) );
 	}
 
 	if ( ! $pin ) {
-		buddy_extras_pinned_posts_remove_all( $activity_id, $place );
+		communitykit_pinned_posts_remove_all( $activity_id, $place );
 
-		return buddy_extras_pinned_posts_is_pinned( $activity_id, $place );
+		return communitykit_pinned_posts_is_pinned( $activity_id, $place );
 	}
 
-	if ( buddy_extras_pinned_posts_is_pinned( $activity_id, $place ) ) {
+	if ( communitykit_pinned_posts_is_pinned( $activity_id, $place ) ) {
 		return true;
 	}
 
 	if ( 'site' === $place ) {
-		$pinned = buddy_extras_pinned_posts_site_ids();
-		$limit  = buddy_extras_pinned_posts_site_limit();
+		$pinned = communitykit_pinned_posts_site_ids();
+		$limit  = communitykit_pinned_posts_site_limit();
 		// Newest first: the oldest pins go until there is room for one.
 		foreach ( array_slice( $pinned, max( 0, $limit - 1 ) ) as $old ) {
-			buddy_extras_pinned_posts_remove_all( (int) $old, 'site' );
+			communitykit_pinned_posts_remove_all( (int) $old, 'site' );
 		}
 	} else {
-		$old = buddy_extras_pinned_posts_profile_id( $user_id );
+		$old = communitykit_pinned_posts_profile_id( $user_id );
 		if ( $old ) {
-			buddy_extras_content_relation_remove( $user_id, 'activity', $old, BUDDY_EXTRAS_PIN_TYPE, 'profile' );
+			communitykit_content_relation_remove( $user_id, 'activity', $old, COMMUNITYKIT_PIN_TYPE, 'profile' );
 		}
 	}
 
-	buddy_extras_content_relation_set( $user_id, 'activity', $activity_id, BUDDY_EXTRAS_PIN_TYPE, $place );
-	buddy_extras_pinned_posts_flush();
+	communitykit_content_relation_set( $user_id, 'activity', $activity_id, COMMUNITYKIT_PIN_TYPE, $place );
+	communitykit_pinned_posts_flush();
 
-	return buddy_extras_pinned_posts_is_pinned( $activity_id, $place );
+	return communitykit_pinned_posts_is_pinned( $activity_id, $place );
 }
 
 /**
@@ -536,9 +536,9 @@ function buddy_extras_pinned_posts_set( $user_id, $activity_id, $place, $pin ) {
  *
  * @param object|null $activity Activity item.
  */
-function buddy_extras_pinned_posts_spammed( $activity ) {
-	if ( is_object( $activity ) && ! empty( $activity->id ) && function_exists( 'buddy_extras_content_relation_users' ) && buddy_extras_get_relation_type( 'content', BUDDY_EXTRAS_PIN_TYPE ) ) {
-		buddy_extras_pinned_posts_remove_all( (int) $activity->id );
+function communitykit_pinned_posts_spammed( $activity ) {
+	if ( is_object( $activity ) && ! empty( $activity->id ) && function_exists( 'communitykit_content_relation_users' ) && communitykit_get_relation_type( 'content', COMMUNITYKIT_PIN_TYPE ) ) {
+		communitykit_pinned_posts_remove_all( (int) $activity->id );
 	}
 }
 
@@ -562,11 +562,11 @@ function buddy_extras_pinned_posts_spammed( $activity ) {
  * @param array $r bp_has_activities() arguments.
  * @return string
  */
-function buddy_extras_pinned_posts_context( $r ) {
+function communitykit_pinned_posts_context( $r ) {
 	$scope = isset( $r['scope'] ) ? $r['scope'] : '';
 	$scope = is_array( $scope ) ? implode( ',', $scope ) : (string) $scope;
 
-	if ( ( ! empty( $r['include'] ) && ! buddy_extras_pinned_posts_is_wall( $r ) ) || ! empty( $r['in'] ) || ! empty( $r['search_terms'] ) || ! empty( $r['action'] ) || ! empty( $r['type'] ) || ! empty( $r['object'] ) || ! empty( $r['primary_id'] ) || ! empty( $r['secondary_id'] ) ) {
+	if ( ( ! empty( $r['include'] ) && ! communitykit_pinned_posts_is_wall( $r ) ) || ! empty( $r['in'] ) || ! empty( $r['search_terms'] ) || ! empty( $r['action'] ) || ! empty( $r['type'] ) || ! empty( $r['object'] ) || ! empty( $r['primary_id'] ) || ! empty( $r['secondary_id'] ) ) {
 		$context = '';
 	} elseif ( bp_is_activity_directory() && empty( $r['user_id'] ) && in_array( $scope, array( '', 'all' ), true ) ) {
 		$context = 'site';
@@ -576,7 +576,7 @@ function buddy_extras_pinned_posts_context( $r ) {
 		$context = '';
 	}
 
-	if ( '' !== $context && ! buddy_extras_pinned_posts_place_on( $context ) ) {
+	if ( '' !== $context && ! communitykit_pinned_posts_place_on( $context ) ) {
 		$context = '';
 	}
 
@@ -588,21 +588,21 @@ function buddy_extras_pinned_posts_context( $r ) {
 	 * @param string $context `site`, `profile` or ''.
 	 * @param array  $r       bp_has_activities() arguments.
 	 */
-	return (string) apply_filters( 'buddy_extras_pinned_posts_context', $context, $r );
+	return (string) apply_filters( 'communitykit_pinned_posts_context', $context, $r );
 }
 
 /**
  * Whether a query is the Wall's profile stream: with the Wall module on, a
  * member's "Personal" tab is the Wall, whose items the Wall picks itself and
- * passes as `include` (buddy_extras_wall_qs_filter()).
+ * passes as `include` (communitykit_wall_qs_filter()).
  *
  * @since 1.5.0
  *
  * @param array $r bp_has_activities() arguments.
  * @return bool
  */
-function buddy_extras_pinned_posts_is_wall( $r ) {
-	$is = ! empty( $r['include'] ) && function_exists( 'buddy_extras_wall' ) && null !== buddy_extras_wall() && bp_is_user() && bp_is_current_action( 'just-me' );
+function communitykit_pinned_posts_is_wall( $r ) {
+	$is = ! empty( $r['include'] ) && function_exists( 'communitykit_wall' ) && null !== communitykit_wall() && bp_is_user() && bp_is_current_action( 'just-me' );
 
 	/**
 	 * Filters whether an activity query is a profile stream that passes its
@@ -614,7 +614,7 @@ function buddy_extras_pinned_posts_is_wall( $r ) {
 	 * @param bool  $is Whether it is.
 	 * @param array $r  bp_has_activities() arguments.
 	 */
-	return (bool) apply_filters( 'buddy_extras_pinned_posts_is_wall', $is, $r );
+	return (bool) apply_filters( 'communitykit_pinned_posts_is_wall', $is, $r );
 }
 
 /**
@@ -625,12 +625,12 @@ function buddy_extras_pinned_posts_is_wall( $r ) {
  * @param string $context `site` or `profile`.
  * @return int[]
  */
-function buddy_extras_pinned_posts_ids_for( $context ) {
+function communitykit_pinned_posts_ids_for( $context ) {
 	if ( 'site' === $context ) {
-		return buddy_extras_pinned_posts_site_ids();
+		return communitykit_pinned_posts_site_ids();
 	}
 	if ( 'profile' === $context ) {
-		$id = buddy_extras_pinned_posts_profile_id( (int) bp_displayed_user_id() );
+		$id = communitykit_pinned_posts_profile_id( (int) bp_displayed_user_id() );
 
 		return $id ? array( $id ) : array();
 	}
@@ -648,7 +648,7 @@ function buddy_extras_pinned_posts_ids_for( $context ) {
  * @param array|null $set `array( 'context' => , 'ids' => )` to keep, null to read.
  * @return array
  */
-function buddy_extras_pinned_posts_current( $set = null ) {
+function communitykit_pinned_posts_current( $set = null ) {
 	static $current = array();
 	if ( null !== $set ) {
 		$current = $set;
@@ -659,7 +659,7 @@ function buddy_extras_pinned_posts_current( $set = null ) {
 
 /**
  * Leaves the pinned posts out of every page of their stream (page 1 gets
- * them on top instead, buddy_extras_pinned_posts_prepend()), so they are
+ * them on top instead, communitykit_pinned_posts_prepend()), so they are
  * never repeated lower down, by "Load more" or by "Load newest".
  *
  * @since 1.5.0
@@ -667,18 +667,18 @@ function buddy_extras_pinned_posts_current( $set = null ) {
  * @param array $r bp_has_activities() arguments.
  * @return array
  */
-function buddy_extras_pinned_posts_parse_args( $r ) {
-	$context = buddy_extras_pinned_posts_context( $r );
-	$ids     = '' === $context ? array() : buddy_extras_pinned_posts_ids_for( $context );
+function communitykit_pinned_posts_parse_args( $r ) {
+	$context = communitykit_pinned_posts_context( $r );
+	$ids     = '' === $context ? array() : communitykit_pinned_posts_ids_for( $context );
 
-	buddy_extras_pinned_posts_current(
+	communitykit_pinned_posts_current(
 		array(
 			'context' => $context,
 			'ids'     => $ids,
 		)
 	);
 
-	if ( $ids && 'profile' === $context && buddy_extras_pinned_posts_is_wall( $r ) ) {
+	if ( $ids && 'profile' === $context && communitykit_pinned_posts_is_wall( $r ) ) {
 		// The Wall's own list of the page: leave the pinned post out of it
 		// ('0' when nothing is left, which matches no post).
 		$include      = array_diff( wp_parse_id_list( $r['include'] ), $ids );
@@ -702,9 +702,9 @@ function buddy_extras_pinned_posts_parse_args( $r ) {
  * @param array       $r        Arguments.
  * @return bool
  */
-function buddy_extras_pinned_posts_prepend( $has, $template, $r ) {
-	$current = buddy_extras_pinned_posts_current();
-	buddy_extras_pinned_posts_current( array() );
+function communitykit_pinned_posts_prepend( $has, $template, $r ) {
+	$current = communitykit_pinned_posts_current();
+	communitykit_pinned_posts_current( array() );
 
 	if ( empty( $current['ids'] ) || ! is_object( $template ) ) {
 		return $has;
@@ -729,17 +729,17 @@ function buddy_extras_pinned_posts_prepend( $has, $template, $r ) {
 	$viewer = (int) get_current_user_id();
 	$by_id  = array();
 	foreach ( (array) $found['activities'] as $item ) {
-		if ( 'activity_comment' === $item->type || ! buddy_extras_pinned_posts_pinnable( $item, $current['context'] ) ) {
+		if ( 'activity_comment' === $item->type || ! communitykit_pinned_posts_pinnable( $item, $current['context'] ) ) {
 			continue;
 		}
 		// A profile's pin may be limited: only for those it is meant for.
-		if ( function_exists( 'buddy_extras_user_can_see_activity' ) && ! buddy_extras_user_can_see_activity( $item, $viewer ) ) {
+		if ( function_exists( 'communitykit_user_can_see_activity' ) && ! communitykit_user_can_see_activity( $item, $viewer ) ) {
 			continue;
 		}
-		if ( function_exists( 'buddy_extras_member_hides' ) && $viewer > 0 && buddy_extras_member_hides( $viewer, (int) $item->user_id ) ) {
+		if ( function_exists( 'communitykit_member_hides' ) && $viewer > 0 && communitykit_member_hides( $viewer, (int) $item->user_id ) ) {
 			continue;
 		}
-		$item->buddy_extras_pinned = $current['context'];
+		$item->communitykit_pinned = $current['context'];
 		$by_id[ (int) $item->id ]  = $item;
 	}
 
@@ -772,8 +772,8 @@ function buddy_extras_pinned_posts_prepend( $has, $template, $r ) {
  * @param object|null $template BP_Activity_Template.
  * @return string
  */
-function buddy_extras_pinned_posts_load_more_link( $link, $url = '', $template = null ) {
-	if ( ! is_object( $template ) || empty( $template->activities ) || empty( reset( $template->activities )->buddy_extras_pinned ) ) {
+function communitykit_pinned_posts_load_more_link( $link, $url = '', $template = null ) {
+	if ( ! is_object( $template ) || empty( $template->activities ) || empty( reset( $template->activities )->communitykit_pinned ) ) {
 		return $link;
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read only, as BuddyPress does.
@@ -782,7 +782,7 @@ function buddy_extras_pinned_posts_load_more_link( $link, $url = '', $template =
 	}
 
 	foreach ( $template->activities as $item ) {
-		if ( empty( $item->buddy_extras_pinned ) ) {
+		if ( empty( $item->communitykit_pinned ) ) {
 			return add_query_arg( 'offset_lower', (int) $item->id, $link );
 		}
 	}
@@ -800,29 +800,29 @@ function buddy_extras_pinned_posts_load_more_link( $link, $url = '', $template =
  * @param object $activity Activity item.
  * @return string
  */
-function buddy_extras_pinned_posts_label( $action, $activity = null ) {
-	if ( ! is_object( $activity ) || empty( $activity->buddy_extras_pinned ) ) {
+function communitykit_pinned_posts_label( $action, $activity = null ) {
+	if ( ! is_object( $activity ) || empty( $activity->communitykit_pinned ) ) {
 		return $action;
 	}
 
-	$text = 'site' === $activity->buddy_extras_pinned ? __( 'Pinned', 'buddy-extras' ) : __( 'Pinned to profile', 'buddy-extras' );
+	$text = 'site' === $activity->communitykit_pinned ? __( 'Pinned', 'communitykit-for-buddypress' ) : __( 'Pinned to profile', 'communitykit-for-buddypress' );
 
-	return '<span class="buddy-extras-pinned-label"><span class="dashicons dashicons-admin-post" aria-hidden="true"></span>' . esc_html( $text ) . '</span> ' . $action;
+	return '<span class="communitykit-pinned-label"><span class="dashicons dashicons-admin-post" aria-hidden="true"></span>' . esc_html( $text ) . '</span> ' . $action;
 }
 
 /**
- * The class `buddy-extras-pinned` on a pinned entry.
+ * The class `communitykit-pinned` on a pinned entry.
  *
  * @since 1.5.0
  *
  * @param string $classes Classes.
  * @return string
  */
-function buddy_extras_pinned_posts_css_class( $classes ) {
+function communitykit_pinned_posts_css_class( $classes ) {
 	global $activities_template;
 
-	if ( ! empty( $activities_template->activity->buddy_extras_pinned ) ) {
-		$classes .= ' buddy-extras-pinned';
+	if ( ! empty( $activities_template->activity->communitykit_pinned ) ) {
+		$classes .= ' communitykit-pinned';
 	}
 
 	return $classes;
@@ -844,13 +844,13 @@ function buddy_extras_pinned_posts_css_class( $classes ) {
  * @param bool   $pin         Whether the link pins.
  * @return string
  */
-function buddy_extras_pinned_posts_link( $activity_id, $place, $pin ) {
+function communitykit_pinned_posts_link( $activity_id, $place, $pin ) {
 	return add_query_arg(
 		array(
-			'buddy_extras_pin'       => (int) $activity_id,
-			'buddy_extras_pin_place' => $place,
-			'buddy_extras_pin_on'    => $pin ? 1 : 0,
-			'_wpnonce'               => wp_create_nonce( 'buddy_extras_pin_' . (int) $activity_id ),
+			'communitykit_pin'       => (int) $activity_id,
+			'communitykit_pin_place' => $place,
+			'communitykit_pin_on'    => $pin ? 1 : 0,
+			'_wpnonce'               => wp_create_nonce( 'communitykit_pin_' . (int) $activity_id ),
 		),
 		bp_get_activity_directory_permalink()
 	);
@@ -861,14 +861,14 @@ function buddy_extras_pinned_posts_link( $activity_id, $place, $pin ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_pinned_posts_ajax() {
+function communitykit_pinned_posts_ajax() {
 	$activity_id = isset( $_POST['activity_id'] ) ? absint( $_POST['activity_id'] ) : 0;
-	if ( ! $activity_id || ! check_ajax_referer( 'buddy_extras_pin_' . $activity_id, 'nonce', false ) ) {
-		wp_send_json_error( array( 'message' => __( 'The link has expired. Reload the page and try again.', 'buddy-extras' ) ), 403 );
+	if ( ! $activity_id || ! check_ajax_referer( 'communitykit_pin_' . $activity_id, 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'The link has expired. Reload the page and try again.', 'communitykit-for-buddypress' ) ), 403 );
 	}
 	$place = isset( $_POST['place'] ) ? sanitize_key( wp_unslash( $_POST['place'] ) ) : '';
 
-	$result = buddy_extras_pinned_posts_set( get_current_user_id(), $activity_id, $place, ! empty( $_POST['pin'] ) );
+	$result = communitykit_pinned_posts_set( get_current_user_id(), $activity_id, $place, ! empty( $_POST['pin'] ) );
 	if ( is_wp_error( $result ) ) {
 		wp_send_json_error( array( 'message' => $result->get_error_message() ), 403 );
 	}
@@ -881,21 +881,21 @@ function buddy_extras_pinned_posts_ajax() {
  *
  * @since 1.5.0
  */
-function buddy_extras_pinned_posts_link_action() {
-	if ( ! isset( $_GET['buddy_extras_pin'] ) || ! is_user_logged_in() ) {
+function communitykit_pinned_posts_link_action() {
+	if ( ! isset( $_GET['communitykit_pin'] ) || ! is_user_logged_in() ) {
 		return;
 	}
 
-	$activity_id = absint( $_GET['buddy_extras_pin'] );
-	$place       = isset( $_GET['buddy_extras_pin_place'] ) ? sanitize_key( wp_unslash( $_GET['buddy_extras_pin_place'] ) ) : '';
-	$pin         = ! empty( $_GET['buddy_extras_pin_on'] );
-	check_admin_referer( 'buddy_extras_pin_' . $activity_id );
+	$activity_id = absint( $_GET['communitykit_pin'] );
+	$place       = isset( $_GET['communitykit_pin_place'] ) ? sanitize_key( wp_unslash( $_GET['communitykit_pin_place'] ) ) : '';
+	$pin         = ! empty( $_GET['communitykit_pin_on'] );
+	check_admin_referer( 'communitykit_pin_' . $activity_id );
 
-	$result = buddy_extras_pinned_posts_set( get_current_user_id(), $activity_id, $place, $pin );
+	$result = communitykit_pinned_posts_set( get_current_user_id(), $activity_id, $place, $pin );
 	if ( is_wp_error( $result ) ) {
 		bp_core_add_message( $result->get_error_message(), 'error' );
 	} else {
-		bp_core_add_message( $result ? __( 'Post pinned.', 'buddy-extras' ) : __( 'Post unpinned.', 'buddy-extras' ) );
+		bp_core_add_message( $result ? __( 'Post pinned.', 'communitykit-for-buddypress' ) : __( 'Post unpinned.', 'communitykit-for-buddypress' ) );
 	}
 
 	$back = wp_get_referer();

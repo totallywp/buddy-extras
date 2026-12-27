@@ -9,9 +9,9 @@
  * where the text is shown. The stored text is never changed.
  *
  * Loaded with BuddyPress, except while another plugin runs Photos
- * (Buddy_Extras_Plugin::load_buddypress_modules()).
+ * (CommunityKit_Plugin::load_buddypress_modules()).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 2.0.0 (the links since 1.4.1, in photos/photos-common.php)
  */
 
@@ -22,22 +22,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // The links to photos in the stored text of old posts. Before BuddyPress
 // shortens a text (priority 5), which can cut a link in two.
-add_filter( 'bp_get_activity_content_body', 'buddy_extras_photos_hide_content_links', 0, 2 );
-add_filter( 'bp_get_activity_feed_item_description', 'buddy_extras_photos_hide_content_links', 0 );
-add_filter( 'bp_get_activity_content', 'buddy_extras_photos_hide_comment_links', 0 );
-add_filter( 'bp_get_activity_parent_content', 'buddy_extras_photos_hide_parent_links', 0 );
-add_filter( 'bp_rest_activity_prepare_value', 'buddy_extras_photos_hide_rest_links', 10, 3 );
-add_filter( 'bp_rest_members_prepare_value', 'buddy_extras_photos_hide_rest_update_links' );
-add_filter( 'buddy_extras_edit_activity_html', 'buddy_extras_photos_hide_content_links', 10, 2 );
+add_filter( 'bp_get_activity_content_body', 'communitykit_photos_hide_content_links', 0, 2 );
+add_filter( 'bp_get_activity_feed_item_description', 'communitykit_photos_hide_content_links', 0 );
+add_filter( 'bp_get_activity_content', 'communitykit_photos_hide_comment_links', 0 );
+add_filter( 'bp_get_activity_parent_content', 'communitykit_photos_hide_parent_links', 0 );
+add_filter( 'bp_rest_activity_prepare_value', 'communitykit_photos_hide_rest_links', 10, 3 );
+add_filter( 'bp_rest_members_prepare_value', 'communitykit_photos_hide_rest_update_links' );
+add_filter( 'communitykit_edit_activity_html', 'communitykit_photos_hide_content_links', 10, 2 );
 
 // A post whose photos are not shown may still be saved without text.
-add_filter( 'buddy_extras_edit_activity_holds_content', 'buddy_extras_photos_holds_content', 10, 2 );
+add_filter( 'communitykit_edit_activity_holds_content', 'communitykit_photos_holds_content', 10, 2 );
 
 // The line. On a site that never had a photo, no hook: Nouveau prints an
 // empty box under every entry while something hooks the entry's content.
-if ( buddy_extras_photos_library_active() ) {
-	add_action( 'bp_activity_entry_content', 'buddy_extras_photos_print_not_shown', 8 );
-	add_filter( 'bp_activity_comment_content', 'buddy_extras_photos_comment_not_shown', 20, 2 );
+if ( communitykit_photos_library_active() ) {
+	add_action( 'bp_activity_entry_content', 'communitykit_photos_print_not_shown', 8 );
+	add_filter( 'bp_activity_comment_content', 'communitykit_photos_comment_not_shown', 20, 2 );
 }
 
 /*
@@ -59,11 +59,11 @@ if ( buddy_extras_photos_library_active() ) {
  * @param int $activity_id Activity id.
  * @return int[] Attachment ids.
  */
-function buddy_extras_photos_post_images( $activity_id ) {
+function communitykit_photos_post_images( $activity_id ) {
 	global $wpdb, $activities_template;
 
 	$activity_id = (int) $activity_id;
-	$cache       = &buddy_extras_photos_post_images_cache();
+	$cache       = &communitykit_photos_post_images_cache();
 	if ( $activity_id <= 0 ) {
 		return array();
 	}
@@ -83,9 +83,9 @@ function buddy_extras_photos_post_images( $activity_id ) {
 	$ids    = array_values( array_diff( array_unique( $ids ), array_keys( $cache ) ) );
 	$images = array_fill_keys( $ids, array() );
 
-	if ( buddy_extras_photos_library_has_table() ) {
+	if ( communitykit_photos_library_has_table() ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The photos table; kept for the request. One %d per post.
-		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT activity_id, attachment_id FROM %i WHERE activity_id IN ( ' . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' )', array_merge( array( buddy_extras_photos_library_table() ), $ids ) ) );
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT activity_id, attachment_id FROM %i WHERE activity_id IN ( ' . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' )', array_merge( array( communitykit_photos_library_table() ), $ids ) ) );
 		foreach ( $rows as $row ) {
 			$images[ (int) $row->activity_id ][] = (int) $row->attachment_id;
 		}
@@ -93,7 +93,7 @@ function buddy_extras_photos_post_images( $activity_id ) {
 
 	bp_activity_update_meta_cache( $ids );
 	foreach ( $ids as $id ) {
-		foreach ( array( 'buddy_classic_pics_aid', 'buddyboss_pics_aid', 'bboss_pics_aid', 'buddyboss_media_aid' ) as $key ) {
+		foreach ( array( 'mediakit_bp_photo_id', 'buddy_classic_pics_aid', 'buddyboss_pics_aid', 'bboss_pics_aid', 'buddyboss_media_aid' ) as $key ) {
 			// One id, or BuddyBoss Media's list of them.
 			foreach ( (array) bp_activity_get_meta( $id, $key ) as $attachment_id ) {
 				$images[ $id ][] = is_scalar( $attachment_id ) ? (int) $attachment_id : 0;
@@ -102,7 +102,7 @@ function buddy_extras_photos_post_images( $activity_id ) {
 		$images[ $id ] = array_values( array_unique( array_filter( $images[ $id ] ) ) );
 	}
 
-	// For their addresses (buddy_extras_photos_remove_image_links()).
+	// For their addresses (communitykit_photos_remove_image_links()).
 	_prime_post_caches( array_values( array_unique( array_merge( array(), ...array_values( $images ) ) ) ), false, true );
 
 	$cache = $images + $cache;
@@ -111,14 +111,14 @@ function buddy_extras_photos_post_images( $activity_id ) {
 }
 
 /**
- * The request cache of buddy_extras_photos_post_images().
+ * The request cache of communitykit_photos_post_images().
  *
  * @since 1.4.1
  * @access private
  *
  * @return array<int, int[]>
  */
-function &buddy_extras_photos_post_images_cache() {
+function &communitykit_photos_post_images_cache() {
 	static $cache = array();
 
 	return $cache;
@@ -133,7 +133,7 @@ function &buddy_extras_photos_post_images_cache() {
  * @param int $activity_id Activity id.
  * @return bool
  */
-function buddy_extras_photos_shown_by_media( $activity_id ) {
+function communitykit_photos_shown_by_media( $activity_id ) {
 	if ( ! defined( 'BUDDYBOSS_MEDIA_PLUGIN_VERSION' ) ) {
 		return false;
 	}
@@ -161,13 +161,13 @@ function buddy_extras_photos_shown_by_media( $activity_id ) {
  * @param int $activity_id Activity id.
  * @return string HTML.
  */
-function buddy_extras_photos_not_shown_html( $activity_id ) {
-	$images = buddy_extras_photos_post_images( $activity_id );
-	if ( ! $images || buddy_extras_photos_shown_by_media( (int) $activity_id ) ) {
+function communitykit_photos_not_shown_html( $activity_id ) {
+	$images = communitykit_photos_post_images( $activity_id );
+	if ( ! $images || communitykit_photos_shown_by_media( (int) $activity_id ) ) {
 		return '';
 	}
 
-	return '<p class="buddy-extras-photos-not-shown">' . esc_html__( 'Photos in this post are not shown at the moment.', 'buddy-extras' ) . '</p>';
+	return '<p class="communitykit-photos-not-shown">' . esc_html__( 'Photos in this post are not shown at the moment.', 'communitykit-for-buddypress' ) . '</p>';
 }
 
 /**
@@ -177,10 +177,10 @@ function buddy_extras_photos_not_shown_html( $activity_id ) {
  * @since 2.0.0
  * @access private
  */
-function buddy_extras_photos_print_not_shown() {
+function communitykit_photos_print_not_shown() {
 	global $activities_template;
 
-	echo wp_kses( buddy_extras_photos_not_shown_html( (int) ( $activities_template->activity->id ?? 0 ) ), buddy_extras_allowed_html() );
+	echo wp_kses( communitykit_photos_not_shown_html( (int) ( $activities_template->activity->id ?? 0 ) ), communitykit_allowed_html() );
 }
 
 /**
@@ -194,12 +194,12 @@ function buddy_extras_photos_print_not_shown() {
  * @param string $context "get" when it is shown.
  * @return mixed
  */
-function buddy_extras_photos_comment_not_shown( $content, $context = '' ) {
+function communitykit_photos_comment_not_shown( $content, $context = '' ) {
 	global $activities_template;
 
 	$id = (int) ( $activities_template->activity->current_comment->id ?? 0 );
 
-	return 'get' === $context && is_string( $content ) && $id > 0 ? $content . buddy_extras_photos_not_shown_html( $id ) : $content;
+	return 'get' === $context && is_string( $content ) && $id > 0 ? $content . communitykit_photos_not_shown_html( $id ) : $content;
 }
 
 /**
@@ -212,8 +212,8 @@ function buddy_extras_photos_comment_not_shown( $content, $context = '' ) {
  * @param object $activity Activity item.
  * @return bool
  */
-function buddy_extras_photos_holds_content( $holds, $activity ) {
-	return $holds || array() !== buddy_extras_photos_post_images( (int) $activity->id );
+function communitykit_photos_holds_content( $holds, $activity ) {
+	return $holds || array() !== communitykit_photos_post_images( (int) $activity->id );
 }
 
 /*
@@ -235,20 +235,20 @@ function buddy_extras_photos_holds_content( $holds, $activity ) {
  * @param int   $activity_id The post or reply; 0 when it is not known: then the photos are found by their address.
  * @return mixed
  */
-function buddy_extras_photos_hide_links( $content, $activity_id = 0 ) {
+function communitykit_photos_hide_links( $content, $activity_id = 0 ) {
 	if ( ! is_string( $content ) || ! preg_match( '#<a\s[^>]*(\.(jpe?g|png|gif|webp|avif|heic)\b|buddyboss-media-photo-link|photos-picture-link)#i', $content ) ) {
 		return $content;
 	}
 
 	if ( $activity_id > 0 ) {
-		$hidden = buddy_extras_photos_post_images( $activity_id );
+		$hidden = communitykit_photos_post_images( $activity_id );
 	} else {
-		$hidden = buddy_extras_photos_library_active() ? buddy_extras_photos_library_ids_in( stripslashes( $content ) ) : array();
+		$hidden = communitykit_photos_library_active() ? communitykit_photos_library_ids_in( stripslashes( $content ) ) : array();
 	}
 
 	// Their own links go by their class too, whatever became of the image.
 	// BuddyBoss Media, while it runs, shows its photos by them.
-	return buddy_extras_photos_remove_image_links( $content, $hidden, ! defined( 'BUDDYBOSS_MEDIA_PLUGIN_VERSION' ) );
+	return communitykit_photos_remove_image_links( $content, $hidden, ! defined( 'BUDDYBOSS_MEDIA_PLUGIN_VERSION' ) );
 }
 
 /**
@@ -262,12 +262,12 @@ function buddy_extras_photos_hide_links( $content, $activity_id = 0 ) {
  * @param mixed $activity Activity item, when it is passed.
  * @return mixed
  */
-function buddy_extras_photos_hide_content_links( $content, $activity = null ) {
+function communitykit_photos_hide_content_links( $content, $activity = null ) {
 	global $activities_template;
 
 	$activity = is_object( $activity ) ? $activity : ( $activities_template->activity ?? null );
 
-	return buddy_extras_photos_hide_links( $content, (int) ( $activity->id ?? 0 ) );
+	return communitykit_photos_hide_links( $content, (int) ( $activity->id ?? 0 ) );
 }
 
 /**
@@ -279,10 +279,10 @@ function buddy_extras_photos_hide_content_links( $content, $activity = null ) {
  * @param mixed $content Text.
  * @return mixed
  */
-function buddy_extras_photos_hide_comment_links( $content ) {
+function communitykit_photos_hide_comment_links( $content ) {
 	global $activities_template;
 
-	return buddy_extras_photos_hide_links( $content, (int) ( $activities_template->activity->current_comment->id ?? 0 ) );
+	return communitykit_photos_hide_links( $content, (int) ( $activities_template->activity->current_comment->id ?? 0 ) );
 }
 
 /**
@@ -294,10 +294,10 @@ function buddy_extras_photos_hide_comment_links( $content ) {
  * @param mixed $content Text.
  * @return mixed
  */
-function buddy_extras_photos_hide_parent_links( $content ) {
+function communitykit_photos_hide_parent_links( $content ) {
 	global $activities_template;
 
-	return buddy_extras_photos_hide_links( $content, (int) ( $activities_template->activity->item_id ?? 0 ) );
+	return communitykit_photos_hide_links( $content, (int) ( $activities_template->activity->item_id ?? 0 ) );
 }
 
 /**
@@ -312,10 +312,10 @@ function buddy_extras_photos_hide_parent_links( $content ) {
  * @param object           $activity Activity item.
  * @return WP_REST_Response
  */
-function buddy_extras_photos_hide_rest_links( $response, $request, $activity ) {
+function communitykit_photos_hide_rest_links( $response, $request, $activity ) {
 	$data = $response->get_data();
 	if ( isset( $data['content']['raw'] ) ) {
-		$data['content']['raw'] = buddy_extras_photos_hide_links( $data['content']['raw'], (int) $activity->id );
+		$data['content']['raw'] = communitykit_photos_hide_links( $data['content']['raw'], (int) $activity->id );
 		$response->set_data( $data );
 	}
 
@@ -331,10 +331,10 @@ function buddy_extras_photos_hide_rest_links( $response, $request, $activity ) {
  * @param WP_REST_Response $response Answer.
  * @return WP_REST_Response
  */
-function buddy_extras_photos_hide_rest_update_links( $response ) {
+function communitykit_photos_hide_rest_update_links( $response ) {
 	$data = $response->get_data();
 	if ( isset( $data['latest_update']['raw'] ) ) {
-		$data['latest_update']['raw'] = buddy_extras_photos_hide_links( $data['latest_update']['raw'] );
+		$data['latest_update']['raw'] = communitykit_photos_hide_links( $data['latest_update']['raw'] );
 		$response->set_data( $data );
 	}
 
@@ -344,7 +344,7 @@ function buddy_extras_photos_hide_rest_update_links( $response ) {
 /**
  * Removes the links to images (any size) from HTML.
  *
- * @since 1.4.1 (the code since 1.1.0, in buddy_extras_photos_strip_photo_links())
+ * @since 1.4.1 (the code since 1.1.0, in communitykit_photos_strip_photo_links())
  * @access private
  *
  * @param string   $content        HTML.
@@ -353,7 +353,7 @@ function buddy_extras_photos_hide_rest_update_links( $response ) {
  * @param string[] $addresses      Addresses of more images, which may be deleted already.
  * @return string
  */
-function buddy_extras_photos_remove_image_links( $content, $attachment_ids, $by_class = false, $addresses = array() ) {
+function communitykit_photos_remove_image_links( $content, $attachment_ids, $by_class = false, $addresses = array() ) {
 	if ( false === stripos( $content, '<a' ) ) {
 		return $content;
 	}

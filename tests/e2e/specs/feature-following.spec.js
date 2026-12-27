@@ -31,26 +31,26 @@ let settings;
 const posts = [];
 
 const name = (member) => 'E2E ' + member.login;
-const follows = (follower, followed) => php('return buddy_extras_following_is_following( (int) $args[0], (int) $args[1] );', [follower.id, followed.id]);
-const follow = (follower, followed) => php('return buddy_extras_following_follow( (int) $args[0], (int) $args[1] );', [follower.id, followed.id]);
+const follows = (follower, followed) => php('return communitykit_following_is_following( (int) $args[0], (int) $args[1] );', [follower.id, followed.id]);
+const follow = (follower, followed) => php('return communitykit_following_follow( (int) $args[0], (int) $args[1] );', [follower.id, followed.id]);
 const unfollowAll = () =>
 	php(
-		`foreach ( $args as $a ) { foreach ( $args as $b ) { if ( $a !== $b ) { buddy_extras_member_relation_remove( (int) $a, (int) $b, 'follow' ); } } }
+		`foreach ( $args as $a ) { foreach ( $args as $b ) { if ( $a !== $b ) { communitykit_member_relation_remove( (int) $a, (int) $b, 'follow' ); } } }
 		return true;`,
 		[A.id, B.id, C.id]
 	);
 const setSettings = (changes) =>
-	php("$s = get_option( 'bc_extras_settings', array() ); $s = is_array( $s ) ? $s : array(); update_option( 'bc_extras_settings', array_merge( $s, $args ) ); return true;", changes);
-const button = (page, member) => page.locator('a.buddy-extras-follow-button[data-buddy-extras-follow="' + member.id + '"]');
+	php("$s = get_option( 'communitykit_settings', array() ); $s = is_array( $s ) ? $s : array(); update_option( 'communitykit_settings', array_merge( $s, $args ) ); return true;", changes);
+const button = (page, member) => page.locator('a.communitykit-follow-button[data-communitykit-follow="' + member.id + '"]');
 
 test.beforeAll(() => {
 	test.skip(!php('return function_exists( "bp_is_active" ) && bp_is_active( "activity" );'), 'needs BuddyPress with Activity');
-	settings = php("return get_option( 'bc_extras_settings', array() );");
+	settings = php("return get_option( 'communitykit_settings', array() );");
 	setSettings({ following: true, following_private_lists: false, following_news_feed: true });
-	test.skip(!php('return buddy_extras_is_module_active( "following" );'), 'Following cannot be switched on here');
+	test.skip(!php('return communitykit_is_module_active( "following" );'), 'Following cannot be switched on here');
 	[A, B, C] = createMembers(3, 'e2efol');
 	php(
-		`foreach ( $args as $id ) { buddy_extras_notification_set_enabled( 'follow', (int) $id, 'email', false ); }
+		`foreach ( $args as $id ) { communitykit_notification_set_enabled( 'follow', (int) $id, 'email', false ); }
 		return true;`,
 		[A.id, B.id, C.id]
 	);
@@ -58,7 +58,7 @@ test.beforeAll(() => {
 
 test.afterAll(() => {
 	if (settings !== undefined) {
-		php("update_option( 'bc_extras_settings', $args ); return true;", settings);
+		php("update_option( 'communitykit_settings', $args ); return true;", settings);
 	}
 	php('foreach ( $args as $id ) { bp_activity_delete( array( "id" => (int) $id ) ); } return true;', posts);
 	deleteUsers([A && A.id, B && B.id, C && C.id]);
@@ -79,8 +79,8 @@ test('following: Bob follows Alice from her profile without a reload; counts; he
 	const btn = button(page, A);
 	await expect(btn).toHaveText('Follow');
 	await expect(btn).toHaveAttribute('aria-pressed', 'false');
-	const counts = page.locator('[data-buddy-extras-counts="' + A.id + '"]');
-	await expect(counts.locator('.buddy-extras-followers-count')).toHaveText('0 followers');
+	const counts = page.locator('[data-communitykit-counts="' + A.id + '"]');
+	await expect(counts.locator('.communitykit-followers-count')).toHaveText('0 followers');
 
 	await btn.click();
 	await expect(btn).toHaveAttribute('aria-pressed', 'true');
@@ -89,8 +89,8 @@ test('following: Bob follows Alice from her profile without a reload; counts; he
 	await page.mouse.move(0, 0);
 	await btn.evaluate((el) => el.blur());
 	await expect(btn).toHaveText('Following');
-	await expect(counts.locator('.buddy-extras-followers-count')).toHaveText('1 follower');
-	await expect(counts.locator('.buddy-extras-following-count')).toHaveText('0 following');
+	await expect(counts.locator('.communitykit-followers-count')).toHaveText('1 follower');
+	await expect(counts.locator('.communitykit-following-count')).toHaveText('0 following');
 	expect(await page.evaluate(() => window.bxNoReload)).toBe(true);
 	expect(follows(B, A)).toBe(true);
 
@@ -99,17 +99,17 @@ test('following: Bob follows Alice from her profile without a reload; counts; he
 	await expect(btn).toHaveText('Unfollow');
 	await page.keyboard.press('Enter');
 	await expect(btn).toHaveAttribute('aria-pressed', 'false');
-	await expect(counts.locator('.buddy-extras-followers-count')).toHaveText('0 followers');
+	await expect(counts.locator('.communitykit-followers-count')).toHaveText('0 followers');
 	await expect(btn).not.toHaveAttribute('aria-busy', 'true');
 	await page.keyboard.press('Enter');
 	await expect(btn).toHaveAttribute('aria-pressed', 'true');
-	await expect(counts.locator('.buddy-extras-followers-count')).toHaveText('1 follower');
+	await expect(counts.locator('.communitykit-followers-count')).toHaveText('1 follower');
 	await expect(btn).not.toHaveAttribute('aria-busy', 'true');
 	expect(follows(B, A)).toBe(true);
 
 	// Bob's own profile counts him as following one.
 	await page.goto(B.url + '/');
-	await expect(page.locator('[data-buddy-extras-counts="' + B.id + '"] .buddy-extras-following-count')).toHaveText('1 following');
+	await expect(page.locator('[data-communitykit-counts="' + B.id + '"] .communitykit-following-count')).toHaveText('1 following');
 
 	// Alice: the notification, linking to her Followers tab, where Bob is.
 	const alice = await as(A);
@@ -118,8 +118,8 @@ test('following: Bob follows Alice from her profile without a reload; counts; he
 	await expect(link).toBeVisible();
 	await link.click();
 	await expect(alice).toHaveURL(new RegExp('/followers/?$'));
-	await expect(alice.locator('.buddy-extras-following-list').locator('a:visible', { hasText: name(B) }).first()).toBeVisible();
-	expect(php("return count( BP_Notifications_Notification::get( array( 'user_id' => (int) $args, 'component_name' => 'buddy_extras', 'component_action' => 'follow', 'is_new' => 1 ) ) );", A.id)).toBe(0);
+	await expect(alice.locator('.communitykit-following-list').locator('a:visible', { hasText: name(B) }).first()).toBeVisible();
+	expect(php("return count( BP_Notifications_Notification::get( array( 'user_id' => (int) $args, 'component_name' => 'communitykit', 'component_action' => 'follow', 'is_new' => 1 ) ) );", A.id)).toBe(0);
 });
 
 test('following: the activity directory\'s Following tab shows followed members\' posts, also after a reload', async ({ as }) => {
@@ -160,9 +160,9 @@ test('following: the activity directory\'s Following tab shows followed members\
 	await expect(streamItems(page).filter({ hasText: other })).toHaveCount(0);
 
 	// The Wall's News Feed, with the Wall on.
-	const wallWasOn = php('return buddy_extras_is_module_active( "wall" );');
+	const wallWasOn = php('return communitykit_is_module_active( "wall" );');
 	setSettings({ wall: true });
-	if (php('return buddy_extras_is_module_active( "wall" );')) {
+	if (php('return communitykit_is_module_active( "wall" );')) {
 		await page.goto(B.url + '/' + php('return bp_get_activity_slug();') + '/news-feed/');
 		await expect(streamItems(page).filter({ hasText: mine })).toHaveCount(1);
 		await expect(streamItems(page).filter({ hasText: other })).toHaveCount(0);
@@ -187,9 +187,9 @@ test('following: follow and unfollow from the members directory', async ({ as })
 	const friendship = page.locator('#members-list > li').filter({ has: btn }).locator('.friendship-button');
 	if (await friendship.count()) {
 		const order = await page.locator('#members-list > li').filter({ has: btn }).evaluate((li) => {
-			const all = Array.from(li.querySelectorAll('.friendship-button, .buddy-extras-follow-button'));
+			const all = Array.from(li.querySelectorAll('.friendship-button, .communitykit-follow-button'));
 			// The friendship wrapper and its link both carry the class: one entry each.
-			return all.map((el) => (el.classList.contains('buddy-extras-follow-button') ? 'follow' : 'friend')).filter((kind, i, list) => i === 0 || kind !== list[i - 1]);
+			return all.map((el) => (el.classList.contains('communitykit-follow-button') ? 'follow' : 'friend')).filter((kind, i, list) => i === 0 || kind !== list[i - 1]);
 		});
 		expect(order).toEqual(['friend', 'follow']);
 	}
@@ -201,23 +201,23 @@ test('following: the Following and Followers tabs list the members, with counts 
 	follow(A, C);
 	const page = await as(B);
 	await page.goto(A.url + '/followers/');
-	const list = page.locator('#buddy-extras-followers-list');
+	const list = page.locator('#communitykit-followers-list');
 	await expect(list.locator('a:visible', { hasText: name(B) }).first()).toBeVisible();
 	await expect(list.locator('a:visible', { hasText: name(C) }).first()).toBeVisible();
 	// Bob's own entry has no button; Carol's has one.
 	await expect(button(page, C)).toBeVisible();
 	await expect(button(page, B)).toHaveCount(0);
-	await expect(page.locator('#buddy-extras-followers-personal-li .count, #buddy-extras-followers-personal-li [class*="count"]').first()).toHaveText('2');
+	await expect(page.locator('#communitykit-followers-personal-li .count, #communitykit-followers-personal-li [class*="count"]').first()).toHaveText('2');
 
 	await page.goto(A.url + '/following/');
-	await expect(page.locator('#buddy-extras-following-list').locator('a:visible', { hasText: name(C) }).first()).toBeVisible();
-	await expect(page.locator('#buddy-extras-following-list a', { hasText: name(B) })).toHaveCount(0);
+	await expect(page.locator('#communitykit-following-list').locator('a:visible', { hasText: name(C) }).first()).toBeVisible();
+	await expect(page.locator('#communitykit-following-list a', { hasText: name(B) })).toHaveCount(0);
 
 	// A visitor sees the lists too, without buttons.
 	const visitor = await as(null);
 	await visitor.goto(A.url + '/followers/');
-	await expect(visitor.locator('#buddy-extras-followers-list').locator('a:visible', { hasText: name(B) }).first()).toBeVisible();
-	await expect(visitor.locator('a.buddy-extras-follow-button')).toHaveCount(0);
+	await expect(visitor.locator('#communitykit-followers-list').locator('a:visible', { hasText: name(B) }).first()).toBeVisible();
+	await expect(visitor.locator('a.communitykit-follow-button')).toHaveCount(0);
 });
 
 test('following: "Lists only for their member" hides the lists from others', async ({ as }) => {
@@ -227,14 +227,14 @@ test('following: "Lists only for their member" hides the lists from others', asy
 	const response = await page.goto(A.url + '/followers/');
 	expect(response.status()).toBe(404);
 	await page.goto(A.url + '/');
-	await expect(page.locator('#buddy-extras-followers-personal-li')).toHaveCount(0);
-	await expect(page.locator('.buddy-extras-following-counts')).toHaveCount(0);
+	await expect(page.locator('#communitykit-followers-personal-li')).toHaveCount(0);
+	await expect(page.locator('.communitykit-following-counts')).toHaveCount(0);
 	// The button stays: following is still possible.
 	await expect(button(page, A)).toBeVisible();
 
 	const alice = await as(A);
 	await alice.goto(A.url + '/followers/');
-	await expect(alice.locator('#buddy-extras-followers-list').locator('a:visible', { hasText: name(B) }).first()).toBeVisible();
+	await expect(alice.locator('#communitykit-followers-list').locator('a:visible', { hasText: name(B) }).first()).toBeVisible();
 });
 
 test('following: without JavaScript the button follows and comes back', async ({ browser, guard }) => {
@@ -258,9 +258,9 @@ test('following: with the module off, the pages are as before', async ({ as }) =
 	setSettings({ following: false });
 	const page = await as(B);
 	await page.goto(A.url + '/');
-	await expect(page.locator('a.buddy-extras-follow-button')).toHaveCount(0);
-	await expect(page.locator('.buddy-extras-following-counts')).toHaveCount(0);
-	await expect(page.locator('#buddy-extras-followers-personal-li, #buddy-extras-following-personal-li')).toHaveCount(0);
+	await expect(page.locator('a.communitykit-follow-button')).toHaveCount(0);
+	await expect(page.locator('.communitykit-following-counts')).toHaveCount(0);
+	await expect(page.locator('#communitykit-followers-personal-li, #communitykit-following-personal-li')).toHaveCount(0);
 	await expect(page.locator('script[src*="following.js"], link[href*="following.css"]')).toHaveCount(0);
 	const response = await page.goto(A.url + '/followers/');
 	expect(response.status()).toBe(404);
@@ -284,17 +284,17 @@ async function checkMemberButtons(page, boxes) {
 	await expect(page.locator(boxes).filter({ visible: true }).first()).toBeVisible();
 	return page.evaluate(async (selector) => {
 		const kinds = {
-			follow: 'a.buddy-extras-follow-button',
-			block: 'a.buddy-extras-privacy-block',
-			mute: 'a.buddy-extras-privacy-mute',
-			report: 'a.buddy-extras-report-button',
+			follow: 'a.communitykit-follow-button',
+			block: 'a.communitykit-privacy-block',
+			mute: 'a.communitykit-privacy-mute',
+			report: 'a.communitykit-report-button',
 			friendship: 'a.friendship-button, .friendship-button > a, button.friendship-button, .friendship-button > button',
 		};
 		const problems = [];
 		const ids = {};
 		// The plugin's ids (BuddyPress's mention script and Buddy Classic's
 		// group members list repeat ids of their own).
-		document.querySelectorAll('[id^="buddy-extras-"]').forEach((el) => {
+		document.querySelectorAll('[id^="communitykit-"]').forEach((el) => {
 			ids[el.id] = (ids[el.id] || 0) + 1;
 		});
 		Object.keys(ids)
@@ -351,7 +351,7 @@ test('following: with Block, Mute and Reporting on, each button is printed once 
 	follow(B, C);
 	follow(C, A);
 	makeFriends(A.id, B.id);
-	const was = php("return get_option( 'bc_extras_settings', array() );");
+	const was = php("return get_option( 'communitykit_settings', array() );");
 	setSettings({ privacy: true, privacy_mute: true, moderation: true });
 	const groupsOn = php('return bp_is_active( "groups" );');
 	const group = groupsOn ? createGroup(A.id, 'fol' + Date.now()) : null;
@@ -369,7 +369,7 @@ test('following: with Block, Mute and Reporting on, each button is printed once 
 		];
 		if (group) {
 			pages.push([group.url + 'members/', items, 1]);
-			// In a group's header only Reporting has a button (Buddy Extras Pro).
+			// In a group's header only Reporting has a button (CommunityKit Pro).
 			pages.push([group.url, '#item-header-content', proRuns() ? 1 : 0]);
 		}
 		for (const [url, boxes, least] of pages) {
@@ -381,7 +381,7 @@ test('following: with Block, Mute and Reporting on, each button is printed once 
 		}
 		// The profile header has every kind once: the Nouveau bug doubled them.
 		await page.goto(A.url + '/');
-		for (const sel of ['a.buddy-extras-follow-button', 'a.buddy-extras-privacy-block', 'a.buddy-extras-privacy-mute', ...(proRuns() ? ['a.buddy-extras-report-button'] : [])]) {
+		for (const sel of ['a.communitykit-follow-button', 'a.communitykit-privacy-block', 'a.communitykit-privacy-mute', ...(proRuns() ? ['a.communitykit-report-button'] : [])]) {
 			await expect(page.locator(sel), sel).toHaveCount(1);
 		}
 	} finally {
@@ -389,19 +389,19 @@ test('following: with Block, Mute and Reporting on, each button is printed once 
 			php('return groups_delete_group( (int) $args );', group.id);
 		}
 		php('return friends_remove_friend( (int) $args[0], (int) $args[1] );', [A.id, B.id]);
-		php("update_option( 'bc_extras_settings', $args ); return true;", was);
+		php("update_option( 'communitykit_settings', $args ); return true;", was);
 	}
 });
 
 test('following: the profile header\'s counts stay on one line beside a full row of buttons', async ({ as }) => {
 	makeFriends(A.id, B.id);
-	const was = php("return get_option( 'bc_extras_settings', array() );");
+	const was = php("return get_option( 'communitykit_settings', array() );");
 	setSettings({ privacy: true, privacy_mute: true, moderation: true });
 	posts.push(postUpdate(A.id, 'A latest update that is long enough to need a few lines in a narrow column ' + Date.now()));
 	try {
 		const page = await as(B);
 		await page.goto(A.url + '/');
-		const counts = page.locator('[data-buddy-extras-counts="' + A.id + '"]');
+		const counts = page.locator('[data-communitykit-counts="' + A.id + '"]');
 		await expect(counts).toBeVisible();
 		// Buddy Classic squeezed them beside its floated buttons: "0 followers · 0" over "following".
 		const tops = await counts.locator('a').evaluateAll((links) => links.map((a) => [a.getClientRects().length, Math.round(a.getBoundingClientRect().top)]));
@@ -409,20 +409,20 @@ test('following: the profile header\'s counts stay on one line beside a full row
 		expect(tops[0][1]).toBe(tops[1][1]);
 	} finally {
 		php('return friends_remove_friend( (int) $args[0], (int) $args[1] );', [A.id, B.id]);
-		php("update_option( 'bc_extras_settings', $args ); return true;", was);
+		php("update_option( 'communitykit_settings', $args ); return true;", was);
 	}
 });
 
 test('following: four buttons in a members list item sit in two rows of two and keep the item low', async ({ as }) => {
 	test.skip(isNouveau(), 'Legacy and Buddy Classic: Nouveau has its own row of buttons (checked in feature-privacy.spec.js)');
 	makeFriends(A.id, B.id);
-	const was = php("return get_option( 'bc_extras_settings', array() );");
+	const was = php("return get_option( 'communitykit_settings', array() );");
 	setSettings({ privacy: true, privacy_mute: true });
 	try {
 		const page = await as(B);
 		await page.setViewportSize({ width: 1280, height: 900 });
 		await page.goto('/' + php('return bp_get_members_root_slug();') + '/?members_search=e2efol');
-		const item = page.locator('#members-list > li').filter({ has: page.locator('a.buddy-extras-follow-button[data-buddy-extras-follow="' + A.id + '"]') });
+		const item = page.locator('#members-list > li').filter({ has: page.locator('a.communitykit-follow-button[data-communitykit-follow="' + A.id + '"]') });
 		await expect(item).toHaveCount(1);
 		const buttons = item.locator('.action > *');
 		await expect(buttons).toHaveCount(4);
@@ -440,6 +440,6 @@ test('following: four buttons in a members list item sit in two rows of two and 
 		expect(height).toBeLessThanOrEqual(130);
 	} finally {
 		php('return friends_remove_friend( (int) $args[0], (int) $args[1] );', [A.id, B.id]);
-		php("update_option( 'bc_extras_settings', $args ); return true;", was);
+		php("update_option( 'communitykit_settings', $args ); return true;", was);
 	}
 });

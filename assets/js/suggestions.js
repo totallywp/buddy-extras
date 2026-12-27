@@ -1,12 +1,12 @@
 /**
- * Buddy Extras: the suggestion list of the activity forms
+ * CommunityKit: the suggestion list of the activity forms
  * (includes/mentions/suggestions.php), shared by Mentions (@, mentions.js)
  * and Hashtags (#, hashtags-suggestions.js). Global
- * buddyExtras.suggestions.
+ * communityKit.suggestions.
  *
- * A module registers a source with buddyExtras.suggestions.register():
+ * A module registers a source with communityKit.suggestions.register():
  *
- * - id (string): the list's id is buddy-extras-<id>-list.
+ * - id (string): the list's id is communitykit-<id>-list.
  * - fields (string): CSS selectors of the textareas it works in.
  * - label (string): the list's name for screen readers.
  * - delay (number): the pause in the typing before load(), in ms.
@@ -38,7 +38,7 @@
  * or a tap inserts too. One list is open at a time.
  *
  * Every field is read and written through the text field of the interface
- * layer (buddyExtras.composer.field(), docs/foundation/ui.md): the textarea
+ * layer (communityKit.composer.field(), docs/foundation/ui.md): the textarea
  * itself, or the Rich Text Editor's surface over it. The combobox attributes
  * go on the element the member types in (field.el), the list opens under
  * the caret (field.caretRect()), and the choice is written with
@@ -54,8 +54,8 @@
 		state = { source: null, field: null, length: 0, term: '', items: [], active: -1, timer: 0, seq: 0 },
 		status, uid = 0;
 
-	window.buddyExtras = window.buddyExtras || {};
-	if ( window.buddyExtras.suggestions ) {
+	window.communityKit = window.communityKit || {};
+	if ( window.communityKit.suggestions ) {
 		return;
 	}
 
@@ -89,11 +89,11 @@
 		if ( list ) {
 			return list;
 		}
-		list = el( 'div', { id: 'buddy-extras-' + source.id + '-list', class: 'buddy-extras-suggestions', role: 'listbox', 'aria-label': source.label, hidden: '' } );
+		list = el( 'div', { id: 'communitykit-' + source.id + '-list', class: 'communitykit-suggestions', role: 'listbox', 'aria-label': source.label, hidden: '' } );
 		lists[ source.id ] = list;
 		document.body.appendChild( list );
 		if ( ! status ) {
-			status = el( 'div', { class: 'buddy-extras-suggestions__sr', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' } );
+			status = el( 'div', { class: 'communitykit-suggestions__sr', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' } );
 			document.body.appendChild( status );
 		}
 
@@ -154,8 +154,8 @@
 		if ( ! node || 1 !== node.nodeType ) {
 			return null;
 		}
-		host = node.closest ? node.closest( '[data-buddy-extras-field]' ) : null;
-		node = host && host.buddyExtrasTextarea ? host.buddyExtrasTextarea : node;
+		host = node.closest ? node.closest( '[data-communitykit-field]' ) : null;
+		node = host && host.communityKitTextarea ? host.communityKitTextarea : node;
 		return isField( node ) ? node : null;
 	}
 
@@ -166,7 +166,7 @@
 	 * @return {?Object} Field.
 	 */
 	function fieldOf( area ) {
-		var c = window.buddyExtras && window.buddyExtras.composer;
+		var c = window.communityKit && window.communityKit.composer;
 		return area && c && c.field ? c.field( area ) : null;
 	}
 
@@ -194,8 +194,8 @@
 		if ( ! field ) {
 			return;
 		}
-		if ( ! area.buddyExtrasSuggestions ) {
-			area.buddyExtrasSuggestions = true;
+		if ( ! area.communityKitSuggestions ) {
+			area.communityKitSuggestions = true;
 			// Every change: typing, a tool, a reset (an input event on the
 			// textarea, which the editor fires too).
 			field.onChange( function () {
@@ -214,10 +214,10 @@
 	 */
 	function dress( field ) {
 		var box = field.el;
-		if ( ! box || box.hasAttribute( 'data-buddy-extras-suggestions' ) ) {
+		if ( ! box || box.hasAttribute( 'data-communitykit-suggestions' ) ) {
 			return;
 		}
-		box.setAttribute( 'data-buddy-extras-suggestions', '1' );
+		box.setAttribute( 'data-communitykit-suggestions', '1' );
 		box.setAttribute( 'role', 'combobox' );
 		box.setAttribute( 'aria-multiline', 'true' );
 		box.setAttribute( 'aria-autocomplete', 'list' );
@@ -340,7 +340,7 @@
 		state.active = -1;
 
 		if ( ! items.length ) {
-			list.appendChild( el( 'div', { class: 'buddy-extras-suggestions__empty', role: 'presentation' }, source.none ) );
+			list.appendChild( el( 'div', { class: 'communitykit-suggestions__empty', role: 'presentation' }, source.none ) );
 			list.hidden = false;
 			state.field.el.setAttribute( 'aria-expanded', 'false' );
 			state.field.el.removeAttribute( 'aria-activedescendant' );
@@ -354,13 +354,13 @@
 				parent = groups[ heading ] || list,
 				option, label;
 			if ( heading && ! groups[ heading ] ) {
-				label = 'buddy-extras-' + source.id + '-group-' + ( ++uid );
-				parent = el( 'div', { class: 'buddy-extras-suggestions__group', role: 'group', 'aria-labelledby': label } );
-				parent.appendChild( el( 'div', { class: 'buddy-extras-suggestions__heading', id: label, role: 'presentation' }, heading ) );
+				label = 'communitykit-' + source.id + '-group-' + ( ++uid );
+				parent = el( 'div', { class: 'communitykit-suggestions__group', role: 'group', 'aria-labelledby': label } );
+				parent.appendChild( el( 'div', { class: 'communitykit-suggestions__heading', id: label, role: 'presentation' }, heading ) );
 				groups[ heading ] = parent;
 				list.appendChild( parent );
 			}
-			option = el( 'div', { class: 'buddy-extras-suggestions__option', role: 'option', id: 'buddy-extras-' + source.id + '-option-' + ( ++uid ), 'aria-selected': 'false', 'data-index': String( i ) } );
+			option = el( 'div', { class: 'communitykit-suggestions__option', role: 'option', id: 'communitykit-' + source.id + '-option-' + ( ++uid ), 'aria-selected': 'false', 'data-index': String( i ) } );
 			source.fill( option, item, el );
 			parent.appendChild( option );
 		} );
@@ -475,7 +475,7 @@
 	// A field changed before it had the focus (a script filled it).
 	document.addEventListener( 'input', function ( e ) {
 		var area = areaOf( e.target );
-		if ( area && ! area.buddyExtrasSuggestions ) {
+		if ( area && ! area.communityKitSuggestions ) {
 			setUp( area );
 			update( fieldOf( area ) );
 		}
@@ -502,7 +502,7 @@
 		if ( 'Escape' === e.key ) {
 			close();
 			// Only the list's: not Buddy Classic's, which folds the form.
-			window.buddyExtras.composer.ownEscape( e );
+			window.communityKit.composer.ownEscape( e );
 		} else if ( ! state.items.length || e.altKey || e.ctrlKey || e.metaKey ) {
 			return;
 		} else if ( 'ArrowDown' === e.key ) {
@@ -531,7 +531,7 @@
 		}
 	} );
 
-	window.buddyExtras.suggestions = {
+	window.communityKit.suggestions = {
 		/**
 		 * Adds a source (see the top of this file).
 		 *

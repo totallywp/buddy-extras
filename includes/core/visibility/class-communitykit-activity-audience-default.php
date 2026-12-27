@@ -3,7 +3,7 @@
  * The default activity audience storage: stores nothing, every activity is
  * public (docs/foundation/visibility.md).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -15,12 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Every activity's audience is public and nothing is stored, which is what
  * BuddyPress does today. Replaced through the
- * buddy_extras_activity_audience_storage filter (by the audience feature,
+ * communitykit_activity_audience_storage filter (by the audience feature,
  * or by an adapter for BuddyPress's own storage once #9327 lands).
  *
  * @since 1.5.0
  */
-class Buddy_Extras_Activity_Audience_Default implements Buddy_Extras_Activity_Audience_Storage {
+class CommunityKit_Activity_Audience_Default implements CommunityKit_Activity_Audience_Storage {
 
 	/**
 	 * The audience of an activity: always public.

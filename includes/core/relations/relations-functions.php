@@ -10,7 +10,7 @@
  * refused (false, or an empty result). None of these functions checks
  * capabilities or nonces: callers do.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -37,8 +37,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * }
  * @return bool False for an unknown kind, an invalid name, or a content type without object types.
  */
-function buddy_extras_register_relation_type( $kind, $type, $args = array() ) {
-	return Buddy_Extras_Relations::register_type( $kind, $type, $args );
+function communitykit_register_relation_type( $kind, $type, $args = array() ) {
+	return CommunityKit_Relations::register_type( $kind, $type, $args );
 }
 
 /**
@@ -50,8 +50,8 @@ function buddy_extras_register_relation_type( $kind, $type, $args = array() ) {
  * @param string $type Type.
  * @return array<string, mixed>|null
  */
-function buddy_extras_get_relation_type( $kind, $type ) {
-	return Buddy_Extras_Relations::get_type( $kind, $type );
+function communitykit_get_relation_type( $kind, $type ) {
+	return CommunityKit_Relations::get_type( $kind, $type );
 }
 
 /**
@@ -61,8 +61,8 @@ function buddy_extras_get_relation_type( $kind, $type ) {
  *
  * @return bool
  */
-function buddy_extras_relations_ready() {
-	return Buddy_Extras_Relations_Schema::ready();
+function communitykit_relations_ready() {
+	return CommunityKit_Relations_Schema::ready();
 }
 
 /*
@@ -73,8 +73,8 @@ function buddy_extras_relations_ready() {
 
 /**
  * Adds a member relation ($user_id follows, blocks or mutes $target_id).
- * Fires buddy_extras_member_relation_added when a row was added; the filter
- * buddy_extras_member_relation_allowed may refuse.
+ * Fires communitykit_member_relation_added when a row was added; the filter
+ * communitykit_member_relation_allowed may refuse.
  *
  * @since 1.5.0
  *
@@ -83,12 +83,12 @@ function buddy_extras_relations_ready() {
  * @param string $type      Registered member type.
  * @return bool Whether the relation exists now.
  */
-function buddy_extras_member_relation_add( $user_id, $target_id, $type ) {
-	return Buddy_Extras_Relations::member_add( $user_id, $target_id, $type );
+function communitykit_member_relation_add( $user_id, $target_id, $type ) {
+	return CommunityKit_Relations::member_add( $user_id, $target_id, $type );
 }
 
 /**
- * Removes a member relation. Fires buddy_extras_member_relation_removed when
+ * Removes a member relation. Fires communitykit_member_relation_removed when
  * a row was removed.
  *
  * @since 1.5.0
@@ -98,8 +98,8 @@ function buddy_extras_member_relation_add( $user_id, $target_id, $type ) {
  * @param string $type      Registered member type.
  * @return bool Whether the relation is gone now (false when refused).
  */
-function buddy_extras_member_relation_remove( $user_id, $target_id, $type ) {
-	return Buddy_Extras_Relations::member_remove( $user_id, $target_id, $type );
+function communitykit_member_relation_remove( $user_id, $target_id, $type ) {
+	return CommunityKit_Relations::member_remove( $user_id, $target_id, $type );
 }
 
 /**
@@ -112,8 +112,8 @@ function buddy_extras_member_relation_remove( $user_id, $target_id, $type ) {
  * @param string $type      Registered member type.
  * @return bool
  */
-function buddy_extras_member_relation_exists( $user_id, $target_id, $type ) {
-	return Buddy_Extras_Relations::member_exists( $user_id, $target_id, $type );
+function communitykit_member_relation_exists( $user_id, $target_id, $type ) {
+	return CommunityKit_Relations::member_exists( $user_id, $target_id, $type );
 }
 
 /**
@@ -128,8 +128,8 @@ function buddy_extras_member_relation_exists( $user_id, $target_id, $type ) {
  * @param array<string, mixed> $args      per_page (0 = all, the default), page (from 1).
  * @return int[]
  */
-function buddy_extras_member_relation_ids( $user_id, $type, $direction = 'to', $args = array() ) {
-	return Buddy_Extras_Relations::member_ids( $user_id, $type, $direction, $args );
+function communitykit_member_relation_ids( $user_id, $type, $direction = 'to', $args = array() ) {
+	return CommunityKit_Relations::member_ids( $user_id, $type, $direction, $args );
 }
 
 /**
@@ -139,16 +139,16 @@ function buddy_extras_member_relation_ids( $user_id, $type, $direction = 'to', $
  *
  * @param int    $user_id   The member.
  * @param string $type      Registered member type.
- * @param string $direction 'to' or 'from', as in buddy_extras_member_relation_ids().
+ * @param string $direction 'to' or 'from', as in communitykit_member_relation_ids().
  * @return int
  */
-function buddy_extras_member_relation_count( $user_id, $type, $direction = 'to' ) {
-	return Buddy_Extras_Relations::member_count( $user_id, $type, $direction );
+function communitykit_member_relation_count( $user_id, $type, $direction = 'to' ) {
+	return CommunityKit_Relations::member_count( $user_id, $type, $direction );
 }
 
 /**
  * Loads, in one query, the relations between a member and a page of members
- * in both directions, so buddy_extras_member_relation_exists() (and mutual
+ * in both directions, so communitykit_member_relation_exists() (and mutual
  * checks) in the loop ask no more queries.
  *
  * @since 1.5.0
@@ -157,8 +157,8 @@ function buddy_extras_member_relation_count( $user_id, $type, $direction = 'to' 
  * @param int[]    $member_ids The page of members.
  * @param string[] $types      Types; empty for every registered member type.
  */
-function buddy_extras_member_relations_prime( $user_id, $member_ids, $types = array() ) {
-	Buddy_Extras_Relations::member_prime( $user_id, $member_ids, $types );
+function communitykit_member_relations_prime( $user_id, $member_ids, $types = array() ) {
+	CommunityKit_Relations::member_prime( $user_id, $member_ids, $types );
 }
 
 /*
@@ -170,8 +170,8 @@ function buddy_extras_member_relations_prime( $user_id, $member_ids, $types = ar
 /**
  * Sets a content relation: adds it, or for a single-valued type gives the
  * member's relation the new value; for a multi-valued type adds the value.
- * Fires buddy_extras_content_relation_set on a change; the filter
- * buddy_extras_content_relation_allowed may refuse.
+ * Fires communitykit_content_relation_set on a change; the filter
+ * communitykit_content_relation_allowed may refuse.
  *
  * @since 1.5.0
  *
@@ -182,13 +182,13 @@ function buddy_extras_member_relations_prime( $user_id, $member_ids, $types = ar
  * @param string $value       Value ('' when the type uses none; at most 64 characters, sanitised as text).
  * @return bool Whether the relation exists with that value now.
  */
-function buddy_extras_content_relation_set( $user_id, $object_type, $object_id, $type, $value = '' ) {
-	return Buddy_Extras_Relations::content_set( $user_id, $object_type, $object_id, $type, $value );
+function communitykit_content_relation_set( $user_id, $object_type, $object_id, $type, $value = '' ) {
+	return CommunityKit_Relations::content_set( $user_id, $object_type, $object_id, $type, $value );
 }
 
 /**
  * Removes a content relation (every value, or one value of a multi-valued
- * type). Fires buddy_extras_content_relation_removed per removed value.
+ * type). Fires communitykit_content_relation_removed per removed value.
  *
  * @since 1.5.0
  *
@@ -199,8 +199,8 @@ function buddy_extras_content_relation_set( $user_id, $object_type, $object_id, 
  * @param string|null $value       The value to remove (multi-valued types), or null for all.
  * @return bool Whether it is gone now (false when refused).
  */
-function buddy_extras_content_relation_remove( $user_id, $object_type, $object_id, $type, $value = null ) {
-	return Buddy_Extras_Relations::content_remove( $user_id, $object_type, $object_id, $type, $value );
+function communitykit_content_relation_remove( $user_id, $object_type, $object_id, $type, $value = null ) {
+	return CommunityKit_Relations::content_remove( $user_id, $object_type, $object_id, $type, $value );
 }
 
 /**
@@ -215,9 +215,9 @@ function buddy_extras_content_relation_remove( $user_id, $object_type, $object_i
  * @return string|string[]|null Single-valued types: the value ('' for a type without values) or null for none.
  *                              Multi-valued types: the values (empty for none).
  */
-function buddy_extras_content_relation_get( $user_id, $object_type, $object_id, $type ) {
-	$values = Buddy_Extras_Relations::content_get( $user_id, $object_type, $object_id, $type );
-	$args   = Buddy_Extras_Relations::get_type( 'content', $type );
+function communitykit_content_relation_get( $user_id, $object_type, $object_id, $type ) {
+	$values = CommunityKit_Relations::content_get( $user_id, $object_type, $object_id, $type );
+	$args   = CommunityKit_Relations::get_type( 'content', $type );
 	if ( $args && $args['multiple'] ) {
 		return $values;
 	}
@@ -235,8 +235,8 @@ function buddy_extras_content_relation_get( $user_id, $object_type, $object_id, 
  * @param string $type        Registered content type.
  * @return array<string, int> Value => count, largest first ('' => count for a type without values). Sum it for the total.
  */
-function buddy_extras_content_relation_counts( $object_type, $object_id, $type ) {
-	return Buddy_Extras_Relations::content_counts( $object_type, $object_id, $type );
+function communitykit_content_relation_counts( $object_type, $object_id, $type ) {
+	return CommunityKit_Relations::content_counts( $object_type, $object_id, $type );
 }
 
 /**
@@ -250,8 +250,8 @@ function buddy_extras_content_relation_counts( $object_type, $object_id, $type )
  * @param array<string, mixed> $args        value (only that value), per_page (0 = all), page.
  * @return int[]
  */
-function buddy_extras_content_relation_users( $object_type, $object_id, $type, $args = array() ) {
-	return Buddy_Extras_Relations::content_users( $object_type, $object_id, $type, $args );
+function communitykit_content_relation_users( $object_type, $object_id, $type, $args = array() ) {
+	return CommunityKit_Relations::content_users( $object_type, $object_id, $type, $args );
 }
 
 /**
@@ -266,8 +266,8 @@ function buddy_extras_content_relation_users( $object_type, $object_id, $type, $
  * @param array<string, mixed> $args        value, per_page (0 = all), page, order ('DESC' or 'ASC').
  * @return int[]
  */
-function buddy_extras_content_relation_objects( $user_id, $object_type, $type, $args = array() ) {
-	return Buddy_Extras_Relations::content_objects( $user_id, $object_type, $type, $args );
+function communitykit_content_relation_objects( $user_id, $object_type, $type, $args = array() ) {
+	return CommunityKit_Relations::content_objects( $user_id, $object_type, $type, $args );
 }
 
 /**
@@ -281,14 +281,14 @@ function buddy_extras_content_relation_objects( $user_id, $object_type, $type, $
  * @param array<string, mixed> $args        since (GMT 'Y-m-d H:i:s', default a day ago), limit (1-100, default 10).
  * @return array<int, int> Object id => count, largest first.
  */
-function buddy_extras_content_relation_top_objects( $object_type, $type, $args = array() ) {
-	return Buddy_Extras_Relations::content_top_objects( $object_type, $type, $args );
+function communitykit_content_relation_top_objects( $object_type, $type, $args = array() ) {
+	return CommunityKit_Relations::content_top_objects( $object_type, $type, $args );
 }
 
 /**
  * Loads, in one query each, the counts of every content type for a page of
  * objects and (with a member) that member's own relations on them, so
- * buddy_extras_content_relation_counts() and _get() in the loop ask no more
+ * communitykit_content_relation_counts() and _get() in the loop ask no more
  * queries. For an activity page call it once for 'activity' with the
  * entries' ids and once for 'activity_comment' with their comments' ids.
  *
@@ -298,6 +298,6 @@ function buddy_extras_content_relation_top_objects( $object_type, $type, $args =
  * @param int[]  $object_ids  Object ids.
  * @param int    $user_id     Member (usually the viewer), or 0 for counts only.
  */
-function buddy_extras_content_relations_prime( $object_type, $object_ids, $user_id = 0 ) {
-	Buddy_Extras_Relations::content_prime( $object_type, $object_ids, $user_id, true );
+function communitykit_content_relations_prime( $object_type, $object_ids, $user_id = 0 ) {
+	CommunityKit_Relations::content_prime( $object_type, $object_ids, $user_id, true );
 }

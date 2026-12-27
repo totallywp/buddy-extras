@@ -11,7 +11,7 @@
  * their posts and deletes them; restores the settings and the module's
  * option.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -65,32 +65,32 @@ function te_stored( $id ) {
 	return html_entity_decode( stripslashes( (string) $activity->content ), ENT_QUOTES, 'UTF-8' );
 }
 
-$te_settings = get_option( 'bc_extras_settings' );
-$te_storage  = get_option( 'buddy_extras_emoji_storage', null );
+$te_settings = get_option( 'communitykit_settings' );
+$te_storage  = get_option( 'communitykit_emoji_storage', null );
 $te_user     = 0;
 
 try {
 	// Registration.
-	$te_module = buddy_extras_get_module( 'emoji' );
+	$te_module = communitykit_get_module( 'emoji' );
 	t_assert( is_array( $te_module ), 'the module is registered' );
 	t_equals( false, $te_module['default'], 'off by default' );
 	t_equals( true, $te_module['experimental'], 'marked experimental' );
-	t_equals( array( 'buddy_extras_emoji_storage' ), $te_module['options'], 'declares its one option for uninstall' );
-	t_assert( in_array( 'buddy_extras_emoji_storage', buddy_extras_uninstall_options(), true ), 'uninstall removes the option' );
-	$te_defaults = buddy_extras_default_settings();
+	t_equals( array( 'communitykit_emoji_storage' ), $te_module['options'], 'declares its one option for uninstall' );
+	t_assert( in_array( 'communitykit_emoji_storage', communitykit_uninstall_options(), true ), 'uninstall removes the option' );
+	$te_defaults = communitykit_default_settings();
 	t_equals( array( false, true, true, true ), array( $te_defaults['emoji'], $te_defaults['emoji_posts'], $te_defaults['emoji_comments'], $te_defaults['emoji_edit'] ), 'switch off; the three places on' );
-	t_equals( 'emoji', buddy_extras_setting_owner( 'emoji_edit' )['module'], 'its settings belong to it' );
+	t_equals( 'emoji', communitykit_setting_owner( 'emoji_edit' )['module'], 'its settings belong to it' );
 
 	// Module off (this request started with the site's settings): no tool.
 	if ( empty( $te_settings['emoji'] ) ) {
-		t_assert( ! isset( buddy_extras_composer_tools()['emoji'] ), 'module off: no composer tool' );
-		t_assert( ! isset( buddy_extras_ui_extra_handles()['buddy_extras_emoji'] ), 'module off: the script is not queued for entry screens' );
+		t_assert( ! isset( communitykit_composer_tools()['emoji'] ), 'module off: no composer tool' );
+		t_assert( ! isset( communitykit_ui_extra_handles()['communitykit_emoji'] ), 'module off: the script is not queued for entry screens' );
 	}
 
 	// Storage check on this site's database.
-	delete_option( 'buddy_extras_emoji_storage' );
-	t_equals( true, buddy_extras_emoji_storage_ok(), 'this site keeps emoji' );
-	$te_option = get_option( 'buddy_extras_emoji_storage' );
+	delete_option( 'communitykit_emoji_storage' );
+	t_equals( true, communitykit_emoji_storage_ok(), 'this site keeps emoji' );
+	$te_option = get_option( 'communitykit_emoji_storage' );
 	t_assert( is_array( $te_option ) && true === $te_option['ok'] && (string) get_option( 'db_version' ) === $te_option['db_version'], 'the answer is kept with the database version' );
 
 	// A MySQL table that is not utf8mb4 (WordPress's own filter).
@@ -98,48 +98,48 @@ try {
 		return 'utf8';
 	};
 	add_filter( 'pre_get_col_charset', $te_charset );
-	t_equals( true, buddy_extras_emoji_storage_ok(), 'the kept answer is used until the database version changes' );
-	t_equals( false, buddy_extras_emoji_storage_ok( true ), 'a utf8 (3-byte) column cannot keep emoji' );
-	t_equals( false, get_option( 'buddy_extras_emoji_storage' )['ok'], 'and that is kept' );
+	t_equals( true, communitykit_emoji_storage_ok(), 'the kept answer is used until the database version changes' );
+	t_equals( false, communitykit_emoji_storage_ok( true ), 'a utf8 (3-byte) column cannot keep emoji' );
+	t_equals( false, get_option( 'communitykit_emoji_storage' )['ok'], 'and that is kept' );
 	remove_filter( 'pre_get_col_charset', $te_charset );
 	$te_charset = function () {
 		return 'latin1';
 	};
 	add_filter( 'pre_get_col_charset', $te_charset );
-	t_equals( false, buddy_extras_emoji_storage_ok( true ), 'latin1 cannot either' );
+	t_equals( false, communitykit_emoji_storage_ok( true ), 'latin1 cannot either' );
 	remove_filter( 'pre_get_col_charset', $te_charset );
 	update_option(
-		'buddy_extras_emoji_storage',
+		'communitykit_emoji_storage',
 		array(
 			'db_version' => 'older',
 			'ok'         => false,
 		)
 	);
-	t_equals( true, buddy_extras_emoji_storage_ok(), 'a new database version asks again' );
+	t_equals( true, communitykit_emoji_storage_ok(), 'a new database version asks again' );
 
 	// The module's filter, and the settings tab's note.
-	add_filter( 'buddy_extras_emoji_storage_ok', '__return_false' );
-	t_equals( false, buddy_extras_emoji_storage_ok(), 'the filter can say no' );
+	add_filter( 'communitykit_emoji_storage_ok', '__return_false' );
+	t_equals( false, communitykit_emoji_storage_ok(), 'the filter can say no' );
 	ob_start();
-	buddy_extras_emoji_render_tab( 'emoji' );
+	communitykit_emoji_render_tab( 'emoji' );
 	$te_tab = (string) ob_get_clean();
-	t_assert( false !== strpos( $te_tab, 'id="buddy-extras-emoji-storage-note"' ), 'the tab explains a database without utf8mb4' );
-	remove_filter( 'buddy_extras_emoji_storage_ok', '__return_false' );
+	t_assert( false !== strpos( $te_tab, 'id="communitykit-emoji-storage-note"' ), 'the tab explains a database without utf8mb4' );
+	remove_filter( 'communitykit_emoji_storage_ok', '__return_false' );
 	ob_start();
-	buddy_extras_emoji_render_tab( 'emoji' );
+	communitykit_emoji_render_tab( 'emoji' );
 	$te_tab = (string) ob_get_clean();
-	t_assert( false === strpos( $te_tab, 'buddy-extras-emoji-storage-note' ), 'no note on a utf8mb4 database' );
+	t_assert( false === strpos( $te_tab, 'communitykit-emoji-storage-note' ), 'no note on a utf8mb4 database' );
 	foreach ( array( 'emoji_posts', 'emoji_comments', 'emoji_edit' ) as $te_key ) {
-		t_assert( false !== strpos( $te_tab, 'name="bc_extras_settings[' . $te_key . ']"' ), 'the tab has the ' . $te_key . ' switch' );
+		t_assert( false !== strpos( $te_tab, 'name="communitykit_settings[' . $te_key . ']"' ), 'the tab has the ' . $te_key . ' switch' );
 	}
-	t_assert( false !== strpos( $te_tab, 'name="bc_extras_settings[_tab]" value="emoji"' ), 'the tab saves only its own keys' );
+	t_assert( false !== strpos( $te_tab, 'name="communitykit_settings[_tab]" value="emoji"' ), 'the tab saves only its own keys' );
 	t_assert( false !== strpos( $te_tab, 'More than 600 common emoji' ) && false === strpos( $te_tab, 'About 600' ), 'the tab gives the number of emoji as "More than 600"' );
-	$te_data = (string) file_get_contents( BUDDY_EXTRAS_DIR . 'assets/js/emoji-data.js' );
+	$te_data = (string) file_get_contents( COMMUNITYKIT_DIR . 'assets/js/emoji-data.js' );
 	t_assert( 1 === preg_match( '/(\d+) characters in 8 categories/', $te_data, $te_count ) && (int) $te_count[1] > 600, 'the picker has more than 600 emoji (' . ( $te_count[1] ?? '?' ) . ')' );
 
 	// What the script is told.
 	update_option(
-		'bc_extras_settings',
+		'communitykit_settings',
 		array_merge(
 			(array) $te_settings,
 			array(
@@ -151,7 +151,7 @@ try {
 			)
 		)
 	);
-	$te_data = buddy_extras_emoji_script_data();
+	$te_data = communitykit_emoji_script_data();
 	t_equals(
 		array(
 			'posts'    => true,
@@ -164,7 +164,7 @@ try {
 	t_assert( false !== strpos( $te_data['data'], 'assets/js/emoji-data.js' ), 'the data file is loaded on demand' );
 	t_equals( 9, count( $te_data['categories'] ), 'recently used and eight categories are labelled' );
 	update_option(
-		'bc_extras_settings',
+		'communitykit_settings',
 		array_merge(
 			(array) $te_settings,
 			array(
@@ -173,7 +173,7 @@ try {
 			)
 		)
 	);
-	t_equals( buddy_extras_is_module_active( 'edit_activity' ), buddy_extras_emoji_edit_enabled(), 'the edit box follows Edit Activity' );
+	t_equals( communitykit_is_module_active( 'edit_activity' ), communitykit_emoji_edit_enabled(), 'the edit box follows Edit Activity' );
 
 	// Emoji survive posting, replying, editing and the excerpt.
 	$te_user = wp_insert_user(
@@ -187,8 +187,8 @@ try {
 	// BuddyPress keeps the latest update of the member who is logged in.
 	wp_set_current_user( $te_user );
 	add_filter( 'bp_loggedin_user_id', 'get_current_user_id' );
-	$te_text                        = 'Hello 😀 👍🏽 ❤️ 漢字 العربية 🇳🇱 👨‍👩‍👧 end';
-	$te_post                        = (int) bp_activity_post_update(
+	$te_text = 'Hello 😀 👍🏽 ❤️ 漢字 العربية 🇳🇱 👨‍👩‍👧 end';
+	$te_post = (int) bp_activity_post_update(
 		array(
 			'user_id' => $te_user,
 			'content' => $te_text,
@@ -209,9 +209,9 @@ try {
 	);
 	t_equals( 'Reply 🎉🙂', te_stored( $te_reply ), 'a reply keeps them' );
 
-	if ( function_exists( 'buddy_extras_edit_activity_save' ) ) {
+	if ( function_exists( 'communitykit_edit_activity_save' ) ) {
 		update_option(
-			'bc_extras_settings',
+			'communitykit_settings',
 			array_merge(
 				(array) $te_settings,
 				array(
@@ -223,7 +223,7 @@ try {
 				)
 			)
 		);
-		$te_edit = buddy_extras_edit_activity_save( $te_post, $te_text . ' 🚀', null, array(), $te_user );
+		$te_edit = communitykit_edit_activity_save( $te_post, $te_text . ' 🚀', null, array(), $te_user );
 		t_assert( ! is_wp_error( $te_edit ), 'edited' );
 		t_equals( $te_text . ' 🚀', te_stored( $te_post ), 'an edit keeps them' );
 	}
@@ -253,12 +253,12 @@ if ( $te_user ) {
 	require_once ABSPATH . 'wp-admin/includes/user.php';
 	wp_delete_user( $te_user );
 }
-remove_all_filters( 'buddy_extras_emoji_storage_ok' );
-update_option( 'bc_extras_settings', $te_settings );
+remove_all_filters( 'communitykit_emoji_storage_ok' );
+update_option( 'communitykit_settings', $te_settings );
 if ( null === $te_storage ) {
-	delete_option( 'buddy_extras_emoji_storage' );
+	delete_option( 'communitykit_emoji_storage' );
 } else {
-	update_option( 'buddy_extras_emoji_storage', $te_storage );
+	update_option( 'communitykit_emoji_storage', $te_storage );
 }
 
 // @phpstan-ignore if.alwaysFalse ($t_failures is filled by t_assert() through a global.)

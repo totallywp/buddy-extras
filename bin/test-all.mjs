@@ -21,7 +21,7 @@
 //   - At most 4 browser copies: each is a browser, a test runner and a PHP
 //     server, and more of them overloaded an 8-core Mac.
 //   - One run at a time on this computer, from any checkout: a second run
-//     waits for the first (the lock is $TMPDIR/buddy-extras-test-all.lock).
+//     waits for the first (the lock is $TMPDIR/communitykit-test-all.lock).
 //
 // Options:
 //   --setups=classic,legacy,nouveau   classic: Buddy Classic + Legacy;
@@ -87,7 +87,7 @@ if (!fs.existsSync(path.join(SITE, 'wp-content', 'db.php'))) {
 }
 
 // One run at a time: a run started meanwhile, from any checkout, waits.
-const LOCK = path.join(os.tmpdir(), 'buddy-extras-test-all.lock');
+const LOCK = path.join(os.tmpdir(), 'communitykit-test-all.lock');
 let locked = false;
 function holder() {
 	try {
@@ -126,7 +126,7 @@ process.on('exit', () => {
 });
 
 // Spotlight leaves a folder with this name alone.
-const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'buddy-extras-tests-')) + '/copies.noindex';
+const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'communitykit-tests-')) + '/copies.noindex';
 fs.mkdirSync(ROOT);
 const OUT = path.resolve(opt.out);
 fs.rmSync(OUT, { recursive: true, force: true });

@@ -15,7 +15,7 @@
  * can be the default tab there like BuddyPress's own; with "Lists only for
  * their member" on they count as private tabs (not offered as the default).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -27,22 +27,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Members per page of the tabs.
  */
-const BUDDY_EXTRAS_FOLLOWING_PER_PAGE = 20;
+const COMMUNITYKIT_FOLLOWING_PER_PAGE = 20;
 
 /**
  * Hooks the profile parts.
  *
  * @since 1.5.0
  */
-function buddy_extras_following_profile_setup() {
-	add_action( 'bp_setup_nav', 'buddy_extras_following_setup_nav', 20 );
-	add_action( 'bp_profile_header_meta', 'buddy_extras_following_header_counts', 5 );
-	add_filter( 'buddy_extras_tabs_private_profile_keys', 'buddy_extras_following_private_tab_keys' );
-	add_filter( 'bp_after_has_members_parse_args', 'buddy_extras_following_members_args' );
+function communitykit_following_profile_setup() {
+	add_action( 'bp_setup_nav', 'communitykit_following_setup_nav', 20 );
+	add_action( 'bp_profile_header_meta', 'communitykit_following_header_counts', 5 );
+	add_filter( 'communitykit_tabs_private_profile_keys', 'communitykit_following_private_tab_keys' );
+	add_filter( 'bp_after_has_members_parse_args', 'communitykit_following_members_args' );
 
 	// Members directory: a Following tab.
-	add_action( 'bp_members_directory_member_types', 'buddy_extras_following_legacy_members_tab' );
-	add_filter( 'bp_nouveau_get_members_directory_nav_items', 'buddy_extras_following_nouveau_members_tab' );
+	add_action( 'bp_members_directory_member_types', 'communitykit_following_legacy_members_tab' );
+	add_filter( 'bp_nouveau_get_members_directory_nav_items', 'communitykit_following_nouveau_members_tab' );
 }
 
 /**
@@ -52,7 +52,7 @@ function buddy_extras_following_profile_setup() {
  *
  * @return array{following: string, followers: string}
  */
-function buddy_extras_following_slugs() {
+function communitykit_following_slugs() {
 	/**
 	 * Filters the slugs of the Following and Followers tabs.
 	 *
@@ -61,7 +61,7 @@ function buddy_extras_following_slugs() {
 	 * @param array $slugs `following` and `followers` => slug.
 	 */
 	$slugs = (array) apply_filters(
-		'buddy_extras_following_slugs',
+		'communitykit_following_slugs',
 		array(
 			'following' => 'following',
 			'followers' => 'followers',
@@ -83,8 +83,8 @@ function buddy_extras_following_slugs() {
  * @param string $which   'following' or 'followers'.
  * @return string
  */
-function buddy_extras_following_tab_url( $user_id, $which ) {
-	$slugs = buddy_extras_following_slugs();
+function communitykit_following_tab_url( $user_id, $which ) {
+	$slugs = communitykit_following_slugs();
 
 	return bp_members_get_user_url( (int) $user_id, bp_members_get_path_chunks( array( $slugs[ 'following' === $which ? 'following' : 'followers' ] ) ) );
 }
@@ -100,9 +100,9 @@ function buddy_extras_following_tab_url( $user_id, $which ) {
  * @param int|null $viewer_id Viewer (null: the current member).
  * @return bool
  */
-function buddy_extras_following_lists_visible( $user_id, $viewer_id = null ) {
+function communitykit_following_lists_visible( $user_id, $viewer_id = null ) {
 	$viewer_id = null === $viewer_id ? get_current_user_id() : (int) $viewer_id;
-	$visible   = ! buddy_extras_get_setting( 'following_private_lists' )
+	$visible   = ! communitykit_get_setting( 'following_private_lists' )
 		|| ( $viewer_id > 0 && $viewer_id === (int) $user_id )
 		|| ( $viewer_id > 0 && user_can( $viewer_id, 'bp_moderate' ) );
 
@@ -115,7 +115,7 @@ function buddy_extras_following_lists_visible( $user_id, $viewer_id = null ) {
 	 * @param int  $user_id   Member.
 	 * @param int  $viewer_id Viewer.
 	 */
-	return (bool) apply_filters( 'buddy_extras_following_lists_visible', $visible, (int) $user_id, $viewer_id );
+	return (bool) apply_filters( 'communitykit_following_lists_visible', $visible, (int) $user_id, $viewer_id );
 }
 
 /**
@@ -128,12 +128,12 @@ function buddy_extras_following_lists_visible( $user_id, $viewer_id = null ) {
  * @param int    $count Count.
  * @return string HTML.
  */
-function buddy_extras_following_tab_name( $which, $count ) {
+function communitykit_following_tab_name( $which, $count ) {
 	$span = '<span class="' . ( $count > 0 ? 'count' : 'no-count' ) . '">' . esc_html( number_format_i18n( $count ) ) . '</span>';
 
 	return 'following' === $which
-		? sprintf( /* translators: %s: number of members followed, in a span. */ __( 'Following %s', 'buddy-extras' ), $span )
-		: sprintf( /* translators: %s: number of followers, in a span. */ __( 'Followers %s', 'buddy-extras' ), $span );
+		? sprintf( /* translators: %s: number of members followed, in a span. */ __( 'Following %s', 'communitykit-for-buddypress' ), $span )
+		: sprintf( /* translators: %s: number of followers, in a span. */ __( 'Followers %s', 'communitykit-for-buddypress' ), $span );
 }
 
 /**
@@ -141,24 +141,24 @@ function buddy_extras_following_tab_name( $which, $count ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_setup_nav() {
+function communitykit_following_setup_nav() {
 	$user_id = (int) bp_displayed_user_id();
-	if ( ! $user_id || ! buddy_extras_following_lists_visible( $user_id ) ) {
+	if ( ! $user_id || ! communitykit_following_lists_visible( $user_id ) ) {
 		return;
 	}
 
-	$slugs = buddy_extras_following_slugs();
+	$slugs = communitykit_following_slugs();
 	foreach ( array(
 		'following' => 72,
 		'followers' => 74,
 	) as $which => $position ) {
 		bp_core_new_nav_item(
 			array(
-				'name'                    => buddy_extras_following_tab_name( $which, buddy_extras_following_count( $user_id, $which ) ),
+				'name'                    => communitykit_following_tab_name( $which, communitykit_following_count( $user_id, $which ) ),
 				'slug'                    => $slugs[ $which ],
-				'item_css_id'             => 'buddy-extras-' . $which,
+				'item_css_id'             => 'communitykit-' . $which,
 				'position'                => $position,
-				'screen_function'         => 'buddy_extras_following_screen_' . $which,
+				'screen_function'         => 'communitykit_following_screen_' . $which,
 				'show_for_displayed_user' => true,
 			)
 		);
@@ -170,8 +170,8 @@ function buddy_extras_following_setup_nav() {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_screen_following() {
-	buddy_extras_following_load_screen( 'following' );
+function communitykit_following_screen_following() {
+	communitykit_following_load_screen( 'following' );
 }
 
 /**
@@ -179,11 +179,11 @@ function buddy_extras_following_screen_following() {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_screen_followers() {
+function communitykit_following_screen_followers() {
 	if ( bp_is_my_profile() ) {
-		buddy_extras_following_mark_read( bp_loggedin_user_id() );
+		communitykit_following_mark_read( bp_loggedin_user_id() );
 	}
-	buddy_extras_following_load_screen( 'followers' );
+	communitykit_following_load_screen( 'followers' );
 }
 
 /**
@@ -195,9 +195,9 @@ function buddy_extras_following_screen_followers() {
  *
  * @param string $which 'following' or 'followers'.
  */
-function buddy_extras_following_load_screen( $which ) {
-	buddy_extras_following_current_list( $which );
-	add_action( 'bp_template_content', 'buddy_extras_following_template_content' );
+function communitykit_following_load_screen( $which ) {
+	communitykit_following_current_list( $which );
+	add_action( 'bp_template_content', 'communitykit_following_template_content' );
 	bp_core_load_template( array( 'members/single/plugins' ) );
 }
 
@@ -210,7 +210,7 @@ function buddy_extras_following_load_screen( $which ) {
  * @param string|null $set Value to remember; null to read.
  * @return string
  */
-function buddy_extras_following_current_list( $set = null ) {
+function communitykit_following_current_list( $set = null ) {
 	static $current = '';
 	if ( null !== $set ) {
 		$current = (string) $set;
@@ -224,24 +224,24 @@ function buddy_extras_following_current_list( $set = null ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_template_content() {
-	$which   = buddy_extras_following_current_list();
+function communitykit_following_template_content() {
+	$which   = communitykit_following_current_list();
 	$user_id = (int) bp_displayed_user_id();
 	if ( '' === $which || ! $user_id ) {
 		return;
 	}
 
-	$heading = 'following' === $which ? __( 'Following', 'buddy-extras' ) : __( 'Followers', 'buddy-extras' );
+	$heading = 'following' === $which ? __( 'Following', 'communitykit-for-buddypress' ) : __( 'Followers', 'communitykit-for-buddypress' );
 
-	// The loop's own query asks for these members (buddy_extras_following_members_args()).
-	buddy_extras_following_loop_ids( 'following' === $which ? buddy_extras_following_get_following( $user_id ) : buddy_extras_following_get_followers( $user_id ) );
+	// The loop's own query asks for these members (communitykit_following_members_args()).
+	communitykit_following_loop_ids( 'following' === $which ? communitykit_following_get_following( $user_id ) : communitykit_following_get_followers( $user_id ) );
 
 	printf( '<h2 class="bp-screen-reader-text screen-reader-text">%s</h2>', esc_html( $heading ) );
-	printf( '<div id="buddy-extras-%1$s-list" class="members buddy-extras-following-list buddy-extras-following-list--%1$s">', esc_attr( $which ) );
+	printf( '<div id="communitykit-%1$s-list" class="members communitykit-following-list communitykit-following-list--%1$s">', esc_attr( $which ) );
 	bp_get_template_part( 'members/members-loop' );
 	echo '</div>';
 
-	buddy_extras_following_loop_ids( false );
+	communitykit_following_loop_ids( false );
 }
 
 /**
@@ -253,7 +253,7 @@ function buddy_extras_following_template_content() {
  * @param int[]|false|null $set Ids to list, false to stop, null to read.
  * @return int[]|null
  */
-function buddy_extras_following_loop_ids( $set = null ) {
+function communitykit_following_loop_ids( $set = null ) {
 	static $ids = null;
 	if ( false === $set ) {
 		$ids = null;
@@ -275,15 +275,15 @@ function buddy_extras_following_loop_ids( $set = null ) {
  * @param array $r bp_has_members() arguments.
  * @return array
  */
-function buddy_extras_following_members_args( $r ) {
-	$ids    = buddy_extras_following_loop_ids();
+function communitykit_following_members_args( $r ) {
+	$ids    = communitykit_following_loop_ids();
 	$on_tab = null !== $ids;
 
 	if ( ! $on_tab ) {
 		if ( ! isset( $r['scope'] ) || 'following' !== $r['scope'] || bp_displayed_user_id() || ! is_user_logged_in() ) {
 			return $r;
 		}
-		$ids = buddy_extras_following_get_following( get_current_user_id() );
+		$ids = communitykit_following_get_following( get_current_user_id() );
 	}
 
 	$r['include'] = $ids ? $ids : array( 0 );
@@ -292,7 +292,7 @@ function buddy_extras_following_members_args( $r ) {
 	if ( $on_tab ) {
 		$r['search_terms'] = false;
 		$r['member_type']  = '';
-		$r['per_page']     = BUDDY_EXTRAS_FOLLOWING_PER_PAGE;
+		$r['per_page']     = COMMUNITYKIT_FOLLOWING_PER_PAGE;
 	}
 
 	return $r;
@@ -307,27 +307,27 @@ function buddy_extras_following_members_args( $r ) {
  * @param int $user_id Member.
  * @return string HTML.
  */
-function buddy_extras_following_counts_html( $user_id ) {
+function communitykit_following_counts_html( $user_id ) {
 	$user_id = (int) $user_id;
-	if ( ! $user_id || ! buddy_extras_following_lists_visible( $user_id ) ) {
+	if ( ! $user_id || ! communitykit_following_lists_visible( $user_id ) ) {
 		return '';
 	}
 
-	$followers = buddy_extras_following_count( $user_id, 'followers' );
-	$following = buddy_extras_following_count( $user_id, 'following' );
+	$followers = communitykit_following_count( $user_id, 'followers' );
+	$following = communitykit_following_count( $user_id, 'following' );
 
 	return sprintf(
-		'<p class="buddy-extras-following-counts" data-buddy-extras-counts="%1$d"><a href="%2$s" class="buddy-extras-followers-count">%3$s</a> <span aria-hidden="true">&middot;</span> <a href="%4$s" class="buddy-extras-following-count">%5$s</a></p>',
+		'<p class="communitykit-following-counts" data-communitykit-counts="%1$d"><a href="%2$s" class="communitykit-followers-count">%3$s</a> <span aria-hidden="true">&middot;</span> <a href="%4$s" class="communitykit-following-count">%5$s</a></p>',
 		$user_id,
-		esc_url( buddy_extras_following_tab_url( $user_id, 'followers' ) ),
+		esc_url( communitykit_following_tab_url( $user_id, 'followers' ) ),
 		esc_html(
 			/* translators: %s: number of followers. */
-			sprintf( _n( '%s follower', '%s followers', $followers, 'buddy-extras' ), number_format_i18n( $followers ) )
+			sprintf( _n( '%s follower', '%s followers', $followers, 'communitykit-for-buddypress' ), number_format_i18n( $followers ) )
 		),
-		esc_url( buddy_extras_following_tab_url( $user_id, 'following' ) ),
+		esc_url( communitykit_following_tab_url( $user_id, 'following' ) ),
 		esc_html(
 			/* translators: %s: number of members followed. */
-			sprintf( _n( '%s following', '%s following', $following, 'buddy-extras' ), number_format_i18n( $following ) )
+			sprintf( _n( '%s following', '%s following', $following, 'communitykit-for-buddypress' ), number_format_i18n( $following ) )
 		)
 	);
 }
@@ -340,15 +340,15 @@ function buddy_extras_following_counts_html( $user_id ) {
  * @param int $user_id Member.
  * @return array{followers: string, following: string}
  */
-function buddy_extras_following_counts_text( $user_id ) {
-	$followers = buddy_extras_following_count( $user_id, 'followers' );
-	$following = buddy_extras_following_count( $user_id, 'following' );
+function communitykit_following_counts_text( $user_id ) {
+	$followers = communitykit_following_count( $user_id, 'followers' );
+	$following = communitykit_following_count( $user_id, 'following' );
 
 	return array(
 		/* translators: %s: number of followers. */
-		'followers' => sprintf( _n( '%s follower', '%s followers', $followers, 'buddy-extras' ), number_format_i18n( $followers ) ),
+		'followers' => sprintf( _n( '%s follower', '%s followers', $followers, 'communitykit-for-buddypress' ), number_format_i18n( $followers ) ),
 		/* translators: %s: number of members followed. */
-		'following' => sprintf( _n( '%s following', '%s following', $following, 'buddy-extras' ), number_format_i18n( $following ) ),
+		'following' => sprintf( _n( '%s following', '%s following', $following, 'communitykit-for-buddypress' ), number_format_i18n( $following ) ),
 	);
 }
 
@@ -358,8 +358,8 @@ function buddy_extras_following_counts_text( $user_id ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_header_counts() {
-	echo wp_kses( buddy_extras_following_counts_html( bp_displayed_user_id() ), buddy_extras_allowed_html() );
+function communitykit_following_header_counts() {
+	echo wp_kses( communitykit_following_counts_html( bp_displayed_user_id() ), communitykit_allowed_html() );
 }
 
 /**
@@ -371,9 +371,9 @@ function buddy_extras_following_header_counts() {
  * @param string[] $keys Private tab keys.
  * @return string[]
  */
-function buddy_extras_following_private_tab_keys( $keys ) {
-	if ( buddy_extras_get_setting( 'following_private_lists' ) ) {
-		$keys = array_merge( (array) $keys, array_values( buddy_extras_following_slugs() ) );
+function communitykit_following_private_tab_keys( $keys ) {
+	if ( communitykit_get_setting( 'following_private_lists' ) ) {
+		$keys = array_merge( (array) $keys, array_values( communitykit_following_slugs() ) );
 	}
 
 	return $keys;
@@ -384,16 +384,16 @@ function buddy_extras_following_private_tab_keys( $keys ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_legacy_members_tab() {
+function communitykit_following_legacy_members_tab() {
 	if ( ! is_user_logged_in() ) {
 		return;
 	}
 
-	$count = buddy_extras_following_count( get_current_user_id(), 'following' );
+	$count = communitykit_following_count( get_current_user_id(), 'following' );
 	printf(
 		'<li id="members-following"><a href="%1$s">%2$s <span>%3$s</span></a></li>',
-		esc_url( buddy_extras_following_tab_url( get_current_user_id(), 'following' ) ),
-		esc_html__( 'Following', 'buddy-extras' ),
+		esc_url( communitykit_following_tab_url( get_current_user_id(), 'following' ) ),
+		esc_html__( 'Following', 'communitykit-for-buddypress' ),
 		esc_html( number_format_i18n( $count ) )
 	);
 }
@@ -406,7 +406,7 @@ function buddy_extras_following_legacy_members_tab() {
  * @param array $items Nav items.
  * @return array
  */
-function buddy_extras_following_nouveau_members_tab( $items ) {
+function communitykit_following_nouveau_members_tab( $items ) {
 	if ( ! is_user_logged_in() ) {
 		return $items;
 	}
@@ -415,9 +415,9 @@ function buddy_extras_following_nouveau_members_tab( $items ) {
 		'component' => 'members',
 		'slug'      => 'following',
 		'li_class'  => array(),
-		'link'      => buddy_extras_following_tab_url( get_current_user_id(), 'following' ),
-		'text'      => __( 'Following', 'buddy-extras' ),
-		'count'     => buddy_extras_following_count( get_current_user_id(), 'following' ),
+		'link'      => communitykit_following_tab_url( get_current_user_id(), 'following' ),
+		'text'      => __( 'Following', 'communitykit-for-buddypress' ),
+		'count'     => communitykit_following_count( get_current_user_id(), 'following' ),
 		'position'  => 16,
 	);
 

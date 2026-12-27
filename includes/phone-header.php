@@ -10,7 +10,7 @@
  *
  * Always on, whatever module is: our buttons are in that header too.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 3.0.0
  */
 
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // After BuddyPress loaded its styles (10).
-add_action( 'wp_enqueue_scripts', 'buddy_extras_phone_header_style', 20 );
+add_action( 'wp_enqueue_scripts', 'communitykit_phone_header_style', 20 );
 
 /**
  * Counts the padding of the avatar in its width. Goes with Nouveau's own
@@ -29,7 +29,7 @@ add_action( 'wp_enqueue_scripts', 'buddy_extras_phone_header_style', 20 );
  *
  * @since 3.0.0
  */
-function buddy_extras_phone_header_style() {
+function communitykit_phone_header_style() {
 	if ( ! bp_is_user() && ! bp_is_group() ) {
 		return;
 	}

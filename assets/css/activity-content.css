@@ -1,8 +1,8 @@
 /**
- * Buddy Extras: formatted posts and replies in the stream.
+ * CommunityKit: formatted posts and replies in the stream.
  *
  * What members format (lists, quotes, code, struck text: typed as tags, or
- * with the editor of Buddy Extras Pro) is stored in the post, so it looks the
+ * with the editor of CommunityKit Pro) is stored in the post, so it looks the
  * same with and without that editor.
  *
  * Each pack styles every <li> inside the stream as an entry or a reply
@@ -13,10 +13,10 @@
  * entry. These rules undo that, only inside an entry's text
  * (.activity-inner) and a reply's text (.acomment-content), and only for
  * lists as members write them, without a class: a list with a class there is
- * a plugin's own (Buddy Media's files, photos and videos, Pro's polls), which
+ * a plugin's own (MediaKit's files, photos and videos, Pro's polls), which
  * has its own look. :where() adds no weight to the selectors.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 3.0.0
  */
 

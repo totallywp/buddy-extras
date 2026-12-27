@@ -16,7 +16,7 @@
  * removes them at the end (also after a fatal error); the settings are
  * restored.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -178,7 +178,7 @@ function te_activity( $id ) {
  * @return bool
  */
 function te_can( $id, $user_id ) {
-	return buddy_extras_edit_activity_user_can( te_activity( $id ), $user_id );
+	return communitykit_edit_activity_user_can( te_activity( $id ), $user_id );
 }
 
 /**
@@ -217,8 +217,8 @@ function te_code( $result ) {
 	return is_wp_error( $result ) ? $result->get_error_code() : 'ok';
 }
 
-if ( ! function_exists( 'buddy_extras_edit_activity_save' ) || ! function_exists( 'bp_activity_add' ) || ! bp_is_active( 'notifications' ) ) {
-	WP_CLI::error( 'Buddy Extras must be active, with BuddyPress and its activity and notifications components.' );
+if ( ! function_exists( 'communitykit_edit_activity_save' ) || ! function_exists( 'bp_activity_add' ) || ! bp_is_active( 'notifications' ) ) {
+	WP_CLI::error( 'CommunityKit must be active, with BuddyPress and its activity and notifications components.' );
 }
 require_once ABSPATH . 'wp-admin/includes/user.php';
 
@@ -237,7 +237,7 @@ $t_created  = array(
 	'activities' => array(),
 );
 $t_restored = false;
-foreach ( array( BUDDY_EXTRAS_SETTINGS_OPTION ) as $t_name ) {
+foreach ( array( COMMUNITYKIT_SETTINGS_OPTION ) as $t_name ) {
 	$t_backup[ $t_name ] = t_option( $t_name );
 }
 
@@ -274,9 +274,9 @@ register_shutdown_function( 't_restore' );
  */
 function te_settings( $values = array() ) {
 	t_set_option(
-		BUDDY_EXTRAS_SETTINGS_OPTION,
+		COMMUNITYKIT_SETTINGS_OPTION,
 		array_merge(
-			buddy_extras_default_settings(),
+			communitykit_default_settings(),
 			array(
 				'edit_activity' => true,
 			),
@@ -371,7 +371,7 @@ try {
 	te_age( $ea_post, 60 * 24 * 400 );
 	t_equals( true, te_can( $ea_post, $ann ), 'no limit: after 400 days' );
 	te_settings();
-	t_equals( 'buddy_extras_edit_forbidden', te_code( buddy_extras_edit_activity_save( $ea_post, 'x', null, array(), $ben ) ), 'save: checked again on the server' );
+	t_equals( 'communitykit_edit_forbidden', te_code( communitykit_edit_activity_save( $ea_post, 'x', null, array(), $ben ) ), 'save: checked again on the server' );
 
 	/*
 	 * -----------------------------------------------------------------------
@@ -382,11 +382,11 @@ try {
 	$text  = "日本語のテキスト、中文、한국어 😀👍🏽 \"quoted\" & 'single' <3 – Ünïcödé";
 	$intl  = te_post( $ann, $text );
 	$saved = te_activity( $intl );
-	t_equals( $text, buddy_extras_edit_activity_text( $saved ), 'edit box: CJK, emoji, quotes and entities as written' );
+	t_equals( $text, communitykit_edit_activity_text( $saved ), 'edit box: CJK, emoji, quotes and entities as written' );
 
-	$result = buddy_extras_edit_activity_save( $intl, $text . ' edited', null, array(), $ann );
+	$result = communitykit_edit_activity_save( $intl, $text . ' edited', null, array(), $ann );
 	t_equals( 'ok', te_code( $result ), 'save: CJK and emoji' );
-	t_equals( $text . ' edited', buddy_extras_edit_activity_text( te_activity( $intl ) ), 'edit box after saving: unchanged characters' );
+	t_equals( $text . ' edited', communitykit_edit_activity_text( te_activity( $intl ) ), 'edit box after saving: unchanged characters' );
 	t_assert( false !== strpos( stripslashes( te_activity( $intl )->content ), '日本語のテキスト、中文、한국어' ), 'stored: CJK as UTF-8, not "?"' );
 	t_assert( false === strpos( te_activity( $intl )->content, '??' ), 'stored: no question marks' );
 
@@ -395,11 +395,11 @@ try {
 	// existing item does; this test posts a new mention next.)
 	remove_filter( 'bp_activity_at_name_do_notifications', '__return_false' );
 	$mention = te_post( $ann, 'Hello @' . get_userdata( $ben )->user_nicename . ' see https://example.com/a?b=c' );
-	$box     = buddy_extras_edit_activity_text( te_activity( $mention ) );
+	$box     = communitykit_edit_activity_text( te_activity( $mention ) );
 	t_equals( 'Hello @' . get_userdata( $ben )->user_nicename . ' see https://example.com/a?b=c', $box, 'edit box: mention link back to @name' );
 	t_equals( 1, te_mentions( $ben, $mention ), 'mention: notified once when posted' );
 
-	buddy_extras_edit_activity_save( $mention, $box . ' and @' . get_userdata( $cleo )->user_nicename, null, array(), $ann );
+	communitykit_edit_activity_save( $mention, $box . ' and @' . get_userdata( $cleo )->user_nicename, null, array(), $ann );
 	$stored = stripslashes( te_activity( $mention )->content );
 	t_assert( false !== strpos( $stored, 'bp-suggestions-mention' ), 'save: mentions linked again' );
 	t_equals( 1, te_mentions( $ben, $mention ), 'edit: a member mentioned before is not notified again' );
@@ -408,20 +408,20 @@ try {
 	remove_filter( 'bp_activity_at_name_do_notifications', '__return_false' );
 
 	// Filtered by BuddyPress (kses).
-	buddy_extras_edit_activity_save( $mention, 'Safe <script>alert(1)</script><b onclick="x()">bold</b>', null, array(), $ann );
+	communitykit_edit_activity_save( $mention, 'Safe <script>alert(1)</script><b onclick="x()">bold</b>', null, array(), $ann );
 	$stored = stripslashes( te_activity( $mention )->content );
 	t_assert( false === stripos( $stored, '<script' ) && false === stripos( $stored, 'onclick' ), 'save: scripts and handlers removed' );
 
 	// The "edited" record and marker.
-	t_assert( '' !== (string) bp_activity_get_meta( $mention, BUDDY_EXTRAS_EDITED_META ), 'edited: time recorded' );
-	t_equals( (string) $ann, (string) bp_activity_get_meta( $mention, BUDDY_EXTRAS_EDITED_BY_META ), 'edited: editor recorded' );
-	t_assert( false !== strpos( buddy_extras_edit_activity_marker( $mention ), '<time datetime="' ), 'marker: a time element' );
-	t_equals( '', buddy_extras_edit_activity_marker( $ea_post ), 'marker: none for an unedited post' );
+	t_assert( '' !== (string) bp_activity_get_meta( $mention, COMMUNITYKIT_EDITED_META ), 'edited: time recorded' );
+	t_equals( (string) $ann, (string) bp_activity_get_meta( $mention, COMMUNITYKIT_EDITED_BY_META ), 'edited: editor recorded' );
+	t_assert( false !== strpos( communitykit_edit_activity_marker( $mention ), '<time datetime="' ), 'marker: a time element' );
+	t_equals( '', communitykit_edit_activity_marker( $ea_post ), 'marker: none for an unedited post' );
 
 	// Empty posts are refused.
-	t_equals( 'buddy_extras_edit_empty', te_code( buddy_extras_edit_activity_save( $mention, "  \n ", null, array(), $ann ) ), 'save: empty text refused' );
-	t_equals( 'buddy_extras_edit_empty', te_code( buddy_extras_edit_activity_save( $mention, '<p></p>', null, array(), $ann ) ), 'save: only tags refused' );
-	t_equals( 'buddy_extras_edit_missing', te_code( buddy_extras_edit_activity_save( 999999999, 'x', null, array(), $ann ) ), 'save: missing post' );
+	t_equals( 'communitykit_edit_empty', te_code( communitykit_edit_activity_save( $mention, "  \n ", null, array(), $ann ) ), 'save: empty text refused' );
+	t_equals( 'communitykit_edit_empty', te_code( communitykit_edit_activity_save( $mention, '<p></p>', null, array(), $ann ) ), 'save: only tags refused' );
+	t_equals( 'communitykit_edit_missing', te_code( communitykit_edit_activity_save( 999999999, 'x', null, array(), $ann ) ), 'save: missing post' );
 
 } catch ( Throwable $e ) {
 	t_assert( false, 'exception: ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine() );
@@ -433,7 +433,7 @@ try {
  * ---------------------------------------------------------------------------
  */
 t_restore();
-t_equals( $t_backup[ BUDDY_EXTRAS_SETTINGS_OPTION ], t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'cleanup: settings restored' );
+t_equals( $t_backup[ COMMUNITYKIT_SETTINGS_OPTION ], t_option( COMMUNITYKIT_SETTINGS_OPTION ), 'cleanup: settings restored' );
 
 // @phpstan-ignore if.alwaysFalse ($t_failures is filled by t_assert() through a global.)
 if ( $t_failures ) {

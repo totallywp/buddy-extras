@@ -12,13 +12,13 @@
  * - It loads the activity stream after the page (in an AJAX request), so a
  *   script that Legacy loads when the first button is printed has to be
  *   loaded with the page. Since 1.5.0 the interface layer does this for
- *   every entry action (buddy_extras_ui_enqueue_assets()).
+ *   every entry action (communitykit_ui_enqueue_assets()).
  *
  * Loaded on bp_include; every hook checks the template pack when it runs
- * (buddy_extras_is_nouveau()), because the pack is only known once the theme
+ * (communitykit_is_nouveau()), because the pack is only known once the theme
  * is set up.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.4.0
  */
 
@@ -27,21 +27,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_action( 'wp_ajax_post_update', 'buddy_extras_nouveau_wall_mention', 2 );
+add_action( 'wp_ajax_post_update', 'communitykit_nouveau_wall_mention', 2 );
 
 /**
  * A post from another member's profile mentions that member, so it shows on
  * their Wall: adds the mention to the request before Nouveau's handler
  * (bp_nouveau_ajax_post_update(), priority 10) posts it.
  *
- * In Legacy the Wall's own handler does this (buddy_extras_wall_post_update()).
+ * In Legacy the Wall's own handler does this (communitykit_wall_post_update()).
  * Runs after the Photos module read the photos of the request (priority 1).
  *
  * @since 1.4.0
  * @since 1.7.0 Refuses such a post by a member who is not a friend.
  */
-function buddy_extras_nouveau_wall_mention() {
-	if ( ! buddy_extras_is_nouveau() || ! buddy_extras_is_module_active( 'wall' ) || ! is_user_logged_in() ) {
+function communitykit_nouveau_wall_mention() {
+	if ( ! communitykit_is_nouveau() || ! communitykit_is_module_active( 'wall' ) || ! is_user_logged_in() ) {
 		return;
 	}
 
@@ -55,7 +55,7 @@ function buddy_extras_nouveau_wall_mention() {
 		return;
 	}
 
-	$refusal = buddy_extras_wall_post_refusal();
+	$refusal = communitykit_wall_post_refusal();
 	if ( '' !== $refusal ) {
 		wp_send_json_error( array( 'message' => $refusal ) );
 	}
@@ -75,19 +75,19 @@ function buddy_extras_nouveau_wall_mention() {
  *
  * Nouveau prints the entries in an AJAX request after the page loaded, so
  * the Edit buttons cannot load the script when they are printed, as they do
- * in Legacy (buddy_extras_edit_activity_button()).
+ * in Legacy (communitykit_edit_activity_button()).
  *
  * @since 1.4.0
  * @since 1.5.0 No longer hooked: the interface layer loads every entry
  *              action's assets with the page in Nouveau
- *              (buddy_extras_ui_enqueue_assets()). Kept for code that calls it.
+ *              (communitykit_ui_enqueue_assets()). Kept for code that calls it.
  */
-function buddy_extras_nouveau_edit_activity_assets() {
-	if ( ! buddy_extras_is_nouveau() || ! is_user_logged_in() || ! buddy_extras_is_module_active( 'edit_activity' ) ) {
+function communitykit_nouveau_edit_activity_assets() {
+	if ( ! communitykit_is_nouveau() || ! is_user_logged_in() || ! communitykit_is_module_active( 'edit_activity' ) ) {
 		return;
 	}
 
-	if ( buddy_extras_ui_is_screen() ) {
-		buddy_extras_edit_activity_enqueue();
+	if ( communitykit_ui_is_screen() ) {
+		communitykit_edit_activity_enqueue();
 	}
 }

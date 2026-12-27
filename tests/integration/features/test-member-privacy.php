@@ -12,7 +12,7 @@
  * BuddyPress. It creates its own members and group and removes them at the
  * end (also after a fatal error); the settings are restored.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -27,7 +27,7 @@ global $tmp_failures, $tmp_passes, $tmp_created, $tmp_settings, $tmp_components,
 $tmp_failures   = array();
 $tmp_passes     = 0;
 $tmp_tokens     = array();
-$tmp_settings   = get_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+$tmp_settings   = get_option( COMMUNITYKIT_SETTINGS_OPTION );
 $tmp_components = bp_get_option( 'bp-active-components' );
 $tmp_created    = array(
 	'users'  => array(),
@@ -126,7 +126,7 @@ function tmp_as( $user_id ) {
 
 	$current->id       = $user_id;
 	$current->userdata = $user_id ? bp_core_get_core_userdata( $user_id ) : null;
-	buddy_extras_visibility_flush_members();
+	communitykit_visibility_flush_members();
 }
 
 /**
@@ -208,8 +208,8 @@ function tmp_rest( $user_id, $method, $route, $params = array() ) {
  * @param array<string, string> $answers   Question => answer.
  */
 function tmp_answers( $member_id, $answers = array() ) {
-	foreach ( buddy_extras_member_privacy_answers() as $question => $possible ) {
-		buddy_extras_member_privacy_set( $member_id, $question, $answers[ $question ] ?? $possible[0] );
+	foreach ( communitykit_member_privacy_answers() as $question => $possible ) {
+		communitykit_member_privacy_set( $member_id, $question, $answers[ $question ] ?? $possible[0] );
 	}
 }
 
@@ -221,7 +221,7 @@ function tmp_answers( $member_id, $answers = array() ) {
 function tmp_settings( $changes = array() ) {
 	global $tmp_settings;
 	update_option(
-		BUDDY_EXTRAS_SETTINGS_OPTION,
+		COMMUNITYKIT_SETTINGS_OPTION,
 		array_merge(
 			is_array( $tmp_settings ) ? $tmp_settings : array(),
 			array(
@@ -261,7 +261,7 @@ function tmp_restore() {
 		'users'  => array(),
 		'groups' => array(),
 	);
-	update_option( BUDDY_EXTRAS_SETTINGS_OPTION, $tmp_settings );
+	update_option( COMMUNITYKIT_SETTINGS_OPTION, $tmp_settings );
 	bp_update_option( 'bp-active-components', $tmp_components );
 }
 bx_note_site();
@@ -274,13 +274,13 @@ add_filter( 'bp_email_use_wp_mail', '__return_true' );
 /*
  * Registration, and the module off: everything open, nothing hooked.
  */
-$module = buddy_extras_get_module( 'member_privacy' );
+$module = communitykit_get_module( 'member_privacy' );
 tmp_assert( is_array( $module ) && false === $module['default'] && true === $module['experimental'], 'registered off by default and experimental' );
 foreach ( array( 'profile', 'requests', 'messages', 'listed', 'active' ) as $question ) {
 	tmp_assert( true === $module['settings'][ 'member_privacy_' . $question ]['default'], "the site asks $question once the module is on" );
 }
 tmp_settings();
-if ( ! function_exists( 'buddy_extras_member_privacy_lists_setup' ) ) {
+if ( ! function_exists( 'communitykit_member_privacy_lists_setup' ) ) {
 	// The module was off when this process began.
 	call_user_func( $module['load'], true );
 }
@@ -324,7 +324,7 @@ $nouveau                 = 'nouveau' === bp_get_theme_package_id();
 // Legacy prints streams and the members list with the page, Nouveau asks for
 // them right after.
 $opened = static function ( $html ) use ( $nouveau ) {
-	return ! tmp_has( $html, 'buddy-extras-closed-text' ) && tmp_has( $html, $nouveau ? 'id="activity-stream"' : 'Mpriv update of Ann' );
+	return ! tmp_has( $html, 'communitykit-closed-text' ) && tmp_has( $html, $nouveau ? 'id="activity-stream"' : 'Mpriv update of Ann' );
 };
 $stream = static function ( $viewer ) use ( $nouveau ) {
 	return $nouveau
@@ -344,12 +344,12 @@ $people = static function ( $viewer, $term ) use ( $nouveau ) {
 	return (string) strstr( $list, 'members-dir-list' );
 };
 
-$off = buddy_extras_is_module_active( 'member_privacy' );
+$off = communitykit_is_module_active( 'member_privacy' );
 tmp_settings( array( 'member_privacy' => false ) );
 tmp_answers( $ann, array( 'profile' => 'friends', 'requests' => 'nobody', 'messages' => 'nobody', 'listed' => 'no', 'active' => 'no' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
 tmp_assert( $off, 'the module is active for the run' );
-tmp_assert( buddy_extras_member_can_open_profile( $ann, $other ) && buddy_extras_member_can_be_befriended( $ann, $other ) && buddy_extras_member_can_be_messaged( $ann, $other ) && buddy_extras_member_is_listed( $ann, $other ) && buddy_extras_member_shows_last_active( $ann, $other ), 'module off: every check says open' );
-tmp_equals( '', buddy_extras_member_closed_sql( 'u.ID', $other ) . buddy_extras_member_unlisted_sql( 'u.ID', $other ) . buddy_extras_member_inactive_sql( 'u.ID', $other ), 'module off: no SQL' );
+tmp_assert( communitykit_member_can_open_profile( $ann, $other ) && communitykit_member_can_be_befriended( $ann, $other ) && communitykit_member_can_be_messaged( $ann, $other ) && communitykit_member_is_listed( $ann, $other ) && communitykit_member_shows_last_active( $ann, $other ), 'module off: every check says open' );
+tmp_equals( '', communitykit_member_closed_sql( 'u.ID', $other ) . communitykit_member_unlisted_sql( 'u.ID', $other ) . communitykit_member_inactive_sql( 'u.ID', $other ), 'module off: no SQL' );
 $got = tmp_http( $other, $url );
 tmp_assert( $opened( $got[1] ) && ! tmp_has( $got[1], 'member-privacy.css' ), 'module off: the profile is as it was, no stylesheet' );
 tmp_settings();
@@ -383,11 +383,11 @@ $rules = array(
 	),
 );
 $check = array(
-	'profile'  => 'buddy_extras_member_can_open_profile',
-	'requests' => 'buddy_extras_member_can_be_befriended',
-	'messages' => 'buddy_extras_member_can_be_messaged',
-	'listed'   => 'buddy_extras_member_is_listed',
-	'active'   => 'buddy_extras_member_shows_last_active',
+	'profile'  => 'communitykit_member_can_open_profile',
+	'requests' => 'communitykit_member_can_be_befriended',
+	'messages' => 'communitykit_member_can_be_messaged',
+	'listed'   => 'communitykit_member_is_listed',
+	'active'   => 'communitykit_member_shows_last_active',
 );
 foreach ( $rules as $question => $answers ) {
 	foreach ( $answers as $answer => $expected ) {
@@ -429,7 +429,7 @@ foreach ( array( 'loggedin', 'friends' ) as $answer ) {
 				continue;
 			}
 			tmp_equals( 200, $got[0], "$name: status" );
-			tmp_assert( tmp_has( $got[1], 'buddy-extras-closed-text' ) && tmp_has( $got[1], 'Ann Mpriv' ), "$name: the closed profile, with the name" );
+			tmp_assert( tmp_has( $got[1], 'communitykit-closed-text' ) && tmp_has( $got[1], 'Ann Mpriv' ), "$name: the closed profile, with the name" );
 			tmp_assert( ! tmp_has( $got[1], 'Mpriv update of Ann' ) && ! tmp_has( $got[1], 'Mpriv group' ), "$name: nothing else of the member" );
 			tmp_assert( 1 === preg_match( '/<meta name=.robots. content=.[^>]*noindex/', $got[1] ), "$name: noindex" );
 			tmp_equals( $viewer > 0, tmp_has( $got[1], 'id="friend-' . $ann ) || tmp_has( $got[1], 'friendship-button' ), "$name: Add Friend only for who can ask" );
@@ -624,8 +624,8 @@ foreach ( $who as $label => $viewer ) {
 		tmp_as( $viewer );
 		$found = bp_core_get_suggestions( array( 'type' => 'members', 'term' => 'ann mpriv', 'limit' => 5 ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
 		tmp_equals( $in, in_array( $slug, wp_list_pluck( (array) $found, 'ID' ), true ), "not listed, $label: BuddyPress's suggestions" );
-		if ( function_exists( 'buddy_extras_mentions_suggest' ) && $viewer !== $ann ) {
-			tmp_equals( $in, in_array( $ann, wp_list_pluck( buddy_extras_mentions_suggest( $viewer, 'ann' ), 'user_id' ), true ), "not listed, $label: Mentions' suggestions" );
+		if ( function_exists( 'communitykit_mentions_suggest' ) && $viewer !== $ann ) {
+			tmp_equals( $in, in_array( $ann, wp_list_pluck( communitykit_mentions_suggest( $viewer, 'ann' ), 'user_id' ), true ), "not listed, $label: Mentions' suggestions" );
 		}
 		$rest = tmp_rest( $viewer, 'GET', 'friends', array( 'user_id' => $bob ) );
 		tmp_equals( $in, in_array( $ann, array_merge( wp_list_pluck( (array) $rest[1], 'initiator_id' ), wp_list_pluck( (array) $rest[1], 'friend_id' ) ), true ), "not listed, $label: the friend's friends by REST" );
@@ -710,7 +710,7 @@ $base = $run(
 );
 tmp_assert( ! tmp_has( $base[2], 'bxmp' ) && tmp_has( $base[2], 'ORDER BY u.date_recorded DESC LIMIT' ), 'nobody hides anything: exactly BuddyPress\'s query' );
 foreach ( array( 1, 3, 5, 8 ) as $index ) {
-	buddy_extras_member_privacy_set( $crowd[ $index ], 'active', 'no' );
+	communitykit_member_privacy_set( $crowd[ $index ], 'active', 'no' );
 }
 $hiding = array( $crowd[1], $crowd[3], $crowd[5], $crowd[8] );
 $whole  = $run( array( 'per_page' => 0 ) );
@@ -753,7 +753,7 @@ $rest = tmp_rest(
 );
 tmp_equals( array_slice( $whole[0], 3, 3 ), array_map( 'intval', wp_list_pluck( $rest[1], 'id' ) ), 'REST: the page with both kinds' );
 tmp_equals( array( 9, 3 ), array( (int) $rest[2]['X-WP-Total'], (int) $rest[2]['X-WP-TotalPages'] ), 'REST: total and pages' );
-buddy_extras_member_privacy_set( $crowd[0], 'listed', 'no' );
+communitykit_member_privacy_set( $crowd[0], 'listed', 'no' );
 $part = $run(
 	array(
 		'per_page' => 4,
@@ -772,8 +772,8 @@ $part = $run(
 );
 tmp_equals( array( 9, $crowd[0] ), array( $part[1], $part[0][0] ), 'until they are friends' );
 foreach ( $crowd as $person ) {
-	buddy_extras_member_privacy_set( $person, 'active', 'yes' );
-	buddy_extras_member_privacy_set( $person, 'listed', 'yes' );
+	communitykit_member_privacy_set( $person, 'active', 'yes' );
+	communitykit_member_privacy_set( $person, 'listed', 'yes' );
 }
 $part = $run(
 	array(
@@ -790,27 +790,27 @@ tmp_assert( ! tmp_has( $part[2], 'bxmp' ) && $base[0] === $part[0], 'all open ag
 tmp_answers( $ann, array( 'profile' => 'friends', 'messages' => 'friends' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
 unset( buddypress()->active_components['friends'] );
 tmp_assert( ! bp_is_active( 'friends' ), 'friends are off for this part' );
-tmp_assert( ! buddy_extras_member_can_open_profile( $ann, $bob ) && ! buddy_extras_member_can_be_messaged( $ann, $bob ) && buddy_extras_member_can_open_profile( $ann, $ann ), 'friends off: the safest meaning' );
-$asked = buddy_extras_member_privacy_asked( $ann );
+tmp_assert( ! communitykit_member_can_open_profile( $ann, $bob ) && ! communitykit_member_can_be_messaged( $ann, $bob ) && communitykit_member_can_open_profile( $ann, $ann ), 'friends off: the safest meaning' );
+$asked = communitykit_member_privacy_asked( $ann );
 tmp_assert( ! isset( $asked['requests'] ) && ! isset( $asked['messages']['options']['friends'] ) && 'nobody' === $asked['messages']['answer'], 'friends off: no question about requests, no answer "My friends"' );
 tmp_equals( 'Only me', $asked['profile']['options']['friends'], 'friends off: the closed profile says what it comes down to' );
 tmp_as( $bob );
 tmp_equals( array( $bob ), array_map( 'intval', array_keys( ( new BP_User_Query( array( 'type' => 'online', 'include' => array( $ann, $bob ) ) ) )->results ) ), 'friends off: lists agree' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
 buddypress()->active_components['friends'] = '1';
-tmp_assert( buddy_extras_member_can_open_profile( $ann, $bob ), 'friends back: the answer counts as given' );
+tmp_assert( communitykit_member_can_open_profile( $ann, $bob ), 'friends back: the answer counts as given' );
 
 /*
  * The page: who may open and save it.
  */
 tmp_answers( $ann );
 tmp_as( $ann );
-$screen = buddy_extras_member_privacy_url( $ann );
+$screen = communitykit_member_privacy_url( $ann );
 $got    = tmp_http( $ann, $screen );
-tmp_assert( 200 === $got[0] && 5 === preg_match_all( '/name="buddy_extras_member_privacy\[/', $got[1] ), 'the member has the page with five questions' );
+tmp_assert( 200 === $got[0] && 5 === preg_match_all( '/name="communitykit_member_privacy\[/', $got[1] ), 'the member has the page with five questions' );
 tmp_assert( tmp_has( $got[1], 'wp-admin-bar-my-account-settings-privacy' ), 'and Privacy in the admin bar' );
-$save = static function ( $viewer, $fields, $nonce = 'buddy_extras_member_privacy' ) use ( $screen ) {
+$save = static function ( $viewer, $fields, $nonce = 'communitykit_member_privacy' ) use ( $screen ) {
 	tmp_as( $viewer );
-	$result = tmp_http( $viewer, $screen, array( 'buddy_extras_member_privacy' => $fields, 'buddy_extras_member_privacy_save' => '1', '_wpnonce' => wp_create_nonce( $nonce ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+	$result = tmp_http( $viewer, $screen, array( 'communitykit_member_privacy' => $fields, 'communitykit_member_privacy_save' => '1', '_wpnonce' => wp_create_nonce( $nonce ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
 	wp_cache_flush();
 
 	return $result;
@@ -821,37 +821,37 @@ $all  = array(
 	'messages' => 'nobody',
 );
 $save( $other, $all );
-tmp_equals( 'all', buddy_extras_member_privacy_stored( $ann, 'profile' ), 'another member cannot save it' );
+tmp_equals( 'all', communitykit_member_privacy_stored( $ann, 'profile' ), 'another member cannot save it' );
 $save( $ann, $all, 'something-else' );
-tmp_equals( 'all', buddy_extras_member_privacy_stored( $ann, 'profile' ), 'nor without the nonce' );
+tmp_equals( 'all', communitykit_member_privacy_stored( $ann, 'profile' ), 'nor without the nonce' );
 $result = $save( $ann, $all );
 tmp_equals( 302, $result[0], 'saving goes back to the page' );
 tmp_equals(
 	array( 'friends', 'fof', 'nobody', 'no', 'no' ),
 	array_map(
 		static function ( $question ) use ( $ann ) {
-			return buddy_extras_member_privacy_stored( $ann, $question );
+			return communitykit_member_privacy_stored( $ann, $question );
 		},
 		array_keys( $rules )
 	),
 	'and stores all five'
 );
 $save( $ann, array( 'profile' => 'nonsense', 'listed' => 'yes', 'active' => 'yes' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
-tmp_equals( 'friends', buddy_extras_member_privacy_stored( $ann, 'profile' ), 'an answer that does not exist changes nothing' );
-tmp_equals( '', get_user_meta( $ann, BUDDY_EXTRAS_MEMBER_PRIVACY_META . 'listed', true ), 'an open answer is not stored' );
+tmp_equals( 'friends', communitykit_member_privacy_stored( $ann, 'profile' ), 'an answer that does not exist changes nothing' );
+tmp_equals( '', get_user_meta( $ann, COMMUNITYKIT_MEMBER_PRIVACY_META . 'listed', true ), 'an open answer is not stored' );
 $save( $mod, array( 'profile' => 'loggedin', 'listed' => 'yes', 'active' => 'yes' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
-tmp_equals( 'loggedin', buddy_extras_member_privacy_stored( $ann, 'profile' ), 'a site admin can save it for a member' );
+tmp_equals( 'loggedin', communitykit_member_privacy_stored( $ann, 'profile' ), 'a site admin can save it for a member' );
 tmp_settings( array( 'member_privacy_listed' => false ) );
 $got = tmp_http( $ann, $screen );
-tmp_assert( ! tmp_has( $got[1], 'buddy_extras_member_privacy[listed]' ) && tmp_has( $got[1], 'buddy_extras_member_privacy[active]' ), 'a question the site does not ask is not on the page' );
+tmp_assert( ! tmp_has( $got[1], 'communitykit_member_privacy[listed]' ) && tmp_has( $got[1], 'communitykit_member_privacy[active]' ), 'a question the site does not ask is not on the page' );
 tmp_settings();
 
 /*
  * Personal data, and the member deleted.
  */
-$export = buddy_extras_member_privacy_export( get_userdata( $ann )->user_email );
+$export = communitykit_member_privacy_export( get_userdata( $ann )->user_email );
 tmp_equals( array( 'Logged-in members', 'Friends of my friends', 'Nobody' ), wp_list_pluck( $export['data'][0]['data'], 'value' ), 'the export has the answers in words' );
-tmp_equals( array(), buddy_extras_member_privacy_export( 'nobody@example.invalid' )['data'], 'and nothing for an unknown address' );
+tmp_equals( array(), communitykit_member_privacy_export( 'nobody@example.invalid' )['data'], 'and nothing for an unknown address' );
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( $ann );
 global $wpdb;

@@ -12,7 +12,7 @@
  * - a reply's photo by another member; tags and their unread notices when an
  *   audience shrinks and widens.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals, WordPress.WP.GlobalVariablesOverride, WordPress.DB.DirectDatabaseQuery -- Test script run by wp eval-file, not plugin code.
@@ -30,10 +30,10 @@ $tap_created  = array(
 	'activities' => array(),
 	'groups'     => array(),
 );
-$tap_settings = get_option( BUDDY_EXTRAS_SETTINGS_OPTION, null );
-$tap_state    = get_option( BUDDY_EXTRAS_AUDIENCE_OPTION, null );
+$tap_settings = get_option( COMMUNITYKIT_SETTINGS_OPTION, null );
+$tap_state    = get_option( COMMUNITYKIT_AUDIENCE_OPTION, null );
 
-if ( ! function_exists( 'buddy_extras_activity_audience_sql' ) || ! function_exists( 'bp_is_active' ) || ! bp_is_active( 'activity' ) || ! bp_is_active( 'groups' ) || ! bp_is_active( 'friends' ) || ! bp_is_active( 'notifications' ) ) {
+if ( ! function_exists( 'communitykit_activity_audience_sql' ) || ! function_exists( 'bp_is_active' ) || ! bp_is_active( 'activity' ) || ! bp_is_active( 'groups' ) || ! bp_is_active( 'friends' ) || ! bp_is_active( 'notifications' ) ) {
 	WP_CLI::warning( 'Skipped: needs BuddyPress with its activity, groups, friends and notifications components.' );
 	return;
 }
@@ -131,7 +131,7 @@ function tap_sees( $activity_id, $uploader, $viewer, $so_far = true ) {
 		'user_id'     => $uploader,
 	);
 	$rule  = apply_filters(
-		'buddy_media_photos_privacy_sql',
+		'mediakit_bp_photos_privacy_sql',
 		$so_far ? '( 1 = 1 )' : '( 1 = 0 )',
 		$viewer,
 		array(
@@ -141,7 +141,7 @@ function tap_sees( $activity_id, $uploader, $viewer, $so_far = true ) {
 	);
 
 	return array(
-		apply_filters( 'buddy_media_photos_viewer_can_see', $so_far, $photo, $viewer ),
+		apply_filters( 'mediakit_bp_photos_viewer_can_see', $so_far, $photo, $viewer ),
 		null !== $wpdb->get_var( $wpdb->prepare( "SELECT p.activity_id FROM ( SELECT %d AS activity_id, %d AS user_id ) p WHERE {$rule}", $activity_id, $uploader ) ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The rule under test, prepared by it.
 	);
 }
@@ -195,7 +195,7 @@ function tap_reply( $author, $post ) {
  * @param array<string, mixed> $values Values.
  */
 function tap_settings( $values ) {
-	update_option( BUDDY_EXTRAS_SETTINGS_OPTION, array_merge( (array) get_option( BUDDY_EXTRAS_SETTINGS_OPTION, array() ), $values ) );
+	update_option( COMMUNITYKIT_SETTINGS_OPTION, array_merge( (array) get_option( COMMUNITYKIT_SETTINGS_OPTION, array() ), $values ) );
 }
 
 /**
@@ -222,21 +222,21 @@ function tap_restore() {
 		'groups'     => array(),
 	);
 	if ( null === $tap_settings ) {
-		delete_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+		delete_option( COMMUNITYKIT_SETTINGS_OPTION );
 	} else {
-		update_option( BUDDY_EXTRAS_SETTINGS_OPTION, $tap_settings );
+		update_option( COMMUNITYKIT_SETTINGS_OPTION, $tap_settings );
 	}
 	if ( null !== $tap_state ) {
-		update_option( BUDDY_EXTRAS_AUDIENCE_OPTION, $tap_state );
+		update_option( COMMUNITYKIT_AUDIENCE_OPTION, $tap_state );
 	}
-	Buddy_Extras_Activity_Audience_Column::refresh_limited();
+	CommunityKit_Activity_Audience_Column::refresh_limited();
 }
 register_shutdown_function( 'tap_restore' );
 
 $_SERVER['HTTP_HOST'] = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 add_filter( 'bp_loggedin_user_id', 'get_current_user_id' );
 // WP-CLI is exempt from the list rule: the test asks as a page would.
-add_filter( 'buddy_extras_audience_list_exempt', '__return_false' );
+add_filter( 'communitykit_audience_list_exempt', '__return_false' );
 
 try {
 	tap_settings(
@@ -245,11 +245,11 @@ try {
 			'privacy'  => false,
 		)
 	);
-	$module = buddy_extras_get_module( 'audience' );
+	$module = communitykit_get_module( 'audience' );
 	call_user_func( $module['load'], true );
-	require_once BUDDY_EXTRAS_DIR . 'includes/audience/audience-photos.php';
-	tap_equals( true, buddy_extras_activity_audience_enforced(), 'on: enforced' );
-	tap_equals( 20, has_filter( 'buddy_media_photos_privacy_sql', 'buddy_extras_audience_photos_sql' ), 'the photo rule is hooked' );
+	require_once COMMUNITYKIT_DIR . 'includes/audience/audience-photos.php';
+	tap_equals( true, communitykit_activity_audience_enforced(), 'on: enforced' );
+	tap_equals( 20, has_filter( 'mediakit_bp_photos_privacy_sql', 'communitykit_audience_photos_sql' ), 'the photo rule is hooked' );
 
 	/*
 	 * People and a public group.
@@ -312,7 +312,7 @@ try {
 			tap_as( $author );
 			$post  = tap_post( $author, 'group' === $place ? $group : 0 );
 			$reply = tap_reply( $author, $post );
-			tap_equals( true, buddy_extras_set_activity_audience( $post, $level ), "set {$level} on a {$place} post" );
+			tap_equals( true, communitykit_set_activity_audience( $post, $level ), "set {$level} on a {$place} post" );
 			$cases[] = array( "photo of a {$place} {$level} post", $place, $level, $post );
 			$cases[] = array( "photo of a reply to a {$place} {$level} post", $place, $level, $reply );
 		}
@@ -328,32 +328,32 @@ try {
 				tap_equals( array( $want, $want ), tap_sees( $activity_id, $author, $viewer ), "{$when}: {$who} and the {$label}: PHP and SQL" );
 				tap_equals( array( false, false ), tap_sees( $activity_id, $author, $viewer, false ), "{$when}: {$who} and the {$label}: a no stays a no" );
 				if ( $viewer > 0 ) {
-					tap_equals( $want, apply_filters( 'buddy_media_photos_tag_user_can_see', true, new BP_Activity_Activity( $activity_id ), $viewer ), "{$when}: {$who} and the {$label}: may be tagged" );
+					tap_equals( $want, apply_filters( 'mediakit_bp_photos_tag_user_can_see', true, new BP_Activity_Activity( $activity_id ), $viewer ), "{$when}: {$who} and the {$label}: may be tagged" );
 				}
 			}
 			// Without a post, or with one that is gone, only the photo's own rules count.
 			foreach ( array( 0, 999999999 ) as $none ) {
 				tap_equals( array( true, true ), tap_sees( $none, $author, $viewer ), "{$when}: {$who} and a photo of the post {$none}" );
 			}
-			tap_equals( true, apply_filters( 'buddy_media_photos_viewer_can_see', true, (object) array( 'user_id' => $author ), $viewer ), "{$when}: {$who}: an object without a post (an album) is left alone" );
-			tap_equals( '( 1 = 1 )', apply_filters( 'buddy_media_photos_privacy_sql', '( 1 = 1 )', $viewer, array( 'type' => 'album', 'alias' => 'a' ) ), "{$when}: {$who}: albums are left alone in SQL" ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- One line.
+			tap_equals( true, apply_filters( 'mediakit_bp_photos_viewer_can_see', true, (object) array( 'user_id' => $author ), $viewer ), "{$when}: {$who}: an object without a post (an album) is left alone" );
+			tap_equals( '( 1 = 1 )', apply_filters( 'mediakit_bp_photos_privacy_sql', '( 1 = 1 )', $viewer, array( 'type' => 'album', 'alias' => 'a' ) ), "{$when}: {$who}: albums are left alone in SQL" ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- One line.
 		}
 		tap_as( 0 );
 	};
 	$matrix( 'module on' );
-	tap_equals( '( 1 = 0 )', apply_filters( 'buddy_media_photos_privacy_sql', '( 1 = 1 )', $other, array( 'type' => 'photo', 'alias' => 'p; x' ) ), 'an alias that is none: nothing' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- One line.
+	tap_equals( '( 1 = 0 )', apply_filters( 'mediakit_bp_photos_privacy_sql', '( 1 = 1 )', $other, array( 'type' => 'photo', 'alias' => 'p; x' ) ), 'an alias that is none: nothing' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- One line.
 
 	/*
 	 * A reply's photo by another member follows the post; its uploader still sees it.
 	 */
 	tap_as( $author );
 	$post = tap_post( $author );
-	buddy_extras_set_activity_audience( $post, 'friends' );
+	communitykit_set_activity_audience( $post, 'friends' );
 	tap_as( $friend );
 	$reply = tap_reply( $friend, $post );
 	tap_assert( $reply > 0, 'a friend replies to a friends post' );
 	tap_as( $author );
-	tap_equals( true, buddy_extras_change_activity_audience( $post, 'onlyme', array( 'user_id' => $author ) ), 'the author makes it smaller' );
+	tap_equals( true, communitykit_change_activity_audience( $post, 'onlyme', array( 'user_id' => $author ) ), 'the author makes it smaller' );
 	foreach ( array(
 		$friend => true,
 		$author => true,
@@ -371,23 +371,23 @@ try {
 	 */
 	tap_as( $author );
 	$post = tap_post( $author );
-	buddy_extras_set_activity_audience( $post, 'friends' );
+	communitykit_set_activity_audience( $post, 'friends' );
 	$notice  = array(
 		'user_id'          => $friend,
 		'item_id'          => $post,
-		'component_name'   => 'bc_extras_photos',
-		'component_action' => 'bc_extras_photo_tagged',
+		'component_name'   => 'mediakit_bp_photos',
+		'component_action' => 'mediakit_bp_photo_tagged',
 	);
 	$notices = static function () use ( $notice ) {
 		return (int) BP_Notifications_Notification::get_total_count( $notice + array( 'is_new' => 1 ) );
 	};
 	$shown   = static function () use ( $friend, $post, $author ) {
-		return apply_filters( 'buddy_media_photos_display_tags', array( $friend ), $post, $author );
+		return apply_filters( 'mediakit_bp_photos_display_tags', array( $friend ), $post, $author );
 	};
 	$tagged  = static function ( $ids, $activity_id ) use ( $friend, $post ) {
 		return (int) $activity_id === (int) $post ? array( $friend ) : $ids;
 	};
-	add_filter( 'buddy_extras_audience_photos_tagged', $tagged, 10, 2 );
+	add_filter( 'communitykit_audience_photos_tagged', $tagged, 10, 2 );
 	bp_notifications_add_notification(
 		$notice + array(
 			'secondary_item_id' => $author,
@@ -395,11 +395,11 @@ try {
 		)
 	);
 	tap_equals( array( array( $friend ), 1 ), array( $shown(), $notices() ), 'a friend is tagged in a friends post, and told' );
-	tap_equals( true, buddy_extras_change_activity_audience( $post, 'onlyme', array( 'user_id' => $author ) ), 'the author makes it only me' );
+	tap_equals( true, communitykit_change_activity_audience( $post, 'onlyme', array( 'user_id' => $author ) ), 'the author makes it only me' );
 	tap_equals( array( array(), 0 ), array( $shown(), $notices() ), 'the tag is no longer shown, the unread notice is gone' );
 	tap_equals(
 		true,
-		buddy_extras_change_activity_audience(
+		communitykit_change_activity_audience(
 			$post,
 			'friends',
 			array(
@@ -410,14 +410,14 @@ try {
 		'it is for friends again'
 	);
 	tap_equals( array( $friend ), $shown(), 'the tag shows again' );
-	remove_filter( 'buddy_extras_audience_photos_tagged', $tagged, 10 );
+	remove_filter( 'communitykit_audience_photos_tagged', $tagged, 10 );
 
 	/*
 	 * The module off with limited posts left: still closed.
 	 */
 	tap_settings( array( 'audience' => false ) );
-	Buddy_Extras_Activity_Audience_Column::refresh_limited();
-	tap_equals( true, buddy_extras_activity_audience_enforced(), 'off with limited posts: still enforced' );
+	CommunityKit_Activity_Audience_Column::refresh_limited();
+	tap_equals( true, communitykit_activity_audience_enforced(), 'off with limited posts: still enforced' );
 	$matrix( 'module off' );
 } catch ( Throwable $e ) {
 	tap_assert( false, 'Exception: ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine() );

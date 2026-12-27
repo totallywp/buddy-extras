@@ -6,7 +6,7 @@
  * fire) and under a reply (bp_activity_comment_options, fired by bp-legacy's
  * activity/comment.php and Nouveau's bp_nouveau_activity_comment_buttons()).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return array<string, array>
  */
-function &buddy_extras_ui_entry_action_registry() {
+function &communitykit_ui_entry_action_registry() {
 	static $actions = array();
 
 	return $actions;
@@ -48,14 +48,14 @@ function &buddy_extras_ui_entry_action_registry() {
  * - `order` (int; default 10) lower first; the moved buttons use Edit 10,
  *   Album 20, Tag 30;
  * - `module` (string) the module that must be active, and that the member
- *   must be allowed to use (buddy_extras_member_can_use()); '' for none;
+ *   must be allowed to use (communitykit_member_can_use()); '' for none;
  * - `undo` (callable( $activity, $user_id ): bool; since 1.7.0) whether the
  *   button is there for a member who may not use the module, because it takes
  *   back what they did before (unsave, unpin, close a poll). It replaces
  *   `show` for them. A toggle is removed once it is no longer pressed;
  * - `theme_prints` (bool; default false) Buddy Classic prints this button
  *   in its own templates: the layer leaves it out while
- *   buddy_extras_theme_integration() is true;
+ *   communitykit_theme_integration() is true;
  * - `render` (callable( $activity, $where, $flavour ): string) markup of
  *   its own instead of the layer's, for buttons whose markup themes already
  *   style (the moved Edit, Album and Tag buttons); '' prints nothing;
@@ -69,7 +69,7 @@ function &buddy_extras_ui_entry_action_registry() {
  * @param array  $args Arguments, see above.
  * @return bool Whether it was registered (false for an empty id).
  */
-function buddy_extras_register_entry_action( $id, array $args = array() ) {
+function communitykit_register_entry_action( $id, array $args = array() ) {
 	static $seq = 0;
 
 	$id = sanitize_key( (string) $id );
@@ -111,13 +111,13 @@ function buddy_extras_register_entry_action( $id, array $args = array() ) {
 	}
 	$args['_seq'] = ++$seq;
 
-	$actions        = &buddy_extras_ui_entry_action_registry();
+	$actions        = &communitykit_ui_entry_action_registry();
 	$actions[ $id ] = $args;
 
 	// The hooks only once something is registered.
-	if ( ! has_action( 'bp_activity_entry_meta', 'buddy_extras_ui_print_entry_actions' ) ) {
-		add_action( 'bp_activity_entry_meta', 'buddy_extras_ui_print_entry_actions' );
-		add_action( 'bp_activity_comment_options', 'buddy_extras_ui_print_comment_actions' );
+	if ( ! has_action( 'bp_activity_entry_meta', 'communitykit_ui_print_entry_actions' ) ) {
+		add_action( 'bp_activity_entry_meta', 'communitykit_ui_print_entry_actions' );
+		add_action( 'bp_activity_comment_options', 'communitykit_ui_print_comment_actions' );
 	}
 
 	return true;
@@ -131,8 +131,8 @@ function buddy_extras_register_entry_action( $id, array $args = array() ) {
  * @param string $id Action id.
  * @return bool Whether it was registered.
  */
-function buddy_extras_unregister_entry_action( $id ) {
-	$actions = &buddy_extras_ui_entry_action_registry();
+function communitykit_unregister_entry_action( $id ) {
+	$actions = &communitykit_ui_entry_action_registry();
 	$id      = sanitize_key( (string) $id );
 	if ( ! isset( $actions[ $id ] ) ) {
 		return false;
@@ -150,8 +150,8 @@ function buddy_extras_unregister_entry_action( $id ) {
  * @param string $id Action id.
  * @return array|null
  */
-function buddy_extras_get_entry_action( $id ) {
-	$actions = buddy_extras_ui_entry_action_registry();
+function communitykit_get_entry_action( $id ) {
+	$actions = communitykit_ui_entry_action_registry();
 	$id      = sanitize_key( (string) $id );
 
 	return $actions[ $id ] ?? null;
@@ -165,15 +165,15 @@ function buddy_extras_get_entry_action( $id ) {
  * @param string $where `activity`, `comment`, or '' for all.
  * @return array<string, array>
  */
-function buddy_extras_entry_actions( $where = '' ) {
+function communitykit_entry_actions( $where = '' ) {
 	$actions = array();
-	foreach ( buddy_extras_ui_entry_action_registry() as $id => $action ) {
+	foreach ( communitykit_ui_entry_action_registry() as $id => $action ) {
 		if ( '' === $where || 'both' === $action['where'] || $where === $action['where'] ) {
 			$actions[ $id ] = $action;
 		}
 	}
 
-	return buddy_extras_ui_sort( $actions );
+	return communitykit_ui_sort( $actions );
 }
 
 /**
@@ -186,13 +186,13 @@ function buddy_extras_entry_actions( $where = '' ) {
  * @param string $where `activity`, `comment`, or '' for all.
  * @return array<string, array>
  */
-function buddy_extras_ui_active_entry_actions( $where = '' ) {
-	$theme = 'theme' === buddy_extras_ui_flavour();
+function communitykit_ui_active_entry_actions( $where = '' ) {
+	$theme = 'theme' === communitykit_ui_flavour();
 
 	return array_filter(
-		buddy_extras_entry_actions( $where ),
+		communitykit_entry_actions( $where ),
 		function ( $action ) use ( $theme ) {
-			return buddy_extras_ui_module_active( $action ) && ! ( $theme && $action['theme_prints'] );
+			return communitykit_ui_module_active( $action ) && ! ( $theme && $action['theme_prints'] );
 		}
 	);
 }
@@ -207,17 +207,17 @@ function buddy_extras_ui_active_entry_actions( $where = '' ) {
  * @param int|null    $user_id  Viewer; null = the current user.
  * @return string
  */
-function buddy_extras_ui_entry_actions_html( $activity, $where = 'activity', $user_id = null ) {
+function communitykit_ui_entry_actions_html( $activity, $where = 'activity', $user_id = null ) {
 	if ( ! is_object( $activity ) || empty( $activity->id ) ) {
 		return '';
 	}
 
 	$user_id = null === $user_id ? (int) get_current_user_id() : (int) $user_id;
-	$flavour = buddy_extras_ui_flavour();
+	$flavour = communitykit_ui_flavour();
 	$html    = '';
 
-	foreach ( buddy_extras_ui_active_entry_actions( $where ) as $action ) {
-		if ( ! buddy_extras_ui_member_can( $action, $user_id ) ) {
+	foreach ( communitykit_ui_active_entry_actions( $where ) as $action ) {
+		if ( ! communitykit_ui_member_can( $action, $user_id ) ) {
 			if ( ! $action['undo'] || ! call_user_func( $action['undo'], $activity, $user_id ) ) {
 				continue;
 			}
@@ -227,20 +227,20 @@ function buddy_extras_ui_entry_actions_html( $activity, $where = 'activity', $us
 
 		$button = $action['render']
 			? (string) call_user_func( $action['render'], $activity, $where, $flavour )
-			: buddy_extras_ui_entry_action_markup( $action, $activity, $where, $flavour, $user_id );
+			: communitykit_ui_entry_action_markup( $action, $activity, $where, $flavour, $user_id );
 
 		if ( '' === $button ) {
 			continue;
 		}
 
 		// With Legacy, an action's assets load once it is printed; Nouveau
-		// loads them with the page (buddy_extras_ui_enqueue_assets()).
+		// loads them with the page (communitykit_ui_enqueue_assets()).
 		if ( 'nouveau' !== $flavour ) {
-			buddy_extras_ui_enqueue_item( $action, true );
+			communitykit_ui_enqueue_item( $action, true );
 		}
 		if ( ! $action['render'] ) {
-			wp_enqueue_script( 'buddy_extras_entry_actions' );
-			wp_enqueue_style( 'buddy_extras_ui' );
+			wp_enqueue_script( 'communitykit_entry_actions' );
+			wp_enqueue_style( 'communitykit_ui' );
 		}
 
 		$html .= $button;
@@ -255,7 +255,7 @@ function buddy_extras_ui_entry_actions_html( $activity, $where = 'activity', $us
 	 * @param object $activity Activity item.
 	 * @param string $where    `activity` or `comment`.
 	 */
-	return (string) apply_filters( 'buddy_extras_ui_entry_actions_html', $html, $activity, $where );
+	return (string) apply_filters( 'communitykit_ui_entry_actions_html', $html, $activity, $where );
 }
 
 /**
@@ -269,8 +269,8 @@ function buddy_extras_ui_entry_actions_html( $activity, $where = 'activity', $us
  *   Favorite button; under a reply `<div class="generic-button"><a
  *   class="bp-secondary-action">` with the text, like its Reply and Delete.
  *
- * Every flavour adds `buddy-extras-action buddy-extras-action--{id}`,
- * `data-buddy-extras-action`, `data-activity-id`, `role="button"`,
+ * Every flavour adds `communitykit-action communitykit-action--{id}`,
+ * `data-communitykit-action`, `data-activity-id`, `role="button"`,
  * `aria-pressed` for a toggle, and the labels as `data-label` /
  * `data-label-pressed` for the script's toggle helper.
  *
@@ -284,7 +284,7 @@ function buddy_extras_ui_entry_actions_html( $activity, $where = 'activity', $us
  * @param int    $user_id  Viewer.
  * @return string
  */
-function buddy_extras_ui_entry_action_markup( $action, $activity, $where, $flavour, $user_id ) {
+function communitykit_ui_entry_action_markup( $action, $activity, $where, $flavour, $user_id ) {
 	$label         = is_callable( $action['label'] ) ? (string) call_user_func( $action['label'], $activity ) : (string) $action['label'];
 	$label_pressed = is_callable( $action['label_pressed'] ) ? (string) call_user_func( $action['label_pressed'], $activity ) : (string) $action['label_pressed'];
 	$pressed       = $action['pressed'] ? (bool) call_user_func( $action['pressed'], $activity, $user_id ) : null;
@@ -300,8 +300,8 @@ function buddy_extras_ui_entry_action_markup( $action, $activity, $where, $flavo
 	if ( $nouveau && 'activity' === $where ) {
 		$classes[] = 'bp-tooltip';
 	}
-	$classes[] = 'buddy-extras-action';
-	$classes[] = 'buddy-extras-action--' . $action['id'];
+	$classes[] = 'communitykit-action';
+	$classes[] = 'communitykit-action--' . $action['id'];
 	if ( true === $pressed ) {
 		$classes[] = 'is-pressed';
 	}
@@ -310,35 +310,35 @@ function buddy_extras_ui_entry_action_markup( $action, $activity, $where, $flavo
 		'href'                      => '#',
 		'class'                     => implode( ' ', $classes ),
 		'role'                      => 'button',
-		'data-buddy-extras-action'  => $action['id'],
+		'data-communitykit-action'  => $action['id'],
 		'data-activity-id'          => (int) $activity->id,
 		'data-label'                => $label,
 		'data-label-pressed'        => '' !== $label_pressed ? $label_pressed : null,
 		'aria-pressed'              => null === $pressed ? null : ( $pressed ? 'true' : 'false' ),
 		'data-bp-tooltip'           => $nouveau && 'activity' === $where ? $text : null,
-		'data-buddy-extras-context' => $where,
+		'data-communitykit-context' => $where,
 	);
-	if ( null !== $pressed && ! buddy_extras_ui_member_can( $action, $user_id ) ) {
-		$attributes['data-buddy-extras-undo'] = '1';
+	if ( null !== $pressed && ! communitykit_ui_member_can( $action, $user_id ) ) {
+		$attributes['data-communitykit-undo'] = '1';
 	}
 	if ( $action['attributes'] ) {
 		$attributes = array_merge( $attributes, (array) call_user_func( $action['attributes'], $activity, $user_id ) );
 	}
 
-	$count_html = null === $count ? '' : ' <span class="buddy-extras-action__count">' . (int) $count . '</span>';
+	$count_html = null === $count ? '' : ' <span class="communitykit-action__count">' . (int) $count . '</span>';
 	if ( $nouveau && 'activity' === $where ) {
 		$inner = ( '' !== $action['icon'] ? '<span class="dashicons dashicons-' . esc_attr( $action['icon'] ) . '" aria-hidden="true"></span>' : '' )
-			. '<span class="bp-screen-reader-text buddy-extras-action__label">' . esc_html( $text ) . '</span>' . $count_html;
+			. '<span class="bp-screen-reader-text communitykit-action__label">' . esc_html( $text ) . '</span>' . $count_html;
 
-		return '<div class="generic-button"><a' . buddy_extras_ui_attributes( $attributes ) . '>' . $inner . '</a></div>';
+		return '<div class="generic-button"><a' . communitykit_ui_attributes( $attributes ) . '>' . $inner . '</a></div>';
 	}
 
 	// Nouveau's reply buttons are text links, each in its own div.generic-button.
 	if ( $nouveau ) {
-		return '<div class="generic-button"><a' . buddy_extras_ui_attributes( $attributes ) . '><span class="buddy-extras-action__label">' . esc_html( $text ) . '</span>' . $count_html . '</a></div>';
+		return '<div class="generic-button"><a' . communitykit_ui_attributes( $attributes ) . '><span class="communitykit-action__label">' . esc_html( $text ) . '</span>' . $count_html . '</a></div>';
 	}
 
-	return ' <a' . buddy_extras_ui_attributes( $attributes ) . '><span class="buddy-extras-action__label">' . esc_html( $text ) . '</span>' . $count_html . '</a>';
+	return ' <a' . communitykit_ui_attributes( $attributes ) . '><span class="communitykit-action__label">' . esc_html( $text ) . '</span>' . $count_html . '</a>';
 }
 
 /**
@@ -346,7 +346,7 @@ function buddy_extras_ui_entry_action_markup( $action, $activity, $where, $flavo
  *
  * @since 1.5.0
  */
-function buddy_extras_ui_print_entry_actions() {
+function communitykit_ui_print_entry_actions() {
 	global $activities_template;
 
 	$activity = $activities_template->activity ?? null;
@@ -354,7 +354,7 @@ function buddy_extras_ui_print_entry_actions() {
 		return;
 	}
 
-	echo wp_kses( buddy_extras_ui_entry_actions_html( $activity, 'activity' ), buddy_extras_allowed_html() );
+	echo wp_kses( communitykit_ui_entry_actions_html( $activity, 'activity' ), communitykit_allowed_html() );
 }
 
 /**
@@ -362,7 +362,7 @@ function buddy_extras_ui_print_entry_actions() {
  *
  * @since 1.5.0
  */
-function buddy_extras_ui_print_comment_actions() {
+function communitykit_ui_print_comment_actions() {
 	$comment = function_exists( 'bp_activity_current_comment' ) ? bp_activity_current_comment() : null;
 	if ( ! is_object( $comment ) || empty( $comment->id ) ) {
 		return;
@@ -372,5 +372,5 @@ function buddy_extras_ui_print_comment_actions() {
 		$comment->type = 'activity_comment';
 	}
 
-	echo wp_kses( buddy_extras_ui_entry_actions_html( $comment, 'comment' ), buddy_extras_allowed_html() );
+	echo wp_kses( communitykit_ui_entry_actions_html( $comment, 'comment' ), communitykit_allowed_html() );
 }

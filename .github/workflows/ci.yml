@@ -45,7 +45,7 @@ jobs:
         run: composer lint
 
       # Only by names here: Pro's checkout is not at hand (docs/pro.md).
-      - name: Check that no code of Buddy Extras Pro is here
+      - name: Check that no code of CommunityKit Pro is here
         run: composer no-pro
 
   phpcs:
@@ -84,12 +84,12 @@ jobs:
     # at ../buddypress exactly as it does locally.
     defaults:
       run:
-        working-directory: wp-content/plugins/buddy-extras
+        working-directory: wp-content/plugins/communitykit-for-buddypress
     steps:
       - name: Check out
         uses: actions/checkout@v4
         with:
-          path: wp-content/plugins/buddy-extras
+          path: wp-content/plugins/communitykit-for-buddypress
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -119,7 +119,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/composer/files
-          key: composer-${{ hashFiles('wp-content/plugins/buddy-extras/composer.lock') }}
+          key: composer-${{ hashFiles('wp-content/plugins/communitykit-for-buddypress/composer.lock') }}
           restore-keys: composer-
 
       - name: Install dev tools

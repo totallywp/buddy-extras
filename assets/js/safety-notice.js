@@ -8,8 +8,8 @@
 ( function () {
 	'use strict';
 
-	var settings = window.buddyExtrasSafetyNotice || {};
-	var box = document.querySelector( '.buddy-extras-safety-notices' );
+	var settings = window.communityKitSafetyNotice || {};
+	var box = document.querySelector( '.communitykit-safety-notices' );
 
 	if ( box && box.hasAttribute( 'data-move' ) ) {
 		document.body.insertBefore( box, document.body.firstChild );
@@ -23,14 +23,14 @@
 	}
 
 	function answered( data ) {
-		var old = box && box.querySelector( '.buddy-extras-safety-notice[data-kind="warning"]' );
+		var old = box && box.querySelector( '.communitykit-safety-notice[data-kind="warning"]' );
 		var next = data.next ? element( data.next ) : null;
-		var page = document.querySelector( '.buddy-extras-safety-page .buddy-extras-safety-understand' );
-		var status = box && box.querySelector( '.buddy-extras-safety-status' );
+		var page = document.querySelector( '.communitykit-safety-page .communitykit-safety-understand' );
+		var status = box && box.querySelector( '.communitykit-safety-status' );
 
 		if ( page ) {
 			var line = document.createElement( 'p' );
-			line.className = 'buddy-extras-safety-muted';
+			line.className = 'communitykit-safety-muted';
 			line.tabIndex = -1;
 			line.textContent = data.answered;
 			page.replaceWith( line );
@@ -52,7 +52,7 @@
 
 	document.addEventListener( 'submit', function ( event ) {
 		var form = event.target;
-		if ( ! form.matches || ! form.matches( '.buddy-extras-safety-understand' ) || ! window.fetch || ! settings.ajaxUrl ) {
+		if ( ! form.matches || ! form.matches( '.communitykit-safety-understand' ) || ! window.fetch || ! settings.ajaxUrl ) {
 			return;
 		}
 		event.preventDefault();

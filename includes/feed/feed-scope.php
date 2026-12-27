@@ -1,7 +1,7 @@
 <?php
 /**
  * Activity Feed: the personal feed (roadmap ACT-04). Two activity scopes,
- * `buddy_extras_feed` (My Feed, newest first) and `buddy_extras_feed_top`
+ * `communitykit_feed` (My Feed, newest first) and `communitykit_feed_top`
  * (Top: the same posts of the last days, ranked), their tabs on the
  * activity directory in both packs, and opening the directory on My Feed.
  *
@@ -11,7 +11,7 @@
  * BuddyPress paginates it. Blocked and muted members are left out in the
  * same WHERE (user_id NOT IN).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -25,35 +25,35 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-const BUDDY_EXTRAS_FEED_SCOPE = 'buddy_extras_feed';
+const COMMUNITYKIT_FEED_SCOPE = 'communitykit_feed';
 
 /**
  * The Top scope.
  *
  * @since 1.5.0
  */
-const BUDDY_EXTRAS_FEED_TOP_SCOPE = 'buddy_extras_feed_top';
+const COMMUNITYKIT_FEED_TOP_SCOPE = 'communitykit_feed_top';
 
 /**
  * Hooks the scopes and tabs while the personal feed is on.
  *
  * @since 1.5.0
  */
-function buddy_extras_feed_scope_setup() {
-	if ( ! buddy_extras_get_setting( 'feed_personal' ) ) {
+function communitykit_feed_scope_setup() {
+	if ( ! communitykit_get_setting( 'feed_personal' ) ) {
 		return;
 	}
 
-	add_filter( 'bp_activity_set_' . BUDDY_EXTRAS_FEED_SCOPE . '_scope_args', 'buddy_extras_feed_scope_args', 10, 2 );
-	add_action( 'bp_before_activity_type_tab_friends', 'buddy_extras_feed_legacy_tabs' );
-	add_filter( 'bp_nouveau_get_activity_directory_nav_items', 'buddy_extras_feed_nouveau_tabs' );
-	add_action( 'bp_actions', 'buddy_extras_feed_legacy_start_scope' );
-	add_action( 'wp_enqueue_scripts', 'buddy_extras_feed_nouveau_start_scope', 20 );
+	add_filter( 'bp_activity_set_' . COMMUNITYKIT_FEED_SCOPE . '_scope_args', 'communitykit_feed_scope_args', 10, 2 );
+	add_action( 'bp_before_activity_type_tab_friends', 'communitykit_feed_legacy_tabs' );
+	add_filter( 'bp_nouveau_get_activity_directory_nav_items', 'communitykit_feed_nouveau_tabs' );
+	add_action( 'bp_actions', 'communitykit_feed_legacy_start_scope' );
+	add_action( 'wp_enqueue_scripts', 'communitykit_feed_nouveau_start_scope', 20 );
 
-	if ( buddy_extras_get_setting( 'feed_top' ) ) {
-		add_filter( 'bp_activity_set_' . BUDDY_EXTRAS_FEED_TOP_SCOPE . '_scope_args', 'buddy_extras_feed_top_scope_args', 10, 2 );
-		add_filter( 'bp_activity_paged_activities_sql', 'buddy_extras_feed_top_order_sql', 10, 2 );
-		add_filter( 'bp_legacy_theme_ajax_querystring', 'buddy_extras_feed_top_querystring', 10, 2 );
+	if ( communitykit_get_setting( 'feed_top' ) ) {
+		add_filter( 'bp_activity_set_' . COMMUNITYKIT_FEED_TOP_SCOPE . '_scope_args', 'communitykit_feed_top_scope_args', 10, 2 );
+		add_filter( 'bp_activity_paged_activities_sql', 'communitykit_feed_top_order_sql', 10, 2 );
+		add_filter( 'bp_legacy_theme_ajax_querystring', 'communitykit_feed_top_querystring', 10, 2 );
 	}
 }
 
@@ -68,7 +68,7 @@ function buddy_extras_feed_scope_setup() {
  *
  * @return string[]
  */
-function buddy_extras_feed_parts() {
+function communitykit_feed_parts() {
 	$parts = array();
 	if ( bp_is_active( 'friends' ) ) {
 		$parts[] = 'friends';
@@ -76,7 +76,7 @@ function buddy_extras_feed_parts() {
 	if ( bp_is_active( 'groups' ) ) {
 		$parts[] = 'groups';
 	}
-	if ( function_exists( 'buddy_extras_following_scope_args' ) && buddy_extras_is_module_active( 'following' ) ) {
+	if ( function_exists( 'communitykit_following_scope_args' ) && communitykit_is_module_active( 'following' ) ) {
 		$parts[] = 'following';
 	}
 	if ( bp_activity_do_mentions() ) {
@@ -91,7 +91,7 @@ function buddy_extras_feed_parts() {
 	 *
 	 * @param string[] $parts Scope names.
 	 */
-	return array_values( array_unique( array_map( 'strval', (array) apply_filters( 'buddy_extras_feed_parts', $parts ) ) ) );
+	return array_values( array_unique( array_map( 'strval', (array) apply_filters( 'communitykit_feed_parts', $parts ) ) ) );
 }
 
 /**
@@ -104,7 +104,7 @@ function buddy_extras_feed_parts() {
  * @param array $filter The query's arguments.
  * @return array
  */
-function buddy_extras_feed_scope_args( $retval = array(), $filter = array() ) {
+function communitykit_feed_scope_args( $retval = array(), $filter = array() ) {
 	unset( $retval );
 	$user_id = ! empty( $filter['user_id'] ) ? (int) $filter['user_id'] : (int) bp_loggedin_user_id();
 	$filter  = (array) $filter;
@@ -129,9 +129,9 @@ function buddy_extras_feed_scope_args( $retval = array(), $filter = array() ) {
 	$filter['user_id'] = $user_id;
 	$either            = array( 'relation' => 'OR' );
 
-	foreach ( buddy_extras_feed_parts() as $part ) {
+	foreach ( communitykit_feed_parts() as $part ) {
 		if ( 'following' === $part ) {
-			$clauses = buddy_extras_following_scope_args( array(), $filter );
+			$clauses = communitykit_following_scope_args( array(), $filter );
 		} else {
 			// BuddyPress's own scope filter, as BP_Activity_Activity::get_scope_query_sql() runs it.
 			$clauses = apply_filters( "bp_activity_set_{$part}_scope_args", array(), $filter ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyPress's hook.
@@ -162,7 +162,7 @@ function buddy_extras_feed_scope_args( $retval = array(), $filter = array() ) {
 		$either,
 	);
 
-	$hidden = function_exists( 'buddy_extras_hidden_member_ids' ) ? array_values( array_filter( array_map( 'intval', (array) buddy_extras_hidden_member_ids( $user_id ) ) ) ) : array();
+	$hidden = function_exists( 'communitykit_hidden_member_ids' ) ? array_values( array_filter( array_map( 'intval', (array) communitykit_hidden_member_ids( $user_id ) ) ) ) : array();
 	if ( $hidden ) {
 		$args[] = array(
 			'column'  => 'user_id',
@@ -183,7 +183,7 @@ function buddy_extras_feed_scope_args( $retval = array(), $filter = array() ) {
 	 * @param int   $user_id Member whose feed it is.
 	 * @param array $filter  The query's arguments.
 	 */
-	return (array) apply_filters( 'buddy_extras_feed_scope_clauses', $args, $user_id, $filter );
+	return (array) apply_filters( 'communitykit_feed_scope_clauses', $args, $user_id, $filter );
 }
 
 /**
@@ -193,7 +193,7 @@ function buddy_extras_feed_scope_args( $retval = array(), $filter = array() ) {
  *
  * @return int
  */
-function buddy_extras_feed_top_days() {
+function communitykit_feed_top_days() {
 	/**
 	 * Filters how many days back the Top tab looks (1 to 30, default 7).
 	 *
@@ -201,7 +201,7 @@ function buddy_extras_feed_top_days() {
 	 *
 	 * @param int $days Days.
 	 */
-	return max( 1, min( 30, (int) apply_filters( 'buddy_extras_feed_top_days', 7 ) ) );
+	return max( 1, min( 30, (int) apply_filters( 'communitykit_feed_top_days', 7 ) ) );
 }
 
 /**
@@ -214,8 +214,8 @@ function buddy_extras_feed_top_days() {
  * @param array $filter The query's arguments.
  * @return array
  */
-function buddy_extras_feed_top_scope_args( $retval = array(), $filter = array() ) {
-	$args = buddy_extras_feed_scope_args( $retval, $filter );
+function communitykit_feed_top_scope_args( $retval = array(), $filter = array() ) {
+	$args = communitykit_feed_scope_args( $retval, $filter );
 
 	// BP_Activity_Query has no date column: the window goes in as the
 	// query's own date_query, which BuddyPress applies after the scope's
@@ -224,7 +224,7 @@ function buddy_extras_feed_top_scope_args( $retval = array(), $filter = array() 
 		// BP_Date_Query's column is date_recorded (naming it here would make
 		// WP_Date_Query fall back to the posts table's).
 		array(
-			'after'     => gmdate( 'Y-m-d H:i:s', time() - buddy_extras_feed_top_days() * DAY_IN_SECONDS ),
+			'after'     => gmdate( 'Y-m-d H:i:s', time() - communitykit_feed_top_days() * DAY_IN_SECONDS ),
 			'inclusive' => true,
 		),
 	);
@@ -245,11 +245,11 @@ function buddy_extras_feed_top_scope_args( $retval = array(), $filter = array() 
  *
  * @return string
  */
-function buddy_extras_feed_top_score_sql() {
+function communitykit_feed_top_score_sql() {
 	$prefix = bp_core_get_table_prefix();
 	$now    = time();
 	$cases  = '';
-	$days   = buddy_extras_feed_top_days();
+	$days   = communitykit_feed_top_days();
 
 	for ( $day = 0; $day < $days; $day++ ) {
 		$cases .= sprintf( " WHEN a.date_recorded >= '%s' THEN %d", gmdate( 'Y-m-d H:i:s', $now - ( $day + 1 ) * DAY_IN_SECONDS ), (int) floor( 100 / ( $day + 1 ) ) );
@@ -261,7 +261,7 @@ function buddy_extras_feed_top_score_sql() {
 		esc_sql( $prefix . 'bp_activity_meta' ),
 		$cases,
 		(int) floor( 100 / ( $days + 1 ) ),
-		buddy_extras_activity_not_waiting_sql( 'c' )
+		communitykit_activity_not_waiting_sql( 'c' )
 	);
 }
 
@@ -273,11 +273,11 @@ function buddy_extras_feed_top_score_sql() {
  * @param array $r Query arguments.
  * @return bool
  */
-function buddy_extras_feed_is_top_query( $r ) {
+function communitykit_feed_is_top_query( $r ) {
 	$scope = isset( $r['scope'] ) ? $r['scope'] : '';
 	$scope = is_array( $scope ) ? $scope : explode( ',', (string) $scope );
 
-	return in_array( BUDDY_EXTRAS_FEED_TOP_SCOPE, array_map( 'trim', $scope ), true );
+	return in_array( COMMUNITYKIT_FEED_TOP_SCOPE, array_map( 'trim', $scope ), true );
 }
 
 /**
@@ -289,12 +289,12 @@ function buddy_extras_feed_is_top_query( $r ) {
  * @param array  $r   Query arguments.
  * @return string
  */
-function buddy_extras_feed_top_order_sql( $sql, $r ) {
-	if ( ! buddy_extras_feed_is_top_query( (array) $r ) ) {
+function communitykit_feed_top_order_sql( $sql, $r ) {
+	if ( ! communitykit_feed_is_top_query( (array) $r ) ) {
 		return $sql;
 	}
 
-	$order = 'ORDER BY ' . buddy_extras_feed_top_score_sql() . ' DESC, a.date_recorded DESC, a.id DESC';
+	$order = 'ORDER BY ' . communitykit_feed_top_score_sql() . ' DESC, a.date_recorded DESC, a.id DESC';
 
 	return (string) preg_replace( '/ORDER BY a\.[a-z_]+ (?:ASC|DESC), a\.id (?:ASC|DESC)/', $order, $sql, 1 );
 }
@@ -310,8 +310,8 @@ function buddy_extras_feed_top_order_sql( $sql, $r ) {
  * @param string $object       Object.
  * @return string
  */
-function buddy_extras_feed_top_querystring( $query_string, $object ) {
-	if ( 'activity' !== $object || false === strpos( (string) $query_string, 'scope=' . BUDDY_EXTRAS_FEED_TOP_SCOPE ) ) {
+function communitykit_feed_top_querystring( $query_string, $object ) {
+	if ( 'activity' !== $object || false === strpos( (string) $query_string, 'scope=' . COMMUNITYKIT_FEED_TOP_SCOPE ) ) {
 		return $query_string;
 	}
 
@@ -325,10 +325,10 @@ function buddy_extras_feed_top_querystring( $query_string, $object ) {
  *
  * @return array
  */
-function buddy_extras_feed_tabs() {
-	$tabs = array( BUDDY_EXTRAS_FEED_SCOPE => __( 'My Feed', 'buddy-extras' ) );
-	if ( buddy_extras_get_setting( 'feed_top' ) ) {
-		$tabs[ BUDDY_EXTRAS_FEED_TOP_SCOPE ] = _x( 'Top', 'Activity directory tab: the most popular posts', 'buddy-extras' );
+function communitykit_feed_tabs() {
+	$tabs = array( COMMUNITYKIT_FEED_SCOPE => __( 'My Feed', 'communitykit-for-buddypress' ) );
+	if ( communitykit_get_setting( 'feed_top' ) ) {
+		$tabs[ COMMUNITYKIT_FEED_TOP_SCOPE ] = _x( 'Top', 'Activity directory tab: the most popular posts', 'communitykit-for-buddypress' );
 	}
 
 	return $tabs;
@@ -343,8 +343,8 @@ function buddy_extras_feed_tabs() {
  * @param string $scope Scope.
  * @return string
  */
-function buddy_extras_feed_tab_url( $scope ) {
-	return add_query_arg( 'buddy_extras_scope', BUDDY_EXTRAS_FEED_TOP_SCOPE === $scope ? 'top' : 'feed', bp_get_activity_directory_permalink() );
+function communitykit_feed_tab_url( $scope ) {
+	return add_query_arg( 'communitykit_scope', COMMUNITYKIT_FEED_TOP_SCOPE === $scope ? 'top' : 'feed', bp_get_activity_directory_permalink() );
 }
 
 /**
@@ -353,16 +353,16 @@ function buddy_extras_feed_tab_url( $scope ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_feed_legacy_tabs() {
+function communitykit_feed_legacy_tabs() {
 	if ( ! is_user_logged_in() ) {
 		return;
 	}
 
-	foreach ( buddy_extras_feed_tabs() as $scope => $label ) {
+	foreach ( communitykit_feed_tabs() as $scope => $label ) {
 		printf(
 			'<li id="%1$s"><a href="%2$s">%3$s</a></li>',
 			esc_attr( 'activity-' . $scope ),
-			esc_url( buddy_extras_feed_tab_url( $scope ) ),
+			esc_url( communitykit_feed_tab_url( $scope ) ),
 			esc_html( $label )
 		);
 	}
@@ -376,18 +376,18 @@ function buddy_extras_feed_legacy_tabs() {
  * @param array $items Nav items.
  * @return array
  */
-function buddy_extras_feed_nouveau_tabs( $items ) {
+function communitykit_feed_nouveau_tabs( $items ) {
 	if ( ! is_user_logged_in() ) {
 		return $items;
 	}
 
 	$position = 6;
-	foreach ( buddy_extras_feed_tabs() as $scope => $label ) {
+	foreach ( communitykit_feed_tabs() as $scope => $label ) {
 		$items[ $scope ] = array(
 			'component' => 'activity',
 			'slug'      => $scope,
 			'li_class'  => array( 'dynamic' ),
-			'link'      => buddy_extras_feed_tab_url( $scope ),
+			'link'      => communitykit_feed_tab_url( $scope ),
 			'text'      => $label,
 			'count'     => '',
 			'position'  => $position++,
@@ -407,22 +407,22 @@ function buddy_extras_feed_nouveau_tabs( $items ) {
  * @param bool $has_choice Whether the member already has a tab stored.
  * @return string
  */
-function buddy_extras_feed_start_scope( $has_choice ) {
+function communitykit_feed_start_scope( $has_choice ) {
 	if ( ! is_user_logged_in() || ! bp_is_activity_directory() ) {
 		return '';
 	}
 
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks a tab to show; changes nothing.
-	$asked = isset( $_GET['buddy_extras_scope'] ) ? sanitize_key( wp_unslash( $_GET['buddy_extras_scope'] ) ) : '';
-	$tabs  = buddy_extras_feed_tabs();
-	if ( 'top' === $asked && isset( $tabs[ BUDDY_EXTRAS_FEED_TOP_SCOPE ] ) ) {
-		return BUDDY_EXTRAS_FEED_TOP_SCOPE;
+	$asked = isset( $_GET['communitykit_scope'] ) ? sanitize_key( wp_unslash( $_GET['communitykit_scope'] ) ) : '';
+	$tabs  = communitykit_feed_tabs();
+	if ( 'top' === $asked && isset( $tabs[ COMMUNITYKIT_FEED_TOP_SCOPE ] ) ) {
+		return COMMUNITYKIT_FEED_TOP_SCOPE;
 	}
 	if ( 'feed' === $asked ) {
-		return BUDDY_EXTRAS_FEED_SCOPE;
+		return COMMUNITYKIT_FEED_SCOPE;
 	}
 
-	return ! $has_choice && buddy_extras_get_setting( 'feed_default_tab' ) ? BUDDY_EXTRAS_FEED_SCOPE : '';
+	return ! $has_choice && communitykit_get_setting( 'feed_default_tab' ) ? COMMUNITYKIT_FEED_SCOPE : '';
 }
 
 /**
@@ -432,12 +432,12 @@ function buddy_extras_feed_start_scope( $has_choice ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_feed_legacy_start_scope() {
-	if ( buddy_extras_is_nouveau() ) {
+function communitykit_feed_legacy_start_scope() {
+	if ( communitykit_is_nouveau() ) {
 		return;
 	}
 
-	$scope = buddy_extras_feed_start_scope( ! empty( $_COOKIE['bp-activity-scope'] ) );
+	$scope = communitykit_feed_start_scope( ! empty( $_COOKIE['bp-activity-scope'] ) );
 	if ( '' === $scope ) {
 		return;
 	}
@@ -455,14 +455,14 @@ function buddy_extras_feed_legacy_start_scope() {
  *
  * @since 1.5.0
  */
-function buddy_extras_feed_nouveau_start_scope() {
-	if ( ! buddy_extras_is_nouveau() || ! wp_script_is( 'bp-nouveau', 'enqueued' ) ) {
+function communitykit_feed_nouveau_start_scope() {
+	if ( ! communitykit_is_nouveau() || ! wp_script_is( 'bp-nouveau', 'enqueued' ) ) {
 		return;
 	}
 
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks a tab to show.
-	$asked = isset( $_GET['buddy_extras_scope'] );
-	$scope = buddy_extras_feed_start_scope( false );
+	$asked = isset( $_GET['communitykit_scope'] );
+	$scope = communitykit_feed_start_scope( false );
 	if ( '' === $scope ) {
 		return;
 	}

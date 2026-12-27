@@ -33,21 +33,21 @@ const viewers = () => [
 ];
 
 test.beforeAll(() => {
-	settings = getOption('bc_extras_settings');
-	setOptions({ bc_extras_settings: { ...settings, audience: true, audience_default: 'public' } });
+	settings = getOption('communitykit_settings');
+	setOptions({ communitykit_settings: { ...settings, audience: true, audience_default: 'public' } });
 	[A, F, S] = createMembers(3, 'e2eaud');
 	makeFriends(A.id, F.id);
 	for (const level of LEVELS) {
 		posts[level] = postUpdate(A.id, text(level));
 		if (level !== 'public') {
-			expect(php('return buddy_extras_change_activity_audience( (int) $args[0], $args[1], array( "force" => true ) );', [posts[level], level])).toBe(true);
+			expect(php('return communitykit_change_activity_audience( (int) $args[0], $args[1], array( "force" => true ) );', [posts[level], level])).toBe(true);
 		}
 	}
 });
 
 test.afterAll(() => {
 	deleteUsers([A, F, S].filter(Boolean).map((u) => u.id));
-	setOptions({ bc_extras_settings: settings });
+	setOptions({ communitykit_settings: settings });
 	restoreState();
 });
 
@@ -131,7 +131,7 @@ test('every posting form keeps the choice sent with it', async ({ as }) => {
 			_wpnonce_post_update: nonce,
 			content: `By the button ${tag}`,
 			object: isNouveau() ? 'user' : '',
-			buddy_extras_audience: 'friends',
+			communitykit_audience: 'friends',
 		},
 	});
 	expect(await ajax.text()).toContain(`By the button ${tag}`);
@@ -144,7 +144,7 @@ test('every posting form keeps the choice sent with it', async ({ as }) => {
 			'whats-new': `Without JavaScript ${tag}`,
 			'whats-new-post-in': '0',
 			'aw-whats-new-submit': 'Post Update',
-			buddy_extras_audience: 'onlyme',
+			communitykit_audience: 'onlyme',
 		},
 	});
 	const plain = newest(A.id);
@@ -180,12 +180,12 @@ test('nobody replies to a post they may not see', async ({ as }) => {
 
 test('the settings tab; off with limited posts they stay closed', async ({ as }) => {
 	const admin = await as(1);
-	await admin.goto('/wp-admin/options-general.php?page=buddy-extras&tab=audience');
-	const choice = admin.locator('#buddy-extras-audience-default');
+	await admin.goto('/wp-admin/options-general.php?page=communitykit&tab=audience');
+	const choice = admin.locator('#communitykit-audience-default');
 	await expect(choice).toBeVisible();
 	await expect(choice.locator('option')).toHaveCount(3);
 
-	setOptions({ bc_extras_settings: { ...settings, audience: false } });
+	setOptions({ communitykit_settings: { ...settings, audience: false } });
 	try {
 		const visitor = await as(0);
 		await visitor.goto('/activity/');
@@ -196,6 +196,6 @@ test('the settings tab; off with limited posts they stay closed', async ({ as })
 		const own = await visitor.request.get(`${A.url}/activity/${posts.friends}/`);
 		expect((await own.text()).includes(text('friends'))).toBe(false);
 	} finally {
-		setOptions({ bc_extras_settings: { ...settings, audience: true, audience_default: 'public' } });
+		setOptions({ communitykit_settings: { ...settings, audience: true, audience_default: 'public' } });
 	}
 });

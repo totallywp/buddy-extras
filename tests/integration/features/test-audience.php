@@ -13,7 +13,7 @@
  * - the form of BuddyPress's SQL that is rewritten;
  * - the module off with limited posts; replies written with the plugin off.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals, WordPress.WP.GlobalVariablesOverride, WordPress.DB.DirectDatabaseQuery, WordPress.Security.NonceVerification -- Test script run by wp eval-file (inside a function: these are no globals), not plugin code.
@@ -33,11 +33,11 @@ $tau_created  = array(
 	'activities' => array(),
 	'groups'     => array(),
 );
-$tau_settings = get_option( BUDDY_EXTRAS_SETTINGS_OPTION, null );
-$tau_state    = get_option( BUDDY_EXTRAS_AUDIENCE_OPTION, null );
+$tau_settings = get_option( COMMUNITYKIT_SETTINGS_OPTION, null );
+$tau_state    = get_option( COMMUNITYKIT_AUDIENCE_OPTION, null );
 
-if ( ! function_exists( 'buddy_extras_activity_audience_sql' ) || ! function_exists( 'bp_is_active' ) || ! bp_is_active( 'activity' ) || ! bp_is_active( 'groups' ) || ! bp_is_active( 'friends' ) || ! bp_is_active( 'notifications' ) ) {
-	WP_CLI::error( 'Buddy Extras must be active, with BuddyPress and its activity, groups, friends and notifications components.' );
+if ( ! function_exists( 'communitykit_activity_audience_sql' ) || ! function_exists( 'bp_is_active' ) || ! bp_is_active( 'activity' ) || ! bp_is_active( 'groups' ) || ! bp_is_active( 'friends' ) || ! bp_is_active( 'notifications' ) ) {
+	WP_CLI::error( 'CommunityKit must be active, with BuddyPress and its activity, groups, friends and notifications components.' );
 }
 
 /**
@@ -136,7 +136,7 @@ function tau_form( $author, $text, $field = null, $group = 0, $wall = 0, $nonce 
 	tau_as( $author );
 	$_POST = array( '_wpnonce_post_update' => null === $nonce ? wp_create_nonce( 'post_update' ) : $nonce );
 	if ( null !== $field ) {
-		$_POST['buddy_extras_audience'] = $field;
+		$_POST['communitykit_audience'] = $field;
 	}
 	tau_bp_user( 'displayed_user', $wall );
 	$args = array(
@@ -210,7 +210,7 @@ function tau_reply( $author, $post, $text, $parent_id = 0 ) {
  */
 function tau_stored( $id ) {
 	global $wpdb;
-	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT privacy, hide_sitewide FROM %i WHERE id = %d', Buddy_Extras_Activity_Audience_Column::table(), $id ) );
+	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT privacy, hide_sitewide FROM %i WHERE id = %d', CommunityKit_Activity_Audience_Column::table(), $id ) );
 
 	return array( (string) $row->privacy, (int) $row->hide_sitewide );
 }
@@ -223,8 +223,8 @@ function tau_stored( $id ) {
  */
 function tau_raw( $id, $value ) {
 	global $wpdb;
-	$wpdb->query( $wpdb->prepare( 'UPDATE %i SET privacy = %s WHERE id = %d OR ( type = %s AND item_id = %d )', Buddy_Extras_Activity_Audience_Column::table(), $value, $id, 'activity_comment', $id ) );
-	buddy_extras_activity_audience_forget( $id );
+	$wpdb->query( $wpdb->prepare( 'UPDATE %i SET privacy = %s WHERE id = %d OR ( type = %s AND item_id = %d )', CommunityKit_Activity_Audience_Column::table(), $value, $id, 'activity_comment', $id ) );
+	communitykit_activity_audience_forget( $id );
 }
 
 /**
@@ -312,7 +312,7 @@ function tau_notices( $user_id, $items ) {
  * @param array<string, mixed> $values Values.
  */
 function tau_settings( $values ) {
-	update_option( BUDDY_EXTRAS_SETTINGS_OPTION, array_merge( (array) get_option( BUDDY_EXTRAS_SETTINGS_OPTION, array() ), $values ) );
+	update_option( COMMUNITYKIT_SETTINGS_OPTION, array_merge( (array) get_option( COMMUNITYKIT_SETTINGS_OPTION, array() ), $values ) );
 }
 
 /**
@@ -342,12 +342,12 @@ function tau_restore() {
 		'groups'     => array(),
 	);
 	if ( null === $tau_settings ) {
-		delete_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+		delete_option( COMMUNITYKIT_SETTINGS_OPTION );
 	} else {
-		update_option( BUDDY_EXTRAS_SETTINGS_OPTION, $tau_settings );
+		update_option( COMMUNITYKIT_SETTINGS_OPTION, $tau_settings );
 	}
 	if ( null !== $tau_state ) {
-		update_option( BUDDY_EXTRAS_AUDIENCE_OPTION, $tau_state );
+		update_option( COMMUNITYKIT_AUDIENCE_OPTION, $tau_state );
 	}
 }
 register_shutdown_function( 'tau_restore' );
@@ -374,7 +374,7 @@ add_filter(
 );
 // WP-CLI is exempt from the list rule: the test asks as a page would.
 add_filter(
-	'buddy_extras_audience_list_exempt',
+	'communitykit_audience_list_exempt',
 	static function ( $exempt ) {
 		global $tau_exempt;
 		return null === $tau_exempt ? $exempt : $tau_exempt;
@@ -387,30 +387,30 @@ try {
 	 * Registration; off.
 	 * -----------------------------------------------------------------------
 	 */
-	$module = buddy_extras_get_module( 'audience' );
+	$module = communitykit_get_module( 'audience' );
 	tau_assert( is_array( $module ), 'the module is registered' );
 	tau_equals( array( false, true, '1.6.0', 'audience' ), array( $module['default'], $module['experimental'], $module['since'], $module['tab']['id'] ), 'off by default, experimental, its tab' );
-	tau_equals( 'public', buddy_extras_default_settings()['audience_default'], 'a new post starts with everyone' );
-	tau_equals( 'public', buddy_extras_sanitize_setting( 'audience_default', 'onlyme' ), 'the default can not be only me' );
-	tau_equals( 'friends', buddy_extras_sanitize_setting( 'audience_default', 'friends' ), 'the default can be friends' );
-	tau_assert( in_array( 'buddy_extras_audience', buddy_extras_uninstall_options(), true ), 'the option is declared for uninstall' );
+	tau_equals( 'public', communitykit_default_settings()['audience_default'], 'a new post starts with everyone' );
+	tau_equals( 'public', communitykit_sanitize_setting( 'audience_default', 'onlyme' ), 'the default can not be only me' );
+	tau_equals( 'friends', communitykit_sanitize_setting( 'audience_default', 'friends' ), 'the default can be friends' );
+	tau_assert( in_array( 'communitykit_audience', communitykit_uninstall_options(), true ), 'the option is declared for uninstall' );
 
 	tau_settings( array( 'audience' => false ) );
-	if ( ! function_exists( 'buddy_extras_audience_setup' ) ) {
-		tau_equals( false, buddy_extras_activity_audience_enforced(), 'off and nothing limited: not enforced' );
-		tau_equals( '( 1 = 1 )', buddy_extras_activity_audience_sql( 'a', 0 ), 'off: no condition' );
-		tau_equals( 'a.hide_sitewide = 0', buddy_extras_activity_audience_unhidden_sql( 'a' ), 'off: the plain test' );
-		tau_assert( false === has_filter( 'bp_activity_get_where_conditions', 'buddy_extras_audience_where' ), 'off: no hook on activity queries' );
+	if ( ! function_exists( 'communitykit_audience_setup' ) ) {
+		tau_equals( false, communitykit_activity_audience_enforced(), 'off and nothing limited: not enforced' );
+		tau_equals( '( 1 = 1 )', communitykit_activity_audience_sql( 'a', 0 ), 'off: no condition' );
+		tau_equals( 'a.hide_sitewide = 0', communitykit_activity_audience_unhidden_sql( 'a' ), 'off: the plain test' );
+		tau_assert( false === has_filter( 'bp_activity_get_where_conditions', 'communitykit_audience_where' ), 'off: no hook on activity queries' );
 		$queries = $wpdb->num_queries;
-		buddy_extras_user_can_see_activity( 1, 0 );
-		buddy_extras_get_activity_audience( 1 );
+		communitykit_user_can_see_activity( 1, 0 );
+		communitykit_get_activity_audience( 1 );
 		tau_equals( $queries, $wpdb->num_queries, 'off: asking costs no query' );
 	} else {
 		WP_CLI::log( 'This site has the module on or limited posts: the checks for "off" are skipped.' );
 	}
 
-	tau_equals( 'exists', Buddy_Extras_Activity_Audience_Column::install(), 'the column is there; installing again changes nothing' );
-	tau_equals( 'ok', buddy_extras_activity_audience_state( 'column' ), 'and that is recorded' );
+	tau_equals( 'exists', CommunityKit_Activity_Audience_Column::install(), 'the column is there; installing again changes nothing' );
+	tau_equals( 'ok', communitykit_activity_audience_state( 'column' ), 'and that is recorded' );
 
 	tau_settings(
 		array(
@@ -422,10 +422,10 @@ try {
 		)
 	);
 	call_user_func( $module['load'], true );
-	tau_equals( true, buddy_extras_activity_audience_enforced(), 'on: enforced' );
-	tau_equals( 20, has_filter( 'bp_activity_get_where_conditions', 'buddy_extras_audience_where' ), 'on: the list rule is hooked' );
-	$storage = buddy_extras_activity_audience_storage();
-	tau_assert( $storage instanceof Buddy_Extras_Activity_Audience_Column && $storage->stores() && 'a.privacy' === $storage->column( 'a' ), 'the column is the storage' );
+	tau_equals( true, communitykit_activity_audience_enforced(), 'on: enforced' );
+	tau_equals( 20, has_filter( 'bp_activity_get_where_conditions', 'communitykit_audience_where' ), 'on: the list rule is hooked' );
+	$storage = communitykit_activity_audience_storage();
+	tau_assert( $storage instanceof CommunityKit_Activity_Audience_Column && $storage->stores() && 'a.privacy' === $storage->column( 'a' ), 'the column is the storage' );
 
 	/*
 	 * -----------------------------------------------------------------------
@@ -518,7 +518,7 @@ try {
 			$reply = tau_reply( $author, $post, $tag . ' reply ' . $place . ' ' . $level );
 			$last  = (string) $level;
 			if ( 'public' !== $level ) {
-				tau_assert( buddy_extras_set_activity_audience( $post, 'nonsense' === $last ? 'onlyme' : $last ), 'set ' . $place . ' ' . $level );
+				tau_assert( communitykit_set_activity_audience( $post, 'nonsense' === $last ? 'onlyme' : $last ), 'set ' . $place . ' ' . $level );
 			}
 			if ( 'nonsense' === $last ) {
 				tau_raw( $post, 'nonsense' );
@@ -548,7 +548,7 @@ try {
 	 * The matrix.
 	 * -----------------------------------------------------------------------
 	 */
-	$table = Buddy_Extras_Activity_Audience_Column::table();
+	$table = CommunityKit_Activity_Audience_Column::table();
 	$list  = implode( ',', $all );
 	rest_get_server();
 	tau_as( 0 );
@@ -565,17 +565,17 @@ try {
 
 		// PHP and SQL, asked for someone else than the current member.
 		tau_as( 'mod' === $name ? $other : $mod );
-		$php = array_values( array_filter( $all, static fn( $id ) => buddy_extras_user_can_see_activity( $id, $viewer ) ) );
+		$php = array_values( array_filter( $all, static fn( $id ) => communitykit_user_can_see_activity( $id, $viewer ) ) );
 		sort( $php );
 		tau_equals( $sees, $php, $name . ': the rule in PHP' );
-		$sql = array_map( 'intval', $wpdb->get_col( "SELECT a.id FROM {$table} a WHERE a.id IN ( {$list} ) AND " . buddy_extras_activity_audience_sql( 'a', $viewer ) . ' ORDER BY a.id' ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+		$sql = array_map( 'intval', $wpdb->get_col( "SELECT a.id FROM {$table} a WHERE a.id IN ( {$list} ) AND " . communitykit_activity_audience_sql( 'a', $viewer ) . ' ORDER BY a.id' ) ); // phpcs:ignore WordPress.DB.PreparedSQL
 		tau_equals( $sees, $sql, $name . ': the rule in SQL' );
-		$sql = array_map( 'intval', $wpdb->get_col( "SELECT id FROM {$table} WHERE id IN ( {$list} ) AND " . buddy_extras_activity_audience_sql( $table, $viewer ) . ' ORDER BY id' ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+		$sql = array_map( 'intval', $wpdb->get_col( "SELECT id FROM {$table} WHERE id IN ( {$list} ) AND " . communitykit_activity_audience_sql( $table, $viewer ) . ' ORDER BY id' ) ); // phpcs:ignore WordPress.DB.PreparedSQL
 		tau_equals( $sees, $sql, $name . ': the rule in SQL without an alias' );
 		// The layer's own fragment, used when other code filters it.
-		add_filter( 'buddy_extras_visibility_sql', 'strval' );
-		$sql = array_map( 'intval', $wpdb->get_col( "SELECT a.id FROM {$table} a WHERE a.id IN ( {$list} ) AND " . buddy_extras_activity_audience_sql( 'a', $viewer ) . ' ORDER BY a.id' ) ); // phpcs:ignore WordPress.DB.PreparedSQL
-		remove_filter( 'buddy_extras_visibility_sql', 'strval' );
+		add_filter( 'communitykit_visibility_sql', 'strval' );
+		$sql = array_map( 'intval', $wpdb->get_col( "SELECT a.id FROM {$table} a WHERE a.id IN ( {$list} ) AND " . communitykit_activity_audience_sql( 'a', $viewer ) . ' ORDER BY a.id' ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+		remove_filter( 'communitykit_visibility_sql', 'strval' );
 		tau_equals( $sees, $sql, $name . ': the rule in SQL, in the form for a filtered layer' );
 
 		// READ for a given member, while a moderator asks.
@@ -733,7 +733,7 @@ try {
 		sort( $rest );
 		tau_equals( 'mod' === $name ? array_values( array_intersect( $only_posts, $rest ) ) : $wide_posts, $rest, $name . ': the REST list' );
 		if ( $rest ) {
-			$levels = array_unique( wp_list_pluck( $data, 'buddy_extras_audience' ) );
+			$levels = array_unique( wp_list_pluck( $data, 'communitykit_audience' ) );
 			tau_assert( in_array( 'public', $levels, true ), $name . ': REST says the audience' );
 		}
 	}
@@ -748,7 +748,7 @@ try {
 		$all
 	);
 	foreach ( $saved as $id ) {
-		tau_assert( buddy_extras_user_can_see_activity( $id, $other ), 'a list of ids with show_hidden shows nothing closed' );
+		tau_assert( communitykit_user_can_see_activity( $id, $other ), 'a list of ids with show_hidden shows nothing closed' );
 	}
 	$one = (int) array_search( array( 'profile', 'friends', 0 ), $meta, true );
 	tau_equals(
@@ -769,7 +769,7 @@ try {
 	$found = tau_loop( array( 'search_terms' => 'bxaudann' ), $all );
 	remove_filter( 'bp_activity_get_include_user_search', '__return_true' );
 	foreach ( $found as $id ) {
-		tau_assert( buddy_extras_user_can_see_activity( $id, $other ), 'a search for the author shows nothing closed' );
+		tau_assert( communitykit_user_can_see_activity( $id, $other ), 'a search for the author shows nothing closed' );
 	}
 	tau_assert( count( $found ) > 0, 'and does find the open posts' );
 
@@ -789,16 +789,16 @@ try {
 		wp_cache_delete( $id, 'bp_activity' );
 	}
 	$queries = $wpdb->num_queries;
-	buddy_extras_prime_activity_audiences( $all );
+	communitykit_prime_activity_audiences( $all );
 	foreach ( $all as $id ) {
-		buddy_extras_get_activity_audience( $id );
+		communitykit_get_activity_audience( $id );
 	}
 	tau_assert( $wpdb->num_queries - $queries <= 2, 'a page of audiences takes at most two queries (took ' . ( $wpdb->num_queries - $queries ) . ')' );
 	bp_activity_get( array( 'in' => $all ) );
 	$queries = $wpdb->num_queries;
 	foreach ( $all as $id ) {
 		if ( ! $meta[ $id ][2] ) {
-			buddy_extras_get_activity_audience( $id );
+			communitykit_get_activity_audience( $id );
 		}
 	}
 	tau_equals( $queries, $wpdb->num_queries, 'after a loop of BuddyPress none' );
@@ -826,12 +826,12 @@ try {
 	);
 	tau_assert( false !== strpos( $seen['scope_query_sql'] ?? '', 'a.hide_sitewide = 0' ), 'and so has the one in its scopes' );
 	remove_filter( 'bp_activity_get_where_conditions', $catch, 5 );
-	$open = buddy_extras_activity_audience_unhidden_sql( 'a' );
-	tau_equals( "( {$open} AND b = 'a.hide_sitewide = 0' AND c = 'it\\'s a.hide_sitewide = 0' )", buddy_extras_audience_open_hidden( "( a.hide_sitewide = 0 AND b = 'a.hide_sitewide = 0' AND c = 'it\\'s a.hide_sitewide = 0' )" ), 'what someone typed in quotes is never rewritten' );
-	tau_equals( 'aa.hide_sitewide = 0 AND a.hide_sitewide = 01', buddy_extras_audience_open_hidden( 'aa.hide_sitewide = 0 AND a.hide_sitewide = 01' ), 'nor something that looks like it' );
-	tau_equals( '( 1 = 0 )', buddy_extras_activity_audience_sql( 'a; DROP', $other ), 'a strange alias gives nothing' );
-	$clauses = buddy_extras_audience_sql_clauses( array( 'where_conditions' => array( 'hidden_sql' => 'a.hide_sitewide = 0' ) ) );
-	tau_assert( isset( $clauses['where_conditions']['buddy_extras_audience'] ) && $open === $clauses['where_conditions']['hidden_sql'], "BuddyPress 15's clauses get the same" );
+	$open = communitykit_activity_audience_unhidden_sql( 'a' );
+	tau_equals( "( {$open} AND b = 'a.hide_sitewide = 0' AND c = 'it\\'s a.hide_sitewide = 0' )", communitykit_audience_open_hidden( "( a.hide_sitewide = 0 AND b = 'a.hide_sitewide = 0' AND c = 'it\\'s a.hide_sitewide = 0' )" ), 'what someone typed in quotes is never rewritten' );
+	tau_equals( 'aa.hide_sitewide = 0 AND a.hide_sitewide = 01', communitykit_audience_open_hidden( 'aa.hide_sitewide = 0 AND a.hide_sitewide = 01' ), 'nor something that looks like it' );
+	tau_equals( '( 1 = 0 )', communitykit_activity_audience_sql( 'a; DROP', $other ), 'a strange alias gives nothing' );
+	$clauses = communitykit_audience_sql_clauses( array( 'where_conditions' => array( 'hidden_sql' => 'a.hide_sitewide = 0' ) ) );
+	tau_assert( isset( $clauses['where_conditions']['communitykit_audience'] ) && $open === $clauses['where_conditions']['hidden_sql'], "BuddyPress 15's clauses get the same" );
 
 	/*
 	 * -----------------------------------------------------------------------
@@ -860,7 +860,7 @@ try {
 	foreach ( $cases as $case ) {
 		$id = tau_form( $author, 'A choice', $case[0], $case[1] ? $groups[ $case[1] ] : 0, $case[2] );
 		tau_equals( $case[3], tau_stored( $id ), 'a form with ' . wp_json_encode( array_slice( $case, 0, 3 ) ) );
-		tau_equals( (string) ( $case[2] ? $case[2] : '' ), (string) bp_activity_get_meta( $id, BUDDY_EXTRAS_AUDIENCE_WALL_META ), 'and whose Wall it is on is kept' );
+		tau_equals( (string) ( $case[2] ? $case[2] : '' ), (string) bp_activity_get_meta( $id, COMMUNITYKIT_AUDIENCE_WALL_META ), 'and whose Wall it is on is kept' );
 	}
 	$id = tau_form( $author, 'Forged', 'friends', 0, 0, 'wrong' );
 	tau_equals( array( 'public', 0 ), tau_stored( $id ), 'without the nonce of the form the field is not read' );
@@ -871,14 +871,14 @@ try {
 	tau_equals( array( 'public', 0 ), tau_stored( tau_add( $author, 'By code' ) ), 'a post made by code stays public' );
 	$_POST = array(
 		'_wpnonce_post_update'  => wp_create_nonce( 'post_update' ),
-		'buddy_extras_audience' => 'onlyme',
+		'communitykit_audience' => 'onlyme',
 	);
 	tau_equals( array( 'public', 0 ), tau_stored( tau_add( $other, "Someone else's, in the same request" ) ), 'so does one by somebody else during the request' );
 	tau_equals( array( 'public', 0 ), tau_stored( tau_add( $author, 'Another type', array( 'type' => 'new_avatar' ) ) ), 'and another kind of activity' );
 	$_POST = array();
 	tau_settings( array( 'audience_default' => 'public' ) );
 
-	$level_names = static fn( $args ) => array_keys( buddy_extras_activity_audience_levels( $args )['levels'] );
+	$level_names = static fn( $args ) => array_keys( communitykit_activity_audience_levels( $args )['levels'] );
 	tau_equals( array( 'public', 'loggedin', 'friends', 'onlyme' ), $level_names( array( 'user_id' => $author ) ), 'offered on the own profile' );
 	tau_equals(
 		array( 'public', 'loggedin', 'grouponly' ),
@@ -900,14 +900,14 @@ try {
 		),
 		"on a friend's profile"
 	);
-	$private = buddy_extras_activity_audience_levels(
+	$private = communitykit_activity_audience_levels(
 		array(
 			'user_id'  => $author,
 			'group_id' => $groups['private'],
 		)
 	);
 	tau_equals( array( array(), true, 'Audience private is a private group: only its members can see this post.' ), array( $private['levels'], $private['locked'], $private['sentence'] ), 'nothing to choose in a private group' );
-	$moved = buddy_extras_activity_audience_move(
+	$moved = communitykit_activity_audience_move(
 		'onlyme',
 		array(
 			'user_id'  => $author,
@@ -966,9 +966,9 @@ try {
 			'content' => 'Seen by all',
 		)
 	);
-	tau_equals( true, buddy_extras_change_activity_audience( $open_id, 'onlyme' ), 'made smaller' );
-	tau_assert( $latest() > 0 && $open_id !== $latest() && 'public' === buddy_extras_get_activity_audience( $latest() ), 'the latest update becomes the newest post for everyone' );
-	tau_equals( true, buddy_extras_change_activity_audience( $open_id, 'public' ), 'made bigger again: nobody replied' );
+	tau_equals( true, communitykit_change_activity_audience( $open_id, 'onlyme' ), 'made smaller' );
+	tau_assert( $latest() > 0 && $open_id !== $latest() && 'public' === communitykit_get_activity_audience( $latest() ), 'the latest update becomes the newest post for everyone' );
+	tau_equals( true, communitykit_change_activity_audience( $open_id, 'public' ), 'made bigger again: nobody replied' );
 	tau_equals( $open_id, $latest(), 'and is the latest update again' );
 	tau_equals( array( 'public', 0 ), tau_stored( $open_id ), 'open again as it was' );
 
@@ -993,7 +993,7 @@ try {
 	tau_equals( array( 'ann', 'eli' ), $mailed, 'the author and the member mentioned in the reply are told' );
 	tau_assert( tau_notices( $member, array( $dan_reply ) ) > 0 && in_array( $dan_reply, $mentions( $member ), true ), 'with a notice and a count' );
 	tau_as( $author );
-	$rules = buddy_extras_activity_audience_change_rules( $id, $author );
+	$rules = communitykit_activity_audience_change_rules( $id, $author );
 	tau_equals( array( 'public', 'loggedin', 'friends', 'onlyme' ), array_keys( $rules ), 'the choices for this post' );
 	tau_equals( array( true, true, '', 'Dan replied and will no longer see this post.', array( $other ) ), array( $rules['public']['current'], $rules['friends']['allowed'], $rules['friends']['reason'], $rules['friends']['note'], $rules['friends']['lost'] ), 'who loses it is said' );
 	tau_equals( '', $rules['loggedin']['note'], 'nobody loses it when logged-in members keep it' );
@@ -1001,8 +1001,8 @@ try {
 	$watch = static function ( $post, $new, $old ) use ( &$fired ) {
 		$fired[] = array( $post, $new, $old );
 	};
-	add_action( 'buddy_extras_activity_audience_changed', $watch, 10, 3 );
-	tau_equals( true, buddy_extras_change_activity_audience( $id, 'friends' ), 'the author makes it smaller' );
+	add_action( 'communitykit_activity_audience_changed', $watch, 10, 3 );
+	tau_equals( true, communitykit_change_activity_audience( $id, 'friends' ), 'the author makes it smaller' );
 	tau_equals( array( array( $id, 'friends', 'public' ) ), $fired, 'the action says so, once' );
 	tau_equals( array( array( 'friends', 1 ), array( 'friends', 1 ) ), array( tau_stored( $id ), tau_stored( $dan_reply ) ), 'the reply follows' );
 	tau_equals( array( 0, false ), array( tau_notices( $other, array( $id, $dan_reply ) ), in_array( $id, $mentions( $other ), true ) ), 'the unread notice and the count of dan are gone' );
@@ -1019,38 +1019,38 @@ try {
 	 * Changing.
 	 * -----------------------------------------------------------------------
 	 */
-	$rules = buddy_extras_activity_audience_change_rules( $id, $author );
+	$rules = communitykit_activity_audience_change_rules( $id, $author );
 	tau_equals( array( false, 'Bea replied when only your friends could see this.' ), array( $rules['public']['allowed'], $rules['public']['reason'] ), 'bigger is refused: bea replied for friends' );
 	tau_equals( array( false, true ), array( $rules['loggedin']['allowed'], $rules['onlyme']['allowed'] ), 'also logged-in members; smaller always' );
 	tau_as( $author );
-	$refused = buddy_extras_change_activity_audience( $id, 'public' );
+	$refused = communitykit_change_activity_audience( $id, 'public' );
 	tau_assert( is_wp_error( $refused ) && 'Bea replied when only your friends could see this.' === $refused->get_error_message(), 'and the member reads why' );
-	tau_equals( true, buddy_extras_change_activity_audience( $id, 'onlyme' ), 'down to only me' );
-	$refused = buddy_extras_change_activity_audience( $id, 'loggedin' );
+	tau_equals( true, communitykit_change_activity_audience( $id, 'onlyme' ), 'down to only me' );
+	$refused = communitykit_change_activity_audience( $id, 'loggedin' );
 	tau_assert( is_wp_error( $refused ) && 'Bea replied when only your friends could see this.' === $refused->get_error_message(), 'what she wrote for is remembered through changes' );
-	tau_equals( true, buddy_extras_change_activity_audience( $id, 'friends' ), 'back to friends is fine: dan wrote for everyone, bea for friends' );
-	$refused = buddy_extras_change_activity_audience( $id, 'onlyme', array( 'user_id' => $friend ) );
+	tau_equals( true, communitykit_change_activity_audience( $id, 'friends' ), 'back to friends is fine: dan wrote for everyone, bea for friends' );
+	$refused = communitykit_change_activity_audience( $id, 'onlyme', array( 'user_id' => $friend ) );
 	tau_assert( is_wp_error( $refused ) && 403 === $refused->get_error_data()['status'], 'nobody else can change it' );
-	$refused = buddy_extras_change_activity_audience( $id, 'grouponly' );
+	$refused = communitykit_change_activity_audience( $id, 'grouponly' );
 	tau_assert( is_wp_error( $refused ), 'nor to what the place does not offer' );
-	$refused = buddy_extras_change_activity_audience( $bea_reply, 'onlyme', array( 'force' => true ) );
+	$refused = communitykit_change_activity_audience( $bea_reply, 'onlyme', array( 'force' => true ) );
 	tau_assert( is_wp_error( $refused ), 'a reply has no audience of its own' );
-	tau_assert( is_wp_error( buddy_extras_change_activity_audience( 999999999, 'onlyme', array( 'force' => true ) ) ), 'nor has a post that does not exist' );
-	tau_equals( true, buddy_extras_change_activity_audience( $id, 'public', array( 'force' => true ) ), 'a moderator can' );
+	tau_assert( is_wp_error( communitykit_change_activity_audience( 999999999, 'onlyme', array( 'force' => true ) ) ), 'nor has a post that does not exist' );
+	tau_equals( true, communitykit_change_activity_audience( $id, 'public', array( 'force' => true ) ), 'a moderator can' );
 	tau_equals( array( array( 'public', 0 ), array( 'public', 0 ) ), array( tau_stored( $id ), tau_stored( $bea_reply ) ), 'with the replies' );
-	remove_action( 'buddy_extras_activity_audience_changed', $watch, 10 );
+	remove_action( 'communitykit_activity_audience_changed', $watch, 10 );
 
 	// A post that was hidden for another reason stays hidden, also while limited, and after.
 	$hidden = tau_add( $author, 'Hidden by other code ' . $tag, array( 'hide_sitewide' => 1 ) );
 	tau_as( $author );
-	buddy_extras_change_activity_audience( $hidden, 'friends' );
+	communitykit_change_activity_audience( $hidden, 'friends' );
 	tau_as( $friend );
 	tau_equals( array(), tau_loop( array( 'include' => array( $hidden ) ), array( $hidden ) ), 'limiting a hidden post does not bring it into the streams of friends' );
-	tau_equals( true, buddy_extras_activity_is_hidden( $hidden ), 'and code can ask that' );
-	tau_equals( false, buddy_extras_activity_is_hidden( $closed ), 'which is not so for a post that is only limited' );
+	tau_equals( true, communitykit_activity_is_hidden( $hidden ), 'and code can ask that' );
+	tau_equals( false, communitykit_activity_is_hidden( $closed ), 'which is not so for a post that is only limited' );
 	tau_as( $author );
-	buddy_extras_change_activity_audience( $hidden, 'onlyme' );
-	buddy_extras_change_activity_audience( $hidden, 'public' );
+	communitykit_change_activity_audience( $hidden, 'onlyme' );
+	communitykit_change_activity_audience( $hidden, 'public' );
 	tau_equals( array( 'public', 1 ), tau_stored( $hidden ), 'for everyone again it is as hidden as before' );
 
 	/*
@@ -1095,10 +1095,10 @@ try {
 		'activity',
 		array(
 			'content'               => 'By REST @bxauddan',
-			'buddy_extras_audience' => 'friends',
+			'communitykit_audience' => 'friends',
 		)
 	);
-	tau_equals( array( 200, 'friends' ), array( $status, $data[0]['buddy_extras_audience'] ?? '' ), 'REST makes a limited post' );
+	tau_equals( array( 200, 'friends' ), array( $status, $data[0]['communitykit_audience'] ?? '' ), 'REST makes a limited post' );
 	$rest_id                     = (int) $data[0]['id'];
 	$tau_created['activities'][] = $rest_id;
 	tau_equals( array( 'friends', 1 ), tau_stored( $rest_id ), 'stored' );
@@ -1119,21 +1119,21 @@ try {
 		array(
 			'type'                  => 'activity_update',
 			'content'               => 'Changed again',
-			'buddy_extras_audience' => 'onlyme',
+			'communitykit_audience' => 'onlyme',
 		)
 	);
-	tau_equals( array( 200, 'onlyme' ), array( $status, $data[0]['buddy_extras_audience'] ?? '' ), 'REST changes the audience' );
+	tau_equals( array( 200, 'onlyme' ), array( $status, $data[0]['communitykit_audience'] ?? '' ), 'REST changes the audience' );
 	list( $status ) = tau_rest(
 		'PUT',
 		'activity/' . $rest_id,
 		array(
 			'type'                  => 'activity_update',
 			'content'               => 'x',
-			'buddy_extras_audience' => 'mars',
+			'communitykit_audience' => 'mars',
 		)
 	);
 	tau_equals( 400, $status, 'to one of the levels only' );
-	tau_equals( true, buddy_extras_change_activity_audience( $rest_id, 'friends' ), 'opened to friends' );
+	tau_equals( true, communitykit_change_activity_audience( $rest_id, 'friends' ), 'opened to friends' );
 	tau_reply( $friend, $rest_id, 'A friend replies' );
 	tau_as( $author );
 	list( $status, $data ) = tau_rest(
@@ -1142,7 +1142,7 @@ try {
 		array(
 			'type'                  => 'activity_update',
 			'content'               => 'NOT SAVED',
-			'buddy_extras_audience' => 'public',
+			'communitykit_audience' => 'public',
 		)
 	);
 	tau_equals( array( 403, 'Bea replied when only your friends could see this.' ), array( $status, $data['message'] ?? '' ), 'REST refuses with the reason' );
@@ -1183,8 +1183,8 @@ try {
 		$found[ $item['item_id'] ] = wp_list_pluck( $item['data'], 'value', 'name' );
 	}
 	tau_equals( 'My friends', $found[ 'bp-activity-' . $closed ]['Who can see it'] ?? '', 'the personal data export holds the limited posts and says who can see them' );
-	tau_equals( array( 'Friends', 'Everyone' ), array( buddy_extras_audience_admin_column( '', 'buddy_extras_audience', array( 'id' => $closed ) ), buddy_extras_audience_admin_column( '', 'buddy_extras_audience', array( 'id' => $no_field ) ) ), 'the Activity screen of wp-admin says it' );
-	tau_assert( isset( apply_filters( 'bp_activity_list_table_get_columns', array() )['buddy_extras_audience'] ), 'in a column' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyPress's.
+	tau_equals( array( 'Friends', 'Everyone' ), array( communitykit_audience_admin_column( '', 'communitykit_audience', array( 'id' => $closed ) ), communitykit_audience_admin_column( '', 'communitykit_audience', array( 'id' => $no_field ) ) ), 'the Activity screen of wp-admin says it' );
+	tau_assert( isset( apply_filters( 'bp_activity_list_table_get_columns', array() )['communitykit_audience'] ), 'in a column' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyPress's.
 
 	/*
 	 * -----------------------------------------------------------------------
@@ -1206,7 +1206,7 @@ try {
 	);
 	tau_equals( rest_authorization_required_code(), $status, 'nor read it through a REST update' );
 	tau_as( $friend );
-	buddy_extras_set_activity_audience( $closed, 'onlyme' );
+	communitykit_set_activity_audience( $closed, 'onlyme' );
 	tau_equals( true, bp_activity_user_can_delete( new BP_Activity_Activity( $a_reply ) ), 'but everyone can still delete their own reply' );
 
 	/*
@@ -1215,43 +1215,43 @@ try {
 	 * -----------------------------------------------------------------------
 	 */
 	tau_settings( array( 'audience' => false ) );
-	tau_equals( true, buddy_extras_activity_audience_enforced(), 'off with limited posts: still enforced' );
+	tau_equals( true, communitykit_activity_audience_enforced(), 'off with limited posts: still enforced' );
 	tau_as( $other );
 	$tau_friends = (int) array_search( array( 'profile', 'friends', 0 ), $meta, true );
-	tau_equals( array( false, false, array() ), array( buddy_extras_user_can_see_activity( $tau_friends ), bp_activity_user_can_read( new BP_Activity_Activity( $tau_friends ) ), tau_loop( array( 'include' => array( $tau_friends ) ), $all ) ), 'and limited posts stay closed' );
+	tau_equals( array( false, false, array() ), array( communitykit_user_can_see_activity( $tau_friends ), bp_activity_user_can_read( new BP_Activity_Activity( $tau_friends ) ), tau_loop( array( 'include' => array( $tau_friends ) ), $all ) ), 'and limited posts stay closed' );
 	tau_settings( array( 'audience_default' => 'friends' ) );
 	tau_equals( array( 'public', 0 ), tau_stored( tau_form( $author, 'While off' ) ), 'a new post has no default any more' );
 	tau_equals( array( 'onlyme', 1 ), tau_stored( tau_form( $author, 'From a form that was open', 'onlyme' ) ), 'but a choice that was made is kept' );
-	$refused = buddy_extras_change_activity_audience( $no_field, 'onlyme' );
+	$refused = communitykit_change_activity_audience( $no_field, 'onlyme' );
 	tau_assert( is_wp_error( $refused ), 'nothing can be changed by members' );
 	tau_settings( array( 'audience' => true ) );
 
 	// A reply written while the plugin was not running: no level, only hidden by BuddyPress.
 	$late = tau_reply( $friend, $tau_friends, 'While the plugin was off' );
 	$wpdb->update( $table, array( 'privacy' => 'public' ), array( 'id' => $late ) );
-	bp_activity_delete_meta( $late, BUDDY_EXTRAS_AUDIENCE_WRITTEN_META );
-	buddy_extras_activity_audience_forget( $tau_friends );
-	tau_equals( false, buddy_extras_user_can_see_activity( $late, $other ), 'a reply that lost its level is still judged by its post' );
-	$sql = $wpdb->get_col( "SELECT a.id FROM {$table} a WHERE a.id = {$late} AND " . buddy_extras_activity_audience_sql( 'a', $other ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+	bp_activity_delete_meta( $late, COMMUNITYKIT_AUDIENCE_WRITTEN_META );
+	communitykit_activity_audience_forget( $tau_friends );
+	tau_equals( false, communitykit_user_can_see_activity( $late, $other ), 'a reply that lost its level is still judged by its post' );
+	$sql = $wpdb->get_col( "SELECT a.id FROM {$table} a WHERE a.id = {$late} AND " . communitykit_activity_audience_sql( 'a', $other ) ); // phpcs:ignore WordPress.DB.PreparedSQL
 	tau_equals( array(), $sql, 'in SQL too' );
 	tau_as( $author );
-	$rules = buddy_extras_activity_audience_change_rules( $tau_friends, $author );
+	$rules = communitykit_activity_audience_change_rules( $tau_friends, $author );
 	tau_equals( false, $rules['public']['allowed'], 'and counts as written for friends' );
-	tau_equals( true, buddy_extras_change_activity_audience( $tau_friends, 'onlyme' ), 'a change' );
-	tau_equals( array( 'onlyme', 'friends' ), array( tau_stored( $late )[0], bp_activity_get_meta( $late, BUDDY_EXTRAS_AUDIENCE_WRITTEN_META ) ), 'puts it in step and remembers that' );
+	tau_equals( true, communitykit_change_activity_audience( $tau_friends, 'onlyme' ), 'a change' );
+	tau_equals( array( 'onlyme', 'friends' ), array( tau_stored( $late )[0], bp_activity_get_meta( $late, COMMUNITYKIT_AUDIENCE_WRITTEN_META ) ), 'puts it in step and remembers that' );
 
 	// The option is right, whatever it said.
-	buddy_extras_activity_audience_update_state( array( 'limited' => false ) );
-	tau_equals( true, Buddy_Extras_Activity_Audience_Column::refresh_limited(), 'asking the database finds the limited posts' );
-	tau_equals( true, buddy_extras_activity_audience_state( 'limited' ), 'and keeps that' );
+	communitykit_activity_audience_update_state( array( 'limited' => false ) );
+	tau_equals( true, CommunityKit_Activity_Audience_Column::refresh_limited(), 'asking the database finds the limited posts' );
+	tau_equals( true, communitykit_activity_audience_state( 'limited' ), 'and keeps that' );
 	ob_start();
-	require_once BUDDY_EXTRAS_DIR . 'includes/class-buddy-extras-settings.php';
-	buddy_extras_audience_render_tab( 'audience' );
+	require_once COMMUNITYKIT_DIR . 'includes/class-communitykit-settings.php';
+	communitykit_audience_render_tab( 'audience' );
 	$tab = (string) ob_get_clean();
-	tau_assert( false !== strpos( $tab, 'buddy-extras-audience-default' ) && false === strpos( $tab, 'buddy-extras-audience-problem' ), 'the settings tab shows the setting' );
-	buddy_extras_activity_audience_update_state( array( 'column' => 'refused' ) );
-	tau_equals( array( false, 'public', false ), array( buddy_extras_activity_audience_storage()->stores(), buddy_extras_get_activity_audience( $closed ), buddy_extras_set_activity_audience( $closed, 'friends' ) ), 'without the column nothing is offered or stored' );
-	buddy_extras_activity_audience_update_state( array( 'column' => 'ok' ) );
+	tau_assert( false !== strpos( $tab, 'communitykit-audience-default' ) && false === strpos( $tab, 'communitykit-audience-problem' ), 'the settings tab shows the setting' );
+	communitykit_activity_audience_update_state( array( 'column' => 'refused' ) );
+	tau_equals( array( false, 'public', false ), array( communitykit_activity_audience_storage()->stores(), communitykit_get_activity_audience( $closed ), communitykit_set_activity_audience( $closed, 'friends' ) ), 'without the column nothing is offered or stored' );
+	communitykit_activity_audience_update_state( array( 'column' => 'ok' ) );
 } catch ( Throwable $e ) {
 	tau_assert( false, 'uncaught ' . get_class( $e ) . ': ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine() );
 }

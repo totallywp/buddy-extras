@@ -5,7 +5,7 @@
  * Loaded only while the module is active. The point numbers in the comments
  * are the list's; docs/features/privacy.md ticks them off with their tests.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -19,73 +19,73 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_privacy_enforce_setup() {
+function communitykit_privacy_enforce_setup() {
 	// 1.1 Activity loops, only while a display query runs; 5.1 the same for REST.
-	add_filter( 'bp_before_has_activities_parse_args', 'buddy_extras_privacy_display_on' );
-	add_filter( 'bp_has_activities', 'buddy_extras_privacy_display_off' );
-	add_filter( 'bp_rest_activity_get_items_query_args', 'buddy_extras_privacy_display_on' );
-	add_action( 'bp_rest_activity_get_items', 'buddy_extras_privacy_display_end' );
-	add_filter( 'bp_activity_get_where_conditions', 'buddy_extras_privacy_activity_where' );
+	add_filter( 'bp_before_has_activities_parse_args', 'communitykit_privacy_display_on' );
+	add_filter( 'bp_has_activities', 'communitykit_privacy_display_off' );
+	add_filter( 'bp_rest_activity_get_items_query_args', 'communitykit_privacy_display_on' );
+	add_action( 'bp_rest_activity_get_items', 'communitykit_privacy_display_end' );
+	add_filter( 'bp_activity_get_where_conditions', 'communitykit_privacy_activity_where' );
 	// 1.2 The Wall's and News Feed's id pre-queries.
-	add_filter( 'buddy_extras_wall_ids_where', 'buddy_extras_privacy_wall_where', 10, 2 );
+	add_filter( 'communitykit_wall_ids_where', 'communitykit_privacy_wall_where', 10, 2 );
 	// 1.3 Single activity, favorites, replies to a hidden post, REST single item.
-	add_filter( 'bp_activity_user_can_read', 'buddy_extras_privacy_can_read', 10, 3 );
+	add_filter( 'bp_activity_user_can_read', 'communitykit_privacy_can_read', 10, 3 );
 	// 1.4 Comments inside threads.
-	add_filter( 'bp_activity_get', 'buddy_extras_privacy_prune_loop', 20 );
-	add_filter( 'bp_activity_get_specific', 'buddy_extras_privacy_prune_specific', 20 );
+	add_filter( 'bp_activity_get', 'communitykit_privacy_prune_loop', 20 );
+	add_filter( 'bp_activity_get_specific', 'communitykit_privacy_prune_specific', 20 );
 	// 1.5 Posting a reply; the Reply buttons.
-	add_action( 'bp_activity_before_save', 'buddy_extras_privacy_before_activity_save' );
-	add_filter( 'bp_activity_can_comment', 'buddy_extras_privacy_can_comment' );
-	add_filter( 'bp_activity_can_comment_reply', 'buddy_extras_privacy_can_comment_reply', 10, 2 );
+	add_action( 'bp_activity_before_save', 'communitykit_privacy_before_activity_save' );
+	add_filter( 'bp_activity_can_comment', 'communitykit_privacy_can_comment' );
+	add_filter( 'bp_activity_can_comment_reply', 'communitykit_privacy_can_comment_reply', 10, 2 );
 	// 1.6 The Favorite button.
-	add_filter( 'bp_activity_can_favorite', 'buddy_extras_privacy_can_favorite' );
+	add_filter( 'bp_activity_can_favorite', 'communitykit_privacy_can_favorite' );
 	// 1.7 Mentions.
-	add_filter( 'bp_activity_mentioned_users', 'buddy_extras_privacy_mentioned_users' );
-	add_filter( 'bp_activity_at_name_do_notifications', 'buddy_extras_privacy_mention_notifications', 10, 4 );
+	add_filter( 'bp_activity_mentioned_users', 'communitykit_privacy_mentioned_users' );
+	add_filter( 'bp_activity_at_name_do_notifications', 'communitykit_privacy_mention_notifications', 10, 4 );
 	// 2.1-2.4 Photos.
-	add_filter( 'buddy_media_photos_member_can_be_tagged', 'buddy_extras_privacy_can_be_tagged', 10, 3 );
-	add_filter( 'buddy_media_photos_display_tags', 'buddy_extras_privacy_display_tags', 10, 3 );
-	add_filter( 'buddy_media_photos_privacy_sql', 'buddy_extras_privacy_photos_sql', 10, 3 );
-	add_filter( 'buddy_media_photos_viewer_can_see', 'buddy_extras_privacy_photos_viewer_can_see', 10, 3 );
+	add_filter( 'mediakit_bp_photos_member_can_be_tagged', 'communitykit_privacy_can_be_tagged', 10, 3 );
+	add_filter( 'mediakit_bp_photos_display_tags', 'communitykit_privacy_display_tags', 10, 3 );
+	add_filter( 'mediakit_bp_photos_privacy_sql', 'communitykit_privacy_photos_sql', 10, 3 );
+	add_filter( 'mediakit_bp_photos_viewer_can_see', 'communitykit_privacy_photos_viewer_can_see', 10, 3 );
 	// 3.1 Friend requests.
-	add_action( 'wp_ajax_friends_add_friend', 'buddy_extras_privacy_ajax_friend_request', 1 );
-	add_action( 'wp_ajax_addremove_friend', 'buddy_extras_privacy_ajax_friend_request', 1 );
-	add_action( 'bp_actions', 'buddy_extras_privacy_action_friend_request', 1 );
-	add_filter( 'bp_rest_friends_create_item_permissions_check', 'buddy_extras_privacy_rest_friend_request', 10, 2 );
-	add_action( 'friends_friendship_requested', 'buddy_extras_privacy_friendship_requested', 1, 3 );
-	add_filter( 'bp_get_add_friend_button', 'buddy_extras_privacy_add_friend_button' );
+	add_action( 'wp_ajax_friends_add_friend', 'communitykit_privacy_ajax_friend_request', 1 );
+	add_action( 'wp_ajax_addremove_friend', 'communitykit_privacy_ajax_friend_request', 1 );
+	add_action( 'bp_actions', 'communitykit_privacy_action_friend_request', 1 );
+	add_filter( 'bp_rest_friends_create_item_permissions_check', 'communitykit_privacy_rest_friend_request', 10, 2 );
+	add_action( 'friends_friendship_requested', 'communitykit_privacy_friendship_requested', 1, 3 );
+	add_filter( 'bp_get_add_friend_button', 'communitykit_privacy_add_friend_button' );
 	// 3.2 Private messages; the message buttons.
-	add_action( 'messages_message_before_save', 'buddy_extras_privacy_before_message_save' );
-	add_filter( 'bp_get_send_message_button_args', 'buddy_extras_privacy_message_button_args' );
-	add_filter( 'bp_get_send_public_message_button', 'buddy_extras_privacy_message_button_args' );
+	add_action( 'messages_message_before_save', 'communitykit_privacy_before_message_save' );
+	add_filter( 'bp_get_send_message_button_args', 'communitykit_privacy_message_button_args' );
+	add_filter( 'bp_get_send_public_message_button', 'communitykit_privacy_message_button_args' );
 	// 3.5 Notifications; 3.6 emails.
-	add_action( 'bp_notification_after_save', 'buddy_extras_privacy_notification_after_save' );
-	add_filter( 'bp_email_validate', 'buddy_extras_privacy_email_validate', 10, 2 );
-	add_action( 'messages_message_sent', 'buddy_extras_privacy_message_sender_on', 1 );
-	add_action( 'messages_message_sent', 'buddy_extras_privacy_message_sender_off', 100 );
+	add_action( 'bp_notification_after_save', 'communitykit_privacy_notification_after_save' );
+	add_filter( 'bp_email_validate', 'communitykit_privacy_email_validate', 10, 2 );
+	add_action( 'messages_message_sent', 'communitykit_privacy_message_sender_on', 1 );
+	add_action( 'messages_message_sent', 'communitykit_privacy_message_sender_off', 100 );
 	// 4.1-4.3 Member lists, search, suggestions, friends, group members.
-	add_filter( 'bp_user_query_uid_clauses', 'buddy_extras_privacy_user_query', 10, 2 );
+	add_filter( 'bp_user_query_uid_clauses', 'communitykit_privacy_user_query', 10, 2 );
 	// 4.5 Profiles; 5.2 REST.
-	add_filter( 'bp_core_set_uri_globals_member_slug', 'buddy_extras_privacy_profile_slug' );
-	add_filter( 'bp_rest_members_get_item_permissions_check', 'buddy_extras_privacy_rest_member', 10, 2 );
+	add_filter( 'bp_core_set_uri_globals_member_slug', 'communitykit_privacy_profile_slug' );
+	add_filter( 'bp_rest_members_get_item_permissions_check', 'communitykit_privacy_rest_member', 10, 2 );
 	foreach ( array( 'attachments_member_avatar_get_item', 'attachments_member_cover_get_item', 'xprofile_data_get_item', 'xprofile_fields_get_items', 'xprofile_fields_get_item', 'xprofile_field_groups_get_items', 'xprofile_field_groups_get_item', 'friends_get_items', 'groups_get_items' ) as $route ) {
-		add_filter( 'bp_rest_' . $route . '_permissions_check', 'buddy_extras_privacy_rest_member_data', 10, 2 );
+		add_filter( 'bp_rest_' . $route . '_permissions_check', 'communitykit_privacy_rest_member_data', 10, 2 );
 	}
-	add_action( 'bp_rest_friends_get_items', 'buddy_extras_privacy_rest_friends', 10, 2 );
+	add_action( 'bp_rest_friends_get_items', 'communitykit_privacy_rest_friends', 10, 2 );
 	// 4.6 Group invitations.
-	add_filter( 'bp_after_add_invitation_parse_args', 'buddy_extras_privacy_invitation_args' );
+	add_filter( 'bp_after_add_invitation_parse_args', 'communitykit_privacy_invitation_args' );
 	// 6.1 bbPress.
-	add_filter( 'bbp_after_has_topics_parse_args', 'buddy_extras_privacy_forum_args' );
-	add_filter( 'bbp_after_has_replies_parse_args', 'buddy_extras_privacy_forum_args' );
-	add_filter( 'bbp_after_has_search_results_parse_args', 'buddy_extras_privacy_forum_args' );
-	add_filter( 'bbp_after_add_sticky_topics_parse_args', 'buddy_extras_privacy_forum_stickies' );
-	add_filter( 'bbp_has_replies', 'buddy_extras_privacy_forum_thread', 10, 2 );
-	add_filter( 'bbp_topic_widget_title', 'buddy_extras_privacy_forum_widget' );
-	add_filter( 'bbp_replies_widget_title', 'buddy_extras_privacy_forum_widget' );
-	add_action( 'bbp_template_redirect', 'buddy_extras_privacy_forum_page', 1 );
-	add_action( 'bbp_new_reply_pre_extras', 'buddy_extras_privacy_forum_reply_check' );
-	add_filter( 'bbp_topic_subscription_user_ids', 'buddy_extras_privacy_forum_subscribers', 10, 2 );
-	add_filter( 'bbp_forum_subscription_user_ids', 'buddy_extras_privacy_forum_subscribers', 10, 2 );
+	add_filter( 'bbp_after_has_topics_parse_args', 'communitykit_privacy_forum_args' );
+	add_filter( 'bbp_after_has_replies_parse_args', 'communitykit_privacy_forum_args' );
+	add_filter( 'bbp_after_has_search_results_parse_args', 'communitykit_privacy_forum_args' );
+	add_filter( 'bbp_after_add_sticky_topics_parse_args', 'communitykit_privacy_forum_stickies' );
+	add_filter( 'bbp_has_replies', 'communitykit_privacy_forum_thread', 10, 2 );
+	add_filter( 'bbp_topic_widget_title', 'communitykit_privacy_forum_widget' );
+	add_filter( 'bbp_replies_widget_title', 'communitykit_privacy_forum_widget' );
+	add_action( 'bbp_template_redirect', 'communitykit_privacy_forum_page', 1 );
+	add_action( 'bbp_new_reply_pre_extras', 'communitykit_privacy_forum_reply_check' );
+	add_filter( 'bbp_topic_subscription_user_ids', 'communitykit_privacy_forum_subscribers', 10, 2 );
+	add_filter( 'bbp_forum_subscription_user_ids', 'communitykit_privacy_forum_subscribers', 10, 2 );
 }
 
 /**
@@ -96,9 +96,9 @@ function buddy_extras_privacy_enforce_setup() {
  *
  * @return int
  */
-function buddy_extras_privacy_filtered_viewer() {
+function communitykit_privacy_filtered_viewer() {
 	$viewer = (int) bp_loggedin_user_id();
-	if ( $viewer < 1 || buddy_extras_visibility_is_moderator( $viewer ) || ( is_admin() && ! wp_doing_ajax() ) ) {
+	if ( $viewer < 1 || communitykit_visibility_is_moderator( $viewer ) || ( is_admin() && ! wp_doing_ajax() ) ) {
 		return 0;
 	}
 
@@ -120,7 +120,7 @@ function buddy_extras_privacy_filtered_viewer() {
  * @param bool|null $set New state, or null to read.
  * @return bool
  */
-function buddy_extras_privacy_display( $set = null ) {
+function communitykit_privacy_display( $set = null ) {
 	static $on = false;
 	if ( null !== $set ) {
 		$on = (bool) $set;
@@ -137,8 +137,8 @@ function buddy_extras_privacy_display( $set = null ) {
  * @param mixed $value Passed through.
  * @return mixed
  */
-function buddy_extras_privacy_display_on( $value = null ) {
-	buddy_extras_privacy_display( true );
+function communitykit_privacy_display_on( $value = null ) {
+	communitykit_privacy_display( true );
 
 	return $value;
 }
@@ -151,8 +151,8 @@ function buddy_extras_privacy_display_on( $value = null ) {
  * @param mixed $value Passed through.
  * @return mixed
  */
-function buddy_extras_privacy_display_off( $value = null ) {
-	buddy_extras_privacy_display( false );
+function communitykit_privacy_display_off( $value = null ) {
+	communitykit_privacy_display( false );
 
 	return $value;
 }
@@ -162,8 +162,8 @@ function buddy_extras_privacy_display_off( $value = null ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_privacy_display_end() {
-	buddy_extras_privacy_display( false );
+function communitykit_privacy_display_end() {
+	communitykit_privacy_display( false );
 }
 
 /**
@@ -176,12 +176,12 @@ function buddy_extras_privacy_display_end() {
  * @param string[] $where Conditions.
  * @return string[]
  */
-function buddy_extras_privacy_activity_where( $where ) {
-	$viewer = buddy_extras_privacy_filtered_viewer();
-	if ( $viewer && buddy_extras_privacy_display() ) {
-		$sql = buddy_extras_hidden_members_sql( 'a.user_id', $viewer );
+function communitykit_privacy_activity_where( $where ) {
+	$viewer = communitykit_privacy_filtered_viewer();
+	if ( $viewer && communitykit_privacy_display() ) {
+		$sql = communitykit_hidden_members_sql( 'a.user_id', $viewer );
 		if ( '( 1 = 1 )' !== $sql ) {
-			$where['buddy_extras_privacy'] = $sql;
+			$where['communitykit_privacy'] = $sql;
 		}
 	}
 
@@ -197,10 +197,10 @@ function buddy_extras_privacy_activity_where( $where ) {
  * @param string $column Author column.
  * @return string
  */
-function buddy_extras_privacy_wall_where( $sql, $column ) {
-	$viewer = buddy_extras_privacy_filtered_viewer();
+function communitykit_privacy_wall_where( $sql, $column ) {
+	$viewer = communitykit_privacy_filtered_viewer();
 	if ( $viewer ) {
-		$hidden = buddy_extras_hidden_members_sql( $column, $viewer );
+		$hidden = communitykit_hidden_members_sql( $column, $viewer );
 		if ( '( 1 = 1 )' !== $hidden ) {
 			$sql = '( ' . $sql . ' AND ' . $hidden . ' )';
 		}
@@ -220,8 +220,8 @@ function buddy_extras_privacy_wall_where( $sql, $column ) {
  * @param BP_Activity_Activity|null $activity Item.
  * @return bool
  */
-function buddy_extras_privacy_can_read( $retval, $user_id, $activity ) {
-	if ( $retval && ! empty( $activity->user_id ) && buddy_extras_member_hides( (int) $user_id, (int) $activity->user_id ) ) {
+function communitykit_privacy_can_read( $retval, $user_id, $activity ) {
+	if ( $retval && ! empty( $activity->user_id ) && communitykit_member_hides( (int) $user_id, (int) $activity->user_id ) ) {
 		return false;
 	}
 
@@ -238,14 +238,14 @@ function buddy_extras_privacy_can_read( $retval, $user_id, $activity ) {
  * @param int[]    $hidden   Hidden member ids.
  * @return object[]
  */
-function buddy_extras_privacy_prune_children( $children, $hidden ) {
+function communitykit_privacy_prune_children( $children, $hidden ) {
 	$kept = array();
 	foreach ( (array) $children as $key => $child ) {
 		if ( in_array( (int) $child->user_id, $hidden, true ) ) {
 			continue;
 		}
 		if ( ! empty( $child->children ) ) {
-			$child->children = buddy_extras_privacy_prune_children( $child->children, $hidden );
+			$child->children = communitykit_privacy_prune_children( $child->children, $hidden );
 		}
 		$kept[ $key ] = $child;
 	}
@@ -263,20 +263,20 @@ function buddy_extras_privacy_prune_children( $children, $hidden ) {
  * @param bool                 $always Whether to prune outside a display query.
  * @return array<string, mixed>
  */
-function buddy_extras_privacy_prune( $result, $always ) {
-	$viewer = buddy_extras_privacy_filtered_viewer();
-	if ( ! $viewer || ( ! $always && ! buddy_extras_privacy_display() ) || empty( $result['activities'] ) ) {
+function communitykit_privacy_prune( $result, $always ) {
+	$viewer = communitykit_privacy_filtered_viewer();
+	if ( ! $viewer || ( ! $always && ! communitykit_privacy_display() ) || empty( $result['activities'] ) ) {
 		return $result;
 	}
 
-	$hidden = buddy_extras_hidden_member_ids( $viewer );
+	$hidden = communitykit_hidden_member_ids( $viewer );
 	if ( ! $hidden ) {
 		return $result;
 	}
 
 	foreach ( $result['activities'] as $activity ) {
 		if ( ! empty( $activity->children ) ) {
-			$activity->children = buddy_extras_privacy_prune_children( $activity->children, $hidden );
+			$activity->children = communitykit_privacy_prune_children( $activity->children, $hidden );
 		}
 	}
 
@@ -291,8 +291,8 @@ function buddy_extras_privacy_prune( $result, $always ) {
  * @param array<string, mixed> $result Result.
  * @return array<string, mixed>
  */
-function buddy_extras_privacy_prune_loop( $result ) {
-	return buddy_extras_privacy_prune( $result, false );
+function communitykit_privacy_prune_loop( $result ) {
+	return communitykit_privacy_prune( $result, false );
 }
 
 /**
@@ -304,8 +304,8 @@ function buddy_extras_privacy_prune_loop( $result ) {
  * @param array<string, mixed> $result Result.
  * @return array<string, mixed>
  */
-function buddy_extras_privacy_prune_specific( $result ) {
-	return buddy_extras_privacy_prune( $result, true );
+function communitykit_privacy_prune_specific( $result ) {
+	return communitykit_privacy_prune( $result, true );
 }
 
 /**
@@ -316,7 +316,7 @@ function buddy_extras_privacy_prune_specific( $result ) {
  *
  * @param BP_Activity_Activity $activity Item about to be saved.
  */
-function buddy_extras_privacy_before_activity_save( $activity ) {
+function communitykit_privacy_before_activity_save( $activity ) {
 	if ( 'activity_comment' !== $activity->type || empty( $activity->user_id ) || ! empty( $activity->id ) ) {
 		return;
 	}
@@ -332,9 +332,9 @@ function buddy_extras_privacy_before_activity_save( $activity ) {
 	}
 
 	foreach ( $targets as $target ) {
-		if ( ! buddy_extras_can_interact( (int) $activity->user_id, $target, 'comment' ) ) {
+		if ( ! communitykit_can_interact( (int) $activity->user_id, $target, 'comment' ) ) {
 			if ( 'wp_error' === $activity->error_type ) {
-				$activity->errors->add( 'bp_activity_missing_component', __( 'Your reply could not be posted.', 'buddy-extras' ) );
+				$activity->errors->add( 'bp_activity_missing_component', __( 'Your reply could not be posted.', 'communitykit-for-buddypress' ) );
 			} else {
 				$activity->component = '';
 			}
@@ -353,7 +353,7 @@ function buddy_extras_privacy_before_activity_save( $activity ) {
  *
  * @return int
  */
-function buddy_extras_privacy_loop_author() {
+function communitykit_privacy_loop_author() {
 	global $activities_template;
 
 	return isset( $activities_template->activity->user_id ) ? (int) $activities_template->activity->user_id : 0;
@@ -367,8 +367,8 @@ function buddy_extras_privacy_loop_author() {
  * @param bool $can Whether replies are possible.
  * @return bool
  */
-function buddy_extras_privacy_can_comment( $can ) {
-	if ( $can && is_user_logged_in() && ! buddy_extras_can_interact( bp_loggedin_user_id(), buddy_extras_privacy_loop_author(), 'comment' ) ) {
+function communitykit_privacy_can_comment( $can ) {
+	if ( $can && is_user_logged_in() && ! communitykit_can_interact( bp_loggedin_user_id(), communitykit_privacy_loop_author(), 'comment' ) ) {
 		return false;
 	}
 
@@ -384,8 +384,8 @@ function buddy_extras_privacy_can_comment( $can ) {
  * @param object|bool $comment The reply.
  * @return bool
  */
-function buddy_extras_privacy_can_comment_reply( $can, $comment = false ) {
-	if ( $can && ! empty( $comment->user_id ) && ! buddy_extras_can_interact( bp_loggedin_user_id(), (int) $comment->user_id, 'comment' ) ) {
+function communitykit_privacy_can_comment_reply( $can, $comment = false ) {
+	if ( $can && ! empty( $comment->user_id ) && ! communitykit_can_interact( bp_loggedin_user_id(), (int) $comment->user_id, 'comment' ) ) {
 		return false;
 	}
 
@@ -400,8 +400,8 @@ function buddy_extras_privacy_can_comment_reply( $can, $comment = false ) {
  * @param bool $can Whether the button shows.
  * @return bool
  */
-function buddy_extras_privacy_can_favorite( $can ) {
-	if ( $can && is_user_logged_in() && ! buddy_extras_can_interact( bp_loggedin_user_id(), buddy_extras_privacy_loop_author(), 'react' ) ) {
+function communitykit_privacy_can_favorite( $can ) {
+	if ( $can && is_user_logged_in() && ! communitykit_can_interact( bp_loggedin_user_id(), communitykit_privacy_loop_author(), 'react' ) ) {
 		return false;
 	}
 
@@ -419,14 +419,14 @@ function buddy_extras_privacy_can_favorite( $can ) {
  * @param array<int, string> $users User id => username.
  * @return array<int, string>
  */
-function buddy_extras_privacy_mentioned_users( $users ) {
+function communitykit_privacy_mentioned_users( $users ) {
 	$author = (int) bp_loggedin_user_id();
 	if ( $author < 1 ) {
 		return $users;
 	}
 
 	foreach ( array_keys( $users ) as $user_id ) {
-		if ( ! buddy_extras_can_interact( $author, (int) $user_id, 'mention' ) ) {
+		if ( ! communitykit_can_interact( $author, (int) $user_id, 'mention' ) ) {
 			unset( $users[ $user_id ] );
 		}
 	}
@@ -446,8 +446,8 @@ function buddy_extras_privacy_mentioned_users( $users ) {
  * @param BP_Activity_Activity $activity  The post.
  * @return bool
  */
-function buddy_extras_privacy_mention_notifications( $send, $usernames, $user_id, $activity ) {
-	if ( $send && ! buddy_extras_can_interact( (int) $activity->user_id, (int) $user_id, 'mention' ) ) {
+function communitykit_privacy_mention_notifications( $send, $usernames, $user_id, $activity ) {
+	if ( $send && ! communitykit_can_interact( (int) $activity->user_id, (int) $user_id, 'mention' ) ) {
 		return false;
 	}
 
@@ -470,12 +470,12 @@ function buddy_extras_privacy_mention_notifications( $send, $usernames, $user_id
  * @param int    $member_id Member.
  * @return bool
  */
-function buddy_extras_privacy_can_be_tagged( $can, $activity, $member_id ) {
-	if ( $can && ! buddy_extras_can_interact( (int) $activity->user_id, (int) $member_id, 'tag' ) ) {
+function communitykit_privacy_can_be_tagged( $can, $activity, $member_id ) {
+	if ( $can && ! communitykit_can_interact( (int) $activity->user_id, (int) $member_id, 'tag' ) ) {
 		return false;
 	}
 
-	if ( $can && ! buddy_extras_can_interact( (int) bp_loggedin_user_id(), (int) $member_id, 'tag' ) ) {
+	if ( $can && ! communitykit_can_interact( (int) bp_loggedin_user_id(), (int) $member_id, 'tag' ) ) {
 		return false;
 	}
 
@@ -493,8 +493,8 @@ function buddy_extras_privacy_can_be_tagged( $can, $activity, $member_id ) {
  * @param int   $viewer_id   Viewer.
  * @return int[]
  */
-function buddy_extras_privacy_display_tags( $tags, $activity_id, $viewer_id ) {
-	$hidden = buddy_extras_hidden_member_ids( (int) $viewer_id );
+function communitykit_privacy_display_tags( $tags, $activity_id, $viewer_id ) {
+	$hidden = communitykit_hidden_member_ids( (int) $viewer_id );
 
 	return $hidden ? array_values( array_diff( array_map( 'intval', (array) $tags ), $hidden ) ) : $tags;
 }
@@ -510,14 +510,14 @@ function buddy_extras_privacy_display_tags( $tags, $activity_id, $viewer_id ) {
  * @param array<string, mixed> $args      type, alias.
  * @return string
  */
-function buddy_extras_privacy_photos_sql( $sql, $viewer_id, $args ) {
+function communitykit_privacy_photos_sql( $sql, $viewer_id, $args ) {
 	$viewer_id = (int) $viewer_id;
-	if ( $viewer_id < 1 || buddy_extras_visibility_is_moderator( $viewer_id ) ) {
+	if ( $viewer_id < 1 || communitykit_visibility_is_moderator( $viewer_id ) ) {
 		return $sql;
 	}
 
 	$alias  = isset( $args['alias'] ) ? (string) $args['alias'] : 'p';
-	$hidden = buddy_extras_hidden_members_sql( $alias . '.user_id', $viewer_id );
+	$hidden = communitykit_hidden_members_sql( $alias . '.user_id', $viewer_id );
 
 	return '( 1 = 1 )' === $hidden ? $sql : '( ' . $sql . ' AND ' . $hidden . ' )';
 }
@@ -532,8 +532,8 @@ function buddy_extras_privacy_photos_sql( $sql, $viewer_id, $args ) {
  * @param int    $viewer_id Viewer.
  * @return bool
  */
-function buddy_extras_privacy_photos_viewer_can_see( $can_see, $item, $viewer_id ) {
-	if ( $can_see && ! empty( $item->user_id ) && buddy_extras_member_hides( (int) $viewer_id, (int) $item->user_id ) ) {
+function communitykit_privacy_photos_viewer_can_see( $can_see, $item, $viewer_id ) {
+	if ( $can_see && ! empty( $item->user_id ) && communitykit_member_hides( (int) $viewer_id, (int) $item->user_id ) ) {
 		return false;
 	}
 
@@ -554,10 +554,10 @@ function buddy_extras_privacy_photos_viewer_can_see( $can_see, $item, $viewer_id
  *
  * @since 1.5.0
  */
-function buddy_extras_privacy_ajax_friend_request() {
+function communitykit_privacy_ajax_friend_request() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only reads the target; BuddyPress's handler checks the nonce, and this only refuses.
 	$target = isset( $_POST['item_id'] ) ? absint( $_POST['item_id'] ) : ( isset( $_POST['fid'] ) ? absint( $_POST['fid'] ) : 0 );
-	if ( ! $target || buddy_extras_can_interact( (int) bp_loggedin_user_id(), $target, 'friend_request' ) ) {
+	if ( ! $target || communitykit_can_interact( (int) bp_loggedin_user_id(), $target, 'friend_request' ) ) {
 		return;
 	}
 
@@ -566,7 +566,7 @@ function buddy_extras_privacy_ajax_friend_request() {
 		return;
 	}
 
-	$message = __( 'Friendship could not be requested.', 'buddy-extras' );
+	$message = __( 'Friendship could not be requested.', 'communitykit-for-buddypress' );
 	if ( 'friends_add_friend' === current_action() ) {
 		wp_send_json_error( array( 'feedback' => '<div class="bp-feedback error"><span class="bp-icon" aria-hidden="true"></span><p>' . esc_html( $message ) . '</p></div>' ) );
 	}
@@ -580,14 +580,14 @@ function buddy_extras_privacy_ajax_friend_request() {
  *
  * @since 1.5.0
  */
-function buddy_extras_privacy_action_friend_request() {
+function communitykit_privacy_action_friend_request() {
 	if ( ! bp_is_active( 'friends' ) || ! bp_is_friends_component() || ! bp_is_current_action( 'add-friend' ) ) {
 		return;
 	}
 
 	$target = (int) bp_action_variable( 0 );
-	if ( $target && ! buddy_extras_can_interact( (int) bp_loggedin_user_id(), $target, 'friend_request' ) ) {
-		bp_core_add_message( __( 'Friendship could not be requested.', 'buddy-extras' ), 'error' );
+	if ( $target && ! communitykit_can_interact( (int) bp_loggedin_user_id(), $target, 'friend_request' ) ) {
+		bp_core_add_message( __( 'Friendship could not be requested.', 'communitykit-for-buddypress' ), 'error' );
 		bp_core_redirect( wp_get_referer() ? wp_get_referer() : bp_loggedin_user_url() );
 	}
 }
@@ -601,15 +601,15 @@ function buddy_extras_privacy_action_friend_request() {
  * @param WP_REST_Request $request Request.
  * @return true|WP_Error
  */
-function buddy_extras_privacy_rest_friend_request( $retval, $request ) {
+function communitykit_privacy_rest_friend_request( $retval, $request ) {
 	if ( true !== $retval ) {
 		return $retval;
 	}
 
 	$initiator = $request->get_param( 'initiator_id' ) ? (int) $request->get_param( 'initiator_id' ) : (int) bp_loggedin_user_id();
 	$friend    = (int) $request->get_param( 'friend_id' );
-	if ( ! buddy_extras_can_interact( $initiator, $friend, 'friend_request' ) ) {
-		return new WP_Error( 'bp_rest_friends_create_item_failed', __( 'Friendship could not be requested.', 'buddy-extras' ), array( 'status' => 500 ) );
+	if ( ! communitykit_can_interact( $initiator, $friend, 'friend_request' ) ) {
+		return new WP_Error( 'bp_rest_friends_create_item_failed', __( 'Friendship could not be requested.', 'communitykit-for-buddypress' ), array( 'status' => 500 ) );
 	}
 
 	return $retval;
@@ -626,8 +626,8 @@ function buddy_extras_privacy_rest_friend_request( $retval, $request ) {
  * @param int $initiator Who asked.
  * @param int $friend    Whom.
  */
-function buddy_extras_privacy_friendship_requested( $id, $initiator, $friend ) {
-	if ( ! buddy_extras_can_interact( (int) $initiator, (int) $friend, 'friend_request' ) ) {
+function communitykit_privacy_friendship_requested( $id, $initiator, $friend ) {
+	if ( ! communitykit_can_interact( (int) $initiator, (int) $friend, 'friend_request' ) ) {
 		$friendship = new BP_Friends_Friendship( (int) $id );
 		$friendship->delete();
 	}
@@ -641,9 +641,9 @@ function buddy_extras_privacy_friendship_requested( $id, $initiator, $friend ) {
  * @param array<string, mixed> $button Button arguments.
  * @return array<string, mixed>
  */
-function buddy_extras_privacy_add_friend_button( $button ) {
+function communitykit_privacy_add_friend_button( $button ) {
 	$target = function_exists( 'bp_get_potential_friend_id' ) ? (int) bp_get_potential_friend_id() : 0;
-	if ( $target && ! buddy_extras_can_interact( (int) bp_loggedin_user_id(), $target, 'friend_request' ) ) {
+	if ( $target && ! communitykit_can_interact( (int) bp_loggedin_user_id(), $target, 'friend_request' ) ) {
 		return array();
 	}
 
@@ -659,10 +659,10 @@ function buddy_extras_privacy_add_friend_button( $button ) {
  *
  * @param BP_Messages_Message $message Message about to be saved.
  */
-function buddy_extras_privacy_before_message_save( $message ) {
+function communitykit_privacy_before_message_save( $message ) {
 	foreach ( (array) $message->recipients as $recipient ) {
 		$recipient_id = is_object( $recipient ) ? (int) $recipient->user_id : (int) $recipient;
-		if ( ! buddy_extras_can_interact( (int) $message->sender_id, $recipient_id, 'message' ) ) {
+		if ( ! communitykit_can_interact( (int) $message->sender_id, $recipient_id, 'message' ) ) {
 			$message->recipients = array();
 
 			return;
@@ -678,12 +678,12 @@ function buddy_extras_privacy_before_message_save( $message ) {
  * @param array<string, mixed> $args Button arguments.
  * @return array<string, mixed>
  */
-function buddy_extras_privacy_message_button_args( $args ) {
+function communitykit_privacy_message_button_args( $args ) {
 	$target = (int) bp_displayed_user_id();
 	if ( ! $target && function_exists( 'bp_get_member_user_id' ) ) {
 		$target = (int) bp_get_member_user_id();
 	}
-	if ( $target && ! buddy_extras_can_interact( (int) bp_loggedin_user_id(), $target, 'message' ) ) {
+	if ( $target && ! communitykit_can_interact( (int) bp_loggedin_user_id(), $target, 'message' ) ) {
 		return array();
 	}
 
@@ -699,7 +699,7 @@ function buddy_extras_privacy_message_button_args( $args ) {
  * @param object $notification Notification.
  * @return int
  */
-function buddy_extras_privacy_notification_actor( $notification ) {
+function communitykit_privacy_notification_actor( $notification ) {
 	$map = array(
 		'activity' => array(
 			'new_at_mention' => 'secondary_item_id',
@@ -744,15 +744,15 @@ function buddy_extras_privacy_notification_actor( $notification ) {
  *
  * @param BP_Notifications_Notification $notification Notification.
  */
-function buddy_extras_privacy_notification_after_save( $notification ) {
+function communitykit_privacy_notification_after_save( $notification ) {
 	if ( empty( $notification->id ) ) {
 		return;
 	}
 
-	$actor = buddy_extras_privacy_notification_actor( $notification );
-	$hides = $actor && buddy_extras_member_hides( (int) $notification->user_id, $actor );
+	$actor = communitykit_privacy_notification_actor( $notification );
+	$hides = $actor && communitykit_member_hides( (int) $notification->user_id, $actor );
 	if ( 'groups' === $notification->component_name && 'group_invite' === $notification->component_action ) {
-		$hides = buddy_extras_privacy_invitation_hidden( (int) $notification->user_id, (int) $notification->item_id );
+		$hides = communitykit_privacy_invitation_hidden( (int) $notification->user_id, (int) $notification->item_id );
 	}
 	if ( $hides ) {
 		BP_Notifications_Notification::delete( array( 'id' => (int) $notification->id ) );
@@ -769,7 +769,7 @@ function buddy_extras_privacy_notification_after_save( $notification ) {
  * @param int $group_id Group.
  * @return bool
  */
-function buddy_extras_privacy_invitation_hidden( $user_id, $group_id ) {
+function communitykit_privacy_invitation_hidden( $user_id, $group_id ) {
 	$invites = groups_get_invites(
 		array(
 			'user_id'     => $user_id,
@@ -778,7 +778,7 @@ function buddy_extras_privacy_invitation_hidden( $user_id, $group_id ) {
 		)
 	);
 	foreach ( $invites as $invite ) {
-		if ( ! buddy_extras_member_hides( $user_id, (int) $invite->inviter_id ) ) {
+		if ( ! communitykit_member_hides( $user_id, (int) $invite->inviter_id ) ) {
 			return false;
 		}
 	}
@@ -795,7 +795,7 @@ function buddy_extras_privacy_invitation_hidden( $user_id, $group_id ) {
  * @param int|null $set Sender, or null to read.
  * @return int
  */
-function buddy_extras_privacy_message_sender( $set = null ) {
+function communitykit_privacy_message_sender( $set = null ) {
 	static $sender = 0;
 	if ( null !== $set ) {
 		$sender = (int) $set;
@@ -811,8 +811,8 @@ function buddy_extras_privacy_message_sender( $set = null ) {
  *
  * @param BP_Messages_Message $message Message.
  */
-function buddy_extras_privacy_message_sender_on( $message ) {
-	buddy_extras_privacy_message_sender( (int) $message->sender_id );
+function communitykit_privacy_message_sender_on( $message ) {
+	communitykit_privacy_message_sender( (int) $message->sender_id );
 }
 
 /**
@@ -820,8 +820,8 @@ function buddy_extras_privacy_message_sender_on( $message ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_privacy_message_sender_off() {
-	buddy_extras_privacy_message_sender( 0 );
+function communitykit_privacy_message_sender_off() {
+	communitykit_privacy_message_sender( 0 );
 }
 
 /**
@@ -833,7 +833,7 @@ function buddy_extras_privacy_message_sender_off() {
  * @param BP_Email $email Email.
  * @return int
  */
-function buddy_extras_privacy_email_actor( $email ) {
+function communitykit_privacy_email_actor( $email ) {
 	/**
 	 * The activity token holds the post itself.
 	 *
@@ -848,7 +848,7 @@ function buddy_extras_privacy_email_actor( $email ) {
 			// The initiator asked, and gets this email; the friend accepted.
 			return isset( $tokens['friend.id'] ) ? (int) $tokens['friend.id'] : 0;
 		case 'messages-unread':
-			return buddy_extras_privacy_message_sender();
+			return communitykit_privacy_message_sender();
 	}
 
 	foreach ( array( 'commenter.id', 'initiator.id', 'inviter.id', 'requesting-user.id' ) as $token ) {
@@ -870,20 +870,20 @@ function buddy_extras_privacy_email_actor( $email ) {
  * @param BP_Email      $email  Email.
  * @return bool|WP_Error
  */
-function buddy_extras_privacy_email_validate( $retval, $email ) {
+function communitykit_privacy_email_validate( $retval, $email ) {
 	if ( is_wp_error( $retval ) ) {
 		return $retval;
 	}
 
-	$actor = buddy_extras_privacy_email_actor( $email );
+	$actor = communitykit_privacy_email_actor( $email );
 	if ( ! $actor ) {
 		return $retval;
 	}
 
 	foreach ( $email->get_to() as $recipient ) {
 		$user = $recipient->get_user();
-		if ( $user && buddy_extras_member_hides( (int) $user->ID, $actor ) ) {
-			return new WP_Error( 'buddy_extras_privacy_hidden', 'The recipient does not see the member who caused this email.' );
+		if ( $user && communitykit_member_hides( (int) $user->ID, $actor ) ) {
+			return new WP_Error( 'communitykit_privacy_hidden', 'The recipient does not see the member who caused this email.' );
 		}
 	}
 
@@ -908,14 +908,14 @@ function buddy_extras_privacy_email_validate( $retval, $email ) {
  * @param BP_User_Query        $query Query.
  * @return array<string, mixed>
  */
-function buddy_extras_privacy_user_query( $sql, $query ) {
-	$viewer = buddy_extras_privacy_filtered_viewer();
+function communitykit_privacy_user_query( $sql, $query ) {
+	$viewer = communitykit_privacy_filtered_viewer();
 	if ( ! $viewer || ( function_exists( 'bp_is_group_admin_page' ) && bp_is_group_admin_page() ) ) {
 		return $sql;
 	}
 
 	$column = 'u.' . ( 'user_id' === $query->uid_name ? 'user_id' : 'ID' );
-	$hidden = buddy_extras_hidden_members_sql( $column, $viewer, array( 'mutes' => false ) );
+	$hidden = communitykit_hidden_members_sql( $column, $viewer, array( 'mutes' => false ) );
 	if ( '( 1 = 1 )' !== $hidden ) {
 		$sql['where'][] = $hidden;
 	}
@@ -936,8 +936,8 @@ function buddy_extras_privacy_user_query( $sql, $query ) {
  * @param string $slug The displayed member's slug in the address.
  * @return string
  */
-function buddy_extras_privacy_profile_slug( $slug ) {
-	$viewer = buddy_extras_privacy_filtered_viewer();
+function communitykit_privacy_profile_slug( $slug ) {
+	$viewer = communitykit_privacy_filtered_viewer();
 	if ( ! $viewer || '' === (string) $slug ) {
 		return $slug;
 	}
@@ -947,7 +947,7 @@ function buddy_extras_privacy_profile_slug( $slug ) {
 		$member = get_user_by( 'login', $slug );
 	}
 
-	if ( $member && ! buddy_extras_can_interact( $viewer, (int) $member->ID, 'profile' ) ) {
+	if ( $member && ! communitykit_can_interact( $viewer, (int) $member->ID, 'profile' ) ) {
 		return '';
 	}
 
@@ -963,8 +963,8 @@ function buddy_extras_privacy_profile_slug( $slug ) {
  * @param WP_REST_Request $request Request.
  * @return true|WP_Error
  */
-function buddy_extras_privacy_rest_member( $retval, $request ) {
-	return buddy_extras_privacy_rest_check_member( $retval, (int) $request->get_param( 'id' ) );
+function communitykit_privacy_rest_member( $retval, $request ) {
+	return communitykit_privacy_rest_check_member( $retval, (int) $request->get_param( 'id' ) );
 }
 
 /**
@@ -978,8 +978,8 @@ function buddy_extras_privacy_rest_member( $retval, $request ) {
  * @param WP_REST_Request $request Request.
  * @return true|WP_Error
  */
-function buddy_extras_privacy_rest_member_data( $retval, $request ) {
-	return buddy_extras_privacy_rest_check_member( $retval, (int) $request->get_param( 'user_id' ) );
+function communitykit_privacy_rest_member_data( $retval, $request ) {
+	return communitykit_privacy_rest_check_member( $retval, (int) $request->get_param( 'user_id' ) );
 }
 
 /**
@@ -992,10 +992,10 @@ function buddy_extras_privacy_rest_member_data( $retval, $request ) {
  * @param int           $member_id Member asked for, 0 for none.
  * @return true|WP_Error
  */
-function buddy_extras_privacy_rest_check_member( $retval, $member_id ) {
-	$viewer = buddy_extras_privacy_filtered_viewer();
-	if ( true === $retval && $viewer && ! buddy_extras_can_interact( $viewer, $member_id, 'profile' ) ) {
-		return new WP_Error( 'bp_rest_member_invalid_id', __( 'Invalid member ID.', 'buddy-extras' ), array( 'status' => 404 ) );
+function communitykit_privacy_rest_check_member( $retval, $member_id ) {
+	$viewer = communitykit_privacy_filtered_viewer();
+	if ( true === $retval && $viewer && ! communitykit_can_interact( $viewer, $member_id, 'profile' ) ) {
+		return new WP_Error( 'bp_rest_member_invalid_id', __( 'Invalid member ID.', 'communitykit-for-buddypress' ), array( 'status' => 404 ) );
 	}
 
 	return $retval;
@@ -1011,9 +1011,9 @@ function buddy_extras_privacy_rest_check_member( $retval, $member_id ) {
  * @param object[]         $friendships Friendships.
  * @param WP_REST_Response $response    Answer.
  */
-function buddy_extras_privacy_rest_friends( $friendships, $response ) {
-	$viewer = buddy_extras_privacy_filtered_viewer();
-	$hidden = $viewer ? buddy_extras_hidden_member_ids( $viewer, array( 'mutes' => false ) ) : array();
+function communitykit_privacy_rest_friends( $friendships, $response ) {
+	$viewer = communitykit_privacy_filtered_viewer();
+	$hidden = $viewer ? communitykit_hidden_member_ids( $viewer, array( 'mutes' => false ) ) : array();
 	$rows   = (array) $response->get_data();
 	$kept   = array();
 	foreach ( $rows as $row ) {
@@ -1041,9 +1041,9 @@ function buddy_extras_privacy_rest_friends( $friendships, $response ) {
  * @param array<string, mixed> $r Invitation arguments.
  * @return array<string, mixed>
  */
-function buddy_extras_privacy_invitation_args( $r ) {
+function communitykit_privacy_invitation_args( $r ) {
 	if ( isset( $r['type'], $r['inviter_id'], $r['user_id'] ) && 'invite' === $r['type']
-		&& ! buddy_extras_can_interact( (int) $r['inviter_id'], (int) $r['user_id'], 'group_invite' ) ) {
+		&& ! communitykit_can_interact( (int) $r['inviter_id'], (int) $r['user_id'], 'group_invite' ) ) {
 		$r['inviter_id'] = 0;
 	}
 
@@ -1063,10 +1063,10 @@ function buddy_extras_privacy_invitation_args( $r ) {
  *
  * @return int[]
  */
-function buddy_extras_privacy_forum_hidden() {
-	$viewer = buddy_extras_privacy_filtered_viewer();
+function communitykit_privacy_forum_hidden() {
+	$viewer = communitykit_privacy_filtered_viewer();
 
-	return $viewer ? buddy_extras_hidden_member_ids( $viewer ) : array();
+	return $viewer ? communitykit_hidden_member_ids( $viewer ) : array();
 }
 
 /**
@@ -1080,8 +1080,8 @@ function buddy_extras_privacy_forum_hidden() {
  * @param array<string, mixed> $r WP_Query arguments.
  * @return array<string, mixed>
  */
-function buddy_extras_privacy_forum_args( $r ) {
-	$hidden = buddy_extras_privacy_forum_hidden();
+function communitykit_privacy_forum_args( $r ) {
+	$hidden = communitykit_privacy_forum_hidden();
 	if ( ! $hidden ) {
 		return $r;
 	}
@@ -1118,8 +1118,8 @@ function buddy_extras_privacy_forum_args( $r ) {
  * @param array<string, mixed> $r Arguments of bbp_add_sticky_topics().
  * @return array<string, mixed>
  */
-function buddy_extras_privacy_forum_stickies( $r ) {
-	$hidden = buddy_extras_privacy_forum_hidden();
+function communitykit_privacy_forum_stickies( $r ) {
+	$hidden = communitykit_privacy_forum_hidden();
 	if ( ! $hidden ) {
 		return $r;
 	}
@@ -1149,8 +1149,8 @@ function buddy_extras_privacy_forum_stickies( $r ) {
  * @param WP_Query $query      The replies.
  * @return bool
  */
-function buddy_extras_privacy_forum_thread( $have_posts, $query ) {
-	$hidden = $query->get( 'hierarchical' ) ? buddy_extras_privacy_forum_hidden() : array();
+function communitykit_privacy_forum_thread( $have_posts, $query ) {
+	$hidden = $query->get( 'hierarchical' ) ? communitykit_privacy_forum_hidden() : array();
 	if ( ! $hidden || empty( $query->posts ) ) {
 		return $have_posts;
 	}
@@ -1184,10 +1184,10 @@ function buddy_extras_privacy_forum_thread( $have_posts, $query ) {
  * @param string $title Title.
  * @return string
  */
-function buddy_extras_privacy_forum_widget( $title ) {
+function communitykit_privacy_forum_widget( $title ) {
 	// Not in the widget's form in wp-admin, where no query follows.
-	if ( buddy_extras_privacy_forum_hidden() ) {
-		add_action( 'pre_get_posts', 'buddy_extras_privacy_forum_widget_query' );
+	if ( communitykit_privacy_forum_hidden() ) {
+		add_action( 'pre_get_posts', 'communitykit_privacy_forum_widget_query' );
 	}
 
 	return $title;
@@ -1200,13 +1200,13 @@ function buddy_extras_privacy_forum_widget( $title ) {
  *
  * @param WP_Query $query Query.
  */
-function buddy_extras_privacy_forum_widget_query( $query ) {
+function communitykit_privacy_forum_widget_query( $query ) {
 	if ( ! in_array( $query->get( 'post_type' ), array( bbp_get_topic_post_type(), bbp_get_reply_post_type() ), true ) ) {
 		return;
 	}
 
-	remove_action( 'pre_get_posts', 'buddy_extras_privacy_forum_widget_query' );
-	$query->set( 'author__not_in', buddy_extras_privacy_forum_hidden() );
+	remove_action( 'pre_get_posts', 'communitykit_privacy_forum_widget_query' );
+	$query->set( 'author__not_in', communitykit_privacy_forum_hidden() );
 }
 
 /**
@@ -1217,15 +1217,15 @@ function buddy_extras_privacy_forum_widget_query( $query ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_privacy_forum_page() {
-	$hidden = buddy_extras_privacy_forum_hidden();
+function communitykit_privacy_forum_page() {
+	$hidden = communitykit_privacy_forum_hidden();
 	if ( ! $hidden ) {
 		return;
 	}
 
 	$authors = array();
 	if ( bbp_is_single_user() ) {
-		$hidden    = buddy_extras_hidden_member_ids( buddy_extras_privacy_filtered_viewer(), array( 'mutes' => false ) );
+		$hidden    = communitykit_hidden_member_ids( communitykit_privacy_filtered_viewer(), array( 'mutes' => false ) );
 		$authors[] = (int) bbp_get_displayed_user_id();
 	} elseif ( bbp_is_single_topic() || bbp_is_single_reply() ) {
 		$post_id   = (int) get_queried_object_id();
@@ -1250,14 +1250,14 @@ function buddy_extras_privacy_forum_page() {
  *
  * @param int $topic_id Topic.
  */
-function buddy_extras_privacy_forum_reply_check( $topic_id ) {
+function communitykit_privacy_forum_reply_check( $topic_id ) {
 	$author = (int) bbp_get_current_user_id();
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- bbPress's handler checked the nonce; this only refuses.
 	$reply_to = isset( $_REQUEST['bbp_reply_to'] ) ? absint( $_REQUEST['bbp_reply_to'] ) : 0;
 	foreach ( array_filter( array( (int) $topic_id, $reply_to ) ) as $post_id ) {
 		$owner = (int) get_post_field( 'post_author', $post_id );
-		if ( $author && $owner && ! buddy_extras_can_interact( $author, $owner, 'comment' ) ) {
-			bbp_add_error( 'bbp_reply_blocked', __( '<strong>Error</strong>: Your reply cannot be created at this time.', 'buddy-extras' ) );
+		if ( $author && $owner && ! communitykit_can_interact( $author, $owner, 'comment' ) ) {
+			bbp_add_error( 'bbp_reply_blocked', __( '<strong>Error</strong>: Your reply cannot be created at this time.', 'communitykit-for-buddypress' ) );
 
 			return;
 		}
@@ -1274,14 +1274,14 @@ function buddy_extras_privacy_forum_reply_check( $topic_id ) {
  * @param int   $post_id  The new topic or reply.
  * @return int[]
  */
-function buddy_extras_privacy_forum_subscribers( $user_ids, $post_id ) {
+function communitykit_privacy_forum_subscribers( $user_ids, $post_id ) {
 	$author = (int) get_post_field( 'post_author', (int) $post_id );
 
 	return array_values(
 		array_filter(
 			(array) $user_ids,
 			static function ( $user_id ) use ( $author ) {
-				return ! buddy_extras_member_hides( (int) $user_id, $author );
+				return ! communitykit_member_hides( (int) $user_id, $author );
 			}
 		)
 	);

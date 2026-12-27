@@ -7,16 +7,16 @@
  * Their values are declared as dynamic in phpstan.neon.dist (dynamicConstantNames),
  * so PHPStan does not assume the placeholder values below.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
-// Plugin constants, defined in buddy-extras.php and includes/functions.php.
-define( 'BUDDY_EXTRAS_VERSION', '1.0.0' );
-define( 'BUDDY_EXTRAS_FILE', __FILE__ );
-define( 'BUDDY_EXTRAS_DIR', '' );
-define( 'BUDDY_EXTRAS_URL', '' );
-// Buddy Extras Pro's, which the tests read while it is active.
-define( 'BUDDY_EXTRAS_PRO_DIR', '' );
+// Plugin constants, defined in communitykit-for-buddypress.php and includes/functions.php.
+define( 'COMMUNITYKIT_VERSION', '1.0.0' );
+define( 'COMMUNITYKIT_FILE', __FILE__ );
+define( 'COMMUNITYKIT_DIR', '' );
+define( 'COMMUNITYKIT_URL', '' );
+// CommunityKit Pro's, which the tests read while it is active.
+define( 'COMMUNITYKIT_PRO_DIR', '' );
 
 // BuddyPress constant, defined in BuddyPress::constants().
 define( 'BP_PLUGIN_URL', '' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- BuddyPress's constant, declared for analysis only.

@@ -3,7 +3,7 @@
  * Post Audience: changing the audience of a post that exists, with
  * everything that hangs on it (docs/features/audience.md, "Changing").
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.6.0
  */
 
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Writes the level and hide_sitewide of the post and its replies, forgets
  * the caches, cleans the copies (the author's latest update, unread notices
  * and mention counts of members who may no longer see it) and fires
- * buddy_extras_activity_audience_changed. Nothing else may write the level
+ * communitykit_activity_audience_changed. Nothing else may write the level
  * of an existing post.
  *
  * @since 1.6.0
@@ -29,34 +29,34 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     Optional.
  *
  *     @type int  $user_id Who changes it. Default the current user.
- *     @type bool $force   For moderators and code: skips whose post it is and the rules of buddy_extras_activity_audience_change_rules(). The caller checks the permission. Default false.
+ *     @type bool $force   For moderators and code: skips whose post it is and the rules of communitykit_activity_audience_change_rules(). The caller checks the permission. Default false.
  * }
  * @return true|WP_Error The error's message is for the member; its data holds a `status` for REST.
  */
-function buddy_extras_change_activity_audience( $activity_id, $level, $args = array() ) {
+function communitykit_change_activity_audience( $activity_id, $level, $args = array() ) {
 	$force   = ! empty( $args['force'] );
 	$user_id = isset( $args['user_id'] ) ? (int) $args['user_id'] : (int) get_current_user_id();
-	$checked = buddy_extras_activity_audience_check_change( $activity_id, $level, $user_id, $force );
+	$checked = communitykit_activity_audience_check_change( $activity_id, $level, $user_id, $force );
 	if ( is_wp_error( $checked ) ) {
 		return $checked;
 	}
 
-	return buddy_extras_activity_audience_write( Buddy_Extras_Activity_Audience_Column::row( $activity_id ), $level );
+	return communitykit_activity_audience_write( CommunityKit_Activity_Audience_Column::row( $activity_id ), $level );
 }
 
 /**
  * The audience a post has, or for a post that waits for a moderator the one
  * its author chose for later: what the author's own lists of choices show as
  * the present one. Who sees the post now is asked with
- * buddy_extras_get_activity_audience() and buddy_extras_user_can_see_activity().
+ * communitykit_get_activity_audience() and communitykit_user_can_see_activity().
  *
  * @since 1.7.0
  *
  * @param object $row Row of a post.
  * @return string Level.
  */
-function buddy_extras_activity_audience_chosen( $row ) {
-	return Buddy_Extras_Activity_Audience_Column::is_waiting( $row ) ? buddy_extras_waiting_audience( (int) $row->id ) : Buddy_Extras_Activity_Audience_Column::level( $row );
+function communitykit_activity_audience_chosen( $row ) {
+	return CommunityKit_Activity_Audience_Column::is_waiting( $row ) ? communitykit_waiting_audience( (int) $row->id ) : CommunityKit_Activity_Audience_Column::level( $row );
 }
 
 /**
@@ -68,39 +68,39 @@ function buddy_extras_activity_audience_chosen( $row ) {
  * @param int   $activity_id Post.
  * @param mixed $level       New level.
  * @param int   $user_id     Who changes it.
- * @param bool  $force       See buddy_extras_change_activity_audience().
+ * @param bool  $force       See communitykit_change_activity_audience().
  * @return true|WP_Error
  */
-function buddy_extras_activity_audience_check_change( $activity_id, $level, $user_id, $force = false ) {
-	$row = buddy_extras_activity_audience_enforced() ? Buddy_Extras_Activity_Audience_Column::row( (int) $activity_id ) : null;
+function communitykit_activity_audience_check_change( $activity_id, $level, $user_id, $force = false ) {
+	$row = communitykit_activity_audience_enforced() ? CommunityKit_Activity_Audience_Column::row( (int) $activity_id ) : null;
 	if ( ! $row ) {
-		return new WP_Error( 'buddy_extras_audience_missing', __( 'This post does not exist.', 'buddy-extras' ), array( 'status' => 404 ) );
+		return new WP_Error( 'communitykit_audience_missing', __( 'This post does not exist.', 'communitykit-for-buddypress' ), array( 'status' => 404 ) );
 	}
 	if ( 'activity_comment' === $row->type ) {
-		return new WP_Error( 'buddy_extras_audience_reply', __( 'A reply can be seen by the people who can see its post.', 'buddy-extras' ), array( 'status' => 400 ) );
+		return new WP_Error( 'communitykit_audience_reply', __( 'A reply can be seen by the people who can see its post.', 'communitykit-for-buddypress' ), array( 'status' => 400 ) );
 	}
-	if ( ! is_string( $level ) || ! in_array( $level, buddy_extras_visibility_levels( 'activity' ), true ) ) {
-		return new WP_Error( 'buddy_extras_audience_unknown', __( 'This is not one of the choices.', 'buddy-extras' ), array( 'status' => 400 ) );
+	if ( ! is_string( $level ) || ! in_array( $level, communitykit_visibility_levels( 'activity' ), true ) ) {
+		return new WP_Error( 'communitykit_audience_unknown', __( 'This is not one of the choices.', 'communitykit-for-buddypress' ), array( 'status' => 400 ) );
 	}
 	if ( $force ) {
 		return true;
 	}
 
 	if ( $user_id <= 0 || (int) $row->user_id !== $user_id ) {
-		return new WP_Error( 'buddy_extras_audience_not_yours', __( 'Only the author can change who can see a post.', 'buddy-extras' ), array( 'status' => 403 ) );
+		return new WP_Error( 'communitykit_audience_not_yours', __( 'Only the author can change who can see a post.', 'communitykit-for-buddypress' ), array( 'status' => 403 ) );
 	}
-	if ( buddy_extras_activity_audience_chosen( $row ) === $level ) {
+	if ( communitykit_activity_audience_chosen( $row ) === $level ) {
 		return true;
 	}
-	if ( ! buddy_extras_is_module_active( 'audience' ) ) {
-		return new WP_Error( 'buddy_extras_audience_off', __( 'You cannot change who can see a post on this site.', 'buddy-extras' ), array( 'status' => 403 ) );
+	if ( ! communitykit_is_module_active( 'audience' ) ) {
+		return new WP_Error( 'communitykit_audience_off', __( 'You cannot change who can see a post on this site.', 'communitykit-for-buddypress' ), array( 'status' => 403 ) );
 	}
-	$rules = buddy_extras_activity_audience_change_rules( (int) $row->id, $user_id );
+	$rules = communitykit_activity_audience_change_rules( (int) $row->id, $user_id );
 	if ( ! isset( $rules[ $level ] ) ) {
-		return new WP_Error( 'buddy_extras_audience_not_here', __( 'This choice does not exist for this post.', 'buddy-extras' ), array( 'status' => 400 ) );
+		return new WP_Error( 'communitykit_audience_not_here', __( 'This choice does not exist for this post.', 'communitykit-for-buddypress' ), array( 'status' => 400 ) );
 	}
 	if ( ! $rules[ $level ]['allowed'] ) {
-		return new WP_Error( 'buddy_extras_audience_replies', $rules[ $level ]['reason'], array( 'status' => 403 ) );
+		return new WP_Error( 'communitykit_audience_replies', $rules[ $level ]['reason'], array( 'status' => 403 ) );
 	}
 
 	return true;
@@ -119,32 +119,32 @@ function buddy_extras_activity_audience_check_change( $activity_id, $level, $use
  * @param string $level New level.
  * @return true|WP_Error
  */
-function buddy_extras_activity_audience_write( $row, $level ) {
+function communitykit_activity_audience_write( $row, $level ) {
 	global $wpdb;
 
-	if ( Buddy_Extras_Activity_Audience_Column::is_waiting( $row ) ) {
-		buddy_extras_waiting_set_audience( (int) $row->id, $level );
+	if ( CommunityKit_Activity_Audience_Column::is_waiting( $row ) ) {
+		communitykit_waiting_set_audience( (int) $row->id, $level );
 
 		return true;
 	}
 
 	$id      = (int) $row->id;
-	$old     = Buddy_Extras_Activity_Audience_Column::level( $row );
+	$old     = CommunityKit_Activity_Audience_Column::level( $row );
 	$limited = 'public' !== $level;
-	$table   = Buddy_Extras_Activity_Audience_Column::table();
-	$failed  = new WP_Error( 'buddy_extras_audience_not_saved', __( 'Your change could not be saved. Please try again.', 'buddy-extras' ), array( 'status' => 500 ) );
+	$table   = CommunityKit_Activity_Audience_Column::table();
+	$failed  = new WP_Error( 'communitykit_audience_not_saved', __( 'Your change could not be saved. Please try again.', 'communitykit-for-buddypress' ), array( 'status' => 500 ) );
 
 	if ( $limited ) {
 		// Before the first write, so no request in between loads without the checks.
-		buddy_extras_activity_audience_update_state( array( 'limited' => true ) );
+		communitykit_activity_audience_update_state( array( 'limited' => true ) );
 	}
 
 	// Replies that do not carry the level were written while the plugin was
 	// off: note under what, before the next statement makes them all alike.
 	if ( 'public' !== $old ) {
-		foreach ( buddy_extras_activity_audience_replies( $row ) as $reply_id => $reply ) {
-			if ( 'public' !== $reply['written'] && '' === (string) bp_activity_get_meta( $reply_id, BUDDY_EXTRAS_AUDIENCE_WRITTEN_META ) ) {
-				bp_activity_update_meta( $reply_id, BUDDY_EXTRAS_AUDIENCE_WRITTEN_META, $reply['written'] );
+		foreach ( communitykit_activity_audience_replies( $row ) as $reply_id => $reply ) {
+			if ( 'public' !== $reply['written'] && '' === (string) bp_activity_get_meta( $reply_id, COMMUNITYKIT_AUDIENCE_WRITTEN_META ) ) {
+				bp_activity_update_meta( $reply_id, COMMUNITYKIT_AUDIENCE_WRITTEN_META, $reply['written'] );
 			}
 		}
 	}
@@ -153,31 +153,31 @@ function buddy_extras_activity_audience_write( $row, $level ) {
 	// group is now, on one for everyone.
 	$hidden = $limited ? 1 : (int) $row->hide_sitewide;
 	if ( $limited && 'public' === $old && (int) $row->hide_sitewide ) {
-		bp_activity_update_meta( $id, BUDDY_EXTRAS_AUDIENCE_HIDDEN_META, '1' );
+		bp_activity_update_meta( $id, COMMUNITYKIT_AUDIENCE_HIDDEN_META, '1' );
 	} elseif ( ! $limited && 'public' !== $old ) {
-		$hidden = bp_activity_get_meta( $id, BUDDY_EXTRAS_AUDIENCE_HIDDEN_META ) || buddy_extras_activity_audience_in_closed_group( $row ) ? 1 : 0;
+		$hidden = bp_activity_get_meta( $id, COMMUNITYKIT_AUDIENCE_HIDDEN_META ) || communitykit_activity_audience_in_closed_group( $row ) ? 1 : 0;
 	}
 
 	// Smaller: the replies first, so none is ever wider than its post; bigger: the post first.
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery -- BuddyPress has no function for its column or for many rows at once; the caches are cleared below.
 	$post_sql    = $wpdb->prepare( 'UPDATE %i SET privacy = %s, hide_sitewide = %d WHERE id = %d', $table, $level, $hidden, $id );
-	$replies_sql = $wpdb->prepare( "UPDATE %i SET privacy = %s, hide_sitewide = %d WHERE type = 'activity_comment' AND item_id = %d AND privacy <> %s", $table, $level, $hidden, $id, Buddy_Extras_Activity_Audience_Column::WAITING );
+	$replies_sql = $wpdb->prepare( "UPDATE %i SET privacy = %s, hide_sitewide = %d WHERE type = 'activity_comment' AND item_id = %d AND privacy <> %s", $table, $level, $hidden, $id, CommunityKit_Activity_Audience_Column::WAITING );
 	foreach ( $limited ? array( $replies_sql, $post_sql ) : array( $post_sql, $replies_sql ) as $sql ) {
 		if ( false === $wpdb->query( $sql ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Prepared above.
-			buddy_extras_activity_audience_forget( $id );
+			communitykit_activity_audience_forget( $id );
 			return $failed;
 		}
 	}
 	// phpcs:enable
 
 	if ( ! $limited ) {
-		bp_activity_delete_meta( $id, BUDDY_EXTRAS_AUDIENCE_HIDDEN_META );
+		bp_activity_delete_meta( $id, COMMUNITYKIT_AUDIENCE_HIDDEN_META );
 	}
 
-	buddy_extras_activity_audience_forget( $id );
+	communitykit_activity_audience_forget( $id );
 
 	if ( $level !== $old ) {
-		buddy_extras_audience_clean_copies( $id, $level );
+		communitykit_audience_clean_copies( $id, $level );
 
 		/**
 		 * Fires when a new post gets an audience that is not everyone, and
@@ -191,7 +191,7 @@ function buddy_extras_activity_audience_write( $row, $level ) {
 		 * @param string $new         New level.
 		 * @param string $old         Old level ('public' for a new post).
 		 */
-		do_action( 'buddy_extras_activity_audience_changed', $id, $level, $old );
+		do_action( 'communitykit_activity_audience_changed', $id, $level, $old );
 	}
 
 	return true;
@@ -205,7 +205,7 @@ function buddy_extras_activity_audience_write( $row, $level ) {
  * @param object $row Row or activity object.
  * @return bool
  */
-function buddy_extras_activity_audience_in_closed_group( $row ) {
+function communitykit_activity_audience_in_closed_group( $row ) {
 	if ( 'groups' !== $row->component ) {
 		return false;
 	}
@@ -222,10 +222,10 @@ function buddy_extras_activity_audience_in_closed_group( $row ) {
  *
  * @param int $activity_id Post.
  */
-function buddy_extras_activity_audience_forget( $activity_id ) {
+function communitykit_activity_audience_forget( $activity_id ) {
 	global $wpdb;
 
-	$ids   = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE type = 'activity_comment' AND item_id = %d", Buddy_Extras_Activity_Audience_Column::table(), $activity_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The present replies, to clear their caches.
+	$ids   = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE type = 'activity_comment' AND item_id = %d", CommunityKit_Activity_Audience_Column::table(), $activity_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The present replies, to clear their caches.
 	$ids[] = $activity_id;
 	foreach ( $ids as $id ) {
 		wp_cache_delete( (int) $id, 'bp_activity' );

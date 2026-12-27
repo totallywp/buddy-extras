@@ -24,7 +24,7 @@
  *
  * See what a test leaves with site-state.php (AGENTS.md, "Checks").
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Helpers of test scripts run by wp eval-file, not plugin code.
@@ -41,7 +41,7 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
  */
 function bx_site_emails() {
 	global $wpdb;
-	$like = $wpdb->esc_like( 'buddy-extras-' ) . '%';
+	$like = $wpdb->esc_like( 'communitykit-' ) . '%';
 
 	return array(
 		'posts' => array_map( 'intval', $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT p.ID FROM %i p JOIN %i r ON r.object_id = p.ID JOIN %i x ON x.term_taxonomy_id = r.term_taxonomy_id JOIN %i t ON t.term_id = x.term_id WHERE p.post_type = %s AND x.taxonomy = %s AND t.slug LIKE %s', $wpdb->posts, $wpdb->term_relationships, $wpdb->term_taxonomy, $wpdb->terms, bp_get_email_post_type(), bp_get_email_tax_type(), $like ) ) ),
@@ -57,7 +57,7 @@ function bx_site_emails() {
 function bx_site_follow_totals() {
 	global $wpdb;
 
-	return $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, meta_key, meta_value FROM %i WHERE meta_key IN ( %s, %s )', $wpdb->usermeta, 'buddy_extras_following_count', 'buddy_extras_followers_count' ) );
+	return $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, meta_key, meta_value FROM %i WHERE meta_key IN ( %s, %s )', $wpdb->usermeta, 'communitykit_following_count', 'communitykit_followers_count' ) );
 }
 
 /**
@@ -80,9 +80,9 @@ function bx_note_site() {
 		'totals'   => bx_site_follow_totals(),
 		'password' => get_network_option( null, 'using_application_passwords', null ),
 		'pings'    => wp_next_scheduled( 'do_pings' ),
-		'cleanup'  => wp_next_scheduled( 'buddy_extras_log_cleanup' ),
+		'cleanup'  => wp_next_scheduled( 'communitykit_log_cleanup' ),
 	);
-	if ( ! Buddy_Extras_Safety_Schema::exist() ) {
+	if ( ! CommunityKit_Safety_Schema::exist() ) {
 		WP_CLI::log( 'This site has no tables of the safety tools yet: they are made now, as at their first use, and stay.' );
 	}
 }
@@ -108,7 +108,7 @@ function bx_forget_members( $user_ids ) {
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d OR inviter_id = %d', $prefix . 'bp_invitations', $id, $id ) );
 		if ( bp_is_active( 'notifications' ) ) {
 			// To the member, and from the member to somebody else.
-			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d OR ( component_name = %s AND secondary_item_id = %d )', $prefix . 'bp_notifications', $id, 'buddy_extras', $id ) );
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d OR ( component_name = %s AND secondary_item_id = %d )', $prefix . 'bp_notifications', $id, 'communitykit', $id ) );
 		}
 		// bbPress counts for a member who is gone when their topic is deleted.
 		if ( ! get_userdata( $id ) ) {
@@ -148,9 +148,9 @@ function bx_delete_old_member( $id ) {
 			}
 		}
 	}
-	if ( Buddy_Extras_Safety_Schema::exist() ) {
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d OR created_by = %d', Buddy_Extras_Safety_Schema::actions_table(), $id, $id ) );
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d OR actor_id = %d', Buddy_Extras_Safety_Schema::log_table(), $id, $id ) );
+	if ( CommunityKit_Safety_Schema::exist() ) {
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d OR created_by = %d', CommunityKit_Safety_Schema::actions_table(), $id, $id ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d OR actor_id = %d', CommunityKit_Safety_Schema::log_table(), $id, $id ) );
 	}
 	bp_activity_delete( array( 'user_id' => $id ) );
 	wp_delete_user( $id );
@@ -184,10 +184,10 @@ function bx_put_site_back( $user_ids = array() ) {
 	if ( ! $site['pings'] ) {
 		wp_clear_scheduled_hook( 'do_pings' );
 	}
-	if ( wp_next_scheduled( 'buddy_extras_log_cleanup' ) !== $site['cleanup'] ) {
-		wp_clear_scheduled_hook( 'buddy_extras_log_cleanup' );
+	if ( wp_next_scheduled( 'communitykit_log_cleanup' ) !== $site['cleanup'] ) {
+		wp_clear_scheduled_hook( 'communitykit_log_cleanup' );
 		if ( $site['cleanup'] ) {
-			wp_schedule_event( $site['cleanup'], 'daily', 'buddy_extras_log_cleanup' );
+			wp_schedule_event( $site['cleanup'], 'daily', 'communitykit_log_cleanup' );
 		}
 	}
 

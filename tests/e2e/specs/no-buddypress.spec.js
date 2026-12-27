@@ -1,4 +1,4 @@
-// Buddy Extras without BuddyPress: it does no harm. The pages of the site load,
+// CommunityKit without BuddyPress: it does no harm. The pages of the site load,
 // every module that needs BuddyPress stays off, the settings page says what
 // they need, and every page of the settings still opens.
 
@@ -19,7 +19,7 @@ test.afterAll(() => {
 });
 
 test('modules, front end and settings page', async ({ page, context }) => {
-	expect(php('return array( function_exists( "buddypress" ), buddy_extras_is_module_active( "wall" ) );')).toEqual([false, false]);
+	expect(php('return array( function_exists( "buddypress" ), communitykit_is_module_active( "wall" ) );')).toEqual([false, false]);
 
 	for (const url of ['/', '/?s=E2E', '/members/', '/activity/']) {
 		const r = await page.goto(url);
@@ -27,18 +27,18 @@ test('modules, front end and settings page', async ({ page, context }) => {
 	}
 
 	await context.addCookies(cookiesFor(1));
-	await page.goto('/wp-admin/options-general.php?page=buddy-extras');
-	const rows = page.locator('.buddy-extras-admin-feature');
-	await expect(rows.filter({ has: page.locator('#buddy-extras-wall') })).toContainText('Needs the BuddyPress plugin');
-	await expect(page.locator('#buddy-extras-photos, #buddy-extras-slides'), 'Photos and Slides are no modules of this plugin').toHaveCount(0);
-	await expect(rows.filter({ has: page.locator('#buddy-extras-edit_activity') })).toContainText('Needs the BuddyPress plugin');
-	await expect(rows.filter({ has: page.locator('#buddy-extras-tabs') })).toContainText('Needs the BuddyPress plugin');
+	await page.goto('/wp-admin/options-general.php?page=communitykit');
+	const rows = page.locator('.communitykit-admin-feature');
+	await expect(rows.filter({ has: page.locator('#communitykit-wall') })).toContainText('Needs the BuddyPress plugin');
+	await expect(page.locator('#communitykit-photos, #communitykit-slides'), 'Photos and Slides are no modules of this plugin').toHaveCount(0);
+	await expect(rows.filter({ has: page.locator('#communitykit-edit_activity') })).toContainText('Needs the BuddyPress plugin');
+	await expect(rows.filter({ has: page.locator('#communitykit-tabs') })).toContainText('Needs the BuddyPress plugin');
 	// Every page opens without BuddyPress (and without PHP errors: the guard).
 	// What is on is in the menu, whether it runs or not; the address of what is off opens Features.
-	const on = php('$o = array( "general", "tools" ); foreach ( buddy_extras_registered_modules() as $id => $m ) { if ( $m["tab"] && buddy_extras_get_setting( $id ) ) { $o[] = $m["tab"]["id"]; } } return $o;');
+	const on = php('$o = array( "general", "tools" ); foreach ( communitykit_registered_modules() as $id => $m ) { if ( $m["tab"] && communitykit_get_setting( $id ) ) { $o[] = $m["tab"]["id"]; } } return $o;');
 	for (const tab of ['wall', 'tabs', 'edit-activity', 'tools']) {
-		const r = await page.goto('/wp-admin/options-general.php?page=buddy-extras&tab=' + tab);
+		const r = await page.goto('/wp-admin/options-general.php?page=communitykit&tab=' + tab);
 		expect(r.status(), tab).toBe(200);
-		await expect(page.locator('#buddy-extras-tab-' + (on.includes(tab) ? tab : 'general'))).toHaveAttribute('aria-current', 'page');
+		await expect(page.locator('#communitykit-tab-' + (on.includes(tab) ? tab : 'general'))).toHaveAttribute('aria-current', 'page');
 	}
 });

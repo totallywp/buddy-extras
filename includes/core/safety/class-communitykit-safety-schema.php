@@ -7,7 +7,7 @@
  * written, so a site that never uses the safety tools never gets them.
  * uninstall.php drops them with the relation tables.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.7.0
  */
 
@@ -21,13 +21,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.7.0
  */
-final class Buddy_Extras_Safety_Schema {
+final class CommunityKit_Safety_Schema {
 
 	/**
 	 * Network option holding the schema number (network-wide because the
-	 * tables are; buddy_extras_core_network_options() lists it for uninstall).
+	 * tables are; communitykit_core_network_options() lists it for uninstall).
 	 */
-	const SCHEMA_OPTION = 'buddy_extras_safety_schema';
+	const SCHEMA_OPTION = 'communitykit_safety_schema';
 
 	/**
 	 * Schema number of the SQL below.
@@ -40,7 +40,7 @@ final class Buddy_Extras_Safety_Schema {
 	 * @return string
 	 */
 	public static function actions_table() {
-		return self::prefix() . 'buddy_extras_member_actions';
+		return self::prefix() . 'communitykit_member_actions';
 	}
 
 	/**
@@ -49,7 +49,7 @@ final class Buddy_Extras_Safety_Schema {
 	 * @return string
 	 */
 	public static function log_table() {
-		return self::prefix() . 'buddy_extras_moderation_log';
+		return self::prefix() . 'communitykit_moderation_log';
 	}
 
 	/**

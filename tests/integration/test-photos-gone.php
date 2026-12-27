@@ -1,7 +1,7 @@
 <?php
 /**
  * Integration test for this plugin without Photos (since 2.0.0: the plugin
- * Buddy Media), and the rules that stayed for the photos a site has:
+ * MediaKit), and the rules that stayed for the photos a site has:
  *
  * 1. In no kind of request is anything of Photos loaded, hooked, scheduled or
  *    offered; what remains is listed in fixtures/photos-elsewhere/. Nor
@@ -17,10 +17,10 @@
  *
  * Run through tests/integration/run.sh (wp eval-file). What a request loads
  * is decided while it starts, so part 1 runs this file again, once per kind;
- * the rest runs in a process without Buddy Media (without-photos.php). It
+ * the rest runs in a process without MediaKit (without-photos.php). It
  * deletes everything it creates and stores no setting.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -87,7 +87,7 @@ if ( is_array( $pg_case ) ) {
 	require_once __DIR__ . '/fixtures/photos-elsewhere/loaded.php';
 	wp_set_current_user( (int) get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] );
 	if ( 'admin' === $pg_case['kind'] ) {
-		do_action( 'admin_enqueue_scripts', 'settings_page_buddy-extras' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's.
+		do_action( 'admin_enqueue_scripts', 'settings_page_communitykit' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's.
 	} elseif ( 'rest' === $pg_case['kind'] ) {
 		rest_get_server();
 	} elseif ( 'front' === $pg_case['kind'] ) {
@@ -95,13 +95,13 @@ if ( is_array( $pg_case ) ) {
 	}
 	$pg_facts = array(
 		'asked'     => $GLOBALS['bx_photos_elsewhere_asked'] ?? null,
-		'elsewhere' => buddy_extras_photos_run_elsewhere(),
-		'active'    => buddy_extras_is_module_active( 'photos' ),
-		'module'    => null !== buddy_extras_get_module( 'photos' ),
-		'component' => is_object( buddy_extras_photos() ),
-		'stylesafe' => function_exists( 'buddy_extras_photos_library_sql' ),
+		'elsewhere' => communitykit_photos_run_elsewhere(),
+		'active'    => communitykit_is_module_active( 'photos' ),
+		'module'    => null !== communitykit_get_module( 'photos' ),
+		'component' => is_object( communitykit_photos() ),
+		'stylesafe' => function_exists( 'communitykit_photos_library_sql' ),
 		'is'        => array( is_admin(), wp_doing_ajax() ),
-		'constants' => array( BUDDY_EXTRAS_PHOTOS_STEPS_ASIDE, defined( 'BUDDYBOSS_PICS_ENABLED' ) ? BUDDYBOSS_PICS_ENABLED : null, defined( 'BUDDY_CLASSIC_PICS_ENABLED' ) ? BUDDY_CLASSIC_PICS_ENABLED : null ),
+		'constants' => array( COMMUNITYKIT_PHOTOS_STEPS_ASIDE, defined( 'BUDDYBOSS_PICS_ENABLED' ) ? BUDDYBOSS_PICS_ENABLED : null, defined( 'BUDDY_CLASSIC_PICS_ENABLED' ) ? BUDDY_CLASSIC_PICS_ENABLED : null ),
 		'lines'     => bx_loaded_lines(),
 		'pages'     => array(),
 		'posts'     => empty( $pg_case['posts'] ) ? '' : implode( '', pg_stream( $pg_case['posts'] ) ),
@@ -114,11 +114,11 @@ if ( is_array( $pg_case ) ) {
 					do_action( 'admin_notices' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's.
 				}
 			),
-			'buddy-extras-photos-moved'
+			'communitykit-photos-moved'
 		);
-		foreach ( array_merge( array_keys( Buddy_Extras_Settings::tabs() ), array( 'photos' ) ) as $pg_tab ) {
+		foreach ( array_merge( array_keys( CommunityKit_Settings::tabs() ), array( 'photos' ) ) as $pg_tab ) {
 			$_GET['tab']                  = $pg_tab;
-			$pg_facts['pages'][ $pg_tab ] = pg_html( array( 'Buddy_Extras_Settings', 'render' ) );
+			$pg_facts['pages'][ $pg_tab ] = pg_html( array( 'CommunityKit_Settings', 'render' ) );
 		}
 	}
 	echo "\n@@FACTS@@" . wp_json_encode( $pg_facts ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
@@ -181,7 +181,7 @@ function pg_request( $kind, $other, $posts = array() ) {
 	putenv( 'BX_PHOTOS_ELSEWHERE_AJAX=' . ( 'ajax' === $kind ? '1' : '' ) );
 	putenv( 'BX_PHOTOS_GONE_CASE=' . wp_json_encode( compact( 'kind', 'posts' ) ) );
 	$child = WP_CLI::runcommand(
-		'eval-file ' . escapeshellarg( __FILE__ ) . ' --skip-plugins=buddy-media --context=' . $context[ $kind ] . ' --require=' . escapeshellarg( __DIR__ . '/fixtures/photos-elsewhere/start.php' ),
+		'eval-file ' . escapeshellarg( __FILE__ ) . ' --skip-plugins=mediakit-for-buddypress --context=' . $context[ $kind ] . ' --require=' . escapeshellarg( __DIR__ . '/fixtures/photos-elsewhere/start.php' ),
 		array(
 			'launch'     => true,
 			'exit_error' => false,
@@ -308,7 +308,7 @@ $pg_line = 'Photos in this post are not shown at the moment.';
 $pg_yes  = array( 'answer' => true, 'active' => true, 'slug' => 'pictures-there', 'name' => 'Other <b>Photos</b>', 'url' => admin_url( 'admin.php?page=other&tab=a' ) );
 
 try {
-	pg_assert( buddy_extras_photos_library_active(), 'the site has photos' );
+	pg_assert( communitykit_photos_library_active(), 'the site has photos' );
 	$owner   = pg_user( 'owner' );
 	$viewers = array(
 		'visitor' => 0,
@@ -342,12 +342,12 @@ try {
 		$kinds = array();
 		foreach ( array( 'cli', 'front', 'admin', 'ajax', 'rest' ) as $kind ) {
 			$facts = pg_request( $kind, $other, 'front' === $kind ? $ids : array() );
-			// Buddy Extras Pro, when it is active, does a few things with Buddy Media; the lists are of this plugin.
+			// CommunityKit Pro, when it is active, does a few things with MediaKit; the lists are of this plugin.
 			$kinds[ $kind ] = array_values(
 				array_filter(
 					$facts['lines'],
 					static function ( $line ) {
-						return ! preg_match( '/buddy_extras_(feature_roles|posting_rules)_/', $line );
+						return ! preg_match( '/communitykit_(feature_roles|posting_rules)_/', $line );
 					}
 				)
 			);
@@ -355,7 +355,7 @@ try {
 			$yes            = null !== $other;
 			pg_equals( array( $yes, $yes, $yes, false, ! $yes ), array( $facts['elsewhere'], $facts['active'], $facts['component'], $facts['module'], $facts['stylesafe'] ), $about . 'who runs Photos, whether photos are on, the component; no module; the rules of photo-safety only while nobody does' );
 			pg_equals( array( in_array( $kind, array( 'admin', 'ajax' ), true ), 'ajax' === $kind ), $facts['is'], $about . 'it is that kind of request' );
-			pg_equals( $yes ? array( 'buddy_extras_photos_run_elsewhere 1' ) : null, $facts['asked'], $about . 'asked once, on plugins_loaded' );
+			pg_equals( $yes ? array( 'communitykit_photos_run_elsewhere 1' ) : null, $facts['asked'], $about . 'asked once, on plugins_loaded' );
 			// 2. The theme reads them. This plugin defines none of them (4.0.0), so only
 			// Buddy Classic, when it is the theme, says false.
 			$off = function_exists( 'buddy_classic_define_legacy_aliases' ) ? false : null;
@@ -366,11 +366,11 @@ try {
 				pg_assert( false !== strpos( $facts['posts'], 'Text of row' ), $about . 'the posts are shown' );
 			}
 			foreach ( $facts['pages'] as $tab => $html ) {
-				pg_assert( false === strpos( $html, 'bc_extras_settings[photos' ) && false === strpos( $html, 'tab=photos' ), $about . "no setting of Photos and no page of its own, {$tab}" );
+				pg_assert( false === strpos( $html, 'communitykit_settings[photos' ) && false === strpos( $html, 'tab=photos' ), $about . "no setting of Photos and no page of its own, {$tab}" );
 			}
 			if ( $facts['pages'] ) {
 				pg_equals( $yes ? 0 : 1, $facts['notice'], $about . 'the notice, only while nobody runs Photos' );
-				$row = explode( '</tr>', explode( 'id="buddy-extras-photos-elsewhere"', $facts['pages']['general'] )[1] ?? '' )[0];
+				$row = explode( '</tr>', explode( 'id="communitykit-photos-elsewhere"', $facts['pages']['general'] )[1] ?? '' )[0];
 				pg_assert( false !== strpos( $row, 'Photos is now a plugin of its own' ), $about . 'Features says where Photos is' );
 				pg_equals( $yes, (bool) strpos( html_entity_decode( $row ), 'page=other&tab=a"' ), $about . 'with a link to its settings while it is active' );
 				pg_assert( false === strpos( $row, '<b>' ), $about . 'the name of the plugin is escaped' );
@@ -390,7 +390,7 @@ try {
 	}
 
 	WP_CLI::log( '3. Stored settings that no module here registered' );
-	// Of Buddy Extras Pro or another plugin while it is switched off, say: kept to the letter.
+	// Of CommunityKit Pro or another plugin while it is switched off, say: kept to the letter.
 	$odd     = array(
 		'other_module'  => '1',
 		'other_number'  => 13,
@@ -404,32 +404,32 @@ try {
 		'other_yes'     => 'yes',
 		'other_list'    => array(),
 	);
-	$stored  = array_merge( buddy_extras_default_settings(), $odd, array( 'wall' => true ) );
+	$stored  = array_merge( communitykit_default_settings(), $odd, array( 'wall' => true ) );
 	$pretend = function () use ( &$stored ) {
 		return $stored;
 	};
-	add_filter( 'pre_option_bc_extras_settings', $pretend );
+	add_filter( 'pre_option_communitykit_settings', $pretend );
 	$attack = array_fill_keys( array_keys( $odd ), '7' );
-	foreach ( array_merge( array_keys( Buddy_Extras_Settings::tabs() ), array( 'no-such-page', null ) ) as $tab ) {
+	foreach ( array_merge( array_keys( CommunityKit_Settings::tabs() ), array( 'no-such-page', null ) ) as $tab ) {
 		$about = null === $tab ? 'a save without _tab' : "a save of the page {$tab}";
 		foreach ( array( array(), $attack ) as $form ) {
-			$stored = array_merge( buddy_extras_default_settings(), $odd );
-			$saved  = Buddy_Extras_Settings::sanitize( null === $tab ? $form : array( Buddy_Extras_Settings::TAB_FIELD => $tab ) + $form );
+			$stored = array_merge( communitykit_default_settings(), $odd );
+			$saved  = CommunityKit_Settings::sanitize( null === $tab ? $form : array( CommunityKit_Settings::TAB_FIELD => $tab ) + $form );
 			$kept   = array();
 			foreach ( array_keys( $odd ) as $key ) {
 				$kept[ $key ] = array_key_exists( $key, $saved ) ? $saved[ $key ] : 'gone';
 			}
 			pg_equals( $odd, $kept, $about . ( $form ? ', which sends them too' : '' ) );
 			$stored = $saved;
-			pg_equals( $saved, Buddy_Extras_Settings::sanitize( $saved ), $about . ', as WordPress cleans it a second time' );
+			pg_equals( $saved, CommunityKit_Settings::sanitize( $saved ), $about . ', as WordPress cleans it a second time' );
 		}
 	}
-	$stored = buddy_extras_default_settings();
-	foreach ( array( array( Buddy_Extras_Settings::TAB_FIELD => 'general' ), array() ) as $form ) {
-		$saved = Buddy_Extras_Settings::sanitize( $form + $attack + array( 'photos' => '1', 'photos_slug' => '<b>x</b>', 'slides' => '1' ) );
-		pg_equals( array(), array_diff_key( $saved, buddy_extras_default_settings() ), 'what is not stored and nobody registered is never stored, ' . ( $form ? 'from a page' : 'from a save without _tab' ) );
+	$stored = communitykit_default_settings();
+	foreach ( array( array( CommunityKit_Settings::TAB_FIELD => 'general' ), array() ) as $form ) {
+		$saved = CommunityKit_Settings::sanitize( $form + $attack + array( 'photos' => '1', 'photos_slug' => '<b>x</b>', 'slides' => '1' ) );
+		pg_equals( array(), array_diff_key( $saved, communitykit_default_settings() ), 'what is not stored and nobody registered is never stored, ' . ( $form ? 'from a page' : 'from a save without _tab' ) );
 	}
-	remove_filter( 'pre_option_bc_extras_settings', $pretend );
+	remove_filter( 'pre_option_communitykit_settings', $pretend );
 
 	WP_CLI::log( '4. Posts with photos' );
 	bp_update_user_meta( $owner, 'bp_latest_update', array( 'id' => $posts['BuddyBoss Media'], 'content' => ( new BP_Activity_Activity( $posts['BuddyBoss Media'] ) )->content ) );
@@ -464,13 +464,13 @@ try {
 	$parent                         = (string) apply_filters( 'bp_get_activity_parent_content', ( new BP_Activity_Activity( $posts['BuddyBoss Media'] ) )->content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyPress's.
 	$GLOBALS['activities_template'] = null;
 	pg_assert( false !== strpos( $parent, 'Text of media' ) && false === strpos( $parent, 'bcxgone-' ), 'the post a reply answers' );
-	if ( function_exists( 'buddy_extras_sharing_original_html' ) ) {
-		$card = buddy_extras_sharing_original_html( new BP_Activity_Activity( $posts['BuddyBoss Media'] ) );
+	if ( function_exists( 'communitykit_sharing_original_html' ) ) {
+		$card = communitykit_sharing_original_html( new BP_Activity_Activity( $posts['BuddyBoss Media'] ) );
 		pg_assert( false !== strpos( $card, 'Text of media' ) && false === strpos( $card, 'bcxgone-' ), 'a shared post' );
 	}
-	$edit = (string) apply_filters( 'buddy_extras_edit_activity_html', ( new BP_Activity_Activity( $posts['Photos 1.0'] ) )->content, new BP_Activity_Activity( $posts['Photos 1.0'] ) );
+	$edit = (string) apply_filters( 'communitykit_edit_activity_html', ( new BP_Activity_Activity( $posts['Photos 1.0'] ) )->content, new BP_Activity_Activity( $posts['Photos 1.0'] ) );
 	pg_assert( false !== strpos( $edit, 'Text of one' ) && false === strpos( $edit, 'bcxgone-' ), 'the edit box' );
-	pg_equals( array( true, false ), array( apply_filters( 'buddy_extras_edit_activity_holds_content', false, new BP_Activity_Activity( $posts['no text'] ) ), apply_filters( 'buddy_extras_edit_activity_holds_content', false, new BP_Activity_Activity( $plain ) ) ), 'a post with photos may be saved without text' );
+	pg_equals( array( true, false ), array( apply_filters( 'communitykit_edit_activity_holds_content', false, new BP_Activity_Activity( $posts['no text'] ) ), apply_filters( 'communitykit_edit_activity_holds_content', false, new BP_Activity_Activity( $plain ) ) ), 'a post with photos may be saved without text' );
 
 	// A reply is stored as it was written.
 	$stored = new BP_Activity_Activity( $reply );
@@ -484,14 +484,14 @@ try {
 	$count = function ( $ids ) {
 		global $wpdb;
 		wp_cache_flush();
-		$cache = &buddy_extras_photos_post_images_cache();
+		$cache = &communitykit_photos_post_images_cache();
 		$cache = array();
 		bp_has_activities( array( 'include' => implode( ',', $ids ), 'per_page' => 100 ) );
 		$before = $wpdb->num_queries;
 		while ( bp_activities() ) {
 			bp_the_activity();
 			bp_get_activity_content_body();
-			pg_html( 'buddy_extras_photos_print_not_shown' );
+			pg_html( 'communitykit_photos_print_not_shown' );
 		}
 		return $wpdb->num_queries - $before;
 	};
@@ -501,11 +501,11 @@ try {
 	pg_assert( $twelve <= $two, "a stream of 12 posts costs no more queries than one of 2 ({$twelve}, {$two})" );
 
 	WP_CLI::log( '5. The notice' );
-	$plugins = array( 'buddy-extras/buddy-extras.php' => array( 'Name' => 'Buddy Extras', 'TextDomain' => 'buddy-extras' ) );
-	$media   = array( 'other-folder/media.php' => array( 'Name' => 'Buddy Media', 'TextDomain' => 'buddy-media' ) );
+	$plugins = array( 'communitykit-for-buddypress/communitykit-for-buddypress.php' => array( 'Name' => 'CommunityKit', 'TextDomain' => 'communitykit-for-buddypress' ) );
+	$media   = array( 'other-folder/media.php' => array( 'Name' => 'MediaKit', 'TextDomain' => 'mediakit-for-buddypress' ) );
 	/** @var array{option: string, active: string[], rows: bool} $photos Changed between the cases. */
 	$photos = array( 'option' => '1', 'active' => array(), 'rows' => true );
-	$table  = buddy_extras_photos_library_table();
+	$table  = communitykit_photos_library_table();
 	$option = function () use ( &$photos ) {
 		return $photos['option'];
 	};
@@ -516,33 +516,33 @@ try {
 	$query = function ( $sql ) use ( &$photos, $table ) {
 		return ! empty( $photos['rows'] ) ? $sql : str_replace( "SELECT 1 FROM `{$table}` LIMIT 1", "SELECT 1 FROM `{$table}` WHERE 1 = 0 LIMIT 1", $sql );
 	};
-	add_filter( 'pre_option_' . BUDDY_EXTRAS_PHOTO_LIBRARY_OPTION, $option );
+	add_filter( 'pre_option_' . COMMUNITYKIT_PHOTO_LIBRARY_OPTION, $option );
 	add_filter( 'pre_option_active_plugins', $active );
 	add_filter( 'query', $query );
 	$notice = function ( $installed ) use ( $plugins, $media ) {
 		wp_cache_set( 'plugins', array( '' => $installed ? $plugins + $media : $plugins ), 'plugins' );
-		return pg_html( 'buddy_extras_photos_moved_notice' );
+		return pg_html( 'communitykit_photos_moved_notice' );
 	};
-	$says   = 'Your photos are safe, but not shown. Install Buddy Media to show them.';
+	$says   = 'Your photos are safe, but not shown. Install MediaKit to show them.';
 
 	wp_set_current_user( $viewers['admin'] );
-	pg_assert( false !== has_action( 'admin_notices', 'buddy_extras_photos_moved_notice' ), 'on every screen of wp-admin' );
+	pg_assert( false !== has_action( 'admin_notices', 'communitykit_photos_moved_notice' ), 'on every screen of wp-admin' );
 	$html = $notice( false );
 	pg_assert( false !== strpos( $html, $says ) && false === strpos( $html, '<a' ) && false === strpos( $html, 'is-dismissible' ), 'not installed: the sentence, no link, not to be dismissed' );
 	$url = function () {
 		return 'https://example.org/get?a=1&b="><script>';
 	};
-	add_filter( 'buddy_extras_photos_moved_url', $url );
+	add_filter( 'communitykit_photos_moved_url', $url );
 	$html = $notice( false );
 	pg_assert( false !== strpos( html_entity_decode( $html ), 'href="https://example.org/get?a=1&b=script"' ) && false === strpos( $html, '<script' ), 'an address from the filter makes a button, escaped' );
 	$html = $notice( true );
 	pg_assert( false !== strpos( $html, $says ) && false === strpos( $html, 'example.org' ), 'installed: the sentence, and no address to get it' );
-	remove_filter( 'buddy_extras_photos_moved_url', $url );
+	remove_filter( 'communitykit_photos_moved_url', $url );
 	$nonce = wp_create_nonce( 'activate-plugin_other-folder/media.php' );
 	pg_assert( 1 === substr_count( $html, '<a ' ) && false !== strpos( html_entity_decode( $html ), admin_url( 'plugins.php?action=activate&plugin=other-folder%2Fmedia.php&_wpnonce=' . $nonce ) ), 'installed and not active: a button that activates it, whatever its folder is called' );
 	$photos['active'] = array( 'other-folder/media.php' );
 	$html             = $notice( true );
-	pg_assert( false !== strpos( $html, 'Buddy Media is active, but' ) && false === strpos( $html, '<a' ), 'active without showing photos: no button' );
+	pg_assert( false !== strpos( $html, 'MediaKit is active, but' ) && false === strpos( $html, '<a' ), 'active without showing photos: no button' );
 	$photos['active'] = array();
 
 	foreach ( array( 'option', 'rows' ) as $why ) {
@@ -559,7 +559,7 @@ try {
 	wp_set_current_user( $viewers['author'] );
 	pg_equals( '', $notice( true ), 'not for a member who cannot manage plugins' );
 	wp_cache_delete( 'plugins', 'plugins' );
-	remove_filter( 'pre_option_' . BUDDY_EXTRAS_PHOTO_LIBRARY_OPTION, $option );
+	remove_filter( 'pre_option_' . COMMUNITYKIT_PHOTO_LIBRARY_OPTION, $option );
 	remove_filter( 'pre_option_active_plugins', $active );
 	remove_filter( 'query', $query );
 } catch ( Throwable $e ) {

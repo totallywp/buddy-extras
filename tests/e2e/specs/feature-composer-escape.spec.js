@@ -4,7 +4,7 @@
 // Update on any Escape keydown that reaches the document, and again 33 ms
 // after any Escape keyup that does. The tools that close on Escape (the
 // Emoji Picker, the Mentions list, the GIF panel) keep that Escape their own
-// (buddyExtras.composer.ownEscape() in assets/js/composer.js): after Escape
+// (communityKit.composer.ownEscape() in assets/js/composer.js): after Escape
 // closes the tool, the text typed is still there, the form stays open and
 // Post Update posts without first clicking into the text field.
 
@@ -21,18 +21,18 @@ const MU_PLUGIN = path.resolve(REPO_DIR, '../../mu-plugins/bx-e2e-composer-escap
 // GIPHY's trending answer, from the site itself (nothing leaves the machine).
 const STUB = `<?php
 // Written by tests/e2e/specs/feature-composer-escape.spec.js; removed after its run.
-add_filter( 'buddy_extras_gifs_media_hosts', function ( $hosts ) {
+add_filter( 'communitykit_gifs_media_hosts', function ( $hosts ) {
 	$hosts[] = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	return $hosts;
 } );
-add_filter( 'buddy_extras_gifs_media_schemes', function () {
+add_filter( 'communitykit_gifs_media_schemes', function () {
 	return array( 'https', 'http' );
 } );
 add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 	if ( 0 !== strpos( $url, 'https://api.giphy.com/' ) ) {
 		return $pre;
 	}
-	$file = content_url( 'plugins/' . basename( BUDDY_EXTRAS_DIR ) . '/tests/e2e/fixtures/photo.jpg' );
+	$file = content_url( 'plugins/' . basename( COMMUNITYKIT_DIR ) . '/tests/e2e/fixtures/photo.jpg' );
 	$data = array();
 	foreach ( array( 'E1', 'E2' ) as $id ) {
 		$data[] = array(
@@ -167,7 +167,7 @@ test('Escape closes the GIF panel, and the post form stays usable', async ({ as 
 	const page = await as(A);
 	const text = 'GIF then Escape ' + tag;
 	const field = await startPost(page, text);
-	await page.locator('[data-buddy-extras-tool="gif"]').click();
+	await page.locator('[data-communitykit-tool="gif"]').click();
 	const panel = page.getByRole('region', { name: 'Choose a GIF' });
 	await expect(panel.getByRole('button', { name: 'Cat E1' })).toBeVisible();
 	await panel.getByRole('button', { name: 'Cat E1' }).focus();

@@ -1,20 +1,20 @@
 <?php
 /**
- * Notification Preferences: the rows a member can set (the Buddy Extras
+ * Notification Preferences: the rows a member can set (the CommunityKit
  * events and BuddyPress's own notification types), the site's defaults and
  * locks, the members' choices and the master pause, the vetoes, and the
  * personal data. Loaded whenever BuddyPress is active; the hooks are added
- * by buddy_extras_notification_prefs_setup() only while the module is on.
+ * by communitykit_notification_prefs_setup() only while the module is on.
  *
- * Stored names: user meta buddy_extras_notify_<row>_<channel> ('yes' or
- * 'no'; for a Buddy Extras event the service's own key, for a BuddyPress
- * type the row id starts with "bp-") and buddy_extras_notify_paused-<channel>
+ * Stored names: user meta communitykit_notify_<row>_<channel> ('yes' or
+ * 'no'; for a CommunityKit event the service's own key, for a BuddyPress
+ * type the row id starts with "bp-") and communitykit_notify_paused-<channel>
  * ('yes'), all under the service's prefix, so the plugin's uninstall
- * removes them; the setting notifications_policy in bc_extras_settings.
+ * removes them; the setting notifications_policy in communitykit_settings.
  * A hyphen never appears in an event id, so these keys cannot collide with
  * an event's.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -28,14 +28,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_notification_prefs_setup() {
-	add_filter( 'buddy_extras_notification_enabled', 'buddy_extras_notification_prefs_filter_enabled', 5, 4 );
-	add_action( 'bp_notification_before_save', 'buddy_extras_notification_prefs_before_save', 1 );
-	add_action( 'bp_notification_after_save', 'buddy_extras_notification_prefs_after_save', 1 );
-	add_filter( 'bp_email_validate', 'buddy_extras_notification_prefs_email_validate', 10, 2 );
+function communitykit_notification_prefs_setup() {
+	add_filter( 'communitykit_notification_enabled', 'communitykit_notification_prefs_filter_enabled', 5, 4 );
+	add_action( 'bp_notification_before_save', 'communitykit_notification_prefs_before_save', 1 );
+	add_action( 'bp_notification_after_save', 'communitykit_notification_prefs_after_save', 1 );
+	add_filter( 'bp_email_validate', 'communitykit_notification_prefs_email_validate', 10, 2 );
 
-	buddy_extras_notification_prefs_screen_setup();
-	buddy_extras_notification_prefs_grouping_setup();
+	communitykit_notification_prefs_screen_setup();
+	communitykit_notification_prefs_grouping_setup();
 }
 
 /*
@@ -48,7 +48,7 @@ function buddy_extras_notification_prefs_setup() {
  * BuddyPress's own notification types a member can switch off on this site.
  *
  * BuddyPress 14 has no veto before a notification is stored; the module
- * stops the insert itself (buddy_extras_notification_prefs_before_save()),
+ * stops the insert itself (communitykit_notification_prefs_before_save()),
  * so every type stored through bp_notifications_add_notification() can be
  * covered. These are the ones members receive from BuddyPress's components.
  *
@@ -56,70 +56,70 @@ function buddy_extras_notification_prefs_setup() {
  *
  * @return array<string, array{component: string, actions: string[], label: string, available: bool}> Row id => the row.
  */
-function buddy_extras_notification_prefs_bp_types() {
+function communitykit_notification_prefs_bp_types() {
 	$active = static function ( $component ) {
 		return function_exists( 'bp_is_active' ) && bp_is_active( $component );
 	};
 
 	$types = array(
-		'bp-mention'               => array(
+		'bp-mention'              => array(
 			'component' => 'activity',
 			'actions'   => array( 'new_at_mention' ),
-			'label'     => __( 'A member mentions you', 'buddy-extras' ),
+			'label'     => __( 'A member mentions you', 'communitykit-for-buddypress' ),
 			'available' => $active( 'activity' ) && function_exists( 'bp_activity_do_mentions' ) && bp_activity_do_mentions(),
 		),
-		'bp-update-reply'          => array(
+		'bp-update-reply'         => array(
 			'component' => 'activity',
 			'actions'   => array( 'update_reply' ),
-			'label'     => __( 'A member replies to your post', 'buddy-extras' ),
+			'label'     => __( 'A member replies to your post', 'communitykit-for-buddypress' ),
 			'available' => $active( 'activity' ),
 		),
-		'bp-comment-reply'         => array(
+		'bp-comment-reply'        => array(
 			'component' => 'activity',
 			'actions'   => array( 'comment_reply' ),
-			'label'     => __( 'A member replies to your comment', 'buddy-extras' ),
+			'label'     => __( 'A member replies to your comment', 'communitykit-for-buddypress' ),
 			'available' => $active( 'activity' ),
 		),
-		'bp-friendship-request'    => array(
+		'bp-friendship-request'   => array(
 			'component' => 'friends',
 			'actions'   => array( 'friendship_request' ),
-			'label'     => __( 'A member asks to be your friend', 'buddy-extras' ),
+			'label'     => __( 'A member asks to be your friend', 'communitykit-for-buddypress' ),
 			'available' => $active( 'friends' ),
 		),
-		'bp-friendship-accepted'   => array(
+		'bp-friendship-accepted'  => array(
 			'component' => 'friends',
 			'actions'   => array( 'friendship_accepted' ),
-			'label'     => __( 'A member accepts your friendship request', 'buddy-extras' ),
+			'label'     => __( 'A member accepts your friendship request', 'communitykit-for-buddypress' ),
 			'available' => $active( 'friends' ),
 		),
-		'bp-new-message'           => array(
+		'bp-new-message'          => array(
 			'component' => 'messages',
 			'actions'   => array( 'new_message' ),
-			'label'     => __( 'A member sends you a message', 'buddy-extras' ),
+			'label'     => __( 'A member sends you a message', 'communitykit-for-buddypress' ),
 			'available' => $active( 'messages' ),
 		),
-		'bp-group-invite'          => array(
+		'bp-group-invite'         => array(
 			'component' => 'groups',
 			'actions'   => array( 'group_invite' ),
-			'label'     => __( 'You are invited to a group', 'buddy-extras' ),
+			'label'     => __( 'You are invited to a group', 'communitykit-for-buddypress' ),
 			'available' => $active( 'groups' ),
 		),
-		'bp-group-request'         => array(
+		'bp-group-request'        => array(
 			'component' => 'groups',
 			'actions'   => array( 'new_membership_request' ),
-			'label'     => __( 'A member asks to join a group you manage', 'buddy-extras' ),
+			'label'     => __( 'A member asks to join a group you manage', 'communitykit-for-buddypress' ),
 			'available' => $active( 'groups' ),
 		),
-		'bp-group-request-answer'  => array(
+		'bp-group-request-answer' => array(
 			'component' => 'groups',
 			'actions'   => array( 'membership_request_accepted', 'membership_request_rejected' ),
-			'label'     => __( 'Your request to join a group is answered', 'buddy-extras' ),
+			'label'     => __( 'Your request to join a group is answered', 'communitykit-for-buddypress' ),
 			'available' => $active( 'groups' ),
 		),
-		'bp-group-promoted'        => array(
+		'bp-group-promoted'       => array(
 			'component' => 'groups',
 			'actions'   => array( 'member_promoted_to_admin', 'member_promoted_to_mod' ),
-			'label'     => __( 'You are promoted in a group', 'buddy-extras' ),
+			'label'     => __( 'You are promoted in a group', 'communitykit-for-buddypress' ),
 			'available' => $active( 'groups' ),
 		),
 	);
@@ -133,7 +133,7 @@ function buddy_extras_notification_prefs_bp_types() {
 	 *
 	 * @param array $types Row id => component, actions, label, available.
 	 */
-	return (array) apply_filters( 'buddy_extras_notification_prefs_bp_types', $types );
+	return (array) apply_filters( 'communitykit_notification_prefs_bp_types', $types );
 }
 
 /**
@@ -145,8 +145,8 @@ function buddy_extras_notification_prefs_bp_types() {
  * @param string $action    Action name.
  * @return string Row id, or ''.
  */
-function buddy_extras_notification_prefs_bp_row( $component, $action ) {
-	foreach ( buddy_extras_notification_prefs_bp_types() as $row => $type ) {
+function communitykit_notification_prefs_bp_row( $component, $action ) {
+	foreach ( communitykit_notification_prefs_bp_types() as $row => $type ) {
 		if ( $type['component'] === $component && in_array( $action, (array) $type['actions'], true ) ) {
 			return $row;
 		}
@@ -156,7 +156,7 @@ function buddy_extras_notification_prefs_bp_row( $component, $action ) {
 }
 
 /**
- * Whether a member can ever receive a Buddy Extras event (rows for events
+ * Whether a member can ever receive a CommunityKit event (rows for events
  * they can never get are not shown): the moderators' report notice only to
  * moderators.
  *
@@ -166,10 +166,10 @@ function buddy_extras_notification_prefs_bp_row( $component, $action ) {
  * @param int    $user_id Member.
  * @return bool
  */
-function buddy_extras_notification_prefs_can_receive( $event, $user_id ) {
+function communitykit_notification_prefs_can_receive( $event, $user_id ) {
 	$can = true;
 	if ( 'moderation_report' === $event ) {
-		$can = function_exists( 'buddy_extras_moderation_moderator_ids' ) && in_array( (int) $user_id, array_map( 'intval', (array) buddy_extras_moderation_moderator_ids() ), true );
+		$can = function_exists( 'communitykit_moderation_moderator_ids' ) && in_array( (int) $user_id, array_map( 'intval', (array) communitykit_moderation_moderator_ids() ), true );
 	}
 
 	/**
@@ -182,7 +182,7 @@ function buddy_extras_notification_prefs_can_receive( $event, $user_id ) {
 	 * @param string $event   Event id.
 	 * @param int    $user_id Member.
 	 */
-	return (bool) apply_filters( 'buddy_extras_notification_prefs_can_receive', $can, $event, (int) $user_id );
+	return (bool) apply_filters( 'communitykit_notification_prefs_can_receive', $can, $event, (int) $user_id );
 }
 
 /**
@@ -195,19 +195,19 @@ function buddy_extras_notification_prefs_can_receive( $event, $user_id ) {
  * @return array<string, array{title: string, rows: array}> Group id => title and rows
  *         (row id => label, email (bool), kind 'event' or 'bp').
  */
-function buddy_extras_notification_prefs_rows( $user_id = 0 ) {
-	$modules = buddy_extras_modules();
+function communitykit_notification_prefs_rows( $user_id = 0 ) {
+	$modules = communitykit_modules();
 	$groups  = array();
 
-	foreach ( buddy_extras_notification_events() as $event => $args ) {
-		if ( $args['required'] || ! buddy_extras_notification_event_active( $event ) || ( $user_id > 0 && ! buddy_extras_notification_prefs_can_receive( $event, $user_id ) ) ) {
+	foreach ( communitykit_notification_events() as $event => $args ) {
+		if ( $args['required'] || ! communitykit_notification_event_active( $event ) || ( $user_id > 0 && ! communitykit_notification_prefs_can_receive( $event, $user_id ) ) ) {
 			continue;
 		}
 
 		$group = '' !== $args['module'] && isset( $modules[ $args['module'] ] ) ? $args['module'] : 'other';
 		if ( ! isset( $groups[ $group ] ) ) {
 			$groups[ $group ] = array(
-				'title' => 'other' === $group ? __( 'Other notifications', 'buddy-extras' ) : $modules[ $group ],
+				'title' => 'other' === $group ? __( 'Other notifications', 'communitykit-for-buddypress' ) : $modules[ $group ],
 				'rows'  => array(),
 			);
 		}
@@ -231,7 +231,7 @@ function buddy_extras_notification_prefs_rows( $user_id = 0 ) {
 	}
 
 	$bp_rows = array();
-	foreach ( buddy_extras_notification_prefs_bp_types() as $row => $type ) {
+	foreach ( communitykit_notification_prefs_bp_types() as $row => $type ) {
 		if ( ! empty( $type['available'] ) ) {
 			$bp_rows[ $row ] = array(
 				'label' => (string) $type['label'],
@@ -242,7 +242,7 @@ function buddy_extras_notification_prefs_rows( $user_id = 0 ) {
 	}
 	if ( array() !== $bp_rows ) {
 		$ordered['buddypress'] = array(
-			'title' => __( 'Community', 'buddy-extras' ),
+			'title' => __( 'Community', 'communitykit-for-buddypress' ),
 			'rows'  => $bp_rows,
 		);
 	}
@@ -263,8 +263,8 @@ function buddy_extras_notification_prefs_rows( $user_id = 0 ) {
  *
  * @return array<string, array{web: int, email: int, locked: int}>
  */
-function buddy_extras_notification_prefs_policy() {
-	$settings = buddy_extras_get_settings();
+function communitykit_notification_prefs_policy() {
+	$settings = communitykit_get_settings();
 	$raw      = isset( $settings['notifications_policy'] ) && is_string( $settings['notifications_policy'] ) ? $settings['notifications_policy'] : '';
 	$decoded  = '' !== $raw ? json_decode( $raw, true ) : array();
 
@@ -280,15 +280,15 @@ function buddy_extras_notification_prefs_policy() {
  * @param string $row Event id or BuddyPress row id.
  * @return array{web: bool, email: bool, locked: bool}
  */
-function buddy_extras_notification_prefs_row_policy( $row ) {
-	$event  = buddy_extras_get_notification_event( $row );
+function communitykit_notification_prefs_row_policy( $row ) {
+	$event  = communitykit_get_notification_event( $row );
 	$result = array(
 		'web'    => null !== $event ? ! empty( $event['default']['web'] ) : true,
 		'email'  => null !== $event && null !== $event['email'] ? ! empty( $event['default']['email'] ) : false,
 		'locked' => false,
 	);
 
-	$policy = buddy_extras_notification_prefs_policy();
+	$policy = communitykit_notification_prefs_policy();
 	if ( isset( $policy[ $row ] ) ) {
 		$result['web']    = ! empty( $policy[ $row ]['web'] );
 		$result['email']  = null !== $event && null !== $event['email'] && ! empty( $policy[ $row ]['email'] );
@@ -314,7 +314,7 @@ function buddy_extras_notification_prefs_row_policy( $row ) {
  * @param string $key     Meta key.
  * @return string
  */
-function buddy_extras_notification_prefs_meta( $user_id, $key ) {
+function communitykit_notification_prefs_meta( $user_id, $key ) {
 	$value = function_exists( 'bp_get_user_meta' ) ? bp_get_user_meta( (int) $user_id, $key, true ) : get_user_meta( (int) $user_id, $key, true );
 	return is_string( $value ) ? $value : '';
 }
@@ -329,8 +329,8 @@ function buddy_extras_notification_prefs_meta( $user_id, $key ) {
  * @param string $channel web or email.
  * @return string
  */
-function buddy_extras_notification_prefs_choice( $user_id, $row, $channel ) {
-	$value = buddy_extras_notification_prefs_meta( $user_id, buddy_extras_notification_preference_key( $row, $channel ) );
+function communitykit_notification_prefs_choice( $user_id, $row, $channel ) {
+	$value = communitykit_notification_prefs_meta( $user_id, communitykit_notification_preference_key( $row, $channel ) );
 	return 'yes' === $value || 'no' === $value ? $value : '';
 }
 
@@ -345,14 +345,14 @@ function buddy_extras_notification_prefs_choice( $user_id, $row, $channel ) {
  * @param string $channel web or email.
  * @return bool
  */
-function buddy_extras_notification_prefs_wanted( $user_id, $row, $channel ) {
-	$policy = buddy_extras_notification_prefs_row_policy( $row );
+function communitykit_notification_prefs_wanted( $user_id, $row, $channel ) {
+	$policy = communitykit_notification_prefs_row_policy( $row );
 	if ( ! isset( $policy[ $channel ] ) ) {
 		return false;
 	}
 
 	if ( ! $policy['locked'] && $user_id > 0 ) {
-		$choice = buddy_extras_notification_prefs_choice( $user_id, $row, $channel );
+		$choice = communitykit_notification_prefs_choice( $user_id, $row, $channel );
 		if ( '' !== $choice ) {
 			return 'yes' === $choice;
 		}
@@ -372,9 +372,9 @@ function buddy_extras_notification_prefs_wanted( $user_id, $row, $channel ) {
  * @param string $channel web or email.
  * @param bool   $enabled Whether they want it.
  */
-function buddy_extras_notification_prefs_set_choice( $user_id, $row, $channel, $enabled ) {
-	$key    = buddy_extras_notification_preference_key( $row, $channel );
-	$policy = buddy_extras_notification_prefs_row_policy( $row );
+function communitykit_notification_prefs_set_choice( $user_id, $row, $channel, $enabled ) {
+	$key    = communitykit_notification_preference_key( $row, $channel );
+	$policy = communitykit_notification_prefs_row_policy( $row );
 
 	if ( (bool) $enabled === (bool) $policy[ $channel ] ) {
 		bp_delete_user_meta( (int) $user_id, $key );
@@ -392,8 +392,8 @@ function buddy_extras_notification_prefs_set_choice( $user_id, $row, $channel, $
  * @param string $channel web or email.
  * @return string
  */
-function buddy_extras_notification_prefs_pause_key( $channel ) {
-	return 'buddy_extras_notify_paused-' . $channel;
+function communitykit_notification_prefs_pause_key( $channel ) {
+	return 'communitykit_notify_paused-' . $channel;
 }
 
 /**
@@ -405,8 +405,8 @@ function buddy_extras_notification_prefs_pause_key( $channel ) {
  * @param string $channel web or email.
  * @return bool
  */
-function buddy_extras_notification_prefs_paused( $user_id, $channel ) {
-	return (int) $user_id > 0 && 'yes' === buddy_extras_notification_prefs_meta( $user_id, buddy_extras_notification_prefs_pause_key( $channel ) );
+function communitykit_notification_prefs_paused( $user_id, $channel ) {
+	return (int) $user_id > 0 && 'yes' === communitykit_notification_prefs_meta( $user_id, communitykit_notification_prefs_pause_key( $channel ) );
 }
 
 /**
@@ -418,8 +418,8 @@ function buddy_extras_notification_prefs_paused( $user_id, $channel ) {
  * @param string $channel web or email.
  * @param bool   $paused  Whether to pause.
  */
-function buddy_extras_notification_prefs_set_paused( $user_id, $channel, $paused ) {
-	$key = buddy_extras_notification_prefs_pause_key( $channel );
+function communitykit_notification_prefs_set_paused( $user_id, $channel, $paused ) {
+	$key = communitykit_notification_prefs_pause_key( $channel );
 	if ( $paused ) {
 		bp_update_user_meta( (int) $user_id, $key, 'yes' );
 	} else {
@@ -435,7 +435,7 @@ function buddy_extras_notification_prefs_set_paused( $user_id, $channel, $paused
 
 /**
  * The service's preference check, with the site's defaults and locks and the
- * pause (filter buddy_extras_notification_enabled, early, so later filters
+ * pause (filter communitykit_notification_enabled, early, so later filters
  * still see the result).
  *
  * @since 1.5.0
@@ -446,12 +446,12 @@ function buddy_extras_notification_prefs_set_paused( $user_id, $channel, $paused
  * @param string $channel web or email.
  * @return bool
  */
-function buddy_extras_notification_prefs_filter_enabled( $enabled, $event, $user_id, $channel ) {
-	if ( buddy_extras_notification_prefs_paused( (int) $user_id, (string) $channel ) ) {
+function communitykit_notification_prefs_filter_enabled( $enabled, $event, $user_id, $channel ) {
+	if ( communitykit_notification_prefs_paused( (int) $user_id, (string) $channel ) ) {
 		return false;
 	}
 
-	return buddy_extras_notification_prefs_wanted( (int) $user_id, (string) $event, (string) $channel );
+	return communitykit_notification_prefs_wanted( (int) $user_id, (string) $event, (string) $channel );
 }
 
 /**
@@ -461,30 +461,30 @@ function buddy_extras_notification_prefs_filter_enabled( $enabled, $event, $user
  * BuddyPress 14 offers no veto here, only this action with the object. The
  * insert that follows is cancelled through WordPress's `query` filter (an
  * empty query is not run, in wpdb and in the SQLite drop-in alike);
- * buddy_extras_notification_prefs_after_save() deletes the row should a
+ * communitykit_notification_prefs_after_save() deletes the row should a
  * database layer run it anyway.
  *
  * @since 1.5.0
  *
  * @param mixed $notification BP_Notifications_Notification (by reference).
  */
-function buddy_extras_notification_prefs_before_save( $notification ) {
+function communitykit_notification_prefs_before_save( $notification ) {
 	if ( ! is_object( $notification ) || ! empty( $notification->id ) || empty( $notification->user_id ) ) {
 		return;
 	}
 
 	// What a member must know about their own account comes through a pause too.
-	$event = buddy_extras_notification_event_by_action( (string) $notification->component_name, (string) $notification->component_action );
+	$event = communitykit_notification_event_by_action( (string) $notification->component_name, (string) $notification->component_action );
 	if ( null !== $event && $event['required'] ) {
 		return;
 	}
 
 	$user_id = (int) $notification->user_id;
-	$veto    = buddy_extras_notification_prefs_paused( $user_id, 'web' );
+	$veto    = communitykit_notification_prefs_paused( $user_id, 'web' );
 
 	if ( ! $veto ) {
-		$row  = buddy_extras_notification_prefs_bp_row( (string) $notification->component_name, (string) $notification->component_action );
-		$veto = '' !== $row && ! buddy_extras_notification_prefs_wanted( $user_id, $row, 'web' );
+		$row  = communitykit_notification_prefs_bp_row( (string) $notification->component_name, (string) $notification->component_action );
+		$veto = '' !== $row && ! communitykit_notification_prefs_wanted( $user_id, $row, 'web' );
 	}
 
 	/**
@@ -496,9 +496,9 @@ function buddy_extras_notification_prefs_before_save( $notification ) {
 	 * @param bool   $veto         Whether to drop it.
 	 * @param object $notification The notification.
 	 */
-	if ( apply_filters( 'buddy_extras_notification_prefs_veto', $veto, $notification ) ) {
-		$GLOBALS['buddy_extras_notification_prefs_vetoed'] = true;
-		add_filter( 'query', 'buddy_extras_notification_prefs_cancel_insert', 1 );
+	if ( apply_filters( 'communitykit_notification_prefs_veto', $veto, $notification ) ) {
+		$GLOBALS['communitykit_notification_prefs_vetoed'] = true;
+		add_filter( 'query', 'communitykit_notification_prefs_cancel_insert', 1 );
 	}
 }
 
@@ -511,9 +511,9 @@ function buddy_extras_notification_prefs_before_save( $notification ) {
  * @param mixed $query SQL.
  * @return mixed
  */
-function buddy_extras_notification_prefs_cancel_insert( $query ) {
+function communitykit_notification_prefs_cancel_insert( $query ) {
 	if ( is_string( $query ) && preg_match( '/^\s*INSERT\s+INTO\s+`?' . preg_quote( buddypress()->notifications->table_name, '/' ) . '`?[\s(]/i', $query ) ) {
-		remove_filter( 'query', 'buddy_extras_notification_prefs_cancel_insert', 1 );
+		remove_filter( 'query', 'communitykit_notification_prefs_cancel_insert', 1 );
 		return '';
 	}
 
@@ -528,13 +528,13 @@ function buddy_extras_notification_prefs_cancel_insert( $query ) {
  *
  * @param mixed $notification BP_Notifications_Notification.
  */
-function buddy_extras_notification_prefs_after_save( $notification ) {
-	if ( empty( $GLOBALS['buddy_extras_notification_prefs_vetoed'] ) ) {
+function communitykit_notification_prefs_after_save( $notification ) {
+	if ( empty( $GLOBALS['communitykit_notification_prefs_vetoed'] ) ) {
 		return;
 	}
 
-	unset( $GLOBALS['buddy_extras_notification_prefs_vetoed'] );
-	remove_filter( 'query', 'buddy_extras_notification_prefs_cancel_insert', 1 );
+	unset( $GLOBALS['communitykit_notification_prefs_vetoed'] );
+	remove_filter( 'query', 'communitykit_notification_prefs_cancel_insert', 1 );
 
 	if ( is_object( $notification ) && ! empty( $notification->id ) ) {
 		BP_Notifications_Notification::delete( array( 'id' => (int) $notification->id ) );
@@ -553,17 +553,17 @@ function buddy_extras_notification_prefs_after_save( $notification ) {
  * @param mixed $email BP_Email.
  * @return mixed
  */
-function buddy_extras_notification_prefs_email_validate( $valid, $email ) {
+function communitykit_notification_prefs_email_validate( $valid, $email ) {
 	if ( true !== $valid || ! $email instanceof BP_Email || ! function_exists( 'bp_email_get_unsubscribe_type_schema' ) ) {
 		return $valid;
 	}
 
 	$type = (string) $email->get( 'type' );
-	if ( ! array_key_exists( $type, bp_email_get_unsubscribe_type_schema() ) && 0 !== strpos( $type, 'buddy-extras-' ) ) {
+	if ( ! array_key_exists( $type, bp_email_get_unsubscribe_type_schema() ) && 0 !== strpos( $type, 'communitykit-' ) ) {
 		return $valid;
 	}
 
-	foreach ( buddy_extras_notification_events() as $event ) {
+	foreach ( communitykit_notification_events() as $event ) {
 		if ( $event['required'] && $event['email'] === $type ) {
 			return $valid;
 		}
@@ -571,8 +571,8 @@ function buddy_extras_notification_prefs_email_validate( $valid, $email ) {
 
 	foreach ( $email->get_to() as $recipient ) {
 		$user = $recipient->get_user();
-		if ( $user instanceof WP_User && buddy_extras_notification_prefs_paused( (int) $user->ID, 'email' ) ) {
-			return new WP_Error( 'buddy_extras_notifications_paused', 'The member paused email notifications.' );
+		if ( $user instanceof WP_User && communitykit_notification_prefs_paused( (int) $user->ID, 'email' ) ) {
+			return new WP_Error( 'communitykit_notifications_paused', 'The member paused email notifications.' );
 		}
 	}
 
@@ -594,11 +594,11 @@ function buddy_extras_notification_prefs_email_validate( $valid, $email ) {
  * @param int $user_id Member.
  * @return array<string, string>
  */
-function buddy_extras_notification_prefs_stored( $user_id ) {
+function communitykit_notification_prefs_stored( $user_id ) {
 	global $wpdb;
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One member's keys by prefix; the meta API cannot list by prefix.
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT meta_key, meta_value FROM {$wpdb->usermeta} WHERE user_id = %d AND meta_key LIKE %s ORDER BY meta_key", (int) $user_id, $wpdb->esc_like( 'buddy_extras_notify_' ) . '%' ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT meta_key, meta_value FROM {$wpdb->usermeta} WHERE user_id = %d AND meta_key LIKE %s ORDER BY meta_key", (int) $user_id, $wpdb->esc_like( 'communitykit_notify_' ) . '%' ) );
 
 	$stored = array();
 	foreach ( (array) $rows as $row ) {
@@ -617,17 +617,17 @@ function buddy_extras_notification_prefs_stored( $user_id ) {
  * @param string $key Meta key.
  * @return string
  */
-function buddy_extras_notification_prefs_key_name( $key ) {
+function communitykit_notification_prefs_key_name( $key ) {
 	$channels = array(
-		'web'   => __( 'On this site', 'buddy-extras' ),
-		'email' => __( 'Email', 'buddy-extras' ),
+		'web'   => __( 'On this site', 'communitykit-for-buddypress' ),
+		'email' => __( 'Email', 'communitykit-for-buddypress' ),
 	);
 
-	$rest = substr( $key, strlen( 'buddy_extras_notify_' ) );
+	$rest = substr( $key, strlen( 'communitykit_notify_' ) );
 	if ( 0 === strpos( $rest, 'paused-' ) ) {
 		$channel = substr( $rest, strlen( 'paused-' ) );
 		/* translators: %s: a channel ("On this site", "Email"). */
-		return sprintf( __( 'All notifications paused: %s', 'buddy-extras' ), isset( $channels[ $channel ] ) ? $channels[ $channel ] : $channel );
+		return sprintf( __( 'All notifications paused: %s', 'communitykit-for-buddypress' ), isset( $channels[ $channel ] ) ? $channels[ $channel ] : $channel );
 	}
 
 	$pos     = strrpos( $rest, '_' );
@@ -635,18 +635,18 @@ function buddy_extras_notification_prefs_key_name( $key ) {
 	$channel = false !== $pos ? substr( $rest, $pos + 1 ) : '';
 	$label   = $row;
 
-	$event = buddy_extras_get_notification_event( $row );
+	$event = communitykit_get_notification_event( $row );
 	if ( null !== $event ) {
 		$label = (string) call_user_func( $event['label'] );
 	} else {
-		$types = buddy_extras_notification_prefs_bp_types();
+		$types = communitykit_notification_prefs_bp_types();
 		if ( isset( $types[ $row ] ) ) {
 			$label = (string) $types[ $row ]['label'];
 		}
 	}
 
 	/* translators: 1: a kind of notification, 2: a channel ("On this site", "Email"). */
-	return sprintf( __( '%1$s (%2$s)', 'buddy-extras' ), $label, isset( $channels[ $channel ] ) ? $channels[ $channel ] : $channel );
+	return sprintf( __( '%1$s (%2$s)', 'communitykit-for-buddypress' ), $label, isset( $channels[ $channel ] ) ? $channels[ $channel ] : $channel );
 }
 
 /**
@@ -658,7 +658,7 @@ function buddy_extras_notification_prefs_key_name( $key ) {
  * @param int    $page          Page (one page).
  * @return array
  */
-function buddy_extras_notification_prefs_export( $email_address, $page = 1 ) {
+function communitykit_notification_prefs_export( $email_address, $page = 1 ) {
 	$user = get_user_by( 'email', $email_address );
 	if ( ! $user ) {
 		return array(
@@ -668,19 +668,19 @@ function buddy_extras_notification_prefs_export( $email_address, $page = 1 ) {
 	}
 
 	$data = array();
-	foreach ( buddy_extras_notification_prefs_stored( (int) $user->ID ) as $key => $value ) {
+	foreach ( communitykit_notification_prefs_stored( (int) $user->ID ) as $key => $value ) {
 		$data[] = array(
-			'name'  => buddy_extras_notification_prefs_key_name( $key ),
-			'value' => 'yes' === $value ? __( 'Yes', 'buddy-extras' ) : ( 'no' === $value ? __( 'No', 'buddy-extras' ) : $value ),
+			'name'  => communitykit_notification_prefs_key_name( $key ),
+			'value' => 'yes' === $value ? __( 'Yes', 'communitykit-for-buddypress' ) : ( 'no' === $value ? __( 'No', 'communitykit-for-buddypress' ) : $value ),
 		);
 	}
 
 	return array(
 		'data' => array() === $data ? array() : array(
 			array(
-				'group_id'    => 'buddy-extras-notification-preferences',
-				'group_label' => __( 'Notification preferences', 'buddy-extras' ),
-				'item_id'     => 'buddy-extras-notification-preferences-' . $user->ID,
+				'group_id'    => 'communitykit-notification-preferences',
+				'group_label' => __( 'Notification preferences', 'communitykit-for-buddypress' ),
+				'item_id'     => 'communitykit-notification-preferences-' . $user->ID,
 				'data'        => $data,
 			),
 		),
@@ -697,12 +697,12 @@ function buddy_extras_notification_prefs_export( $email_address, $page = 1 ) {
  * @param int    $page          Page (one page).
  * @return array
  */
-function buddy_extras_notification_prefs_erase( $email_address, $page = 1 ) {
+function communitykit_notification_prefs_erase( $email_address, $page = 1 ) {
 	$user    = get_user_by( 'email', $email_address );
 	$removed = false;
 
 	if ( $user ) {
-		foreach ( array_keys( buddy_extras_notification_prefs_stored( (int) $user->ID ) ) as $key ) {
+		foreach ( array_keys( communitykit_notification_prefs_stored( (int) $user->ID ) ) as $key ) {
 			$removed = delete_user_meta( (int) $user->ID, $key ) || $removed;
 		}
 	}
@@ -727,22 +727,22 @@ function buddy_extras_notification_prefs_erase( $email_address, $page = 1 ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_notification_prefs_render_policy_form() {
-	$base = BUDDY_EXTRAS_SETTINGS_OPTION . '[notifications_policy]';
-	$rows = buddy_extras_notification_prefs_rows( 0 );
+function communitykit_notification_prefs_render_policy_form() {
+	$base = COMMUNITYKIT_SETTINGS_OPTION . '[notifications_policy]';
+	$rows = communitykit_notification_prefs_rows( 0 );
 	?>
-	<form class="buddy-extras-admin-main" action="options.php" method="post">
-		<?php settings_fields( Buddy_Extras_Settings::GROUP ); ?>
-		<input type="hidden" name="<?php echo esc_attr( BUDDY_EXTRAS_SETTINGS_OPTION . '[_tab]' ); ?>" value="notifications" />
-		<section class="buddy-extras-admin-card" id="buddy-extras-notifications-policy" aria-labelledby="buddy-extras-admin-notifications-title">
-			<h2 id="buddy-extras-admin-notifications-title"><?php esc_html_e( 'Defaults for members', 'buddy-extras' ); ?></h2>
-			<p class="buddy-extras-admin-muted"><?php esc_html_e( 'What members get until they choose otherwise on their Settings > Notifications screen. A member\'s own choice wins, unless you tick "Locked": members may not change a locked notification.', 'buddy-extras' ); ?></p>
+	<form class="communitykit-admin-main" action="options.php" method="post">
+		<?php settings_fields( CommunityKit_Settings::GROUP ); ?>
+		<input type="hidden" name="<?php echo esc_attr( COMMUNITYKIT_SETTINGS_OPTION . '[_tab]' ); ?>" value="notifications" />
+		<section class="communitykit-admin-card" id="communitykit-notifications-policy" aria-labelledby="communitykit-admin-notifications-title">
+			<h2 id="communitykit-admin-notifications-title"><?php esc_html_e( 'Defaults for members', 'communitykit-for-buddypress' ); ?></h2>
+			<p class="communitykit-admin-muted"><?php esc_html_e( 'What members get until they choose otherwise on their Settings > Notifications screen. A member\'s own choice wins, unless you tick "Locked": members may not change a locked notification.', 'communitykit-for-buddypress' ); ?></p>
 			<?php if ( array() === $rows ) : ?>
-				<p><?php esc_html_e( 'No notifications to set: switch on the modules that send them, or BuddyPress\'s components.', 'buddy-extras' ); ?></p>
+				<p><?php esc_html_e( 'No notifications to set: switch on the modules that send them, or BuddyPress\'s components.', 'communitykit-for-buddypress' ); ?></p>
 			<?php endif; ?>
 			<?php foreach ( $rows as $group ) : ?>
 				<?php // One table per group: fixed column widths line the channels up from table to table. ?>
-				<table class="widefat striped buddy-extras-notifications-policy" style="table-layout: fixed;">
+				<table class="widefat striped communitykit-notifications-policy" style="table-layout: fixed;">
 					<caption class="screen-reader-text"><?php echo esc_html( $group['title'] ); ?></caption>
 					<colgroup>
 						<col />
@@ -753,45 +753,45 @@ function buddy_extras_notification_prefs_render_policy_form() {
 					<thead>
 						<tr>
 							<th scope="col"><?php echo esc_html( $group['title'] ); ?></th>
-							<th scope="col"><?php esc_html_e( 'On this site', 'buddy-extras' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Email', 'buddy-extras' ); ?></th>
-							<th scope="col" title="<?php esc_attr_e( 'Members may not change this', 'buddy-extras' ); ?>"><span aria-hidden="true"><?php esc_html_e( 'Locked', 'buddy-extras' ); ?></span><span class="screen-reader-text"><?php esc_html_e( 'Locked: members may not change this', 'buddy-extras' ); ?></span></th>
+							<th scope="col"><?php esc_html_e( 'On this site', 'communitykit-for-buddypress' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Email', 'communitykit-for-buddypress' ); ?></th>
+							<th scope="col" title="<?php esc_attr_e( 'Members may not change this', 'communitykit-for-buddypress' ); ?>"><span aria-hidden="true"><?php esc_html_e( 'Locked', 'communitykit-for-buddypress' ); ?></span><span class="screen-reader-text"><?php esc_html_e( 'Locked: members may not change this', 'communitykit-for-buddypress' ); ?></span></th>
 						</tr>
 					</thead>
 					<tbody>
 						<?php foreach ( $group['rows'] as $row => $info ) : ?>
 							<?php
-							$policy = buddy_extras_notification_prefs_row_policy( $row );
+							$policy = communitykit_notification_prefs_row_policy( $row );
 							$name   = $base . '[' . $row . ']';
-							$id     = 'buddy-extras-np-policy-' . $row;
+							$id     = 'communitykit-np-policy-' . $row;
 							?>
 							<tr>
 								<th scope="row" id="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $info['label'] ); ?><input type="hidden" name="<?php echo esc_attr( $name . '[shown]' ); ?>" value="1" /></th>
-								<td><input type="checkbox" name="<?php echo esc_attr( $name . '[web]' ); ?>" value="1" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: a kind of notification. */ __( 'On this site: %s', 'buddy-extras' ), $info['label'] ) ); ?>" <?php checked( $policy['web'] ); ?> /></td>
+								<td><input type="checkbox" name="<?php echo esc_attr( $name . '[web]' ); ?>" value="1" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: a kind of notification. */ __( 'On this site: %s', 'communitykit-for-buddypress' ), $info['label'] ) ); ?>" <?php checked( $policy['web'] ); ?> /></td>
 								<td>
 									<?php if ( $info['email'] ) : ?>
-										<input type="checkbox" name="<?php echo esc_attr( $name . '[email]' ); ?>" value="1" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: a kind of notification. */ __( 'Email: %s', 'buddy-extras' ), $info['label'] ) ); ?>" <?php checked( $policy['email'] ); ?> />
+										<input type="checkbox" name="<?php echo esc_attr( $name . '[email]' ); ?>" value="1" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: a kind of notification. */ __( 'Email: %s', 'communitykit-for-buddypress' ), $info['label'] ) ); ?>" <?php checked( $policy['email'] ); ?> />
 									<?php else : ?>
-										<span aria-hidden="true">&ndash;</span><span class="screen-reader-text"><?php esc_html_e( 'No email', 'buddy-extras' ); ?></span>
+										<span aria-hidden="true">&ndash;</span><span class="screen-reader-text"><?php esc_html_e( 'No email', 'communitykit-for-buddypress' ); ?></span>
 									<?php endif; ?>
 								</td>
-								<td><input type="checkbox" name="<?php echo esc_attr( $name . '[locked]' ); ?>" value="1" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: a kind of notification. */ __( 'Members may not change: %s', 'buddy-extras' ), $info['label'] ) ); ?>" <?php checked( $policy['locked'] ); ?> /></td>
+								<td><input type="checkbox" name="<?php echo esc_attr( $name . '[locked]' ); ?>" value="1" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: a kind of notification. */ __( 'Members may not change: %s', 'communitykit-for-buddypress' ), $info['label'] ) ); ?>" <?php checked( $policy['locked'] ); ?> /></td>
 							</tr>
 						<?php endforeach; ?>
 					</tbody>
 				</table>
 			<?php endforeach; ?>
-			<div class="buddy-extras-admin-section">
-				<h3><?php esc_html_e( 'Good to know', 'buddy-extras' ); ?></h3>
-				<ul class="buddy-extras-admin-facts">
-					<li><?php esc_html_e( 'Only the notifications of modules that are switched on are listed. Defaults set for a module stay when it is switched off.', 'buddy-extras' ); ?></li>
-					<li><?php esc_html_e( 'BuddyPress\'s own notifications (Community) can be switched off on the site only; their emails stay on BuddyPress\'s Settings > Email screen.', 'buddy-extras' ); ?></li>
-					<li><?php esc_html_e( 'Switching the module off keeps every choice. Members\' choices for Buddy Extras notifications still apply; the defaults, locks, pauses and Community choices apply again when it is switched back on.', 'buddy-extras' ); ?></li>
+			<div class="communitykit-admin-section">
+				<h3><?php esc_html_e( 'Good to know', 'communitykit-for-buddypress' ); ?></h3>
+				<ul class="communitykit-admin-facts">
+					<li><?php esc_html_e( 'Only the notifications of modules that are switched on are listed. Defaults set for a module stay when it is switched off.', 'communitykit-for-buddypress' ); ?></li>
+					<li><?php esc_html_e( 'BuddyPress\'s own notifications (Community) can be switched off on the site only; their emails stay on BuddyPress\'s Settings > Email screen.', 'communitykit-for-buddypress' ); ?></li>
+					<li><?php esc_html_e( 'Switching the module off keeps every choice. Members\' choices for CommunityKit notifications still apply; the defaults, locks, pauses and Community choices apply again when it is switched back on.', 'communitykit-for-buddypress' ); ?></li>
 				</ul>
 			</div>
 		</section>
-		<div class="buddy-extras-admin-savebar">
-			<?php submit_button( __( 'Save changes', 'buddy-extras' ), 'primary', 'submit', false ); ?>
+		<div class="communitykit-admin-savebar">
+			<?php submit_button( __( 'Save changes', 'communitykit-for-buddypress' ), 'primary', 'submit', false ); ?>
 		</div>
 	</form>
 	<?php

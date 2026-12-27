@@ -8,14 +8,14 @@
 #
 # Fails when a version string doesn't match the tag, readme.txt has no
 # changelog entry for it, the zip isn't a valid copy of the plugin, or it holds
-# code of Buddy Extras Pro.
+# code of CommunityKit Pro.
 # Uses `php` from PATH; set PHP=/path/to/php to use another one.
 
 set -euo pipefail
 
-SLUG=buddy-extras
-MAIN_FILE=buddy-extras.php
-DEFAULT_REPO=totallywp/buddy-extras
+SLUG=communitykit-for-buddypress
+MAIN_FILE=communitykit-for-buddypress.php
+DEFAULT_REPO=totallywp/communitykit-for-buddypress
 
 TAG="${1:?Usage: build.sh <tag> [owner/repo]}"
 REPO="${2:-$DEFAULT_REPO}"
@@ -51,7 +51,7 @@ fi
 if grep -rlF 'BC_E2E_BRIDGE' "build/$SLUG"; then
 	echo "::error::$SLUG.zip contains the end-to-end test bridge (see above); check .distignore"; exit 1
 fi
-# Buddy Extras Pro is another plugin, from another repository (docs/pro.md): none of its code may ship here.
+# CommunityKit Pro is another plugin, from another repository (docs/pro.md): none of its code may ship here.
 # Looked for in the zip itself, not in the folder it was made from.
 rm -rf build/unzipped
 unzip -q "build/$SLUG.zip" -d build/unzipped

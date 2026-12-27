@@ -1,15 +1,15 @@
 /**
- * Buddy Extras: Edit Activity (the Edit buttons, the edit form in
+ * CommunityKit: Edit Activity (the Edit buttons, the edit form in
  * place of a post's or reply's text, and the "Edited" note).
  *
  * Plain enough to sit in any theme that uses BuddyPress's Legacy template
  * pack; the Buddy Classic theme refines it in css/extras.css. Logical
  * properties, so it also works in RTL.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
-.buddy-extras-screen-reader-text {
+.communitykit-screen-reader-text {
 	position: absolute !important;
 	width: 1px;
 	height: 1px;
@@ -24,54 +24,54 @@
 
 /*
  * bp-legacy and Nouveau: the Edit button is a link with the pack's classes
- * (buddy_extras_edit_activity_button_html()), so the pack's own rules give
+ * (communitykit_edit_activity_button_html()), so the pack's own rules give
  * it the look of Favorite and Delete. Nouveau draws its entry actions as
  * Dashicons on `.button::before` (font, size, alignment): Edit adds the
  * pencil, as Favorite adds the star.
  */
-.activity-list .activity-item .activity-meta.action .buddy-extras-edit-button--icon::before {
+.activity-list .activity-item .activity-meta.action .communitykit-edit-button--icon::before {
 	content: "\f464"; /* dashicons-edit */
 }
 
 /*
- * The edit form in bp-legacy and Nouveau (buddy-extras-edit-form--legacy,
+ * The edit form in bp-legacy and Nouveau (communitykit-edit-form--legacy,
  * --nouveau; Buddy Classic styles its own). Save is the pack's submit input,
  * as the reply form's Post; only what the packs have no rule for is here,
  * with the theme's values.
  */
-.buddy-extras-edit-form--legacy .buddy-extras-edit-form__actions,
-.buddy-extras-edit-form--nouveau .buddy-extras-edit-form__actions {
+.communitykit-edit-form--legacy .communitykit-edit-form__actions,
+.communitykit-edit-form--nouveau .communitykit-edit-form__actions {
 	align-items: center;
 }
 
 /* Nouveau's reply-form Cancel (button.ac-reply-cancel) has no border or background. */
-.buddypress-wrap .buddy-extras-edit-form--nouveau button.buddy-extras-edit-form__cancel {
+.buddypress-wrap .communitykit-edit-form--nouveau button.communitykit-edit-form__cancel {
 	border: 0;
 	background: none;
 }
 
-.buddypress-wrap .buddy-extras-edit-form--nouveau button.buddy-extras-edit-form__cancel:hover,
-.buddypress-wrap .buddy-extras-edit-form--nouveau button.buddy-extras-edit-form__cancel:focus {
+.buddypress-wrap .communitykit-edit-form--nouveau button.communitykit-edit-form__cancel:hover,
+.buddypress-wrap .communitykit-edit-form--nouveau button.communitykit-edit-form__cancel:focus {
 	background: none;
 	text-decoration: underline;
 }
 
 /* bp-legacy's reply-form Cancel (div.ac-reply-content a) has no underline. */
-#buddypress .buddy-extras-edit-form--legacy a.buddy-extras-edit-form__cancel {
+#buddypress .communitykit-edit-form--legacy a.communitykit-edit-form__cancel {
 	text-decoration: none;
 }
 
-.buddy-extras-edit-form--legacy a.buddy-extras-edit-form__cancel:focus-visible {
+.communitykit-edit-form--legacy a.communitykit-edit-form__cancel:focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: 2px;
 }
 
-.buddy-extras-edit-button[aria-busy="true"] {
+.communitykit-edit-button[aria-busy="true"] {
 	cursor: progress;
 	opacity: 0.7;
 }
 
-.buddy-extras-edit-form {
+.communitykit-edit-form {
 	margin-block: 8px 12px;
 }
 
@@ -81,24 +81,24 @@
  * the avatar, as the post's text. Room at the end for the focus outline,
  * which both packs clip.
  */
-.buddy-extras-edit-form--legacy,
-.buddy-extras-edit-form--nouveau {
+.communitykit-edit-form--legacy,
+.communitykit-edit-form--nouveau {
 	display: flow-root;
 	margin-inline-end: 6px;
 }
 
-#buddypress .buddy-extras-edit-form--legacy .buddy-extras-edit-form__text {
+#buddypress .communitykit-edit-form--legacy .communitykit-edit-form__text {
 	padding: 8px;
 	font-family: inherit;
 	font-size: 1em;
 	line-height: 1.4;
 }
 
-#buddypress .buddy-extras-edit-form--nouveau .buddy-extras-uploader {
+#buddypress .communitykit-edit-form--nouveau .mediakit-bp-uploader {
 	margin-block: 10px 0;
 }
 
-#buddypress .buddy-extras-edit-form--nouveau .buddy-extras-edit-form__actions {
+#buddypress .communitykit-edit-form--nouveau .communitykit-edit-form__actions {
 	gap: 4px; /* Cancel has padding of its own */
 	margin-block: 10px 12px;
 }
@@ -107,11 +107,11 @@
    distance to the edge, not what comes in its place. And on a
    profile or a group it floats every form at full width, over the edge. */
 @media screen and (max-width: 720px) {
-	body:not(.buddy-classic-style-classic-306) .activity-content > .buddy-extras-edit-form:not(.buddy-extras-edit-form--legacy, .buddy-extras-edit-form--nouveau) {
+	body:not(.buddy-classic-style-classic-306) .activity-content > .communitykit-edit-form:not(.communitykit-edit-form--legacy, .communitykit-edit-form--nouveau) {
 		margin-inline: 10px;
 	}
 
-	#buddypress #item-body form.buddy-extras-edit-form {
+	#buddypress #item-body form.communitykit-edit-form {
 		float: none;
 		width: auto;
 	}
@@ -122,29 +122,29 @@
  * end. The distances are those of the text (div.acomment-content) in Buddy
  * Classic, bp-legacy and Nouveau.
  */
-.buddy-extras-edit-form--comment {
+.communitykit-edit-form--comment {
 	margin-inline: 52px 10px;
 }
 
-.buddy-extras-edit-form--comment.buddy-extras-edit-form--legacy {
+.communitykit-edit-form--comment.communitykit-edit-form--legacy {
 	margin-inline: 40px 10px;
 }
 
-.buddy-extras-edit-form--comment.buddy-extras-edit-form--nouveau {
+.communitykit-edit-form--comment.communitykit-edit-form--nouveau {
 	margin-inline: 10% 6px; /* room for the focus outline: the pack clips the reply */
 	font-size: 0.8em; /* as the reply's text and buttons */
 }
 
-.buddypress-wrap .buddy-extras-edit-form--nouveau.buddy-extras-edit-form--comment .buddy-extras-edit-form__text,
-.buddypress-wrap .buddy-extras-edit-form--nouveau.buddy-extras-edit-form--comment .buddy-extras-uploader__button,
-.buddypress-wrap .buddy-extras-edit-form--nouveau.buddy-extras-edit-form--comment .buddy-extras-edit-form__save,
-.buddypress-wrap .buddy-extras-edit-form--nouveau.buddy-extras-edit-form--comment .buddy-extras-edit-form__cancel {
+.buddypress-wrap .communitykit-edit-form--nouveau.communitykit-edit-form--comment .communitykit-edit-form__text,
+.buddypress-wrap .communitykit-edit-form--nouveau.communitykit-edit-form--comment .mediakit-bp-uploader__button,
+.buddypress-wrap .communitykit-edit-form--nouveau.communitykit-edit-form--comment .communitykit-edit-form__save,
+.buddypress-wrap .communitykit-edit-form--nouveau.communitykit-edit-form--comment .communitykit-edit-form__cancel {
 	font-size: 1em;
 }
 
 /* bp-legacy's reply form draws its box around the textarea and clears the
    textarea itself: here the text field is the box, with the same look. */
-#buddypress div.activity-comments form.buddy-extras-edit-form--legacy .buddy-extras-edit-form__text {
+#buddypress div.activity-comments form.communitykit-edit-form--legacy .communitykit-edit-form__text {
 	padding: 8px;
 	border: 1px inset #ccc;
 	background: #fff;
@@ -152,42 +152,42 @@
 }
 
 /* As large as the reply itself and the buttons under it. */
-#buddypress .buddy-extras-edit-form--legacy.buddy-extras-edit-form--comment {
+#buddypress .communitykit-edit-form--legacy.communitykit-edit-form--comment {
 	font-size: 0.8em;
 }
 
 /* A single post's page leaves the form a very narrow column on a phone
    (bp-legacy's large avatar): the buttons wrap with room between them. */
-#buddypress .buddy-extras-edit-form--legacy .buddy-extras-edit-form__actions {
+#buddypress .communitykit-edit-form--legacy .communitykit-edit-form__actions {
 	gap: 6px 10px;
 }
 
-#buddypress .buddy-extras-edit-form--legacy .buddy-extras-uploader {
+#buddypress .communitykit-edit-form--legacy .mediakit-bp-uploader {
 	margin-block: 8px 0;
 }
 
-#buddypress .buddy-extras-edit-form--legacy .buddy-extras-uploader__button {
+#buddypress .communitykit-edit-form--legacy .mediakit-bp-uploader__button {
 	display: inline-block;
 	line-height: normal; /* as high as Save */
 	white-space: normal;
 }
 
-#buddypress .buddy-extras-edit-form--legacy .buddy-extras-edit-form__save {
+#buddypress .communitykit-edit-form--legacy .communitykit-edit-form__save {
 	margin: 0;
 }
 
-#buddypress .buddy-extras-edit-form--legacy a.buddy-extras-edit-form__cancel {
+#buddypress .communitykit-edit-form--legacy a.communitykit-edit-form__cancel {
 	margin: 0;
 	font-size: 13px; /* as Save beside it */
 }
 
-.buddy-extras-edit-form__label {
+.communitykit-edit-form__label {
 	display: block;
 	margin-block-end: 4px;
 	font-weight: 600;
 }
 
-.buddy-extras-edit-form__text {
+.communitykit-edit-form__text {
 	box-sizing: border-box;
 	display: block;
 	width: 100%;
@@ -198,31 +198,31 @@
 
 /* Nouveau leaves a textarea's font to the browser (monospace); its own post
    box gets these. */
-.buddypress-wrap .buddy-extras-edit-form__text {
+.buddypress-wrap .communitykit-edit-form__text {
 	padding: 6px;
 	font-family: inherit;
 	font-size: medium;
 	line-height: 1.4;
 }
 
-.buddy-extras-edit-form--comment .buddy-extras-edit-form__text {
+.communitykit-edit-form--comment .communitykit-edit-form__text {
 	min-height: 3.5em;
 }
 
-.buddy-extras-edit-form .buddy-extras-uploader {
+.communitykit-edit-form .mediakit-bp-uploader {
 	margin-block-start: 8px;
 }
 
-.buddy-extras-edit-form__message:empty {
+.communitykit-edit-form__message:empty {
 	display: none;
 }
 
-.buddy-extras-edit-form__message {
+.communitykit-edit-form__message {
 	margin-block: 6px;
 	color: #b32d2e;
 }
 
-.buddy-extras-edit-form__actions {
+.communitykit-edit-form__actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
@@ -231,16 +231,16 @@
 
 /* Buddy Classic takes the margin off the last paragraph in the stream. Without the
    photo button between them, Save would touch the text field. */
-#buddypress #activity-stream form.buddy-extras-edit-form:not(.buddy-extras-edit-form--legacy, .buddy-extras-edit-form--nouveau) .buddy-extras-edit-form__actions {
+#buddypress #activity-stream form.communitykit-edit-form:not(.communitykit-edit-form--legacy, .communitykit-edit-form--nouveau) .communitykit-edit-form__actions {
 	margin-block-start: 8px;
 }
 
-.buddy-extras-edit-form[aria-busy="true"] {
+.communitykit-edit-form[aria-busy="true"] {
 	cursor: progress;
 	opacity: 0.8;
 }
 
-.buddy-extras-edited {
+.communitykit-edited {
 	margin-block: 4px 0;
 	font-size: 0.85em;
 	opacity: 0.75;

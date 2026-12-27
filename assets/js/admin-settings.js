@@ -1,22 +1,22 @@
 /**
- * Settings > Buddy Extras: the menu's button on narrow screens, the menu that
+ * Settings > CommunityKit: the menu's button on narrow screens, the menu that
  * stays in view, the number of switches that are not saved yet, and the row
  * of a feature whose page was asked for while it is off.
  *
  * Without this script the menu is open and the forms work the same.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 ( function () {
 	'use strict';
 
-	var nav = document.querySelector( '.buddy-extras-admin-nav' );
+	var nav = document.querySelector( '.communitykit-admin-nav' );
 	if ( ! nav ) {
 		return;
 	}
 
-	var button = nav.querySelector( '.buddy-extras-admin-menu-button' );
-	var menu = nav.querySelector( '.buddy-extras-admin-menu' );
+	var button = nav.querySelector( '.communitykit-admin-menu-button' );
+	var menu = nav.querySelector( '.communitykit-admin-menu' );
 
 	function setOpen( open ) {
 		button.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
@@ -53,17 +53,17 @@
 	window.addEventListener( 'resize', fit );
 
 	// Features: how many switches are not saved yet.
-	var form = document.querySelector( '.buddy-extras-admin-switchboard' );
+	var form = document.querySelector( '.communitykit-admin-switchboard' );
 	if ( ! form ) {
 		return;
 	}
 
-	var status = form.querySelector( '.buddy-extras-admin-unsaved' );
+	var status = form.querySelector( '.communitykit-admin-unsaved' );
 	var lines = JSON.parse( status.getAttribute( 'data-lines' ) );
 
 	function count() {
 		var changed = 0;
-		form.querySelectorAll( '.buddy-extras-admin-switch input[type="checkbox"]' ).forEach( function ( input ) {
+		form.querySelectorAll( '.communitykit-admin-switch input[type="checkbox"]' ).forEach( function ( input ) {
 			changed += input.checked !== input.defaultChecked ? 1 : 0;
 		} );
 		var line = changed ? lines[ changed - 1 ] : '';
@@ -77,7 +77,7 @@
 	window.addEventListener( 'pageshow', count );
 
 	// The address of a feature that is off: to its switch.
-	var asked = form.querySelector( '.buddy-extras-admin-feature.is-asked' );
+	var asked = form.querySelector( '.communitykit-admin-feature.is-asked' );
 	if ( asked && ! window.location.hash ) {
 		asked.scrollIntoView( { block: 'center' } );
 		asked.querySelector( 'input[type="checkbox"]' ).focus( { preventScroll: true } );

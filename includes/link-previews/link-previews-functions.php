@@ -3,7 +3,7 @@
  * Link Previews: building a preview (cache, picture), storing it on a post,
  * and the cleanup when a post goes. Loaded whenever BuddyPress is active.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -15,35 +15,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Activity meta holding a post's preview.
  */
-const BUDDY_EXTRAS_LINK_PREVIEW_META = 'buddy_extras_link_preview';
+const COMMUNITYKIT_LINK_PREVIEW_META = 'communitykit_link_preview';
 
 /**
  * Activity meta holding the URL whose preview the author removed.
  */
-const BUDDY_EXTRAS_LINK_PREVIEW_REMOVED_META = 'buddy_extras_link_preview_removed';
+const COMMUNITYKIT_LINK_PREVIEW_REMOVED_META = 'communitykit_link_preview_removed';
 
 /**
  * Activity meta holding the picture file (relative to the uploads folder), for cleanup.
  */
-const BUDDY_EXTRAS_LINK_PREVIEW_FILE_META = 'buddy_extras_link_preview_file';
+const COMMUNITYKIT_LINK_PREVIEW_FILE_META = 'communitykit_link_preview_file';
 
 /**
  * Transient prefix of the per-URL cache.
  */
-const BUDDY_EXTRAS_LINK_PREVIEW_CACHE = 'buddy_extras_lp_';
+const COMMUNITYKIT_LINK_PREVIEW_CACHE = 'communitykit_lp_';
 
 /**
  * The folder, under the uploads folder, that holds the pictures.
  */
-const BUDDY_EXTRAS_LINK_PREVIEW_DIR = 'buddy-extras/link-previews';
+const COMMUNITYKIT_LINK_PREVIEW_DIR = 'communitykit/link-previews';
 
 /**
  * Hooks that run whether or not the module is on.
  *
  * @since 1.5.0
  */
-function buddy_extras_link_previews_setup_always() {
-	add_action( 'bp_activity_after_delete', 'buddy_extras_link_previews_after_delete', 10, 1 );
+function communitykit_link_previews_setup_always() {
+	add_action( 'bp_activity_after_delete', 'communitykit_link_previews_after_delete', 10, 1 );
 }
 
 /**
@@ -58,7 +58,7 @@ function buddy_extras_link_previews_setup_always() {
  * @param string $content Text.
  * @return string[]
  */
-function buddy_extras_link_previews_urls( $content ) {
+function communitykit_link_previews_urls( $content ) {
 	$urls = array();
 	if ( preg_match_all( '#https?://[^\s<>"\'`\\\\]+#i', (string) $content, $matches ) ) {
 		foreach ( $matches[0] as $url ) {
@@ -80,7 +80,7 @@ function buddy_extras_link_previews_urls( $content ) {
  * @param string $url URL.
  * @return bool
  */
-function buddy_extras_link_previews_is_embed( $url ) {
+function communitykit_link_previews_is_embed( $url ) {
 	$embed = false;
 	if ( function_exists( '_wp_oembed_get_object' ) && false !== _wp_oembed_get_object()->get_provider( $url, array( 'discover' => false ) ) ) {
 		$embed = true;
@@ -104,19 +104,19 @@ function buddy_extras_link_previews_is_embed( $url ) {
 	 * @param bool   $embed Whether WordPress knows a provider or handler for it.
 	 * @param string $url   URL.
 	 */
-	return (bool) apply_filters( 'buddy_extras_link_previews_is_embed', $embed, $url );
+	return (bool) apply_filters( 'communitykit_link_previews_is_embed', $embed, $url );
 }
 
 /**
  * The address patterns of what WordPress embeds itself (its oEmbed providers
  * and embed handlers), for the script: it shows no loading box for a link
- * that becomes a player. buddy_extras_link_previews_is_embed() decides.
+ * that becomes a player. communitykit_link_previews_is_embed() decides.
  *
  * @since 1.5.0
  *
  * @return string[] Regular expressions, as "#…#" or "#…#i".
  */
-function buddy_extras_link_previews_embed_patterns() {
+function communitykit_link_previews_embed_patterns() {
 	$patterns = array();
 	if ( function_exists( '_wp_oembed_get_object' ) ) {
 		foreach ( (array) _wp_oembed_get_object()->providers as $match => $provider ) {
@@ -149,9 +149,9 @@ function buddy_extras_link_previews_embed_patterns() {
  * @param string $content Text.
  * @return string
  */
-function buddy_extras_link_previews_first_url( $content ) {
-	foreach ( buddy_extras_link_previews_urls( $content ) as $url ) {
-		if ( ! buddy_extras_link_previews_is_embed( $url ) ) {
+function communitykit_link_previews_first_url( $content ) {
+	foreach ( communitykit_link_previews_urls( $content ) as $url ) {
+		if ( ! communitykit_link_previews_is_embed( $url ) ) {
 			return $url;
 		}
 	}
@@ -166,8 +166,8 @@ function buddy_extras_link_previews_first_url( $content ) {
  * @param string $url URL.
  * @return string
  */
-function buddy_extras_link_previews_cache_key( $url ) {
-	return BUDDY_EXTRAS_LINK_PREVIEW_CACHE . md5( (string) $url );
+function communitykit_link_previews_cache_key( $url ) {
+	return COMMUNITYKIT_LINK_PREVIEW_CACHE . md5( (string) $url );
 }
 
 /**
@@ -178,8 +178,8 @@ function buddy_extras_link_previews_cache_key( $url ) {
  * @param string $url URL.
  * @return bool
  */
-function buddy_extras_link_previews_is_cached( $url ) {
-	return false !== get_transient( buddy_extras_link_previews_cache_key( $url ) );
+function communitykit_link_previews_is_cached( $url ) {
+	return false !== get_transient( communitykit_link_previews_cache_key( $url ) );
 }
 
 /**
@@ -191,20 +191,20 @@ function buddy_extras_link_previews_is_cached( $url ) {
  * @param string $url URL.
  * @return array|WP_Error `url`, `title`, `description`, `site`, `image`, `file`.
  */
-function buddy_extras_link_previews_get( $url ) {
-	$key    = buddy_extras_link_previews_cache_key( $url );
+function communitykit_link_previews_get( $url ) {
+	$key    = communitykit_link_previews_cache_key( $url );
 	$cached = get_transient( $key );
 	if ( is_array( $cached ) ) {
 		if ( isset( $cached['error'] ) ) {
 			return new WP_Error( (string) $cached['error'], 'Cached failure.' );
 		}
 		// A picture removed since (its last post deleted): fetch it again below.
-		if ( '' === $cached['file'] || file_exists( buddy_extras_link_previews_file_path( $cached['file'] ) ) ) {
+		if ( '' === $cached['file'] || file_exists( communitykit_link_previews_file_path( $cached['file'] ) ) ) {
 			return $cached;
 		}
 	}
 
-	$preview = buddy_extras_link_previews_fetch( $url );
+	$preview = communitykit_link_previews_fetch( $url );
 	if ( is_wp_error( $preview ) ) {
 		/**
 		 * Seconds a failed fetch is remembered.
@@ -213,7 +213,7 @@ function buddy_extras_link_previews_get( $url ) {
 		 *
 		 * @param int $seconds An hour.
 		 */
-		set_transient( $key, array( 'error' => $preview->get_error_code() ), (int) apply_filters( 'buddy_extras_link_previews_failure_ttl', HOUR_IN_SECONDS ) );
+		set_transient( $key, array( 'error' => $preview->get_error_code() ), (int) apply_filters( 'communitykit_link_previews_failure_ttl', HOUR_IN_SECONDS ) );
 		return $preview;
 	}
 
@@ -224,7 +224,7 @@ function buddy_extras_link_previews_get( $url ) {
 	 *
 	 * @param int $seconds A day.
 	 */
-	set_transient( $key, $preview, (int) apply_filters( 'buddy_extras_link_previews_cache_ttl', DAY_IN_SECONDS ) );
+	set_transient( $key, $preview, (int) apply_filters( 'communitykit_link_previews_cache_ttl', DAY_IN_SECONDS ) );
 	return $preview;
 }
 
@@ -236,12 +236,12 @@ function buddy_extras_link_previews_get( $url ) {
  * @param string $url URL.
  * @return array|WP_Error
  */
-function buddy_extras_link_previews_fetch( $url ) {
-	$page = buddy_extras_link_previews_request( $url, array( 'text/html', 'application/xhtml+xml' ), BUDDY_EXTRAS_LINK_PREVIEWS_PAGE_MAX );
+function communitykit_link_previews_fetch( $url ) {
+	$page = communitykit_link_previews_request( $url, array( 'text/html', 'application/xhtml+xml' ), COMMUNITYKIT_LINK_PREVIEWS_PAGE_MAX );
 	if ( is_wp_error( $page ) ) {
 		return $page;
 	}
-	$preview = buddy_extras_link_previews_parse( $page['body'], $url );
+	$preview = communitykit_link_previews_parse( $page['body'], $url );
 	if ( is_wp_error( $preview ) ) {
 		return $preview;
 	}
@@ -249,10 +249,10 @@ function buddy_extras_link_previews_fetch( $url ) {
 	$preview['url']  = $url;
 	$preview['file'] = '';
 
-	$images = (string) buddy_extras_get_setting( 'link_previews_images' );
+	$images = (string) communitykit_get_setting( 'link_previews_images' );
 	if ( '' !== $preview['image'] && 'local' === $images ) {
-		$file            = buddy_extras_link_previews_store_image( $preview['image'] );
-		$preview['file'] = is_wp_error( $file ) ? '' : $file;
+		$file             = communitykit_link_previews_store_image( $preview['image'] );
+		$preview['file']  = is_wp_error( $file ) ? '' : $file;
 		$preview['image'] = '';
 	} elseif ( 'remote' !== $images ) {
 		$preview['image'] = '';
@@ -269,7 +269,7 @@ function buddy_extras_link_previews_fetch( $url ) {
  * @param string $file Relative to the uploads folder.
  * @return string
  */
-function buddy_extras_link_previews_file_path( $file ) {
+function communitykit_link_previews_file_path( $file ) {
 	$uploads = wp_upload_dir( null, false );
 	return trailingslashit( $uploads['basedir'] ) . ltrim( (string) $file, '/' );
 }
@@ -282,14 +282,14 @@ function buddy_extras_link_previews_file_path( $file ) {
  * @param string $file Relative to the uploads folder.
  * @return string
  */
-function buddy_extras_link_previews_file_url( $file ) {
+function communitykit_link_previews_file_url( $file ) {
 	$uploads = wp_upload_dir( null, false );
 	return trailingslashit( $uploads['baseurl'] ) . ltrim( (string) $file, '/' );
 }
 
 /**
  * Fetches a picture under the same rules and keeps a copy in
- * uploads/buddy-extras/link-previews/ (not an attachment: it is not in the
+ * uploads/communitykit/link-previews/ (not an attachment: it is not in the
  * Media Library; it goes with the last post that shows it).
  *
  * @since 1.5.0
@@ -297,30 +297,30 @@ function buddy_extras_link_previews_file_url( $file ) {
  * @param string $url Picture URL.
  * @return string|WP_Error The file, relative to the uploads folder.
  */
-function buddy_extras_link_previews_store_image( $url ) {
+function communitykit_link_previews_store_image( $url ) {
 	$types = array(
 		'image/jpeg' => 'jpg',
 		'image/png'  => 'png',
 		'image/gif'  => 'gif',
 		'image/webp' => 'webp',
 	);
-	$image = buddy_extras_link_previews_request( $url, array_keys( $types ), BUDDY_EXTRAS_LINK_PREVIEWS_IMAGE_MAX );
+	$image = communitykit_link_previews_request( $url, array_keys( $types ), COMMUNITYKIT_LINK_PREVIEWS_IMAGE_MAX );
 	if ( is_wp_error( $image ) ) {
 		return $image;
 	}
 	// The header is the server's word; the bytes must agree.
 	$info = '' !== $image['body'] ? @getimagesizefromstring( $image['body'] ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Not a picture warns; false is the answer.
 	if ( ! is_array( $info ) || empty( $info['mime'] ) || ! isset( $types[ $info['mime'] ] ) || empty( $info[0] ) || empty( $info[1] ) ) {
-		return new WP_Error( 'buddy_extras_image_invalid', 'Not a picture.' );
+		return new WP_Error( 'communitykit_image_invalid', 'Not a picture.' );
 	}
 
-	$relative = BUDDY_EXTRAS_LINK_PREVIEW_DIR . '/' . md5( $url ) . '.' . $types[ $info['mime'] ];
-	$path     = buddy_extras_link_previews_file_path( $relative );
+	$relative = COMMUNITYKIT_LINK_PREVIEW_DIR . '/' . md5( $url ) . '.' . $types[ $info['mime'] ];
+	$path     = communitykit_link_previews_file_path( $relative );
 	if ( file_exists( $path ) ) {
 		return $relative;
 	}
 	if ( ! wp_mkdir_p( dirname( $path ) ) ) {
-		return new WP_Error( 'buddy_extras_image_write', 'The uploads folder is not writable.' );
+		return new WP_Error( 'communitykit_image_write', 'The uploads folder is not writable.' );
 	}
 
 	global $wp_filesystem;
@@ -329,7 +329,7 @@ function buddy_extras_link_previews_store_image( $url ) {
 		WP_Filesystem();
 	}
 	if ( ! $wp_filesystem || ! $wp_filesystem->put_contents( $path, $image['body'], FS_CHMOD_FILE ) ) {
-		return new WP_Error( 'buddy_extras_image_write', 'The picture could not be saved.' );
+		return new WP_Error( 'communitykit_image_write', 'The picture could not be saved.' );
 	}
 
 	// A smaller copy (cards are at most 600 pixels wide); an animated GIF stays as it is.
@@ -352,7 +352,7 @@ function buddy_extras_link_previews_store_image( $url ) {
  * @param int[]  $except_ids  Posts to leave out.
  * @return bool
  */
-function buddy_extras_link_previews_file_in_use( $file, array $except_ids = array() ) {
+function communitykit_link_previews_file_in_use( $file, array $except_ids = array() ) {
 	global $wpdb;
 	$bp = buddypress();
 	if ( empty( $bp->activity->table_name_meta ) ) {
@@ -361,10 +361,10 @@ function buddy_extras_link_previews_file_in_use( $file, array $except_ids = arra
 	$except_ids = wp_parse_id_list( $except_ids );
 	if ( ! $except_ids ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- BuddyPress's table; a fresh count is the point.
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE meta_key = %s AND meta_value = %s', $bp->activity->table_name_meta, BUDDY_EXTRAS_LINK_PREVIEW_FILE_META, $file ) ) > 0;
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE meta_key = %s AND meta_value = %s', $bp->activity->table_name_meta, COMMUNITYKIT_LINK_PREVIEW_FILE_META, $file ) ) > 0;
 	}
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- BuddyPress's table; a fresh count is the point.
-	$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE meta_key = %s AND meta_value = %s AND activity_id NOT IN (' . implode( ',', array_fill( 0, count( $except_ids ), '%d' ) ) . ')', array_merge( array( $bp->activity->table_name_meta, BUDDY_EXTRAS_LINK_PREVIEW_FILE_META, $file ), $except_ids ) ) );
+	$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE meta_key = %s AND meta_value = %s AND activity_id NOT IN (' . implode( ',', array_fill( 0, count( $except_ids ), '%d' ) ) . ')', array_merge( array( $bp->activity->table_name_meta, COMMUNITYKIT_LINK_PREVIEW_FILE_META, $file ), $except_ids ) ) );
 	return $count > 0;
 }
 
@@ -376,15 +376,15 @@ function buddy_extras_link_previews_file_in_use( $file, array $except_ids = arra
  * @param string $file       Relative file.
  * @param int[]  $except_ids Posts leaving.
  */
-function buddy_extras_link_previews_maybe_delete_file( $file, array $except_ids = array() ) {
+function communitykit_link_previews_maybe_delete_file( $file, array $except_ids = array() ) {
 	$file = (string) $file;
-	if ( '' === $file || 0 !== strpos( $file, BUDDY_EXTRAS_LINK_PREVIEW_DIR . '/' ) || false !== strpos( $file, '..' ) ) {
+	if ( '' === $file || 0 !== strpos( $file, COMMUNITYKIT_LINK_PREVIEW_DIR . '/' ) || false !== strpos( $file, '..' ) ) {
 		return;
 	}
-	if ( buddy_extras_link_previews_file_in_use( $file, $except_ids ) ) {
+	if ( communitykit_link_previews_file_in_use( $file, $except_ids ) ) {
 		return;
 	}
-	wp_delete_file( buddy_extras_link_previews_file_path( $file ) );
+	wp_delete_file( communitykit_link_previews_file_path( $file ) );
 }
 
 /**
@@ -395,8 +395,8 @@ function buddy_extras_link_previews_maybe_delete_file( $file, array $except_ids 
  * @param int $activity_id Post.
  * @return array|null
  */
-function buddy_extras_link_previews_for_activity( $activity_id ) {
-	$preview = bp_activity_get_meta( (int) $activity_id, BUDDY_EXTRAS_LINK_PREVIEW_META, true );
+function communitykit_link_previews_for_activity( $activity_id ) {
+	$preview = bp_activity_get_meta( (int) $activity_id, COMMUNITYKIT_LINK_PREVIEW_META, true );
 	return is_array( $preview ) && ! empty( $preview['url'] ) && ! empty( $preview['title'] ) ? $preview : null;
 }
 
@@ -408,17 +408,17 @@ function buddy_extras_link_previews_for_activity( $activity_id ) {
  * @param int   $activity_id Post.
  * @param array $preview     Preview.
  */
-function buddy_extras_link_previews_store( $activity_id, array $preview ) {
-	$old = buddy_extras_link_previews_for_activity( $activity_id );
+function communitykit_link_previews_store( $activity_id, array $preview ) {
+	$old  = communitykit_link_previews_for_activity( $activity_id );
 	$keep = array_intersect_key( $preview, array_flip( array( 'url', 'title', 'description', 'site', 'image', 'file' ) ) );
-	bp_activity_update_meta( (int) $activity_id, BUDDY_EXTRAS_LINK_PREVIEW_META, $keep );
+	bp_activity_update_meta( (int) $activity_id, COMMUNITYKIT_LINK_PREVIEW_META, $keep );
 	if ( ! empty( $keep['file'] ) ) {
-		bp_activity_update_meta( (int) $activity_id, BUDDY_EXTRAS_LINK_PREVIEW_FILE_META, $keep['file'] );
+		bp_activity_update_meta( (int) $activity_id, COMMUNITYKIT_LINK_PREVIEW_FILE_META, $keep['file'] );
 	} else {
-		bp_activity_delete_meta( (int) $activity_id, BUDDY_EXTRAS_LINK_PREVIEW_FILE_META );
+		bp_activity_delete_meta( (int) $activity_id, COMMUNITYKIT_LINK_PREVIEW_FILE_META );
 	}
 	if ( $old && ! empty( $old['file'] ) && ( empty( $keep['file'] ) || $old['file'] !== $keep['file'] ) ) {
-		buddy_extras_link_previews_maybe_delete_file( $old['file'] );
+		communitykit_link_previews_maybe_delete_file( $old['file'] );
 	}
 }
 
@@ -430,15 +430,15 @@ function buddy_extras_link_previews_store( $activity_id, array $preview ) {
  * @param int    $activity_id Post.
  * @param string $removed_url The URL the author does not want a card for ('' when the link went).
  */
-function buddy_extras_link_previews_remove( $activity_id, $removed_url = '' ) {
-	$old = buddy_extras_link_previews_for_activity( $activity_id );
-	bp_activity_delete_meta( (int) $activity_id, BUDDY_EXTRAS_LINK_PREVIEW_META );
-	bp_activity_delete_meta( (int) $activity_id, BUDDY_EXTRAS_LINK_PREVIEW_FILE_META );
+function communitykit_link_previews_remove( $activity_id, $removed_url = '' ) {
+	$old = communitykit_link_previews_for_activity( $activity_id );
+	bp_activity_delete_meta( (int) $activity_id, COMMUNITYKIT_LINK_PREVIEW_META );
+	bp_activity_delete_meta( (int) $activity_id, COMMUNITYKIT_LINK_PREVIEW_FILE_META );
 	if ( '' !== $removed_url ) {
-		bp_activity_update_meta( (int) $activity_id, BUDDY_EXTRAS_LINK_PREVIEW_REMOVED_META, esc_url_raw( $removed_url ) );
+		bp_activity_update_meta( (int) $activity_id, COMMUNITYKIT_LINK_PREVIEW_REMOVED_META, esc_url_raw( $removed_url ) );
 	}
 	if ( $old && ! empty( $old['file'] ) ) {
-		buddy_extras_link_previews_maybe_delete_file( $old['file'] );
+		communitykit_link_previews_maybe_delete_file( $old['file'] );
 	}
 }
 
@@ -453,19 +453,19 @@ function buddy_extras_link_previews_remove( $activity_id, $removed_url = '' ) {
  * @param bool   $off         The author removed the preview while writing.
  * @return array|null The stored preview.
  */
-function buddy_extras_link_previews_attach( $activity_id, $content, $off = false ) {
-	$url     = buddy_extras_link_previews_first_url( $content );
-	$current = buddy_extras_link_previews_for_activity( $activity_id );
-	$removed = (string) bp_activity_get_meta( (int) $activity_id, BUDDY_EXTRAS_LINK_PREVIEW_REMOVED_META, true );
+function communitykit_link_previews_attach( $activity_id, $content, $off = false ) {
+	$url     = communitykit_link_previews_first_url( $content );
+	$current = communitykit_link_previews_for_activity( $activity_id );
+	$removed = (string) bp_activity_get_meta( (int) $activity_id, COMMUNITYKIT_LINK_PREVIEW_REMOVED_META, true );
 
 	if ( '' === $url ) {
 		if ( $current ) {
-			buddy_extras_link_previews_remove( $activity_id );
+			communitykit_link_previews_remove( $activity_id );
 		}
 		return null;
 	}
 	if ( $off ) {
-		buddy_extras_link_previews_remove( $activity_id, $url );
+		communitykit_link_previews_remove( $activity_id, $url );
 		return null;
 	}
 	if ( $current && $url === $current['url'] ) {
@@ -475,16 +475,16 @@ function buddy_extras_link_previews_attach( $activity_id, $content, $off = false
 		return null;
 	}
 
-	$preview = buddy_extras_link_previews_get( $url );
+	$preview = communitykit_link_previews_get( $url );
 	if ( is_wp_error( $preview ) ) {
 		if ( $current ) {
-			buddy_extras_link_previews_remove( $activity_id );
+			communitykit_link_previews_remove( $activity_id );
 		}
 		return null;
 	}
-	bp_activity_delete_meta( (int) $activity_id, BUDDY_EXTRAS_LINK_PREVIEW_REMOVED_META );
-	buddy_extras_link_previews_store( $activity_id, $preview );
-	return buddy_extras_link_previews_for_activity( $activity_id );
+	bp_activity_delete_meta( (int) $activity_id, COMMUNITYKIT_LINK_PREVIEW_REMOVED_META );
+	communitykit_link_previews_store( $activity_id, $preview );
+	return communitykit_link_previews_for_activity( $activity_id );
 }
 
 /**
@@ -495,7 +495,7 @@ function buddy_extras_link_previews_attach( $activity_id, $content, $off = false
  *
  * @param array $activities Deleted activities.
  */
-function buddy_extras_link_previews_after_delete( $activities ) {
+function communitykit_link_previews_after_delete( $activities ) {
 	$ids = array();
 	foreach ( (array) $activities as $activity ) {
 		if ( is_object( $activity ) && ! empty( $activity->id ) ) {
@@ -503,9 +503,9 @@ function buddy_extras_link_previews_after_delete( $activities ) {
 		}
 	}
 	foreach ( $ids as $id ) {
-		$file = (string) bp_activity_get_meta( $id, BUDDY_EXTRAS_LINK_PREVIEW_FILE_META, true );
+		$file = (string) bp_activity_get_meta( $id, COMMUNITYKIT_LINK_PREVIEW_FILE_META, true );
 		if ( '' !== $file ) {
-			buddy_extras_link_previews_maybe_delete_file( $file, $ids );
+			communitykit_link_previews_maybe_delete_file( $file, $ids );
 		}
 	}
 }
@@ -519,27 +519,27 @@ function buddy_extras_link_previews_after_delete( $activities ) {
  * @param string $extra   Markup after the link (the Remove button), escaped.
  * @return string
  */
-function buddy_extras_link_previews_card_html( array $preview, $extra = '' ) {
+function communitykit_link_previews_card_html( array $preview, $extra = '' ) {
 	$image = '';
 	if ( ! empty( $preview['file'] ) ) {
-		$image = buddy_extras_link_previews_file_url( $preview['file'] );
+		$image = communitykit_link_previews_file_url( $preview['file'] );
 	} elseif ( ! empty( $preview['image'] ) ) {
 		$image = (string) $preview['image'];
 	}
 
-	$html  = '<div class="buddy-extras-link-preview' . ( '' !== $image ? ' has-image' : '' ) . '">';
-	$html .= '<a class="buddy-extras-link-preview__link" href="' . esc_url( $preview['url'] ) . '" rel="nofollow ugc noopener">';
+	$html  = '<div class="communitykit-link-preview' . ( '' !== $image ? ' has-image' : '' ) . '">';
+	$html .= '<a class="communitykit-link-preview__link" href="' . esc_url( $preview['url'] ) . '" rel="nofollow ugc noopener">';
 	if ( '' !== $image ) {
 		// Decorative: the title next to it says the same.
-		$html .= '<span class="buddy-extras-link-preview__image"><img src="' . esc_url( $image ) . '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></span>';
+		$html .= '<span class="communitykit-link-preview__image"><img src="' . esc_url( $image ) . '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></span>';
 	}
-	$html .= '<span class="buddy-extras-link-preview__body">';
+	$html .= '<span class="communitykit-link-preview__body">';
 	if ( ! empty( $preview['site'] ) ) {
-		$html .= '<span class="buddy-extras-link-preview__site">' . esc_html( $preview['site'] ) . '</span>';
+		$html .= '<span class="communitykit-link-preview__site">' . esc_html( $preview['site'] ) . '</span>';
 	}
-	$html .= '<span class="buddy-extras-link-preview__title">' . esc_html( $preview['title'] ) . '</span>';
+	$html .= '<span class="communitykit-link-preview__title">' . esc_html( $preview['title'] ) . '</span>';
 	if ( ! empty( $preview['description'] ) ) {
-		$html .= '<span class="buddy-extras-link-preview__description">' . esc_html( $preview['description'] ) . '</span>';
+		$html .= '<span class="communitykit-link-preview__description">' . esc_html( $preview['description'] ) . '</span>';
 	}
 	$html .= '</span></a>' . $extra . '</div>';
 
@@ -551,5 +551,5 @@ function buddy_extras_link_previews_card_html( array $preview, $extra = '' ) {
 	 * @param string $html    Markup.
 	 * @param array  $preview Preview.
 	 */
-	return (string) apply_filters( 'buddy_extras_link_previews_card_html', $html, $preview );
+	return (string) apply_filters( 'communitykit_link_previews_card_html', $html, $preview );
 }

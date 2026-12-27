@@ -1,13 +1,13 @@
 /**
- * Buddy Extras: the post form's tools (the "composer") of the interface
- * layer (includes/core/ui/composer-tools.php), global buddyExtras.composer.
+ * CommunityKit: the post form's tools (the "composer") of the interface
+ * layer (includes/core/ui/composer-tools.php), global communityKit.composer.
  *
  * A tool's script is written once for both template packs and Buddy Classic:
  *
- *   buddyExtras.composer.register( 'emoji', {
+ *   communityKit.composer.register( 'emoji', {
  *       onOpen: function ( ctx ) {},             // the toolbar is in the form
  *       onSubmit: function ( data, ctx ) {       // the update is being sent
- *           data.buddy_extras_emoji = '…';       // fields to add ("name[]": an array)
+ *           data.communitykit_emoji = '…';       // fields to add ("name[]": an array)
  *       },
  *       onPosted: function ( response, ctx ) {}, // it was posted
  *       onReset: function ( ctx ) {}             // the form was emptied or closed
@@ -16,10 +16,10 @@
  * A tool reads and writes the text through the text field, never the
  * textarea itself (docs/foundation/ui.md, "The text field"):
  *
- *   var field = buddyExtras.composer.field( textareaOrElementInItsForm );
+ *   var field = communityKit.composer.field( textareaOrElementInItsForm );
  *   field.insertText( '🙂' );
  *
- * A tool that closes on Escape calls buddyExtras.composer.ownEscape( event )
+ * A tool that closes on Escape calls communityKit.composer.ownEscape( event )
  * from its keydown handler (see there: Buddy Classic folds the post form on
  * any Escape that reaches the document).
  *
@@ -39,7 +39,7 @@
  *   answer (bp-legacy answers HTML, or "-1" for a refusal; Nouveau JSON,
  *   with success false for a refusal).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @license GPL-3.0-or-later
  */
 ( function ( $, window, document ) {
@@ -48,7 +48,7 @@
 	var tools = {},
 		order = [],
 		seen = window.WeakMap ? new window.WeakMap() : null,
-		TOOLBAR = '#whats-new-form .buddy-extras-photo-tools, #whats-new-form #whats-new-icons';
+		TOOLBAR = '#whats-new-form .communitykit-photo-tools, #whats-new-form #whats-new-icons';
 
 	function pack() {
 		return window.BP_Nouveau ? 'nouveau' : 'legacy';
@@ -60,7 +60,7 @@
 
 	function toolbar() {
 		var f = form();
-		return f ? f.querySelector( '.buddy-extras-photo-tools' ) || f.querySelector( '#whats-new-icons' ) : null;
+		return f ? f.querySelector( '.communitykit-photo-tools' ) || f.querySelector( '#whats-new-icons' ) : null;
 	}
 
 	function context( id, bar, state ) {
@@ -68,7 +68,7 @@
 			id: id,
 			form: bar && bar.closest ? bar.closest( 'form' ) || form() : form(),
 			toolbar: bar || null,
-			tool: bar ? bar.querySelector( '[data-buddy-extras-tool="' + id + '"]' ) : null,
+			tool: bar ? bar.querySelector( '[data-communitykit-tool="' + id + '"]' ) : null,
 			pack: pack(),
 			state: state || {}
 		};
@@ -88,13 +88,13 @@
 	}
 
 	function state( bar ) {
-		var s = seen ? seen.get( bar ) : bar.buddyExtrasComposer;
+		var s = seen ? seen.get( bar ) : bar.communityKitComposer;
 		if ( ! s ) {
 			s = { open: false };
 			if ( seen ) {
 				seen.set( bar, s );
 			} else {
-				bar.buddyExtrasComposer = s;
+				bar.communityKitComposer = s;
 			}
 		}
 		return s;
@@ -202,12 +202,12 @@
 			options.data = p.toString();
 		}
 		// Kept for the answer: Nouveau has built its form anew by then.
-		options.buddyExtrasComposer = { toolbar: bar, contexts: contexts };
+		options.communityKitComposer = { toolbar: bar, contexts: contexts };
 	} );
 
 	// Posted: onPosted, then onReset (the form is empty again).
 	$( document ).ajaxSuccess( function ( e, xhr, options ) {
-		var sent = options && options.buddyExtrasComposer,
+		var sent = options && options.communityKitComposer,
 			text = xhr && 'string' === typeof xhr.responseText ? xhr.responseText : '';
 
 		if ( ! sent || refused( xhr, text ) ) {
@@ -241,8 +241,8 @@
 					if ( 1 !== node.nodeType || ! node.querySelectorAll ) {
 						return;
 					}
-					bars = Array.prototype.slice.call( node.querySelectorAll( '.buddy-extras-photo-tools, #whats-new-icons' ) );
-					if ( node.matches && node.matches( '.buddy-extras-photo-tools, #whats-new-icons' ) ) {
+					bars = Array.prototype.slice.call( node.querySelectorAll( '.communitykit-photo-tools, #whats-new-icons' ) );
+					if ( node.matches && node.matches( '.communitykit-photo-tools, #whats-new-icons' ) ) {
 						bars.push( node );
 					}
 					bars.forEach( function ( bar ) {
@@ -260,12 +260,12 @@
 	// <button> in its post form): its "#" goes nowhere, and Space presses it
 	// as it presses a button.
 	document.addEventListener( 'click', function ( e ) {
-		if ( e.target && e.target.closest && e.target.closest( 'a[data-buddy-extras-tool]' ) ) {
+		if ( e.target && e.target.closest && e.target.closest( 'a[data-communitykit-tool]' ) ) {
 			e.preventDefault();
 		}
 	} );
 	document.addEventListener( 'keydown', function ( e ) {
-		var link = ( ' ' === e.key || 'Spacebar' === e.key ) && e.target && e.target.closest ? e.target.closest( 'a[data-buddy-extras-tool]' ) : null;
+		var link = ( ' ' === e.key || 'Spacebar' === e.key ) && e.target && e.target.closest ? e.target.closest( 'a[data-communitykit-tool]' ) : null;
 		if ( link ) {
 			e.preventDefault();
 			link.click();
@@ -435,9 +435,9 @@
 		if ( node.textarea && 'TEXTAREA' === node.textarea.tagName ) {
 			return node.textarea;
 		}
-		f = node.closest ? node.closest( '[data-buddy-extras-field]' ) : null;
-		if ( f && f.buddyExtrasTextarea ) {
-			return f.buddyExtrasTextarea;
+		f = node.closest ? node.closest( '[data-communitykit-field]' ) : null;
+		if ( f && f.communityKitTextarea ) {
+			return f.communityKitTextarea;
 		}
 		f = 'FORM' === node.tagName ? node : ( node.closest ? node.closest( 'form' ) : null );
 		return f ? f.querySelector( 'textarea' ) : null;
@@ -586,8 +586,8 @@
 		}
 	}
 
-	window.buddyExtras = window.buddyExtras || {};
-	window.buddyExtras.composer = {
+	window.communityKit = window.communityKit || {};
+	window.communityKit.composer = {
 		register: register,
 		toolbar: toolbar,
 		ownEscape: ownEscape,

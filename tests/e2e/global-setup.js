@@ -1,4 +1,4 @@
-// Checks the site is in its normal state (Buddy Extras and BuddyPress
+// Checks the site is in its normal state (CommunityKit and BuddyPress
 // active, with the Legacy or the Nouveau template pack: the run tests the
 // pack the site uses) and saves the state the tests change, so global
 // teardown can restore it.
@@ -32,13 +32,13 @@ export default async function globalSetup() {
 			`return array(
 				'bp' => function_exists( 'buddypress' ),
 				'pack' => function_exists( 'bp_get_theme_package_id' ) ? bp_get_theme_package_id() : '',
-				'extras' => defined( 'BUDDY_EXTRAS_VERSION' ),
+				'extras' => defined( 'COMMUNITYKIT_VERSION' ),
 				'friends' => function_exists( 'bp_is_active' ) && bp_is_active( 'friends' ),
 			);`
 		);
 		const problems = [];
 		if (!env.extras) {
-			problems.push('Buddy Extras must be active');
+			problems.push('CommunityKit must be active');
 		}
 		if (!env.bp || !['legacy', 'nouveau'].includes(env.pack)) {
 			problems.push('BuddyPress with the Legacy or the Nouveau template pack must be active');

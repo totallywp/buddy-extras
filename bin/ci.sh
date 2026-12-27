@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# bin/ci.sh     Local CI for Buddy Extras (composer ci).
+# bin/ci.sh     Local CI for CommunityKit (composer ci).
 #
 # Replaces the GitHub CI workflow, which now runs only when started by hand
 # (gh workflow run CI), because Actions minutes cost money (the owner's
@@ -13,8 +13,8 @@
 #   lint     php -l over every PHP file, on each supported PHP version found on
 #            this machine (Local's PHP builds and PATH's php; 7.4 and 8.1-8.4
 #            here, 8.0 is not installed and is covered by PHPCompatibilityWP)
-#   no-pro   no code of Buddy Extras Pro is here (compared with its checkout in
-#            ../buddy-extras-pro, when there is one)
+#   no-pro   no code of CommunityKit Pro is here (compared with its checkout in
+#            ../communitykit-pro, when there is one)
 #   phpcs    PHPCS with phpcs.xml.dist
 #   phpstan  PHPStan against the BuddyPress next to this checkout
 #
@@ -30,12 +30,12 @@ START=$SECONDS
 
 W=$(mktemp -d "${TMPDIR:-/tmp}/bce-ci.XXXXXX")
 mkdir -p "$W/plugins"
-C=$W/plugins/buddy-extras
+C=$W/plugins/communitykit-for-buddypress
 git clone -q --no-hardlinks "$ROOT" "$C" || exit 2
 ln -s "$BP" "$W/plugins/buddypress"
 ln -s "$ROOT/vendor" "$C/vendor"
-[ -f "$ROOT/../buddy-extras-pro/buddy-extras-pro.php" ] && ln -s "$(cd "$ROOT/../buddy-extras-pro" && pwd -P)" "$W/plugins/buddy-extras-pro"
-echo "CI for buddy-extras at $SHA in $W"
+[ -f "$ROOT/../communitykit-pro/communitykit-pro.php" ] && ln -s "$(cd "$ROOT/../communitykit-pro" && pwd -P)" "$W/plugins/communitykit-pro"
+echo "CI for communitykit-for-buddypress at $SHA in $W"
 
 # PHP binaries for the lint job: one per minor version, the newest build of each.
 PHPS=()

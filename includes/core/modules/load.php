@@ -6,7 +6,7 @@
  * Loaded from includes/core/load.php, before the settings page and the
  * modules. Hook what needs BuddyPress on bp_include or later.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -16,4 +16,4 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Also loaded by includes/functions.php, which reads a setting while it loads.
-require_once BUDDY_EXTRAS_DIR . 'includes/core/modules/registry.php';
+require_once COMMUNITYKIT_DIR . 'includes/core/modules/registry.php';

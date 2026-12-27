@@ -316,12 +316,12 @@ export function setOptions(map) {
 }
 
 /**
- * Sets the Buddy Extras modules (merged into the current settings).
+ * Sets the CommunityKit modules (merged into the current settings).
  *
  * @param {object} modules For example { wall: true, tabs: false }.
  */
 export function setExtrasModules(modules) {
-	php("$s = get_option( 'bc_extras_settings', array() ); $s = is_array( $s ) ? $s : array(); update_option( 'bc_extras_settings', array_merge( $s, $args ) ); return true;", modules);
+	php("$s = get_option( 'communitykit_settings', array() ); $s = is_array( $s ) ? $s : array(); update_option( 'communitykit_settings', array_merge( $s, $args ) ); return true;", modules);
 }
 
 /** The path of wp-content/debug.log. */

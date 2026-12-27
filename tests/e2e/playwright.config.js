@@ -1,4 +1,4 @@
-// End-to-end tests of Buddy Extras on its own: with a theme that does
+// End-to-end tests of CommunityKit on its own: with a theme that does
 // not integrate it (a default WordPress theme), with a BuddyBoss 3.x theme
 // (the plugin must stand down), without BuddyPress, and its settings page.
 // The Wall and the slideshow inside Buddy Classic are tested by the theme's

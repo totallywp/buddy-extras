@@ -15,7 +15,7 @@
  *   script adds the field bc_e2e_core_ui_field to the update; the posted
  *   value is stored in the activity meta bc_e2e_core_ui.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test fixture, not plugin code.
@@ -28,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
  * @return bool
  */
 function bc_e2e_core_ui_on() {
-	return function_exists( 'wp_get_environment_type' ) && 'local' === wp_get_environment_type() && (int) get_option( 'bc_e2e_core_ui' ) > time() && function_exists( 'buddy_extras_register_entry_action' );
+	return function_exists( 'wp_get_environment_type' ) && 'local' === wp_get_environment_type() && (int) get_option( 'bc_e2e_core_ui' ) > time() && function_exists( 'communitykit_register_entry_action' );
 }
 
 /**
@@ -48,7 +48,7 @@ add_action(
 			return;
 		}
 
-		buddy_extras_register_entry_action(
+		communitykit_register_entry_action(
 			'e2e-toggle',
 			array(
 				'label'         => 'E2E Save',
@@ -66,7 +66,7 @@ add_action(
 			)
 		);
 
-		buddy_extras_register_composer_tool(
+		communitykit_register_composer_tool(
 			'e2e-tool',
 			array(
 				'label'  => 'E2E Tool',
@@ -84,7 +84,7 @@ add_action(
 		if ( ! bc_e2e_core_ui_on() ) {
 			return;
 		}
-		wp_register_script( 'bc-e2e-core-ui', plugins_url( 'bc-e2e-core-ui.js', __FILE__ ), array( 'buddy_extras_composer', 'buddy_extras_entry_actions' ), (string) filemtime( __DIR__ . '/bc-e2e-core-ui.js' ), true );
+		wp_register_script( 'bc-e2e-core-ui', plugins_url( 'bc-e2e-core-ui.js', __FILE__ ), array( 'communitykit_composer', 'communitykit_entry_actions' ), (string) filemtime( __DIR__ . '/bc-e2e-core-ui.js' ), true );
 		wp_add_inline_script( 'bc-e2e-core-ui', 'window.bcE2ECoreUiAjax = ' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ';', 'before' );
 	},
 	5

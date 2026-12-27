@@ -8,7 +8,7 @@
  * with `wp --require`, so BUDDYBOSS_WALL_ENABLED (true) is defined before the
  * plugin loads, like in a BuddyBoss 3.x wp-config.php.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -40,8 +40,8 @@ function d_assert( $condition, $message ) {
 }
 
 // What the site defined is read.
-d_assert( true === buddy_extras_legacy_module_override( 'wall' ), 'the Wall constant the site defined is read' );
-d_assert( buddy_extras_is_module_enabled( 'wall' ), 'and it switches the Wall on' );
+d_assert( true === communitykit_legacy_module_override( 'wall' ), 'the Wall constant the site defined is read' );
+d_assert( communitykit_is_module_enabled( 'wall' ), 'and it switches the Wall on' );
 
 // None of the old names is declared.
 foreach ( array( 'BUDDY_CLASSIC_WALL_ENABLED', 'BUDDYBOSS_PICS_ENABLED', 'BUDDY_CLASSIC_PICS_ENABLED', 'BUDDY_CLASSIC_PICS_SLUG' ) as $d_constant ) {

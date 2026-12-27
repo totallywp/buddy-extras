@@ -4,7 +4,7 @@
  * (test-visibility.php): assertions, members,
  * groups and the cleanup. Not a test itself (run.sh runs test-*.php only).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test helpers run by wp eval-file, not plugin code.

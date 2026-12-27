@@ -10,9 +10,9 @@
  * server-side question is whether the database keeps emoji at all: on MySQL
  * tables that are not utf8mb4, WordPress strips 4-byte characters (most
  * emoji) from what is saved, so the picker stays hidden there and the
- * settings page says why (buddy_extras_emoji_storage_ok()).
+ * settings page says why (communitykit_emoji_storage_ok()).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -27,43 +27,43 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-const BUDDY_EXTRAS_EMOJI_STORAGE_OPTION = 'buddy_extras_emoji_storage';
+const COMMUNITYKIT_EMOJI_STORAGE_OPTION = 'communitykit_emoji_storage';
 
 /**
  * Hooks the picker in while the module is active.
  *
  * @since 1.5.0
  */
-function buddy_extras_emoji_setup() {
-	add_action( 'wp_enqueue_scripts', 'buddy_extras_emoji_register_assets', 5 );
+function communitykit_emoji_setup() {
+	add_action( 'wp_enqueue_scripts', 'communitykit_emoji_register_assets', 5 );
 
 	// Members would lose text: no picker (the settings page explains).
-	if ( ! buddy_extras_emoji_storage_ok() ) {
+	if ( ! communitykit_emoji_storage_ok() ) {
 		return;
 	}
 
-	if ( buddy_extras_get_setting( 'emoji_posts' ) ) {
-		buddy_extras_register_composer_tool(
+	if ( communitykit_get_setting( 'emoji_posts' ) ) {
+		communitykit_register_composer_tool(
 			'emoji',
 			array(
 				'label'  => function () {
-					return __( 'Add an emoji', 'buddy-extras' );
+					return __( 'Add an emoji', 'communitykit-for-buddypress' );
 				},
 				'icon'   => 'smiley',
 				'order'  => 20,
 				'module' => 'emoji',
-				'script' => 'buddy_extras_emoji',
-				'style'  => 'buddy_extras_emoji_style',
+				'script' => 'communitykit_emoji',
+				'style'  => 'communitykit_emoji_style',
 			)
 		);
 	}
 
 	// Reply forms and the edit box are not toolbars: the script adds its
 	// button to them itself, so it loads wherever entries can appear.
-	if ( buddy_extras_get_setting( 'emoji_comments' ) || buddy_extras_emoji_edit_enabled() ) {
-		buddy_extras_ui_enqueue_for( 'buddy_extras_emoji', 'script' );
+	if ( communitykit_get_setting( 'emoji_comments' ) || communitykit_emoji_edit_enabled() ) {
+		communitykit_ui_enqueue_for( 'communitykit_emoji', 'script' );
 		// Own handle: the layer's list is keyed by handle, scripts and styles alike.
-		buddy_extras_ui_enqueue_for( 'buddy_extras_emoji_style', 'style' );
+		communitykit_ui_enqueue_for( 'communitykit_emoji_style', 'style' );
 	}
 }
 
@@ -74,8 +74,8 @@ function buddy_extras_emoji_setup() {
  *
  * @return bool
  */
-function buddy_extras_emoji_edit_enabled() {
-	return (bool) buddy_extras_get_setting( 'emoji_edit' ) && buddy_extras_is_module_active( 'edit_activity' );
+function communitykit_emoji_edit_enabled() {
+	return (bool) communitykit_get_setting( 'emoji_edit' ) && communitykit_is_module_active( 'edit_activity' );
 }
 
 /**
@@ -84,11 +84,11 @@ function buddy_extras_emoji_edit_enabled() {
  *
  * @since 1.5.0
  */
-function buddy_extras_emoji_register_assets() {
-	wp_register_style( 'buddy_extras_emoji_style', BUDDY_EXTRAS_URL . 'assets/css/emoji.css', array( 'dashicons' ), BUDDY_EXTRAS_VERSION );
+function communitykit_emoji_register_assets() {
+	wp_register_style( 'communitykit_emoji_style', COMMUNITYKIT_URL . 'assets/css/emoji.css', array( 'dashicons' ), COMMUNITYKIT_VERSION );
 	// The interface layer's composer script: its ownEscape() keeps Escape the picker's own.
-	wp_register_script( 'buddy_extras_emoji', BUDDY_EXTRAS_URL . 'assets/js/emoji.js', array( 'buddy_extras_composer' ), BUDDY_EXTRAS_VERSION, true );
-	wp_localize_script( 'buddy_extras_emoji', 'buddyExtrasEmoji', buddy_extras_emoji_script_data() );
+	wp_register_script( 'communitykit_emoji', COMMUNITYKIT_URL . 'assets/js/emoji.js', array( 'communitykit_composer' ), COMMUNITYKIT_VERSION, true );
+	wp_localize_script( 'communitykit_emoji', 'communityKitEmoji', communitykit_emoji_script_data() );
 }
 
 /**
@@ -98,42 +98,42 @@ function buddy_extras_emoji_register_assets() {
  *
  * @return array<string, mixed>
  */
-function buddy_extras_emoji_script_data() {
+function communitykit_emoji_script_data() {
 	return array(
-		'data'       => add_query_arg( 'ver', BUDDY_EXTRAS_VERSION, BUDDY_EXTRAS_URL . 'assets/js/emoji-data.js' ),
+		'data'       => add_query_arg( 'ver', COMMUNITYKIT_VERSION, COMMUNITYKIT_URL . 'assets/js/emoji-data.js' ),
 		'where'      => array(
-			'posts'    => (bool) buddy_extras_get_setting( 'emoji_posts' ),
-			'comments' => (bool) buddy_extras_get_setting( 'emoji_comments' ),
-			'edit'     => buddy_extras_emoji_edit_enabled(),
+			'posts'    => (bool) communitykit_get_setting( 'emoji_posts' ),
+			'comments' => (bool) communitykit_get_setting( 'emoji_comments' ),
+			'edit'     => communitykit_emoji_edit_enabled(),
 		),
 		// bp-legacy styles no <button> in its reply and edit forms: a link
 		// with its button class there. Not with the Rich Text Editor, which
 		// puts the button inside the field with a look of its own.
-		'link'       => 'legacy' === buddy_extras_ui_flavour() && ! buddy_extras_is_module_active( 'rich_text' ),
+		'link'       => 'legacy' === communitykit_ui_flavour() && ! communitykit_is_module_active( 'rich_text' ),
 		'categories' => array(
-			'recent'     => __( 'Recently used', 'buddy-extras' ),
-			'smileys'    => __( 'Smileys & emotion', 'buddy-extras' ),
-			'people'     => __( 'People & body', 'buddy-extras' ),
-			'nature'     => __( 'Animals & nature', 'buddy-extras' ),
-			'food'       => __( 'Food & drink', 'buddy-extras' ),
-			'activities' => __( 'Activities', 'buddy-extras' ),
-			'travel'     => __( 'Travel & places', 'buddy-extras' ),
-			'objects'    => __( 'Objects', 'buddy-extras' ),
-			'symbols'    => __( 'Symbols', 'buddy-extras' ),
+			'recent'     => __( 'Recently used', 'communitykit-for-buddypress' ),
+			'smileys'    => __( 'Smileys & emotion', 'communitykit-for-buddypress' ),
+			'people'     => __( 'People & body', 'communitykit-for-buddypress' ),
+			'nature'     => __( 'Animals & nature', 'communitykit-for-buddypress' ),
+			'food'       => __( 'Food & drink', 'communitykit-for-buddypress' ),
+			'activities' => __( 'Activities', 'communitykit-for-buddypress' ),
+			'travel'     => __( 'Travel & places', 'communitykit-for-buddypress' ),
+			'objects'    => __( 'Objects', 'communitykit-for-buddypress' ),
+			'symbols'    => __( 'Symbols', 'communitykit-for-buddypress' ),
 		),
 		'strings'    => array(
-			'button'   => __( 'Add an emoji', 'buddy-extras' ),
-			'dialog'   => __( 'Emoji', 'buddy-extras' ),
-			'search'   => __( 'Search emoji', 'buddy-extras' ),
-			'results'  => __( 'Search results', 'buddy-extras' ),
-			'none'     => __( 'No emoji found.', 'buddy-extras' ),
-			'loading'  => __( 'Loading emoji…', 'buddy-extras' ),
-			'failed'   => __( 'The emoji could not be loaded. Please try again.', 'buddy-extras' ),
-			'close'    => __( 'Close', 'buddy-extras' ),
+			'button'   => __( 'Add an emoji', 'communitykit-for-buddypress' ),
+			'dialog'   => __( 'Emoji', 'communitykit-for-buddypress' ),
+			'search'   => __( 'Search emoji', 'communitykit-for-buddypress' ),
+			'results'  => __( 'Search results', 'communitykit-for-buddypress' ),
+			'none'     => __( 'No emoji found.', 'communitykit-for-buddypress' ),
+			'loading'  => __( 'Loading emoji…', 'communitykit-for-buddypress' ),
+			'failed'   => __( 'The emoji could not be loaded. Please try again.', 'communitykit-for-buddypress' ),
+			'close'    => __( 'Close', 'communitykit-for-buddypress' ),
 			/* translators: %d: number of emoji the search found. */
-			'found'    => __( 'Results: %d', 'buddy-extras' ),
+			'found'    => __( 'Results: %d', 'communitykit-for-buddypress' ),
 			/* translators: %s: the emoji's name, e.g. "red heart". */
-			'inserted' => __( 'Inserted %s.', 'buddy-extras' ),
+			'inserted' => __( 'Inserted %s.', 'communitykit-for-buddypress' ),
 		),
 	);
 }
@@ -152,18 +152,18 @@ function buddy_extras_emoji_script_data() {
  * @param bool $recheck Ask the database again.
  * @return bool
  */
-function buddy_extras_emoji_storage_ok( $recheck = false ) {
+function communitykit_emoji_storage_ok( $recheck = false ) {
 	$db_version = (string) get_option( 'db_version' );
-	$stored     = get_option( BUDDY_EXTRAS_EMOJI_STORAGE_OPTION );
+	$stored     = get_option( COMMUNITYKIT_EMOJI_STORAGE_OPTION );
 
 	if ( ! $recheck && is_array( $stored ) && isset( $stored['db_version'], $stored['ok'] ) && $db_version === (string) $stored['db_version'] ) {
 		$ok = (bool) $stored['ok'];
 	} else {
-		$ok = buddy_extras_emoji_detect_storage();
+		$ok = communitykit_emoji_detect_storage();
 		// An answer the database could not give is not kept: ask again later.
 		if ( null !== $ok ) {
 			update_option(
-				BUDDY_EXTRAS_EMOJI_STORAGE_OPTION,
+				COMMUNITYKIT_EMOJI_STORAGE_OPTION,
 				array(
 					'db_version' => $db_version,
 					'ok'         => $ok,
@@ -182,7 +182,7 @@ function buddy_extras_emoji_storage_ok( $recheck = false ) {
 	 *
 	 * @param bool $ok Whether emoji survive saving.
 	 */
-	return (bool) apply_filters( 'buddy_extras_emoji_storage_ok', $ok );
+	return (bool) apply_filters( 'communitykit_emoji_storage_ok', $ok );
 }
 
 /**
@@ -194,7 +194,7 @@ function buddy_extras_emoji_storage_ok( $recheck = false ) {
  *
  * @return bool|null Null when the database gave no answer.
  */
-function buddy_extras_emoji_detect_storage() {
+function communitykit_emoji_detect_storage() {
 	global $wpdb;
 
 	// The connection: WordPress uses utf8mb4 wherever MySQL can.
@@ -226,58 +226,58 @@ function buddy_extras_emoji_detect_storage() {
  *
  * @param string $module Module id.
  */
-function buddy_extras_emoji_render_tab( $module ) {
-	$settings = buddy_extras_get_settings();
-	$option   = BUDDY_EXTRAS_SETTINGS_OPTION;
-	$storage  = buddy_extras_emoji_storage_ok( true );
+function communitykit_emoji_render_tab( $module ) {
+	$settings = communitykit_get_settings();
+	$option   = COMMUNITYKIT_SETTINGS_OPTION;
+	$storage  = communitykit_emoji_storage_ok( true );
 	$switches = array(
-		'emoji_posts'    => array( __( 'Post forms', 'buddy-extras' ), __( 'The Add an emoji button in the post form: the activity page, profiles, groups and Walls.', 'buddy-extras' ) ),
-		'emoji_comments' => array( __( 'Reply forms', 'buddy-extras' ), __( 'A small emoji button next to the reply field of each post.', 'buddy-extras' ) ),
-		'emoji_edit'     => array( __( 'Edit box', 'buddy-extras' ), __( 'An emoji button in Edit Activity\'s edit box, while Edit Activity is on.', 'buddy-extras' ) ),
+		'emoji_posts'    => array( __( 'Post forms', 'communitykit-for-buddypress' ), __( 'The Add an emoji button in the post form: the activity page, profiles, groups and Walls.', 'communitykit-for-buddypress' ) ),
+		'emoji_comments' => array( __( 'Reply forms', 'communitykit-for-buddypress' ), __( 'A small emoji button next to the reply field of each post.', 'communitykit-for-buddypress' ) ),
+		'emoji_edit'     => array( __( 'Edit box', 'communitykit-for-buddypress' ), __( 'An emoji button in Edit Activity\'s edit box, while Edit Activity is on.', 'communitykit-for-buddypress' ) ),
 	);
 	?>
-	<div class="buddy-extras-admin-stack">
+	<div class="communitykit-admin-stack">
 		<?php
-		if ( class_exists( 'Buddy_Extras_Settings' ) ) {
-			Buddy_Extras_Settings::render_module_status( $module );
+		if ( class_exists( 'CommunityKit_Settings' ) ) {
+			CommunityKit_Settings::render_module_status( $module );
 		}
 		?>
-		<form class="buddy-extras-admin-main" action="options.php" method="post">
+		<form class="communitykit-admin-main" action="options.php" method="post">
 			<?php
-			settings_fields( Buddy_Extras_Settings::GROUP );
-			printf( '<input type="hidden" name="%s" value="emoji" />', esc_attr( $option . '[' . Buddy_Extras_Settings::TAB_FIELD . ']' ) );
+			settings_fields( CommunityKit_Settings::GROUP );
+			printf( '<input type="hidden" name="%s" value="emoji" />', esc_attr( $option . '[' . CommunityKit_Settings::TAB_FIELD . ']' ) );
 			?>
-			<section class="buddy-extras-admin-card" id="buddy-extras-emoji-settings" aria-labelledby="buddy-extras-admin-emoji-title">
-				<h2 id="buddy-extras-admin-emoji-title"><?php esc_html_e( 'Where the emoji button shows', 'buddy-extras' ); ?></h2>
-				<p class="buddy-extras-admin-muted"><?php esc_html_e( 'The button opens a picker with categories, a search and the member\'s recently used emoji. Emoji are inserted as plain text where the cursor is.', 'buddy-extras' ); ?></p>
+			<section class="communitykit-admin-card" id="communitykit-emoji-settings" aria-labelledby="communitykit-admin-emoji-title">
+				<h2 id="communitykit-admin-emoji-title"><?php esc_html_e( 'Where the emoji button shows', 'communitykit-for-buddypress' ); ?></h2>
+				<p class="communitykit-admin-muted"><?php esc_html_e( 'The button opens a picker with categories, a search and the member\'s recently used emoji. Emoji are inserted as plain text where the cursor is.', 'communitykit-for-buddypress' ); ?></p>
 				<?php if ( ! $storage ) : ?>
-					<p class="buddy-extras-admin-note" id="buddy-extras-emoji-storage-note"><span class="dashicons dashicons-warning" aria-hidden="true"></span><span><?php esc_html_e( 'Your database cannot store emoji: its tables use a character set older than utf8mb4, so WordPress removes emoji from posts when they are saved. The picker stays hidden until the tables are converted to utf8mb4 (ask your host, or use a plugin that converts them).', 'buddy-extras' ); ?></span></p>
+					<p class="communitykit-admin-note" id="communitykit-emoji-storage-note"><span class="dashicons dashicons-warning" aria-hidden="true"></span><span><?php esc_html_e( 'Your database cannot store emoji: its tables use a character set older than utf8mb4, so WordPress removes emoji from posts when they are saved. The picker stays hidden until the tables are converted to utf8mb4 (ask your host, or use a plugin that converts them).', 'communitykit-for-buddypress' ); ?></span></p>
 				<?php endif; ?>
 				<?php foreach ( $switches as $key => $texts ) : ?>
-					<?php $field_id = 'buddy-extras-' . str_replace( '_', '-', $key ); ?>
-					<div class="buddy-extras-admin-feature buddy-extras-admin-photos-field">
+					<?php $field_id = 'communitykit-' . str_replace( '_', '-', $key ); ?>
+					<div class="communitykit-admin-feature communitykit-admin-photos-field">
 						<div>
 							<h3><label for="<?php echo esc_attr( $field_id ); ?>"><?php echo esc_html( $texts[0] ); ?></label></h3>
-							<p class="buddy-extras-admin-muted" id="<?php echo esc_attr( $field_id . '-description' ); ?>"><?php echo esc_html( $texts[1] ); ?></p>
+							<p class="communitykit-admin-muted" id="<?php echo esc_attr( $field_id . '-description' ); ?>"><?php echo esc_html( $texts[1] ); ?></p>
 						</div>
-						<label class="buddy-extras-admin-switch" for="<?php echo esc_attr( $field_id ); ?>">
+						<label class="communitykit-admin-switch" for="<?php echo esc_attr( $field_id ); ?>">
 							<input type="checkbox" id="<?php echo esc_attr( $field_id ); ?>" name="<?php echo esc_attr( $option . '[' . $key . ']' ); ?>" value="1" aria-describedby="<?php echo esc_attr( $field_id . '-description' ); ?>" <?php checked( ! empty( $settings[ $key ] ) ); ?> />
-							<span class="buddy-extras-admin-switch-text buddy-extras-admin-switch-on" aria-hidden="true"><?php esc_html_e( 'On', 'buddy-extras' ); ?></span>
-							<span class="buddy-extras-admin-switch-text buddy-extras-admin-switch-off" aria-hidden="true"><?php esc_html_e( 'Off', 'buddy-extras' ); ?></span>
+							<span class="communitykit-admin-switch-text communitykit-admin-switch-on" aria-hidden="true"><?php esc_html_e( 'On', 'communitykit-for-buddypress' ); ?></span>
+							<span class="communitykit-admin-switch-text communitykit-admin-switch-off" aria-hidden="true"><?php esc_html_e( 'Off', 'communitykit-for-buddypress' ); ?></span>
 						</label>
 					</div>
 				<?php endforeach; ?>
-				<div class="buddy-extras-admin-section">
-					<h3><?php esc_html_e( 'Good to know', 'buddy-extras' ); ?></h3>
-					<ul class="buddy-extras-admin-facts">
-						<li><?php esc_html_e( 'More than 600 common emoji in eight categories, shown by the member\'s own device. No skin-tone choices and no country flags yet.', 'buddy-extras' ); ?></li>
-						<li><?php esc_html_e( 'Recently used emoji are remembered in each member\'s browser, not on the site.', 'buddy-extras' ); ?></li>
+				<div class="communitykit-admin-section">
+					<h3><?php esc_html_e( 'Good to know', 'communitykit-for-buddypress' ); ?></h3>
+					<ul class="communitykit-admin-facts">
+						<li><?php esc_html_e( 'More than 600 common emoji in eight categories, shown by the member\'s own device. No skin-tone choices and no country flags yet.', 'communitykit-for-buddypress' ); ?></li>
+						<li><?php esc_html_e( 'Recently used emoji are remembered in each member\'s browser, not on the site.', 'communitykit-for-buddypress' ); ?></li>
 					</ul>
 				</div>
 			</section>
-			<div class="buddy-extras-admin-savebar">
-				<?php submit_button( __( 'Save changes', 'buddy-extras' ), 'primary', 'submit', false ); ?>
-				<p class="buddy-extras-admin-muted"><?php esc_html_e( 'Saves the emoji settings. The other pages keep their settings.', 'buddy-extras' ); ?></p>
+			<div class="communitykit-admin-savebar">
+				<?php submit_button( __( 'Save changes', 'communitykit-for-buddypress' ), 'primary', 'submit', false ); ?>
+				<p class="communitykit-admin-muted"><?php esc_html_e( 'Saves the emoji settings. The other pages keep their settings.', 'communitykit-for-buddypress' ); ?></p>
 			</div>
 		</form>
 	</div>

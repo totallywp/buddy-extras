@@ -20,8 +20,8 @@ let M; // a moderator (bp_moderate).
 let settings;
 const tag = uniq('prv');
 
-const blockButton = (page) => page.locator('a.buddy-extras-privacy-block');
-const muteButton = (page) => page.locator('a.buddy-extras-privacy-mute');
+const blockButton = (page) => page.locator('a.communitykit-privacy-block');
+const muteButton = (page) => page.locator('a.communitykit-privacy-mute');
 const blockedScreen = (user) => user.url + '/settings/blocked-members/';
 
 /**
@@ -42,19 +42,19 @@ async function stream(page) {
 }
 
 test.beforeAll(() => {
-	settings = getOption('bc_extras_settings');
+	settings = getOption('communitykit_settings');
 	[A, B, C, M] = createMembers(4, 'e2eprv');
 	php('( new WP_User( (int) $args ) )->add_cap( "bp_moderate" ); return true;', M.id);
 	makeFriends(A.id, B.id);
 	postUpdate(A.id, 'Alice says hello ' + tag);
 	postUpdate(B.id, 'Bob says hello ' + tag);
 	postUpdate(C.id, 'Carol says hello ' + tag);
-	setOptions({ bc_extras_settings: { ...settings, privacy: true, privacy_mute: true } });
+	setOptions({ communitykit_settings: { ...settings, privacy: true, privacy_mute: true } });
 });
 
 test.afterAll(() => {
 	deleteUsers([A, B, C, M].filter(Boolean).map((u) => u.id));
-	setOptions({ bc_extras_settings: settings });
+	setOptions({ communitykit_settings: settings });
 	restoreState();
 });
 
@@ -64,7 +64,7 @@ test('alice blocks bob from his profile; neither finds the other; she unblocks h
 	await expect(blockButton(alice)).toBeVisible();
 	await blockButton(alice).click(); // The confirmation is accepted by the fixture.
 	await expect(alice).toHaveURL(/settings\/blocked-members/);
-	await expect(alice.locator('.buddy-extras-privacy-list')).toContainText('E2E ' + B.login);
+	await expect(alice.locator('.communitykit-privacy-list')).toContainText('E2E ' + B.login);
 
 	// The friendship ended.
 	expect(php('return (bool) BP_Friends_Friendship::get_friendship_id( (int) $args[0], (int) $args[1] );', [A.id, B.id])).toBe(false);
@@ -93,10 +93,10 @@ test('alice blocks bob from his profile; neither finds the other; she unblocks h
 
 	// Unblock on the Settings screen: the row goes, and bob is back.
 	await alice.goto(blockedScreen(A));
-	const undo = alice.locator('.buddy-extras-privacy-undo-button').first();
+	const undo = alice.locator('.communitykit-privacy-undo-button').first();
 	await undo.focus();
 	await alice.keyboard.press('Enter');
-	await expect(alice.locator('.buddy-extras-privacy-item')).toHaveCount(0);
+	await expect(alice.locator('.communitykit-privacy-item')).toHaveCount(0);
 	await bob.goto(A.url + '/');
 	await expect(bob.locator('body')).not.toHaveClass(/error404/);
 	// The same search finds her again: so it did look for her above.
@@ -114,7 +114,7 @@ test('in the forums neither finds the other\'s topic, reply or forum profile at 
 		$topic  = bbp_insert_topic( array( 'post_parent' => $forum, 'post_author' => $a, 'post_title' => 'Topic of alice ' . $tag, 'post_content' => 'Text of alice' ), array( 'forum_id' => $forum ) );
 		$theirs = bbp_insert_topic( array( 'post_parent' => $forum, 'post_author' => $b, 'post_title' => 'Topic of bob ' . $tag, 'post_content' => 'Text of bob' ), array( 'forum_id' => $forum ) );
 		$reply  = bbp_insert_reply( array( 'post_parent' => $theirs, 'post_author' => $a, 'post_content' => 'Reply of alice ' . $tag ), array( 'forum_id' => $forum, 'topic_id' => $theirs ) );
-		buddy_extras_member_relation_add( $a, $b, 'block' );
+		communitykit_member_relation_add( $a, $b, 'block' );
 		return array( $forum, get_permalink( $topic ), get_permalink( $theirs ), get_permalink( $reply ), home_url( user_trailingslashit( bbp_get_user_slug() . '/' . get_userdata( $a )->user_nicename ) ) );`,
 		[A.id, B.id, tag]
 	);
@@ -136,7 +136,7 @@ test('in the forums neither finds the other\'s topic, reply or forum profile at 
 			await expect(page.locator('body')).toContainText('Text of alice');
 		}
 	} finally {
-		php('buddy_extras_member_relation_remove( (int) $args[0], (int) $args[1], "block" ); return true;', [A.id, B.id]);
+		php('communitykit_member_relation_remove( (int) $args[0], (int) $args[1], "block" ); return true;', [A.id, B.id]);
 		deleteForum(forum);
 	}
 });
@@ -169,14 +169,14 @@ test('alice mutes carol: carol\'s posts are gone for alice, carol notices nothin
 
 test('Nouveau: in the members directory the friendship, Follow, Mute and Block buttons are one size and as wide as their labels', async ({ as }) => {
 	test.skip(!isNouveau(), 'Nouveau\'s boxed buttons');
-	const was = getOption('bc_extras_settings');
-	setOptions({ bc_extras_settings: { ...was, following: true } });
+	const was = getOption('communitykit_settings');
+	setOptions({ communitykit_settings: { ...was, following: true } });
 	try {
 		const carol = await as(C);
 		await carol.setViewportSize({ width: 1280, height: 900 });
 		await carol.goto('/members/?members_search=' + A.login);
 		const item = carol.locator('#members-list > li').filter({ has: carol.locator('a[href^="' + A.url + '"]') }).first();
-		const buttons = item.locator('.friendship-button > a, .friendship-button > button, a.buddy-extras-follow-button, a.buddy-extras-privacy-mute, a.buddy-extras-privacy-block');
+		const buttons = item.locator('.friendship-button > a, .friendship-button > button, a.communitykit-follow-button, a.communitykit-privacy-mute, a.communitykit-privacy-block');
 		await expect(buttons).toHaveCount(4);
 		const boxes = await buttons.evaluateAll((els) =>
 			els.map((e) => {
@@ -195,19 +195,19 @@ test('Nouveau: in the members directory the friendship, Follow, Mute and Block b
 			boxes.filter((o) => Math.abs(o.top - b.top) < b.height / 2).forEach((o) => expect(Math.abs(o.top - b.top), b.text + ' / ' + o.text).toBeLessThanOrEqual(0.5));
 		}
 	} finally {
-		setOptions({ bc_extras_settings: was });
+		setOptions({ communitykit_settings: was });
 	}
 });
 
 test('a moderator offers no Block or Mute button, and no button on one\'s own profile', async ({ as }) => {
 	const alice = await as(A);
 	await alice.goto(M.url + '/');
-	await expect(alice.locator('.buddy-extras-privacy-button')).toHaveCount(0);
+	await expect(alice.locator('.communitykit-privacy-button')).toHaveCount(0);
 	await alice.goto(A.url + '/');
-	await expect(alice.locator('.buddy-extras-privacy-button')).toHaveCount(0);
+	await expect(alice.locator('.communitykit-privacy-button')).toHaveCount(0);
 	const moderator = await as(M);
 	await moderator.goto(B.url + '/');
-	await expect(moderator.locator('.buddy-extras-privacy-button')).toHaveCount(0);
+	await expect(moderator.locator('.communitykit-privacy-button')).toHaveCount(0);
 });
 
 test('the buttons and the Blocked members screen at phone width @phone', async ({ as }) => {
@@ -216,33 +216,33 @@ test('the buttons and the Blocked members screen at phone width @phone', async (
 	await blockButton(alice).scrollIntoViewIfNeeded();
 	await expect(blockButton(alice)).toBeInViewport();
 	await expect(muteButton(alice)).toBeVisible();
-	php('buddy_extras_privacy_add( (int) $args[0], (int) $args[1], "block" ); return true;', [A.id, C.id]);
+	php('communitykit_privacy_add( (int) $args[0], (int) $args[1], "block" ); return true;', [A.id, C.id]);
 	await alice.goto(blockedScreen(A));
-	const row = alice.locator('.buddy-extras-privacy-item').first();
+	const row = alice.locator('.communitykit-privacy-item').first();
 	await expect(row).toBeVisible();
 	const box = await row.boundingBox();
 	const width = alice.viewportSize().width;
 	expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
 	// By keyboard: at phone width a theme may float a button over the corner.
-	await alice.locator('.buddy-extras-privacy-undo-button').first().focus();
+	await alice.locator('.communitykit-privacy-undo-button').first().focus();
 	await alice.keyboard.press('Enter');
-	await expect(alice.locator('.buddy-extras-privacy-item')).toHaveCount(0);
+	await expect(alice.locator('.communitykit-privacy-item')).toHaveCount(0);
 });
 
 test('with the module off nothing is printed or loaded, and blocks are kept but not enforced', async ({ as }) => {
-	php('buddy_extras_member_relation_add( (int) $args[0], (int) $args[1], "block" ); return true;', [A.id, B.id]);
-	setOptions({ bc_extras_settings: { ...settings, privacy: false } });
+	php('communitykit_member_relation_add( (int) $args[0], (int) $args[1], "block" ); return true;', [A.id, B.id]);
+	setOptions({ communitykit_settings: { ...settings, privacy: false } });
 	try {
 		const alice = await as(A);
 		await alice.goto(C.url + '/');
-		await expect(alice.locator('.buddy-extras-privacy-button')).toHaveCount(0);
+		await expect(alice.locator('.communitykit-privacy-button')).toHaveCount(0);
 		await expect(alice.locator('script[src*="privacy.js"], link[href*="privacy.css"]')).toHaveCount(0);
 		const bob = await as(B);
 		await bob.goto(A.url + '/');
 		await expect(bob.locator('body')).not.toHaveClass(/error404/);
-		expect(php('return buddy_extras_member_relation_exists( (int) $args[0], (int) $args[1], "block" );', [A.id, B.id])).toBe(true);
+		expect(php('return communitykit_member_relation_exists( (int) $args[0], (int) $args[1], "block" );', [A.id, B.id])).toBe(true);
 	} finally {
-		php('buddy_extras_member_relation_remove( (int) $args[0], (int) $args[1], "block" ); return true;', [A.id, B.id]);
-		setOptions({ bc_extras_settings: { ...settings, privacy: true, privacy_mute: true } });
+		php('communitykit_member_relation_remove( (int) $args[0], (int) $args[1], "block" ); return true;', [A.id, B.id]);
+		setOptions({ communitykit_settings: { ...settings, privacy: true, privacy_mute: true } });
 	}
 });

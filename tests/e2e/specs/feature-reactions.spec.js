@@ -23,7 +23,7 @@ const tag = uniq('rea');
 test.describe.configure({ mode: 'serial' });
 
 /** A member's reaction as the server has it ('' for none). */
-const reactionOf = (user, id) => php('wp_cache_flush(); return buddy_extras_reactions_get( (int) $args[0], (int) $args[1] );', [user.id, id]);
+const reactionOf = (user, id) => php('wp_cache_flush(); return communitykit_reactions_get( (int) $args[0], (int) $args[1] );', [user.id, id]);
 
 /** The item in the page, in either pack. */
 const entry = (page, id) => page.locator('#activity-' + id);
@@ -32,7 +32,7 @@ const entry = (page, id) => page.locator('#activity-' + id);
 async function openItem(page, owner, id) {
 	await page.goto(owner.url + '/');
 	await expect(entry(page, id)).toBeVisible();
-	await expect(entry(page, id).locator('.buddy-extras-reactions__toggle').first()).toBeVisible();
+	await expect(entry(page, id).locator('.communitykit-reactions__toggle').first()).toBeVisible();
 	return entry(page, id);
 }
 
@@ -42,7 +42,7 @@ const likeButton = (item, liked) => item.locator('.activity-meta').first().locat
 test.beforeAll(() => {
 	[A, B, C] = createMembers(3, 'e2erea');
 	setExtrasModules({ wall: true, reactions: true });
-	setOptions({ buddy_extras_reactions_types: null });
+	setOptions({ communitykit_reactions_types: null });
 	post = postUpdate(A.id, 'Reactions post ' + tag);
 	withReply = postUpdate(A.id, 'Reactions post with a reply ' + tag);
 	reply = php('return (int) bp_activity_new_comment( array( "activity_id" => (int) $args[0], "parent_id" => (int) $args[0], "content" => $args[1], "user_id" => (int) $args[2] ) );', [withReply, 'Reactions reply ' + tag, A.id]);
@@ -61,11 +61,11 @@ test('one click likes; the picker changes it with the mouse and with the keyboar
 	await likeButton(item, false).click();
 	await expect(likeButton(item, true)).toHaveCount(1);
 	await expect.poll(() => reactionOf(B, post)).toBe('like');
-	const box = item.locator('.buddy-extras-reactions[data-context="activity"]');
+	const box = item.locator('.communitykit-reactions[data-context="activity"]');
 	await expect(box).toHaveAttribute('data-mine', 'like');
 
 	// The mouse: the disclosure button, then 😂.
-	const toggle = box.locator('.buddy-extras-reactions__toggle');
+	const toggle = box.locator('.communitykit-reactions__toggle');
 	await toggle.click();
 	await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 	await box.getByRole('button', { name: 'Haha', exact: true }).click();
@@ -97,14 +97,14 @@ test('one click likes; the picker changes it with the mouse and with the keyboar
 	// It stays after a reload, and the button is still BuddyPress's liked one.
 	await bob.reload();
 	item = await openItem(bob, A, post);
-	await expect(item.locator('.buddy-extras-reactions[data-context="activity"]')).toHaveAttribute('data-mine', 'haha');
+	await expect(item.locator('.communitykit-reactions[data-context="activity"]')).toHaveAttribute('data-mine', 'haha');
 	await expect(likeButton(item, true)).toHaveCount(1);
 
 	// Carol's first reaction is ❤️ straight from the picker.
 	const carol = await as(C);
 	const citem = await openItem(carol, A, post);
-	const cbox = citem.locator('.buddy-extras-reactions[data-context="activity"]');
-	await cbox.locator('.buddy-extras-reactions__toggle').click();
+	const cbox = citem.locator('.communitykit-reactions[data-context="activity"]');
+	await cbox.locator('.communitykit-reactions__toggle').click();
 	await cbox.getByRole('button', { name: 'Love', exact: true }).click();
 	await expect(cbox).toHaveAttribute('data-mine', 'love');
 	await expect(likeButton(citem, true)).toHaveCount(1);
@@ -114,21 +114,21 @@ test('one click likes; the picker changes it with the mouse and with the keyboar
 	// Alice: both emoji and "2"; the list names them per type.
 	const alice = await as(A);
 	const aitem = await openItem(alice, A, post);
-	const summary = aitem.locator('.buddy-extras-reactions-summary--activity');
+	const summary = aitem.locator('.communitykit-reactions-summary--activity');
 	await expect(summary).toBeVisible();
-	await expect(summary.locator('.buddy-extras-reactions-summary__icons')).toContainText('😂');
-	await expect(summary.locator('.buddy-extras-reactions-summary__icons')).toContainText('❤️');
-	await expect(summary.locator('.buddy-extras-reactions-summary__text')).toHaveText('2');
+	await expect(summary.locator('.communitykit-reactions-summary__icons')).toContainText('😂');
+	await expect(summary.locator('.communitykit-reactions-summary__icons')).toContainText('❤️');
+	await expect(summary.locator('.communitykit-reactions-summary__text')).toHaveText('2');
 	await expect(aitem.locator('.activity-like-count'), 'the Wall\'s line gives way').toHaveCount(0);
 	await summary.getByRole('button').click();
 	const dialog = alice.getByRole('dialog', { name: 'Who reacted' });
 	await expect(dialog).toBeVisible();
-	await expect(dialog.locator('.buddy-extras-reactions-dialog__member')).toHaveCount(2);
+	await expect(dialog.locator('.communitykit-reactions-dialog__member')).toHaveCount(2);
 	await expect(dialog).toContainText('E2E ' + B.login);
 	await expect(dialog).toContainText('E2E ' + C.login);
 	await dialog.getByRole('button', { name: 'Haha 1' }).click();
-	await expect(dialog.locator('.buddy-extras-reactions-dialog__member')).toHaveCount(1);
-	await expect(dialog.locator('.buddy-extras-reactions-dialog__member')).toContainText('E2E ' + B.login);
+	await expect(dialog.locator('.communitykit-reactions-dialog__member')).toHaveCount(1);
+	await expect(dialog.locator('.communitykit-reactions-dialog__member')).toContainText('E2E ' + B.login);
 	await alice.keyboard.press('Escape');
 	await expect(dialog).toBeHidden();
 	await expect(summary.getByRole('button')).toBeFocused();
@@ -143,9 +143,9 @@ test('one click likes; the picker changes it with the mouse and with the keyboar
 	// Bob takes his reaction back with the Like button (one click, as an unlike).
 	await likeButton(item, true).click();
 	await expect(likeButton(item, false)).toHaveCount(1);
-	await expect(item.locator('.buddy-extras-reactions[data-context="activity"]')).toHaveAttribute('data-mine', '');
+	await expect(item.locator('.communitykit-reactions[data-context="activity"]')).toHaveAttribute('data-mine', '');
 	await expect.poll(() => reactionOf(B, post)).toBe('');
-	expect(php('return buddy_extras_reactions_in_sync( array( (int) $args[0], (int) $args[1] ) );', [B.id, C.id]), 'reactions, likes and favorites in sync').toBe(true);
+	expect(php('return communitykit_reactions_in_sync( array( (int) $args[0], (int) $args[1] ) );', [B.id, C.id]), 'reactions, likes and favorites in sync').toBe(true);
 	expect(php('return count( BP_Notifications_Notification::get( array( "user_id" => (int) $args[0], "component_action" => "reaction", "secondary_item_id" => (int) $args[1] ) ) );', [A.id, B.id]), 'Bob\'s notification is gone').toBe(0);
 });
 
@@ -154,19 +154,19 @@ test('a reply: its own Like button and the picker; My Likes still lists posts on
 	await bob.goto(A.url + '/');
 	const comment = bob.locator('#acomment-' + reply);
 	await expect(comment).toBeVisible();
-	const box = comment.locator('.buddy-extras-reactions--comment');
-	const main = box.locator('.buddy-extras-reactions__main');
+	const box = comment.locator('.communitykit-reactions--comment');
+	const main = box.locator('.communitykit-reactions__main');
 	await expect(main).toHaveAttribute('aria-pressed', 'false');
 	await main.click();
 	await expect(main).toHaveAttribute('aria-pressed', 'true');
 	await expect.poll(() => reactionOf(B, reply)).toBe('like');
 
-	await box.locator('.buddy-extras-reactions__toggle').click();
+	await box.locator('.communitykit-reactions__toggle').click();
 	await box.getByRole('button', { name: 'Wow', exact: true }).click();
 	await expect(box).toHaveAttribute('data-mine', 'wow');
 	await expect(main).toContainText('Wow');
-	await expect(comment.locator('.buddy-extras-reactions-summary--comment')).toBeVisible();
-	expect(php('wp_cache_flush(); return buddy_extras_content_relation_get( (int) $args[0], "activity_comment", (int) $args[1], "reaction" );', [B.id, reply])).toBe('wow');
+	await expect(comment.locator('.communitykit-reactions-summary--comment')).toBeVisible();
+	expect(php('wp_cache_flush(); return communitykit_content_relation_get( (int) $args[0], "activity_comment", (int) $args[1], "reaction" );', [B.id, reply])).toBe('wow');
 
 	// My Likes: the reply is not listed as a post, and not counted.
 	expect(php('return (int) bp_get_total_favorite_count_for_user( (int) $args );', B.id)).toBe(0);
@@ -174,8 +174,8 @@ test('a reply: its own Like button and the picker; My Likes still lists posts on
 	await expect(bob.locator('li.activity-item#activity-' + reply)).toHaveCount(0);
 
 	await bob.goto(A.url + '/');
-	await bob.locator('#acomment-' + reply + ' .buddy-extras-reactions__main').click();
-	await expect(bob.locator('#acomment-' + reply + ' .buddy-extras-reactions__main')).toHaveAttribute('aria-pressed', 'false');
+	await bob.locator('#acomment-' + reply + ' .communitykit-reactions__main').click();
+	await expect(bob.locator('#acomment-' + reply + ' .communitykit-reactions__main')).toHaveAttribute('aria-pressed', 'false');
 	await expect.poll(() => reactionOf(B, reply)).toBe('');
 });
 
@@ -186,7 +186,7 @@ test('a reply\'s Like looks like the reply\'s Delete link (size, colour, no unde
 	await alice.goto(A.url + '/');
 	const comment = alice.locator('#acomment-' + reply);
 	await expect(comment).toBeVisible();
-	const main = comment.locator('.buddy-extras-reactions__main');
+	const main = comment.locator('.communitykit-reactions__main');
 	const del = comment.locator('a.acomment-delete').first();
 	await expect(main).toBeVisible();
 	await expect(del).toBeVisible();
@@ -215,8 +215,8 @@ test('phone width: the disclosure button opens the picker @phone', async ({ as }
 	const press = (locator) => (test.info().project.use.hasTouch ? locator.tap() : locator.click());
 	const carol = await as(C);
 	const item = await openItem(carol, A, withReply);
-	const box = item.locator('.buddy-extras-reactions[data-context="activity"]');
-	await press(box.locator('.buddy-extras-reactions__toggle'));
+	const box = item.locator('.communitykit-reactions[data-context="activity"]');
+	await press(box.locator('.communitykit-reactions__toggle'));
 	const sad = box.getByRole('button', { name: 'Sad', exact: true });
 	await expect(sad).toBeVisible();
 	await expect(sad).toBeInViewport();
@@ -240,9 +240,9 @@ test('entries that arrive later work: a new post without reload and "Load More"'
 		await page.locator('li.load-more a').first().click();
 		await expect.poll(() => page.locator('#activity-stream li.activity-item').count()).toBeGreaterThan(before);
 		const last = page.locator('#activity-stream li.activity-item').last();
-		const lastBox = last.locator('.buddy-extras-reactions[data-context="activity"]');
-		await expect(lastBox.locator('.buddy-extras-reactions__toggle')).toBeVisible();
-		await lastBox.locator('.buddy-extras-reactions__toggle').click();
+		const lastBox = last.locator('.communitykit-reactions[data-context="activity"]');
+		await expect(lastBox.locator('.communitykit-reactions__toggle')).toBeVisible();
+		await lastBox.locator('.communitykit-reactions__toggle').click();
 		await lastBox.getByRole('button', { name: 'Wow', exact: true }).click();
 		await expect(lastBox).toHaveAttribute('data-mine', 'wow');
 
@@ -259,9 +259,9 @@ test('entries that arrive later work: a new post without reload and "Load More"'
 		await page.locator('#aw-whats-new-submit').click();
 		const fresh = page.locator('#activity-stream li.activity-item', { hasText: 'Reactions new post ' + tag }).first();
 		await expect(fresh).toBeVisible();
-		const freshBox = fresh.locator('.buddy-extras-reactions[data-context="activity"]');
-		await expect(freshBox.locator('.buddy-extras-reactions__toggle')).toBeVisible();
-		await freshBox.locator('.buddy-extras-reactions__toggle').click();
+		const freshBox = fresh.locator('.communitykit-reactions[data-context="activity"]');
+		await expect(freshBox.locator('.communitykit-reactions__toggle')).toBeVisible();
+		await freshBox.locator('.communitykit-reactions__toggle').click();
 		await freshBox.getByRole('button', { name: 'Love', exact: true }).click();
 		await expect(freshBox).toHaveAttribute('data-mine', 'love');
 	} finally {
@@ -283,21 +283,21 @@ test('switched off: the entry\'s buttons are as without the module, and a reacti
 	setExtrasModules({ reactions: false });
 	const bob = await as(B);
 	const baseline = await buttons(bob);
-	expect(baseline).not.toContain('buddy-extras-reactions');
+	expect(baseline).not.toContain('communitykit-reactions');
 	await expect(bob.locator('script[src*="reactions.js"], link[href*="reactions.css"]')).toHaveCount(0);
 
 	// On: Bob reacts 😂.
 	setExtrasModules({ reactions: true });
-	php('return buddy_extras_reactions_react( (int) $args[0], (int) $args[1], "haha" );', [B.id, post]);
+	php('return communitykit_reactions_react( (int) $args[0], (int) $args[1], "haha" );', [B.id, post]);
 	const on = await buttons(bob);
-	expect(on).toContain('buddy-extras-reactions');
+	expect(on).toContain('communitykit-reactions');
 
 	// Off again: the buttons are the baseline's but liked, and the Wall's line is back.
 	setExtrasModules({ reactions: false });
 	const off = await buttons(bob);
-	expect(off).not.toContain('buddy-extras-reactions');
+	expect(off).not.toContain('communitykit-reactions');
 	await expect(likeButton(entry(bob, post), true)).toHaveCount(1);
-	await expect(bob.locator('.buddy-extras-reactions-summary')).toHaveCount(0);
+	await expect(bob.locator('.communitykit-reactions-summary')).toHaveCount(0);
 	// (Carol's ❤️ of the first test is a plain like now too.)
 	await expect(entry(bob, post).locator('.activity-like-count').first()).toHaveText(/^You (and 1 other person )?like this\.$/);
 
@@ -310,9 +310,9 @@ test('switched off: the entry\'s buttons are as without the module, and a reacti
 
 test('the settings tab: a type switched off, renamed and moved; the picker follows and old reactions still show', async ({ as }) => {
 	const admin = php('return (int) get_user_by( "login", "admin" )->ID;');
-	const url = php('return Buddy_Extras_Settings::url( "reactions" );');
+	const url = php('return CommunityKit_Settings::url( "reactions" );');
 	const own = postUpdate(A.id, 'Reactions settings post ' + tag);
-	php('return buddy_extras_reactions_react( (int) $args[0], (int) $args[1], "angry" );', [C.id, own]);
+	php('return communitykit_reactions_react( (int) $args[0], (int) $args[1], "angry" );', [C.id, own]);
 	try {
 		const page = await as(admin);
 		await page.goto(url);
@@ -324,20 +324,20 @@ test('the settings tab: a type switched off, renamed and moved; the picker follo
 		await page.getByRole('button', { name: 'Save changes' }).click();
 		await expect(page.getByText('Reaction types saved.')).toBeVisible();
 		await expect(page.getByLabel('Offer Angry')).not.toBeChecked();
-		expect(php('$t = get_option( "buddy_extras_reactions_types" ); return array( $t["order"][0], in_array( "angry", $t["enabled"], true ), $t["labels"]["haha"] );')).toEqual(['sad', false, 'LOL']);
+		expect(php('$t = get_option( "communitykit_reactions_types" ); return array( $t["order"][0], in_array( "angry", $t["enabled"], true ), $t["labels"]["haha"] );')).toEqual(['sad', false, 'LOL']);
 
 		const bob = await as(B);
 		const item = await openItem(bob, A, own);
-		const box = item.locator('.buddy-extras-reactions[data-context="activity"]');
-		await box.locator('.buddy-extras-reactions__toggle').click();
-		const options = box.locator('.buddy-extras-reactions-picker__option');
+		const box = item.locator('.communitykit-reactions[data-context="activity"]');
+		await box.locator('.communitykit-reactions__toggle').click();
+		const options = box.locator('.communitykit-reactions-picker__option');
 		await expect(options).toHaveCount(5);
 		await expect(options.first()).toHaveAttribute('aria-label', 'Sad');
 		await expect(box.getByRole('button', { name: 'LOL', exact: true })).toBeVisible();
 		await expect(box.getByRole('button', { name: 'Angry', exact: true })).toHaveCount(0);
 		// Carol's 😡 from before still shows in the summary.
-		await expect(item.locator('.buddy-extras-reactions-summary__icons')).toContainText('😡');
+		await expect(item.locator('.communitykit-reactions-summary__icons')).toContainText('😡');
 	} finally {
-		setOptions({ buddy_extras_reactions_types: null });
+		setOptions({ communitykit_reactions_types: null });
 	}
 });

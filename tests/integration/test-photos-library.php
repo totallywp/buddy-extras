@@ -13,10 +13,10 @@
  * without any; what the migration leaves alone.
  *
  * Run through tests/integration/run.sh (wp eval-file); it runs in a process
- * without Buddy Media (without-photos.php). The forum cases need bbPress and
+ * without MediaKit (without-photos.php). The forum cases need bbPress and
  * are left out without it. It deletes everything it creates.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -153,7 +153,7 @@ function tl_photo( $owner, $name, $args = array() ) {
 		)
 	);
 	// As the plugin that runs Photos marks it.
-	update_post_meta( $image, BUDDY_EXTRAS_PHOTO_LIBRARY_META, '1' );
+	update_post_meta( $image, COMMUNITYKIT_PHOTO_LIBRARY_META, '1' );
 
 	return array( $image, $activity, $row );
 }
@@ -237,7 +237,7 @@ function tl_page( $vars ) {
 }
 
 if ( ! function_exists( 'bp_activity_post_update' ) || ! bp_is_active( 'groups' ) || ! bp_is_active( 'friends' ) ) {
-	WP_CLI::error( 'Buddy Extras must be active, with BuddyPress and its activity, groups and friends components.' );
+	WP_CLI::error( 'CommunityKit must be active, with BuddyPress and its activity, groups and friends components.' );
 }
 require_once ABSPATH . 'wp-admin/includes/user.php';
 
@@ -246,7 +246,7 @@ $_SERVER['HTTP_HOST']   = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 $_SERVER['REQUEST_URI'] = '/';
 
 $tl_backup = array();
-foreach ( array( 'bc_extras_settings', 'site_icon', 'buddy_extras_photos_library', 'buddy_extras_photos_library_step', 'bc_extras_db_version', 'bc_extras_migration_log', '_bbp_private_forums', '_bbp_hidden_forums' ) as $tl_name ) {
+foreach ( array( 'communitykit_settings', 'site_icon', 'mediakit_bp_photos_library', 'mediakit_bp_photos_library_step', 'communitykit_db_version', 'communitykit_migration_log', '_bbp_private_forums', '_bbp_hidden_forums' ) as $tl_name ) {
 	$tl_backup[ $tl_name ] = get_option( $tl_name, null );
 }
 
@@ -293,7 +293,7 @@ bx_note_site();
 register_shutdown_function( 'tl_restore' );
 
 try {
-	update_option( 'buddy_extras_photos_library', '1' );
+	update_option( 'mediakit_bp_photos_library', '1' );
 
 	$viewers = array(
 		'stranger' => 0,
@@ -390,7 +390,7 @@ try {
 	$wpdb->update( buddypress()->activity->table_name, array( 'is_spam' => 1 ), array( 'id' => $photo[1] ) );
 
 	$image = tl_image( $owner, 'unposted' );
-	update_post_meta( $image, '_bc_extras_pending_upload', time() );
+	update_post_meta( $image, '_mediakit_bp_pending_upload', time() );
 	$add( 'unposted upload', $image, array() );
 
 	$photo = tl_photo( $owner, 'left-behind' );
@@ -400,11 +400,11 @@ try {
 
 	// No mark: a row is enough.
 	$photo = tl_photo( $owner, 'no-mark' );
-	delete_post_meta( $photo[0], BUDDY_EXTRAS_PHOTO_LIBRARY_META );
+	delete_post_meta( $photo[0], COMMUNITYKIT_PHOTO_LIBRARY_META );
 	$add( 'a row without the mark', $photo[0], array() );
 
 	// Photos of Photos 1.0 and BuddyBoss 3.x that nothing copied yet.
-	update_option( 'buddy_extras_photos_library_step', '5' );
+	update_option( 'mediakit_bp_photos_library_step', '5' );
 	foreach ( array( 'buddy_classic_pics_aid', 'buddyboss_pics_aid', 'bboss_pics_aid' ) as $key ) {
 		$image = tl_image( $owner, 'old-' . str_replace( '_', '-', $key ) );
 		$post  = (int) bp_activity_post_update(
@@ -536,7 +536,7 @@ try {
 			$sees = in_array( $viewer, $expected[ $name ], true );
 			tl_equals( $sees ? array( 200, '' ) : array( 404, 'rest_post_invalid_id' ), tl_item( '/wp/v2/media/' . $id ), "{$viewer}: one item, {$name}" );
 			tl_equals( $sees, tl_page( array( 'attachment_id' => $id ) ), "{$viewer}: the attachment page, {$name}" );
-			tl_equals( $sees, buddy_extras_photos_library_can_see( $id, $viewer_id ), "{$viewer}: the check, {$name}" );
+			tl_equals( $sees, communitykit_photos_library_can_see( $id, $viewer_id ), "{$viewer}: the check, {$name}" );
 		}
 	}
 
@@ -585,14 +585,14 @@ try {
 		)
 	);
 	tl_equals( array( 404, 'rest_post_invalid_id' ), tl_item( '/wp/v2/media/' . $used[0] ), 'the image taken out of the page: hidden again' );
-	tl_equals( array(), get_post_meta( $used_page, BUDDY_EXTRAS_PHOTO_USED_META, false ), 'the image taken out of the page: no record left' );
+	tl_equals( array(), get_post_meta( $used_page, COMMUNITYKIT_PHOTO_USED_META, false ), 'the image taken out of the page: no record left' );
 
 	list( $ids ) = tl_list( array( 'search' => 'bcxlib' ), '/wp/v2/search' );
 	tl_equals( array(), array_values( array_intersect( $ids, $all ) ), '/wp/v2/search lists no attachments' );
 
 	foreach ( array( array( 'p' => $hidden ), array( 'name' => 'bcxlib-album-friends' ), array( 'attachment' => 'bcxlib-album-friends' ), array( 'pagename' => 'bcxlib-album-friends' ), array( 'attachment_id' => $hidden, 'feed' => 'rss2' ), array( 'attachment_id' => $hidden, 'embed' => 1 ) ) as $vars ) { // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing -- One line.
 		tl_assert( ! tl_page( $vars ), 'no page: ' . wp_json_encode( $vars ) );
-		tl_assert( false === buddy_extras_photos_library_no_redirect( 'https://example.com/' ) || 'name' === key( $vars ), 'no redirect: ' . wp_json_encode( $vars ) );
+		tl_assert( false === communitykit_photos_library_no_redirect( 'https://example.com/' ) || 'name' === key( $vars ), 'no redirect: ' . wp_json_encode( $vars ) );
 	}
 	foreach ( array( array( 'post_type' => 'attachment' ), array( 's' => 'bcxlib', 'post_type' => 'any' ), array( 'author' => $owner ), array( 's' => 'bcxlib', 'feed' => 'rss2', 'post_type' => 'attachment' ) ) as $vars ) { // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing -- One line.
 		tl_page( $vars );
@@ -659,15 +659,15 @@ try {
 	$count = function () {
 		global $wpdb;
 		wp_cache_flush();
-		get_option( 'bc_extras_settings' );
+		get_option( 'communitykit_settings' );
 		$before = $wpdb->num_queries;
 		tl_list( array( 'per_page' => 50 ) );
 		return $wpdb->num_queries - $before;
 	};
-	update_option( 'buddy_extras_photos_library', '0' );
-	tl_equals( '', buddy_extras_photos_library_sql( 'x.ID', 0 ), 'a site without photos: nothing is added to a query' );
+	update_option( 'mediakit_bp_photos_library', '0' );
+	tl_equals( '', communitykit_photos_library_sql( 'x.ID', 0 ), 'a site without photos: nothing is added to a query' );
 	$without = $count();
-	update_option( 'buddy_extras_photos_library', '1' );
+	update_option( 'mediakit_bp_photos_library', '1' );
 	$with_50 = $count();
 	tl_assert( $with_50 - $without <= 12, "the list costs a fixed number of extra queries, not one per image ({$without} without, {$with_50} with)" );
 
@@ -675,46 +675,46 @@ try {
 	 * A site that never found out whether it has photos: it looks, and the
 	 * answer is kept. Every kind of photo is enough.
 	 */
-	delete_option( 'buddy_extras_photos_library' );
-	tl_equals( array( true, '1' ), array( buddy_extras_photos_library_active(), (string) get_option( 'buddy_extras_photos_library' ) ), 'the site has photos: found out at the first question, and kept' );
-	delete_option( 'buddy_extras_photos_library' );
+	delete_option( 'mediakit_bp_photos_library' );
+	tl_equals( array( true, '1' ), array( communitykit_photos_library_active(), (string) get_option( 'mediakit_bp_photos_library' ) ), 'the site has photos: found out at the first question, and kept' );
+	delete_option( 'mediakit_bp_photos_library' );
 	$no_photos = function ( $query ) {
 		return 0 === strpos( $query, 'SELECT 1 FROM' ) && strpos( $query, 'bcx_lm' ) ? "SELECT 1 FROM {$GLOBALS['wpdb']->posts} WHERE 1 = 0" : $query;
 	};
 	add_filter( 'query', $no_photos );
-	tl_equals( array( false, '0' ), array( buddy_extras_photos_library_active(), (string) get_option( 'buddy_extras_photos_library' ) ), 'the site has none: kept too' );
+	tl_equals( array( false, '0' ), array( communitykit_photos_library_active(), (string) get_option( 'mediakit_bp_photos_library' ) ), 'the site has none: kept too' );
 	remove_filter( 'query', $no_photos );
-	update_option( 'buddy_extras_photos_library', '1' );
+	update_option( 'mediakit_bp_photos_library', '1' );
 
 	/*
 	 * The migration of 2.0.0 writes nothing about photos: what it would leave
 	 * half done is the other plugin's to see.
 	 */
-	$old   = tl_photo( $viewers['member'], 'from-before' );
-	$state = function () {
+	$old    = tl_photo( $viewers['member'], 'from-before' );
+	$state  = function () {
 		global $wpdb;
 		wp_cache_flush();
 		return array(
-			get_option( 'buddy_extras_photos_library', null ),
-			get_option( 'buddy_extras_photos_library_step', null ),
-			get_option( 'bc_extras_photos_1_cursor', null ),
-			(int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $wpdb->prefix . 'bc_extras_photos' ) ),
-			(int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE meta_key IN ( %s, %s )', $wpdb->postmeta, BUDDY_EXTRAS_PHOTO_LIBRARY_META, BUDDY_EXTRAS_PHOTO_USED_META ) ),
+			get_option( 'mediakit_bp_photos_library', null ),
+			get_option( 'mediakit_bp_photos_library_step', null ),
+			get_option( 'mediakit_bp_photos_1_cursor', null ),
+			(int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $wpdb->prefix . 'mediakit_bp_photos' ) ),
+			(int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE meta_key IN ( %s, %s )', $wpdb->postmeta, COMMUNITYKIT_PHOTO_LIBRARY_META, COMMUNITYKIT_PHOTO_USED_META ) ),
 			(int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE meta_key LIKE %s', bp_core_get_table_prefix() . 'bp_activity_meta', '%pics%' ) ),
 		);
 	};
 	$before = $state();
-	( new Buddy_Extras_Migration() )->run();
+	( new CommunityKit_Migration() )->run();
 	tl_equals( $before, $state(), 'a run of the migration changes nothing of the photos, nor how far their copy is' );
 
 	// A post says which photos it shows when it is saved, in any size.
 	$uses = array();
 	foreach ( array( '-300x200.jpg', '-scaled.jpg', '.jpg?w=10', '-hand.jpg' ) as $suffix ) {
-		$uses[] = get_post_meta( tl_post( array( 'post_content' => '<img src="' . $url . 'from-before' . $suffix . '"><img src="' . $url . 'ordinary.jpg">' ) ), BUDDY_EXTRAS_PHOTO_USED_META, false );
+		$uses[] = get_post_meta( tl_post( array( 'post_content' => '<img src="' . $url . 'from-before' . $suffix . '"><img src="' . $url . 'ordinary.jpg">' ) ), COMMUNITYKIT_PHOTO_USED_META, false );
 	}
 	$one = array( (string) $old[0] );
 	tl_equals( array( $one, $one, $one, array() ), $uses, 'each post gets the photo it shows, in any size, and no other' );
-	tl_equals( '', (string) get_post_meta( $images['an ordinary image'], BUDDY_EXTRAS_PHOTO_LIBRARY_META, true ), 'an ordinary image is not marked' );
+	tl_equals( '', (string) get_post_meta( $images['an ordinary image'], COMMUNITYKIT_PHOTO_LIBRARY_META, true ), 'an ordinary image is not marked' );
 } catch ( Throwable $e ) {
 	$tl_failures[] = 'exception: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine();
 	WP_CLI::warning( end( $tl_failures ) );

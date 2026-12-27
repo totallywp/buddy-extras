@@ -1,4 +1,4 @@
-// Buddy Extras with a theme that does not integrate it (a default
+// CommunityKit with a theme that does not integrate it (a default
 // WordPress theme, OTHER_THEME, default twentytwentyfour): the plugin prints
 // its own Wall form on a friend's profile.
 
@@ -19,7 +19,7 @@ test.beforeAll(() => {
 	makeFriends(A.id, B.id);
 	setExtrasModules({ wall: true });
 	activateTheme(THEME);
-	expect(php('return array( get_stylesheet(), buddy_extras_theme_integration() );')).toEqual([THEME, false]);
+	expect(php('return array( get_stylesheet(), communitykit_theme_integration() );')).toEqual([THEME, false]);
 });
 
 test.afterAll(() => {
@@ -43,7 +43,7 @@ test('Wall form on a friend\'s profile, like and unlike', async ({ as }) => {
 	await expect(page.locator('body')).toHaveClass(/\bwall-active\b/);
 	await expect(page.locator('#whats-new-form')).toHaveCount(1);
 	const id = await postUpdate(page, 'Wall post ' + tag);
-	expect(php('return bp_activity_get_meta( (int) $args, "buddy_classic_wall_action" );', id)).toMatch(/wrote on/);
+	expect(php('return bp_activity_get_meta( (int) $args, "communitykit_wall_action" );', id)).toMatch(/wrote on/);
 
 	// B finds it on their own profile and likes it.
 	const pageB = await as(B);

@@ -14,7 +14,7 @@
  * It does not see a row of a table (other than an option) whose content was
  * changed, nor a row that was replaced by another.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.

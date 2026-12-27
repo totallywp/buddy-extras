@@ -29,9 +29,9 @@ let seed;
 let settingsBackup;
 
 test.beforeAll(() => {
-	settingsBackup = getOption('bc_extras_settings');
+	settingsBackup = getOption('communitykit_settings');
 	const s = Object.assign({}, settingsBackup || {}, { edit_activity: true, edit_activity_timeout: 0 });
-	setOptions({ bc_extras_settings: s });
+	setOptions({ communitykit_settings: s });
 	seed = php(
 		`$ids = array();
 		foreach ( array( 'uisnapa' => 'Snap Alpha', 'uisnapb' => 'Snap Bravo' ) as $login => $name ) {
@@ -87,7 +87,7 @@ test.beforeAll(() => {
 });
 
 test.afterAll(() => {
-	setOptions({ bc_extras_settings: settingsBackup });
+	setOptions({ communitykit_settings: settingsBackup });
 	if (process.env.SNAP_CLEANUP) {
 		php(
 			`require_once ABSPATH . 'wp-admin/includes/user.php';
@@ -131,10 +131,10 @@ for (const name of ['activity', 'profile', 'friend', 'group']) {
 		const parts = await page.evaluate(({ posts, replies }) => {
 			const out = [];
 			const html = (label, el) => out.push('=== ' + label + '\n' + (el ? el.outerHTML : '(none)'));
-			for (const sel of ['#whats-new-icons', '#whats-new-options', '.buddy-extras-photo-tools', '.buddy-extras-composer']) {
+			for (const sel of ['#whats-new-icons', '#whats-new-options', '.communitykit-photo-tools', '.communitykit-composer']) {
 				document.querySelectorAll(sel).forEach((el, i) => html('form ' + sel + ' ' + i, el));
 			}
-			document.querySelectorAll('input[name="buddy_extras_album_id"]').forEach((el) => html('album field', el));
+			document.querySelectorAll('input[name="mediakit_bp_album_id"]').forEach((el) => html('album field', el));
 			for (const id of posts) {
 				const li = document.getElementById('activity-' + id);
 				if (!li) {
@@ -158,7 +158,7 @@ for (const name of ['activity', 'profile', 'friend', 'group']) {
 		const dir = path.join(ROOT, PHASE, MODE, width);
 		fs.mkdirSync(dir, { recursive: true });
 		fs.writeFileSync(path.join(dir, name + '.html'), markup);
-		const mask = [page.locator('.time-since, .activity-time-since, .activity-header a time, .acomment-meta a, .acomment-meta time, .activity-header .time-since, .buddy-extras-edited')];
+		const mask = [page.locator('.time-since, .activity-time-since, .activity-header a time, .acomment-meta a, .acomment-meta time, .activity-header .time-since, .communitykit-edited')];
 		const png = await page.screenshot({ fullPage: true, mask, animations: 'disabled', caret: 'hide' });
 		fs.writeFileSync(path.join(dir, name + '.png'), png);
 

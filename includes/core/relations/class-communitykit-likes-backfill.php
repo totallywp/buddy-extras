@@ -13,7 +13,7 @@
  * was cut short is simply done again, since rows that exist are skipped.
  * Favorites of deleted items are skipped. It only adds rows, never deletes.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -27,18 +27,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-final class Buddy_Extras_Likes_Backfill {
+final class CommunityKit_Likes_Backfill {
 
 	/**
 	 * Network option: the last user id of the last finished batch, while
 	 * the copy is not finished.
 	 */
-	const CURSOR_OPTION = 'buddy_extras_likes_backfill_cursor';
+	const CURSOR_OPTION = 'communitykit_likes_backfill_cursor';
 
 	/**
 	 * Network option: when the copy last finished (a timestamp).
 	 */
-	const DONE_OPTION = 'buddy_extras_likes_backfill_done';
+	const DONE_OPTION = 'communitykit_likes_backfill_done';
 
 	/**
 	 * Members per batch.
@@ -115,7 +115,7 @@ final class Buddy_Extras_Likes_Backfill {
 			update_site_option( self::DONE_OPTION, time() );
 		}
 		if ( ! $dry && $result['copied'] > 0 ) {
-			Buddy_Extras_Relations::flush_cache();
+			CommunityKit_Relations::flush_cache();
 		}
 
 		return $result;
@@ -131,10 +131,10 @@ final class Buddy_Extras_Likes_Backfill {
 	private static function copy_batch( $metas, $dry, &$result ) {
 		global $wpdb;
 
-		$table     = Buddy_Extras_Relations_Schema::content_table();
+		$table     = CommunityKit_Relations_Schema::content_table();
 		$favorites = array();
 		foreach ( $metas as $meta ) {
-			$ids = buddy_extras_relations_favorite_ids( $meta->meta_value );
+			$ids = communitykit_relations_favorite_ids( $meta->meta_value );
 			if ( $ids ) {
 				$favorites[ (int) $meta->user_id ] = $ids;
 			}
@@ -143,10 +143,10 @@ final class Buddy_Extras_Likes_Backfill {
 			return;
 		}
 
-		$objects = buddy_extras_relations_activity_objects( array_unique( array_merge( ...array_values( $favorites ) ) ) );
+		$objects = communitykit_relations_activity_objects( array_unique( array_merge( ...array_values( $favorites ) ) ) );
 
 		$have = array();
-		if ( Buddy_Extras_Relations_Schema::tables_exist() ) {
+		if ( CommunityKit_Relations_Schema::tables_exist() ) {
 			$user_ids = array_keys( $favorites );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A batch of the one-off copy.
 			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, object_type, object_id FROM %i WHERE type = %s AND user_id IN ( ' . implode( ', ', array_fill( 0, count( $user_ids ), '%d' ) ) . ' )', array_merge( array( $table, 'like' ), $user_ids ) ) );
@@ -197,7 +197,7 @@ final class Buddy_Extras_Likes_Backfill {
 			// A member liked one of these meanwhile (the unique key refused the
 			// whole insert): one row at a time, through the API.
 			foreach ( $chunk as $row ) {
-				if ( ! Buddy_Extras_Relations::content_get( $row[0], $row[1], $row[2], 'like' ) && Buddy_Extras_Relations::content_set( $row[0], $row[1], $row[2], 'like', '', false, $row[3] ) ) {
+				if ( ! CommunityKit_Relations::content_get( $row[0], $row[1], $row[2], 'like' ) && CommunityKit_Relations::content_set( $row[0], $row[1], $row[2], 'like', '', false, $row[3] ) ) {
 					++$result['copied'];
 				}
 			}

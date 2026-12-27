@@ -32,7 +32,7 @@ const posts = [];
 const ITEMS = 'ul.activity-list > li.activity-item';
 const LOAD_MORE = 'ul.activity-list > li.load-more';
 const setSettings = (changes) =>
-	php("$s = get_option( 'bc_extras_settings', array() ); $s = is_array( $s ) ? $s : array(); update_option( 'bc_extras_settings', array_merge( $s, $args ) ); return true;", changes);
+	php("$s = get_option( 'communitykit_settings', array() ); $s = is_array( $s ) ? $s : array(); update_option( 'communitykit_settings', array_merge( $s, $args ) ); return true;", changes);
 const post = (user, text, minutesAgo = 0, group = 0) =>
 	php(
 		`$args_in = array( 'user_id' => (int) $args[0], 'content' => $args[1], 'type' => 'activity_update', 'component' => $args[3] ? 'groups' : 'activity', 'item_id' => (int) $args[3], 'recorded_time' => gmdate( 'Y-m-d H:i:s', time() - (int) $args[2] * 60 ), 'hide_sitewide' => false );
@@ -42,7 +42,7 @@ const post = (user, text, minutesAgo = 0, group = 0) =>
 	);
 
 async function openFeed(page) {
-	await page.goto('/activity/?buddy_extras_scope=feed');
+	await page.goto('/activity/?communitykit_scope=feed');
 	await expect(page.locator(ITEMS).first()).toBeVisible();
 }
 
@@ -64,9 +64,9 @@ async function scrollToEnd(page) {
 
 test.beforeAll(() => {
 	test.skip(!php('return function_exists( "bp_is_active" ) && bp_is_active( "activity" ) && bp_is_active( "friends" ) && bp_is_active( "groups" );'), 'needs BuddyPress with Activity, Friends and Groups');
-	settings = php("return get_option( 'bc_extras_settings', array() );");
+	settings = php("return get_option( 'communitykit_settings', array() );");
 	setSettings({ feed: true, feed_infinite: true, feed_autoload_limit: 3, feed_refresh: true, feed_title_count: true, feed_personal: true, feed_default_tab: false, feed_top: false, following: true });
-	test.skip(!php('return buddy_extras_is_module_active( "feed" );'), 'Activity Feed cannot be switched on here');
+	test.skip(!php('return communitykit_is_module_active( "feed" );'), 'Activity Feed cannot be switched on here');
 	[R, F, W, S] = createMembers(4, 'e2efeed');
 	// Oldest first: activity ids grow with time on a real site, and
 	// bp-legacy's Load More asks for ids below the first one shown.
@@ -74,7 +74,7 @@ test.beforeAll(() => {
 		posts.push(post(F, 'Feed friend post ' + (i + 1), 60 + i));
 	}
 	makeFriends(R.id, F.id);
-	php('return buddy_extras_following_follow( (int) $args[0], (int) $args[1] );', [R.id, W.id]);
+	php('return communitykit_following_follow( (int) $args[0], (int) $args[1] );', [R.id, W.id]);
 	groupId = php(
 		`$id = groups_create_group( array( 'creator_id' => (int) $args[1], 'name' => 'E2E feed group', 'slug' => 'e2e-feed-' . $args[1], 'status' => 'public' ) );
 		groups_join_group( $id, (int) $args[0] );
@@ -88,7 +88,7 @@ test.beforeAll(() => {
 
 test.afterAll(() => {
 	if (settings !== undefined) {
-		php("update_option( 'bc_extras_settings', $args ); return true;", settings);
+		php("update_option( 'communitykit_settings', $args ); return true;", settings);
 	}
 	php('foreach ( $args as $id ) { bp_activity_delete( array( "id" => (int) $id ) ); } return true;', posts);
 	if (groupId) {
@@ -99,13 +99,13 @@ test.afterAll(() => {
 
 test.beforeEach(() => {
 	setSettings({ feed: true, feed_infinite: true, feed_autoload_limit: 3, feed_refresh: true, feed_personal: true, feed_top: false });
-	php('delete_user_meta( (int) $args[0], "buddy_extras_feed_autoload" ); return true;', [R.id]);
+	php('delete_user_meta( (int) $args[0], "communitykit_feed_autoload" ); return true;', [R.id]);
 });
 
 test('feed: My Feed shows a friend\'s, a followed member\'s and the group\'s posts, not a stranger\'s', async ({ as }) => {
 	const page = await as(R);
 	await openFeed(page);
-	const tab = isNouveau() ? page.locator('[data-bp-scope="buddy_extras_feed"]') : page.locator('#activity-buddy_extras_feed');
+	const tab = isNouveau() ? page.locator('[data-bp-scope="communitykit_feed"]') : page.locator('#activity-communitykit_feed');
 	await expect(tab).toHaveClass(/selected/);
 	const stream = page.locator('ul.activity-list');
 	await expect(stream).toContainText('Feed followed post');
@@ -123,7 +123,7 @@ test('feed: scrolling loads pages on its own, stops after the limit, announces, 
 
 	await scrollToEnd(page);
 	await expect(page.locator(ITEMS)).toHaveCount(40, { timeout: 15000 });
-	await expect(page.locator('.buddy-extras-feed-live')).toContainText(/20 more posts loaded|Press Load More/);
+	await expect(page.locator('.communitykit-feed-live')).toContainText(/20 more posts loaded|Press Load More/);
 
 	// The limit: nothing more on its own; the button is there.
 	await scrollToEnd(page);
@@ -141,7 +141,7 @@ test('feed: scrolling loads pages on its own, stops after the limit, announces, 
 });
 
 test('feed: with the member\'s preference off nothing loads on its own', async ({ as }) => {
-	php('update_user_meta( (int) $args[0], "buddy_extras_feed_autoload", "no" ); return true;', [R.id]);
+	php('update_user_meta( (int) $args[0], "communitykit_feed_autoload", "no" ); return true;', [R.id]);
 	const page = await as(R);
 	await openFeed(page);
 	await scrollToEnd(page);
@@ -153,18 +153,18 @@ test('feed: with the member\'s preference off nothing loads on its own', async (
 test('feed: the preference is on Settings > Email and saves', async ({ as }) => {
 	const page = await as(R);
 	await page.goto(R.url + '/settings/notifications/');
-	const no = page.locator('#buddy-extras-feed-autoload-no');
+	const no = page.locator('#communitykit-feed-autoload-no');
 	await expect(no).toBeAttached();
 	await no.check({ force: true });
 	await page.locator('#submit').click();
-	await expect(page.locator('#buddy-extras-feed-autoload-no')).toBeChecked();
-	expect(php('return get_user_meta( (int) $args[0], "buddy_extras_feed_autoload", true );', [R.id])).toBe('no');
+	await expect(page.locator('#communitykit-feed-autoload-no')).toBeChecked();
+	expect(php('return get_user_meta( (int) $args[0], "communitykit_feed_autoload", true );', [R.id])).toBe('no');
 });
 
 test('feed: a new post raises the "new posts" bar without moving the page; pressing it shows the post @phone', async ({ as }) => {
 	const page = await as(R);
 	await openFeed(page);
-	await expect(page.locator('.buddy-extras-feed-bar-wrap')).toBeAttached();
+	await expect(page.locator('.communitykit-feed-bar-wrap')).toBeAttached();
 	await page.evaluate(() => window.scrollTo(0, 900));
 	await page.waitForTimeout(300);
 	// Where the entry being read is on the screen (the browser may change
@@ -179,11 +179,11 @@ test('feed: a new post raises the "new posts" bar without moving the page; press
 
 	posts.push(post(F, 'Feed brand new post', 0));
 	await page.evaluate(() => window.wp.heartbeat.connectNow());
-	const bar = page.locator('button.buddy-extras-feed-bar');
+	const bar = page.locator('button.communitykit-feed-bar');
 	await expect(bar).toBeVisible({ timeout: 20000 });
 	await expect(bar).toHaveText('1 new post');
 	expect(await reading()).toBe(before);
-	await expect(page.locator('.buddy-extras-feed-live')).toContainText('1 new post');
+	await expect(page.locator('.communitykit-feed-live')).toContainText('1 new post');
 
 	await bar.click();
 	await expect(page.locator(ITEMS).first()).toContainText('Feed brand new post');
@@ -194,11 +194,11 @@ test('feed: at the top of the stream the "new posts" bar does not cover the firs
 	// In Buddy Classic it once sat over the first post's name and time.
 	const page = await as(R);
 	await openFeed(page);
-	await expect(page.locator('.buddy-extras-feed-bar-wrap')).toBeAttached();
+	await expect(page.locator('.communitykit-feed-bar-wrap')).toBeAttached();
 	await expect(page.locator(ITEMS).first()).toBeVisible();
 	posts.push(post(F, 'Feed post at the top', 0));
 	await page.evaluate(() => window.wp.heartbeat.connectNow());
-	const bar = page.locator('button.buddy-extras-feed-bar');
+	const bar = page.locator('button.communitykit-feed-bar');
 	await expect(bar).toBeVisible({ timeout: 20000 });
 	await expect
 		.poll(async () => {
@@ -217,7 +217,7 @@ test('feed: the activity page opens on My Feed when the site chooses so, until t
 	await page.goto('/activity/');
 	const stream = page.locator('ul.activity-list');
 	const tab = (scope) => (isNouveau() ? page.locator('[data-bp-scope="' + scope + '"]') : page.locator('#activity-' + scope));
-	await expect(tab('buddy_extras_feed')).toHaveClass(/selected/);
+	await expect(tab('communitykit_feed')).toHaveClass(/selected/);
 	await expect(stream).toContainText('Feed followed post');
 	await expect(stream).not.toContainText('Feed stranger own post');
 
@@ -234,8 +234,8 @@ test('feed: the Top tab puts the most replied post first', async ({ as }) => {
 	const reply = php('return (int) bp_activity_new_comment( array( "activity_id" => (int) $args[0], "content" => "A reply", "user_id" => (int) $args[1] ) );', [target, R.id]);
 	try {
 		const page = await as(R);
-		await page.goto('/activity/?buddy_extras_scope=top');
-		const tab = isNouveau() ? page.locator('[data-bp-scope="buddy_extras_feed_top"]') : page.locator('#activity-buddy_extras_feed_top');
+		await page.goto('/activity/?communitykit_scope=top');
+		const tab = isNouveau() ? page.locator('[data-bp-scope="communitykit_feed_top"]') : page.locator('#activity-communitykit_feed_top');
 		await expect(tab).toHaveClass(/selected/);
 		await expect(page.locator(ITEMS).first()).toContainText('Feed friend post 30');
 	} finally {
@@ -257,7 +257,7 @@ test('feed: with the module off the activity page has none of it', async ({ as }
 	const page = await as(R);
 	await page.goto('/activity/');
 	await expect(page.locator(ITEMS).first()).toBeVisible();
-	await expect(page.locator('#activity-buddy_extras_feed, [data-bp-scope="buddy_extras_feed"]')).toHaveCount(0);
+	await expect(page.locator('#activity-communitykit_feed, [data-bp-scope="communitykit_feed"]')).toHaveCount(0);
 	await expect(page.locator('script[src*="assets/js/feed.js"]')).toHaveCount(0);
 	await expect(page.locator('link[href*="assets/css/feed.css"]')).toHaveCount(0);
 	await scrollToEnd(page);
@@ -269,13 +269,13 @@ test('feed: with the module off the activity page has none of it', async ({ as }
 // the Wall's feeds (feed-refresh.php), and the right count in the module's
 // and the hashtags' streams on the directory.
 
-const bar = (page) => page.locator('button.buddy-extras-feed-bar');
+const bar = (page) => page.locator('button.communitykit-feed-bar');
 
 // Opens a stream and waits until its posts and the bar's place are there.
 async function openStream(page, url) {
 	await page.goto(url);
 	await expect(page.locator(ITEMS).first()).toBeVisible();
-	await expect(page.locator('.buddy-extras-feed-bar-wrap')).toBeAttached();
+	await expect(page.locator('.communitykit-feed-bar-wrap')).toBeAttached();
 }
 
 // One whole Heartbeat round trip, asked from now on (the page's own may be
@@ -301,7 +301,7 @@ async function ask(page, referer, asked) {
 	return page.evaluate(
 		async ([from, data, nouveau]) => {
 			const body = new URLSearchParams({ action: 'heartbeat', _nonce: window.heartbeatSettings.nonce, screen_id: 'front', has_focus: 'true', interval: '15' });
-			Object.entries(data).forEach(([k, v]) => body.append('data[buddy_extras_feed][' + k + ']', String(v)));
+			Object.entries(data).forEach(([k, v]) => body.append('data[communitykit_feed][' + k + ']', String(v)));
 			// Each pack's own form (feed.js): Nouveau's fields, bp-legacy's cookies.
 			body.append(nouveau ? 'data[bp_heartbeat][scope]' : 'data[bp_heartbeat]', nouveau ? 'all' : 'bp-activity-scope=');
 			body.append('_wp_http_referer', from);
@@ -322,7 +322,7 @@ for (const wall of [false, true]) {
 		posts.push(post(F, text), post(S, 'Feed stranger elsewhere ' + wall));
 		await roundTrip(page);
 		await expect(bar(page)).toHaveText('1 new post');
-		await expect(page.locator('.buddy-extras-feed-live')).toContainText('1 new post');
+		await expect(page.locator('.communitykit-feed-live')).toContainText('1 new post');
 		// Nothing newer since: the count stays.
 		await roundTrip(page);
 		await expect(bar(page)).toHaveText('1 new post');
@@ -365,8 +365,8 @@ test('feed: the profile\'s Friends and Groups tabs announce their own posts; Fav
 		await expect(page.locator(ITEMS).first()).toContainText(text);
 	}
 	await page.goto(R.url + '/activity/favorites/');
-	expect(await page.evaluate(() => window.buddyExtrasFeed.refresh)).toBe(false);
-	await expect(page.locator('.buddy-extras-feed-bar-wrap')).toHaveCount(0);
+	expect(await page.evaluate(() => window.communityKitFeed.refresh)).toBe(false);
+	await expect(page.locator('.communitykit-feed-bar-wrap')).toHaveCount(0);
 });
 
 test('feed: a post written on the page does not hide one another member made just before it', async ({ as }) => {
@@ -409,23 +409,23 @@ test('feed: Heartbeat answers only what opening the page would show', async ({ a
 		);
 		const wall = { user: F.id, stream: 'just-me', since };
 		const good = await ask(page, path(F), wall);
-		expect(good.buddy_extras_feed.html).toContain('Feed open to all');
-		expect(good.buddy_extras_feed.html).not.toContain('Feed hidden group post');
+		expect(good.communitykit_feed.html).toContain('Feed open to all');
+		expect(good.communitykit_feed.html).not.toContain('Feed hidden group post');
 		// The page is not the one named, or none, or not theirs to open.
-		expect((await ask(page, path(S), wall)).buddy_extras_feed).toBeUndefined();
-		expect((await ask(page, '/', wall)).buddy_extras_feed).toBeUndefined();
-		expect((await ask(page, path(F, 'news-feed/'), { ...wall, stream: 'news-feed' })).buddy_extras_feed).toBeUndefined();
+		expect((await ask(page, path(S), wall)).communitykit_feed).toBeUndefined();
+		expect((await ask(page, '/', wall)).communitykit_feed).toBeUndefined();
+		expect((await ask(page, path(F, 'news-feed/'), { ...wall, stream: 'news-feed' })).communitykit_feed).toBeUndefined();
 		setSettings({ wall: false });
-		expect((await ask(page, path(F), wall)).buddy_extras_feed.html).not.toContain('Feed hidden group post');
+		expect((await ask(page, path(F), wall)).communitykit_feed.html).not.toContain('Feed hidden group post');
 		// Blocked: their profile is closed to the reader, also here.
-		php('return buddy_extras_member_relation_add( (int) $args[0], (int) $args[1], "block" );', [F.id, R.id]);
-		expect((await ask(page, path(F), wall)).buddy_extras_feed).toBeUndefined();
+		php('return communitykit_member_relation_add( (int) $args[0], (int) $args[1], "block" );', [F.id, R.id]);
+		expect((await ask(page, path(F), wall)).communitykit_feed).toBeUndefined();
 	} finally {
-		php('buddy_extras_member_relation_remove( (int) $args[0], (int) $args[1], "block" ); groups_delete_group( (int) $args[2] ); return true;', [F.id, R.id, secret]);
+		php('communitykit_member_relation_remove( (int) $args[0], (int) $args[1], "block" ); groups_delete_group( (int) $args[2] ); return true;', [F.id, R.id, secret]);
 	}
 });
 
-test('feed: on the directory My Feed, and with Buddy Extras Pro a hashtag\'s page, count their own posts, and Top has no bar', async ({ as }) => {
+test('feed: on the directory My Feed, and with CommunityKit Pro a hashtag\'s page, count their own posts, and Top has no bar', async ({ as }) => {
 	setSettings({ feed_top: true, hashtags: true });
 	const tag = 'feedtag' + R.id;
 	const tagged = (text) => php('return (int) bp_activity_post_update( array( "user_id" => (int) $args[0], "content" => $args[1] ) );', [S.id, text]);
@@ -449,7 +449,7 @@ test('feed: on the directory My Feed, and with Buddy Extras Pro a hashtag\'s pag
 		await expect(bar(page)).toHaveText('1 new post');
 	}
 
-	await page.goto('/activity/?buddy_extras_scope=top');
+	await page.goto('/activity/?communitykit_scope=top');
 	await expect(page.locator(ITEMS).first()).toBeVisible();
 	posts.push(post(F, 'Feed while on Top'));
 	const answer = await roundTrip(page);
@@ -460,12 +460,12 @@ test('feed: on the directory My Feed, and with Buddy Extras Pro a hashtag\'s pag
 test('feed: an old pinned post on top does not make the posts below it count as new', async ({ as }) => {
 	setSettings({ wall: true, feed_default_tab: false, pinned_posts: true, pinned_posts_site: true, pinned_posts_profile: true });
 	const old = posts[0]; // Friend's oldest post.
-	php('buddy_extras_content_relation_set( (int) $args[0], "activity", (int) $args[1], "pin", "profile" ); buddy_extras_content_relation_set( 1, "activity", (int) $args[1], "pin", "site" ); return true;', [F.id, old]);
+	php('communitykit_content_relation_set( (int) $args[0], "activity", (int) $args[1], "pin", "profile" ); communitykit_content_relation_set( 1, "activity", (int) $args[1], "pin", "site" ); return true;', [F.id, old]);
 	try {
 		const page = await as(R);
 		for (const url of [F.url + '/activity/', '/activity/']) {
 			await openStream(page, url);
-			await expect(page.locator(ITEMS).first()).toHaveClass(/buddy-extras-pinned/);
+			await expect(page.locator(ITEMS).first()).toHaveClass(/communitykit-pinned/);
 			// "Newer" is told in whole seconds, as BuddyPress does: not in the
 			// second of the post before it.
 			await page.waitForTimeout(1100);
@@ -474,7 +474,7 @@ test('feed: an old pinned post on top does not make the posts below it count as 
 			await expect(bar(page)).toHaveText('1 new post');
 		}
 	} finally {
-		php('buddy_extras_content_relation_remove( (int) $args[0], "activity", (int) $args[1], "pin", "profile" ); buddy_extras_content_relation_remove( 1, "activity", (int) $args[1], "pin", "site" ); return true;', [F.id, old]);
+		php('communitykit_content_relation_remove( (int) $args[0], "activity", (int) $args[1], "pin", "profile" ); communitykit_content_relation_remove( 1, "activity", (int) $args[1], "pin", "site" ); return true;', [F.id, old]);
 	}
 });
 
@@ -522,7 +522,7 @@ test('feed: a post for friends is in a friend\'s News Feed and on the Wall, neve
 	const text = 'Feed for friends only';
 	const id = post(F, text);
 	posts.push(id);
-	expect(php('return buddy_extras_change_activity_audience( (int) $args, "friends", array( "force" => true ) );', id)).toBe(true);
+	expect(php('return communitykit_change_activity_audience( (int) $args, "friends", array( "force" => true ) );', id)).toBe(true);
 	// The new-posts bar of the stranger's page does not count it.
 	await roundTrip(stranger);
 	await expect(bar(stranger)).toBeHidden();

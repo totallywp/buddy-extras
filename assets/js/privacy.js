@@ -11,11 +11,11 @@
 ( function () {
 	'use strict';
 
-	var settings = window.buddyExtrasPrivacy || {};
+	var settings = window.communityKitPrivacy || {};
 
 	function send( what, member, nonce ) {
 		var body = new URLSearchParams();
-		body.append( 'action', 'buddy_extras_privacy' );
+		body.append( 'action', 'communitykit_privacy' );
 		body.append( 'what', what );
 		body.append( 'member', member );
 		body.append( 'nonce', nonce );
@@ -30,10 +30,10 @@
 	}
 
 	function announce( element, text ) {
-		var live = document.getElementById( 'buddy-extras-privacy-live' );
+		var live = document.getElementById( 'communitykit-privacy-live' );
 		if ( ! live ) {
 			live = document.createElement( 'div' );
-			live.id = 'buddy-extras-privacy-live';
+			live.id = 'communitykit-privacy-live';
 			live.className = 'bp-screen-reader-text';
 			live.setAttribute( 'role', 'status' );
 			document.body.appendChild( live );
@@ -47,14 +47,14 @@
 	}
 
 	document.addEventListener( 'click', function ( event ) {
-		var button = event.target.closest ? event.target.closest( '[data-buddy-extras-privacy]' ) : null;
+		var button = event.target.closest ? event.target.closest( '[data-communitykit-privacy]' ) : null;
 		var what, member, nonce;
 
 		if ( ! button || 'true' === button.getAttribute( 'aria-busy' ) ) {
 			return;
 		}
 
-		what = button.getAttribute( 'data-buddy-extras-privacy' );
+		what = button.getAttribute( 'data-communitykit-privacy' );
 		member = button.getAttribute( 'data-member-id' );
 		nonce = button.getAttribute( 'data-nonce' );
 		if ( 'mute' === what && 'true' === button.getAttribute( 'aria-pressed' ) ) {
@@ -87,7 +87,7 @@
 				return;
 			}
 
-			if ( 'unblock' === what || ( 'unmute' === what && button.closest( '.buddy-extras-privacy-screen' ) ) ) {
+			if ( 'unblock' === what || ( 'unmute' === what && button.closest( '.communitykit-privacy-screen' ) ) ) {
 				row = button.closest( 'li' );
 				if ( row ) {
 					row.parentNode.removeChild( row );

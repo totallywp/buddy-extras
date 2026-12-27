@@ -17,7 +17,7 @@
  * no-JavaScript action with a nonce; `aria-pressed` says whether the
  * member is followed. Not shown logged out (as the friendship button).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -29,27 +29,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Query argument of the no-JavaScript link: `follow` or `unfollow`.
  */
-const BUDDY_EXTRAS_FOLLOWING_QUERY_ARG = 'buddy_extras_follow';
+const COMMUNITYKIT_FOLLOWING_QUERY_ARG = 'communitykit_follow';
 
 /**
  * Hooks the module's front end. Called on bp_include while it is active.
  *
  * @since 1.5.0
  */
-function buddy_extras_following_setup() {
+function communitykit_following_setup() {
 	// Buttons.
-	add_action( 'bp_member_header_actions', 'buddy_extras_following_header_button', 6 );
-	add_action( 'bp_directory_members_actions', 'buddy_extras_following_loop_button', 11 );
-	add_action( 'bp_group_members_list_item_action', 'buddy_extras_following_group_member_button', 5 );
-	add_filter( 'bp_nouveau_get_members_buttons', 'buddy_extras_following_nouveau_buttons', 10, 4 );
+	add_action( 'bp_member_header_actions', 'communitykit_following_header_button', 6 );
+	add_action( 'bp_directory_members_actions', 'communitykit_following_loop_button', 11 );
+	add_action( 'bp_group_members_list_item_action', 'communitykit_following_group_member_button', 5 );
+	add_filter( 'bp_nouveau_get_members_buttons', 'communitykit_following_nouveau_buttons', 10, 4 );
 
 	// Actions.
-	add_action( 'wp_ajax_buddy_extras_follow', 'buddy_extras_following_ajax' );
-	add_action( 'bp_actions', 'buddy_extras_following_nojs_action', 5 );
-	add_action( 'wp_enqueue_scripts', 'buddy_extras_following_assets', 20 );
+	add_action( 'wp_ajax_communitykit_follow', 'communitykit_following_ajax' );
+	add_action( 'bp_actions', 'communitykit_following_nojs_action', 5 );
+	add_action( 'wp_enqueue_scripts', 'communitykit_following_assets', 20 );
 
-	buddy_extras_following_profile_setup();
-	buddy_extras_following_activity_setup();
+	communitykit_following_profile_setup();
+	communitykit_following_activity_setup();
 }
 
 /**
@@ -61,16 +61,16 @@ function buddy_extras_following_setup() {
  * @param string $action  'follow' or 'unfollow'.
  * @return string
  */
-function buddy_extras_following_action_url( $user_id, $action ) {
+function communitykit_following_action_url( $user_id, $action ) {
 	return wp_nonce_url(
 		add_query_arg(
 			array(
-				BUDDY_EXTRAS_FOLLOWING_QUERY_ARG => $action,
+				COMMUNITYKIT_FOLLOWING_QUERY_ARG => $action,
 				'member'                         => (int) $user_id,
 			),
 			bp_members_get_user_url( (int) $user_id )
 		),
-		'buddy_extras_follow_' . (int) $user_id
+		'communitykit_follow_' . (int) $user_id
 	);
 }
 
@@ -81,11 +81,11 @@ function buddy_extras_following_action_url( $user_id, $action ) {
  *
  * @return array{follow: string, following: string, unfollow: string}
  */
-function buddy_extras_following_button_texts() {
+function communitykit_following_button_texts() {
 	return array(
-		'follow'    => _x( 'Follow', 'button', 'buddy-extras' ),
-		'following' => _x( 'Following', 'button: the member is followed', 'buddy-extras' ),
-		'unfollow'  => _x( 'Unfollow', 'button', 'buddy-extras' ),
+		'follow'    => _x( 'Follow', 'button', 'communitykit-for-buddypress' ),
+		'following' => _x( 'Following', 'button: the member is followed', 'communitykit-for-buddypress' ),
+		'unfollow'  => _x( 'Unfollow', 'button', 'communitykit-for-buddypress' ),
 	);
 }
 
@@ -98,7 +98,7 @@ function buddy_extras_following_button_texts() {
  * @param int $user_id Member the button is for.
  * @return array|null
  */
-function buddy_extras_following_button_args( $user_id ) {
+function communitykit_following_button_args( $user_id ) {
 	$user_id   = (int) $user_id;
 	$viewer_id = get_current_user_id();
 
@@ -106,38 +106,38 @@ function buddy_extras_following_button_args( $user_id ) {
 		return null;
 	}
 
-	$following = buddy_extras_following_is_following( $viewer_id, $user_id );
-	if ( ! $following && ! buddy_extras_following_can_follow( $viewer_id, $user_id ) ) {
+	$following = communitykit_following_is_following( $viewer_id, $user_id );
+	if ( ! $following && ! communitykit_following_can_follow( $viewer_id, $user_id ) ) {
 		return null;
 	}
 
-	$texts = buddy_extras_following_button_texts();
-	$undo  = $following && ! buddy_extras_member_can_use( 'following', $viewer_id );
+	$texts = communitykit_following_button_texts();
+	$undo  = $following && ! communitykit_member_can_use( 'following', $viewer_id );
 	$args  = array(
-		'id'                => 'buddy_extras_follow',
+		'id'                => 'communitykit_follow',
 		'component'         => 'members',
 		'must_be_logged_in' => true,
 		'block_self'        => false,
 		'parent_element'    => 'div',
 		'parent_attr'       => array(
-			'id'    => 'buddy-extras-follow-' . $user_id,
-			'class' => 'generic-button buddy-extras-follow',
+			'id'    => 'communitykit-follow-' . $user_id,
+			'class' => 'generic-button communitykit-follow',
 		),
 		'button_element'    => 'a',
 		'button_attr'       => array(
-			'href'                     => buddy_extras_following_action_url( $user_id, $following ? 'unfollow' : 'follow' ),
-			'class'                    => 'buddy-extras-follow-button ' . ( $following ? 'is-following' : 'is-not-following' ),
+			'href'                     => communitykit_following_action_url( $user_id, $following ? 'unfollow' : 'follow' ),
+			'class'                    => 'communitykit-follow-button ' . ( $following ? 'is-following' : 'is-not-following' ),
 			'role'                     => 'button',
 			'aria-pressed'             => $following ? 'true' : 'false',
-			'data-buddy-extras-follow' => (string) $user_id,
-			'data-nonce'               => wp_create_nonce( 'buddy_extras_follow_' . $user_id ),
+			'data-communitykit-follow' => (string) $user_id,
+			'data-nonce'               => wp_create_nonce( 'communitykit_follow_' . $user_id ),
 			'rel'                      => 'nofollow',
 		),
 		'link_text'         => $following ? $texts['following'] : $texts['follow'],
 	);
 	if ( $undo ) {
 		// Only there to unfollow: the script removes it afterwards.
-		$args['button_attr']['data-buddy-extras-undo'] = '1';
+		$args['button_attr']['data-communitykit-undo'] = '1';
 	}
 
 	/**
@@ -148,7 +148,7 @@ function buddy_extras_following_button_args( $user_id ) {
 	 * @param array|null $args    Arguments.
 	 * @param int        $user_id Member the button is for.
 	 */
-	return apply_filters( 'buddy_extras_following_button_args', $args, $user_id );
+	return apply_filters( 'communitykit_following_button_args', $args, $user_id );
 }
 
 /**
@@ -159,8 +159,8 @@ function buddy_extras_following_button_args( $user_id ) {
  * @param int $user_id Member.
  * @return string
  */
-function buddy_extras_following_get_button( $user_id ) {
-	$args = buddy_extras_following_button_args( $user_id );
+function communitykit_following_get_button( $user_id ) {
+	$args = communitykit_following_button_args( $user_id );
 
 	return is_array( $args ) ? (string) bp_get_button( $args ) : '';
 }
@@ -170,13 +170,13 @@ function buddy_extras_following_get_button( $user_id ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_header_button() {
+function communitykit_following_header_button() {
 	// Nouveau fires this action after printing its button list, which
-	// already holds the button (buddy_extras_following_nouveau_buttons()).
-	if ( buddy_extras_is_nouveau() ) {
+	// already holds the button (communitykit_following_nouveau_buttons()).
+	if ( communitykit_is_nouveau() ) {
 		return;
 	}
-	echo wp_kses( buddy_extras_following_get_button( bp_displayed_user_id() ), buddy_extras_allowed_html() );
+	echo wp_kses( communitykit_following_get_button( bp_displayed_user_id() ), communitykit_allowed_html() );
 }
 
 /**
@@ -184,13 +184,13 @@ function buddy_extras_following_header_button() {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_loop_button() {
+function communitykit_following_loop_button() {
 	// Nouveau fires this action after printing its button list, which
-	// already holds the button (buddy_extras_following_nouveau_buttons()).
-	if ( buddy_extras_is_nouveau() ) {
+	// already holds the button (communitykit_following_nouveau_buttons()).
+	if ( communitykit_is_nouveau() ) {
 		return;
 	}
-	echo wp_kses( buddy_extras_following_get_button( bp_get_member_user_id() ), buddy_extras_allowed_html() );
+	echo wp_kses( communitykit_following_get_button( bp_get_member_user_id() ), communitykit_allowed_html() );
 }
 
 /**
@@ -198,13 +198,13 @@ function buddy_extras_following_loop_button() {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_group_member_button() {
+function communitykit_following_group_member_button() {
 	// Nouveau fires this action after printing its button list, which
-	// already holds the button (buddy_extras_following_nouveau_buttons()).
-	if ( buddy_extras_is_nouveau() ) {
+	// already holds the button (communitykit_following_nouveau_buttons()).
+	if ( communitykit_is_nouveau() ) {
 		return;
 	}
-	echo wp_kses( buddy_extras_following_get_button( bp_get_group_member_id() ), buddy_extras_allowed_html() );
+	echo wp_kses( communitykit_following_get_button( bp_get_group_member_id() ), communitykit_allowed_html() );
 }
 
 /**
@@ -218,12 +218,12 @@ function buddy_extras_following_group_member_button() {
  * @param array  $args    Nouveau's arguments (parent element and class).
  * @return array
  */
-function buddy_extras_following_nouveau_buttons( $buttons, $user_id, $type, $args = array() ) {
+function communitykit_following_nouveau_buttons( $buttons, $user_id, $type, $args = array() ) {
 	if ( ! in_array( $type, array( 'profile', 'loop', 'group_member' ), true ) ) {
 		return $buttons;
 	}
 
-	$button = buddy_extras_following_button_args( $user_id );
+	$button = communitykit_following_button_args( $user_id );
 	if ( ! $button ) {
 		return $buttons;
 	}
@@ -240,9 +240,9 @@ function buddy_extras_following_nouveau_buttons( $buttons, $user_id, $type, $arg
 	$button['parent_element']       = $parent_element;
 	$button['parent_attr']          = array(
 		'id'    => $button['parent_attr']['id'],
-		'class' => $parent_class . 'buddy-extras-follow',
+		'class' => $parent_class . 'communitykit-follow',
 	);
-	$buttons['buddy_extras_follow'] = $button;
+	$buttons['communitykit_follow'] = $button;
 
 	return $buttons;
 }
@@ -256,16 +256,16 @@ function buddy_extras_following_nouveau_buttons( $buttons, $user_id, $type, $arg
  * @param int $user_id Member.
  * @return array
  */
-function buddy_extras_following_state( $user_id ) {
+function communitykit_following_state( $user_id ) {
 	$viewer_id = get_current_user_id();
-	$following = buddy_extras_following_is_following( $viewer_id, $user_id );
+	$following = communitykit_following_is_following( $viewer_id, $user_id );
 
 	return array(
 		'following' => $following,
-		'href'      => buddy_extras_following_action_url( $user_id, $following ? 'unfollow' : 'follow' ),
-		'followers' => buddy_extras_following_count( $user_id, 'followers' ),
-		'counts'    => buddy_extras_following_counts_text( $user_id ),
-		'mine'      => buddy_extras_following_count( $viewer_id, 'following' ),
+		'href'      => communitykit_following_action_url( $user_id, $following ? 'unfollow' : 'follow' ),
+		'followers' => communitykit_following_count( $user_id, 'followers' ),
+		'counts'    => communitykit_following_counts_text( $user_id ),
+		'mine'      => communitykit_following_count( $viewer_id, 'following' ),
 	);
 }
 
@@ -275,25 +275,25 @@ function buddy_extras_following_state( $user_id ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_ajax() {
+function communitykit_following_ajax() {
 	$user_id = isset( $_POST['member'] ) ? absint( $_POST['member'] ) : 0;
 	$do      = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
 
-	if ( ! is_user_logged_in() || ! $user_id || ! check_ajax_referer( 'buddy_extras_follow_' . $user_id, 'nonce', false ) ) {
-		wp_send_json_error( array( 'message' => __( 'Your session has expired. Reload the page and try again.', 'buddy-extras' ) ), 403 );
+	if ( ! is_user_logged_in() || ! $user_id || ! check_ajax_referer( 'communitykit_follow_' . $user_id, 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Your session has expired. Reload the page and try again.', 'communitykit-for-buddypress' ) ), 403 );
 	}
 
-	$done = buddy_extras_following_do( get_current_user_id(), $user_id, $do );
+	$done = communitykit_following_do( get_current_user_id(), $user_id, $do );
 	if ( ! $done ) {
 		wp_send_json_error(
 			array_merge(
-				array( 'message' => __( 'That did not work. Reload the page and try again.', 'buddy-extras' ) ),
-				buddy_extras_following_state( $user_id )
+				array( 'message' => __( 'That did not work. Reload the page and try again.', 'communitykit-for-buddypress' ) ),
+				communitykit_following_state( $user_id )
 			)
 		);
 	}
 
-	wp_send_json_success( buddy_extras_following_state( $user_id ) );
+	wp_send_json_success( communitykit_following_state( $user_id ) );
 }
 
 /**
@@ -307,12 +307,12 @@ function buddy_extras_following_ajax() {
  * @param string $action    'follow' or 'unfollow'.
  * @return bool
  */
-function buddy_extras_following_do( $viewer_id, $user_id, $action ) {
+function communitykit_following_do( $viewer_id, $user_id, $action ) {
 	if ( 'follow' === $action ) {
-		return buddy_extras_following_follow( $viewer_id, $user_id );
+		return communitykit_following_follow( $viewer_id, $user_id );
 	}
 	if ( 'unfollow' === $action ) {
-		return buddy_extras_following_unfollow( $viewer_id, $user_id );
+		return communitykit_following_unfollow( $viewer_id, $user_id );
 	}
 
 	return false;
@@ -324,36 +324,36 @@ function buddy_extras_following_do( $viewer_id, $user_id, $action ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_nojs_action() {
-	if ( empty( $_GET[ BUDDY_EXTRAS_FOLLOWING_QUERY_ARG ] ) || empty( $_GET['member'] ) ) {
+function communitykit_following_nojs_action() {
+	if ( empty( $_GET[ COMMUNITYKIT_FOLLOWING_QUERY_ARG ] ) || empty( $_GET['member'] ) ) {
 		return;
 	}
-	$action  = sanitize_key( wp_unslash( $_GET[ BUDDY_EXTRAS_FOLLOWING_QUERY_ARG ] ) );
+	$action  = sanitize_key( wp_unslash( $_GET[ COMMUNITYKIT_FOLLOWING_QUERY_ARG ] ) );
 	$user_id = absint( $_GET['member'] );
 
 	if ( ! is_user_logged_in() ) {
-		bp_core_redirect( wp_login_url( remove_query_arg( array( BUDDY_EXTRAS_FOLLOWING_QUERY_ARG, 'member', '_wpnonce' ) ) ) );
+		bp_core_redirect( wp_login_url( remove_query_arg( array( COMMUNITYKIT_FOLLOWING_QUERY_ARG, 'member', '_wpnonce' ) ) ) );
 		return;
 	}
 
-	check_admin_referer( 'buddy_extras_follow_' . $user_id );
+	check_admin_referer( 'communitykit_follow_' . $user_id );
 
 	$name = bp_core_get_user_displayname( $user_id );
-	if ( buddy_extras_following_do( get_current_user_id(), $user_id, $action ) ) {
+	if ( communitykit_following_do( get_current_user_id(), $user_id, $action ) ) {
 		bp_core_add_message(
 			'follow' === $action
-				? sprintf( /* translators: %s: member's name. */ __( 'You are now following %s.', 'buddy-extras' ), $name )
-				: sprintf( /* translators: %s: member's name. */ __( 'You are no longer following %s.', 'buddy-extras' ), $name )
+				? sprintf( /* translators: %s: member's name. */ __( 'You are now following %s.', 'communitykit-for-buddypress' ), $name )
+				: sprintf( /* translators: %s: member's name. */ __( 'You are no longer following %s.', 'communitykit-for-buddypress' ), $name )
 		);
 	} else {
-		bp_core_add_message( __( 'That did not work. Please try again.', 'buddy-extras' ), 'error' );
+		bp_core_add_message( __( 'That did not work. Please try again.', 'communitykit-for-buddypress' ), 'error' );
 	}
 
 	$back = wp_get_referer();
 	if ( ! $back ) {
 		$back = bp_members_get_user_url( $user_id );
 	}
-	bp_core_redirect( remove_query_arg( array( BUDDY_EXTRAS_FOLLOWING_QUERY_ARG, 'member', '_wpnonce' ), $back ) );
+	bp_core_redirect( remove_query_arg( array( COMMUNITYKIT_FOLLOWING_QUERY_ARG, 'member', '_wpnonce' ), $back ) );
 }
 
 /**
@@ -363,20 +363,20 @@ function buddy_extras_following_nojs_action() {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_assets() {
+function communitykit_following_assets() {
 	if ( ! function_exists( 'is_buddypress' ) || ! is_buddypress() ) {
 		return;
 	}
 
-	wp_enqueue_style( 'buddy_extras_following', BUDDY_EXTRAS_URL . 'assets/css/following.css', array(), BUDDY_EXTRAS_VERSION );
+	wp_enqueue_style( 'communitykit_following', COMMUNITYKIT_URL . 'assets/css/following.css', array(), COMMUNITYKIT_VERSION );
 	// Also for visitors: it keeps the tabs' pagination plain links.
-	wp_enqueue_script( 'buddy_extras_following', BUDDY_EXTRAS_URL . 'assets/js/following.js', array(), BUDDY_EXTRAS_VERSION, true );
+	wp_enqueue_script( 'communitykit_following', COMMUNITYKIT_URL . 'assets/js/following.js', array(), COMMUNITYKIT_VERSION, true );
 	wp_localize_script(
-		'buddy_extras_following',
-		'buddyExtrasFollowing',
+		'communitykit_following',
+		'communityKitFollowing',
 		array(
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-			'texts'   => buddy_extras_following_button_texts(),
+			'texts'   => communitykit_following_button_texts(),
 		)
 	);
 }

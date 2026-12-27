@@ -20,10 +20,10 @@ let settings;
 const tag = uniq('mpv');
 
 const screen = (user) => user.url + '/settings/privacy/';
-const field = (page, question) => page.locator('#buddy-extras-mp-' + question);
+const field = (page, question) => page.locator('#communitykit-mp-' + question);
 // The sentence, not the header: themes float all that is in the header, so
 // the header itself has no height.
-const closed = (page) => page.locator('.buddy-extras-closed-header .buddy-extras-closed-text');
+const closed = (page) => page.locator('.communitykit-closed-header .communitykit-closed-text');
 const header = (page) => page.locator('#item-header-avatar img').first();
 const addFriend = (page) => page.locator('#item-header .friendship-button.not_friends').first();
 const directory = (user) => '/members/?members_search=' + user.login;
@@ -31,19 +31,19 @@ const inList = (page, user) => page.locator('#members-dir-list, #members-list').
 
 /** Sets alice's answers, the rest open. */
 const answers = (map) =>
-	php('foreach ( buddy_extras_member_privacy_answers() as $q => $possible ) { buddy_extras_member_privacy_set( (int) $args[0], $q, $args[1][ $q ] ?? $possible[0] ); } return true;', [A.id, map]);
+	php('foreach ( communitykit_member_privacy_answers() as $q => $possible ) { communitykit_member_privacy_set( (int) $args[0], $q, $args[1][ $q ] ?? $possible[0] ); } return true;', [A.id, map]);
 
 test.beforeAll(() => {
-	settings = getOption('bc_extras_settings');
+	settings = getOption('communitykit_settings');
 	[A, B, C] = createMembers(3, 'e2empv');
 	makeFriends(A.id, B.id);
 	postUpdate(A.id, 'Alice says hello ' + tag);
-	setOptions({ bc_extras_settings: { ...settings, member_privacy: true } });
+	setOptions({ communitykit_settings: { ...settings, member_privacy: true } });
 });
 
 test.afterAll(() => {
 	deleteUsers([A, B, C].filter(Boolean).map((u) => u.id));
-	setOptions({ bc_extras_settings: settings });
+	setOptions({ communitykit_settings: settings });
 	restoreState();
 });
 
@@ -63,7 +63,7 @@ test('the Privacy page: choose, save, the notice, and the answers are still ther
 	await field(alice, 'requests').selectOption({ label: 'Friends of my friends' });
 	await field(alice, 'messages').selectOption({ label: 'Nobody' });
 	await alice.getByLabel('Show me in the members list and in search').uncheck();
-	await alice.locator('#buddy-extras-mp-submit').click();
+	await alice.locator('#communitykit-mp-submit').click();
 	await expect(alice.getByText('Your privacy settings have been saved.')).toBeVisible();
 	await expect(field(alice, 'profile')).toHaveValue('friends');
 	await expect(field(alice, 'requests')).toHaveValue('fof');
@@ -72,7 +72,7 @@ test('the Privacy page: choose, save, the notice, and the answers are still ther
 	await expect(field(alice, 'active')).toBeChecked();
 
 	// Nothing is wider than the page, and the answers can be read in full.
-	const wide = await alice.locator('#buddy-extras-member-privacy').evaluate((form) => {
+	const wide = await alice.locator('#communitykit-member-privacy').evaluate((form) => {
 		const right = document.documentElement.clientWidth;
 		return [...form.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > right + 1).length;
 	});
@@ -94,7 +94,7 @@ test('the Privacy page with the keyboard alone', async ({ as }) => {
 	await alice.keyboard.press('Tab');
 	await alice.keyboard.press('Space');
 	await alice.keyboard.press('Tab');
-	await expect(alice.locator('#buddy-extras-mp-submit')).toBeFocused();
+	await expect(alice.locator('#communitykit-mp-submit')).toBeFocused();
 	await alice.keyboard.press('Enter');
 	await expect(alice.getByText('Your privacy settings have been saved.')).toBeVisible();
 	await expect(field(alice, 'profile')).toHaveValue('loggedin');
@@ -199,7 +199,7 @@ test('not in the members list, and no last activity, except for her friend @phon
 
 test('module off: no page, no stylesheet, everything open', async ({ as }) => {
 	answers({ profile: 'friends', listed: 'no' });
-	setOptions({ bc_extras_settings: { ...settings, member_privacy: false } });
+	setOptions({ communitykit_settings: { ...settings, member_privacy: false } });
 	const carol = await as(C);
 	await carol.goto(A.url + '/');
 	await expect(closed(carol)).toHaveCount(0);
@@ -208,5 +208,5 @@ test('module off: no page, no stylesheet, everything open', async ({ as }) => {
 	await alice.goto(A.url + '/settings/');
 	await expect(alice.locator('a[href$="/settings/privacy/"]')).toHaveCount(0);
 	expect(await alice.content()).not.toContain('member-privacy');
-	setOptions({ bc_extras_settings: { ...settings, member_privacy: true } });
+	setOptions({ communitykit_settings: { ...settings, member_privacy: true } });
 });

@@ -1,4 +1,4 @@
-// Buddy Extras while a BuddyBoss 3.x or 4.x theme is active (a site
+// CommunityKit while a BuddyBoss 3.x or 4.x theme is active (a site
 // that installs the plugin before switching themes). BuddyBoss 3.x has its
 // own Wall, Photos and Slides, with the same function names; 4.x still has
 // the Slides (its Wall and Photos are separate plugins there): the plugin
@@ -72,26 +72,26 @@ for (const theme of THEMES) {
 			activateTheme(theme);
 
 			// What the old theme reports on its own.
-			wp('plugin', 'deactivate', 'buddy-extras');
+			wp('plugin', 'deactivate', 'communitykit-for-buddypress');
 			await visit(browser, guard);
 			const baseline = guard.problems();
 			guard.reset();
 			for (const p of baseline) {
 				guard.allow(new RegExp('^' + escape(p) + '$'));
 			}
-			wp('plugin', 'activate', 'buddy-extras');
+			wp('plugin', 'activate', 'communitykit-for-buddypress');
 
-			const env = php('return array( "theme" => get_template(), "standing_down" => buddy_extras_buddyboss_theme_active(), "wall" => buddy_extras_is_module_active( "wall" ) );');
+			const env = php('return array( "theme" => get_template(), "standing_down" => communitykit_buddyboss_theme_active(), "wall" => communitykit_is_module_active( "wall" ) );');
 			expect(env).toEqual({ theme, standing_down: true, wall: false });
 			await visit(browser, guard);
 
 			// The settings page says why the features are off.
 			await context.addCookies(cookiesFor(1));
-			await page.goto('/wp-admin/options-general.php?page=buddy-extras');
-			await expect(page.locator('.wrap h1')).toHaveText('Buddy Extras');
-			await expect(page.locator('.buddy-extras-admin-feature').first()).toContainText('a theme other than BuddyBoss 3.x or 4.x');
+			await page.goto('/wp-admin/options-general.php?page=communitykit');
+			await expect(page.locator('.wrap h1')).toHaveText('CommunityKit');
+			await expect(page.locator('.communitykit-admin-feature').first()).toContainText('a theme other than BuddyBoss 3.x or 4.x');
 		} finally {
-			wp('plugin', 'activate', 'buddy-extras');
+			wp('plugin', 'activate', 'communitykit-for-buddypress');
 			restoreState();
 			if (!hadMods) {
 				php('delete_option( "theme_mods_" . $args ); return true;', theme);

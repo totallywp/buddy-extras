@@ -5,13 +5,13 @@
  *
  * This is how a warning or suspension reaches its member; the notification
  * and the email are extra. The words come from
- * buddy_extras_safety_notice_lines(), as the moderator's preview does.
+ * communitykit_safety_notice_lines(), as the moderator's preview does.
  *
  * Where it stands, the first of these the page reaches:
  *
  * | Place | For |
  * | --- | --- |
- * | action `buddy_extras_safety_notice` | a theme that places it itself |
+ * | action `communitykit_safety_notice` | a theme that places it itself |
  * | action `buddy_classic_inside_wrapper` | Buddy Classic: under its header, inside what scrolls on a phone |
  * | after the header template part | block themes: under the site's header |
  * | `wp_body_open` | other themes |
@@ -25,7 +25,7 @@
  * prints it folded at once, it works without JavaScript, and a new
  * suspension is open again.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.7.0
  */
 
@@ -38,25 +38,25 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Action and nonce of "I understand" (on the gate's list of what a suspended
  * member may do).
  */
-const BUDDY_EXTRAS_ACKNOWLEDGE_ACTION = 'buddy_extras_acknowledge_warning';
+const COMMUNITYKIT_ACKNOWLEDGE_ACTION = 'communitykit_acknowledge_warning';
 
 /**
  * Cookie with the id of the suspension this browser has shown.
  */
-const BUDDY_EXTRAS_SUSPENSION_SEEN_COOKIE = 'buddy_extras_suspension_seen';
+const COMMUNITYKIT_SUSPENSION_SEEN_COOKIE = 'communitykit_suspension_seen';
 
-add_action( 'wp_enqueue_scripts', 'buddy_extras_safety_notice_assets' );
-add_filter( 'template_include', 'buddy_extras_safety_remember_seen', PHP_INT_MAX );
+add_action( 'wp_enqueue_scripts', 'communitykit_safety_notice_assets' );
+add_filter( 'template_include', 'communitykit_safety_remember_seen', PHP_INT_MAX );
 
-add_action( 'buddy_extras_safety_notice', 'buddy_extras_safety_print_notices' );
-add_action( 'buddy_classic_inside_wrapper', 'buddy_extras_safety_print_notices_early', 5 );
-add_filter( 'render_block_core/template-part', 'buddy_extras_safety_notices_after_header', 10, 2 );
-add_action( 'wp_body_open', 'buddy_extras_safety_print_notices_body', 5 );
-add_action( 'wp_footer', 'buddy_extras_safety_print_notices_footer', 5 );
+add_action( 'communitykit_safety_notice', 'communitykit_safety_print_notices' );
+add_action( 'buddy_classic_inside_wrapper', 'communitykit_safety_print_notices_early', 5 );
+add_filter( 'render_block_core/template-part', 'communitykit_safety_notices_after_header', 10, 2 );
+add_action( 'wp_body_open', 'communitykit_safety_print_notices_body', 5 );
+add_action( 'wp_footer', 'communitykit_safety_print_notices_footer', 5 );
 
-add_action( 'wp_ajax_' . BUDDY_EXTRAS_ACKNOWLEDGE_ACTION, 'buddy_extras_safety_acknowledge_ajax' );
-add_action( 'admin_post_' . BUDDY_EXTRAS_ACKNOWLEDGE_ACTION, 'buddy_extras_safety_acknowledge_post' );
-add_action( 'admin_post_nopriv_' . BUDDY_EXTRAS_ACKNOWLEDGE_ACTION, 'buddy_extras_safety_acknowledge_login' );
+add_action( 'wp_ajax_' . COMMUNITYKIT_ACKNOWLEDGE_ACTION, 'communitykit_safety_acknowledge_ajax' );
+add_action( 'admin_post_' . COMMUNITYKIT_ACKNOWLEDGE_ACTION, 'communitykit_safety_acknowledge_post' );
+add_action( 'admin_post_nopriv_' . COMMUNITYKIT_ACKNOWLEDGE_ACTION, 'communitykit_safety_acknowledge_login' );
 
 /*
  * ---------------------------------------------------------------------------
@@ -73,10 +73,10 @@ add_action( 'admin_post_nopriv_' . BUDDY_EXTRAS_ACKNOWLEDGE_ACTION, 'buddy_extra
  * @param int|null $user_id Member; null = the current user.
  * @return bool
  */
-function buddy_extras_safety_has_notice( $user_id = null ) {
+function communitykit_safety_has_notice( $user_id = null ) {
 	$user_id = null === $user_id ? get_current_user_id() : (int) $user_id;
 
-	return $user_id > 0 && ( buddy_extras_is_suspended( $user_id ) || (int) get_user_meta( $user_id, BUDDY_EXTRAS_WARNING_META, true ) > 0 );
+	return $user_id > 0 && ( communitykit_is_suspended( $user_id ) || (int) get_user_meta( $user_id, COMMUNITYKIT_WARNING_META, true ) > 0 );
 }
 
 /**
@@ -88,7 +88,7 @@ function buddy_extras_safety_has_notice( $user_id = null ) {
  *
  * @return bool
  */
-function buddy_extras_safety_is_page() {
+function communitykit_safety_is_page() {
 	return ! is_admin() && ! wp_doing_ajax() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) && ! wp_doing_cron()
 		&& ! ( defined( 'IFRAME_REQUEST' ) && IFRAME_REQUEST )
 		&& did_action( 'wp' ) && ! is_feed() && ! is_embed() && ! is_robots();
@@ -101,25 +101,25 @@ function buddy_extras_safety_is_page() {
  * @since 1.7.0
  *
  * @param int $user_id Member.
- * @return array<int, array> Rows of Buddy_Extras_Member_Actions.
+ * @return array<int, array> Rows of CommunityKit_Member_Actions.
  */
-function buddy_extras_safety_notice_rows( $user_id ) {
+function communitykit_safety_notice_rows( $user_id ) {
 	$user_id = (int) $user_id;
 	$rows    = array();
 
-	$suspension = buddy_extras_get_suspension( $user_id );
+	$suspension = communitykit_get_suspension( $user_id );
 	if ( null !== $suspension ) {
 		$rows[] = $suspension;
 	}
 
-	$open = $user_id > 0 ? (int) get_user_meta( $user_id, BUDDY_EXTRAS_WARNING_META, true ) : 0;
+	$open = $user_id > 0 ? (int) get_user_meta( $user_id, COMMUNITYKIT_WARNING_META, true ) : 0;
 	if ( $open > 0 ) {
-		$warning = buddy_extras_safety_row_of( $open, $user_id );
+		$warning = communitykit_safety_row_of( $open, $user_id );
 		if ( null !== $warning && null === $warning->date_seen ) {
 			$rows[] = get_object_vars( $warning );
 		} else {
 			// The row is gone or answered: set the user meta right.
-			buddy_extras_sync_open_warning( $user_id );
+			communitykit_sync_open_warning( $user_id );
 		}
 	}
 
@@ -138,21 +138,21 @@ function buddy_extras_safety_notice_rows( $user_id ) {
  * @since 1.7.0
  *
  * @param array $row  Row of a warning or suspension.
- * @param array $skip Lines to leave out (keys of buddy_extras_safety_notice_lines()).
+ * @param array $skip Lines to leave out (keys of communitykit_safety_notice_lines()).
  * @return array<string, string> Escaped HTML by line.
  */
-function buddy_extras_safety_notice_paragraphs( array $row, array $skip = array( 'title' ) ) {
+function communitykit_safety_notice_paragraphs( array $row, array $skip = array( 'title' ) ) {
 	$html = array();
-	foreach ( array_diff_key( buddy_extras_safety_notice_lines( $row ), array_flip( $skip ) ) as $key => $line ) {
+	foreach ( array_diff_key( communitykit_safety_notice_lines( $row ), array_flip( $skip ) ) as $key => $line ) {
 		$text = esc_html( $line );
 		if ( 'message' === $key ) {
 			$text = nl2br( $text );
 		} elseif ( 'contact' === $key ) {
 			$text = make_clickable( $text );
 		} elseif ( 'about' === $key ) {
-			$text = buddy_extras_safety_link_about( $text, (string) $row['object_type'], (int) $row['object_id'], (int) $row['user_id'] );
+			$text = communitykit_safety_link_about( $text, (string) $row['object_type'], (int) $row['object_id'], (int) $row['user_id'] );
 		}
-		$html[ $key ] = '<p class="buddy-extras-safety-' . esc_attr( $key ) . '">' . $text . '</p>';
+		$html[ $key ] = '<p class="communitykit-safety-' . esc_attr( $key ) . '">' . $text . '</p>';
 	}
 
 	return $html;
@@ -171,21 +171,21 @@ function buddy_extras_safety_notice_paragraphs( array $row, array $skip = array(
  * @param int    $user_id Member.
  * @return string HTML.
  */
-function buddy_extras_safety_link_about( $html, $type, $id, $user_id ) {
-	// The types of things are Reporting and Moderation's (Buddy Extras Pro).
-	if ( ! function_exists( 'buddy_extras_reportable_load' ) || ! function_exists( 'buddy_extras_reportable_call' ) ) {
+function communitykit_safety_link_about( $html, $type, $id, $user_id ) {
+	// The types of things are Reporting and Moderation's (CommunityKit Pro).
+	if ( ! function_exists( 'communitykit_reportable_load' ) || ! function_exists( 'communitykit_reportable_call' ) ) {
 		return $html;
 	}
-	$thing = buddy_extras_reportable_load( $type, $id );
-	if ( null === $thing || false === buddy_extras_reportable_call( $type, 'can_see', $thing, $user_id ) ) {
+	$thing = communitykit_reportable_load( $type, $id );
+	if ( null === $thing || false === communitykit_reportable_call( $type, 'can_see', $thing, $user_id ) ) {
 		return $html;
 	}
-	$link = (string) buddy_extras_reportable_call( $type, 'link', $thing );
+	$link = (string) communitykit_reportable_call( $type, 'link', $thing );
 	if ( '' === $link ) {
 		return $html;
 	}
 
-	$text = esc_html( buddy_extras_safety_shorten( (string) buddy_extras_reportable_call( $type, 'excerpt', $thing ), 60 ) );
+	$text = esc_html( communitykit_safety_shorten( (string) communitykit_reportable_call( $type, 'excerpt', $thing ), 60 ) );
 	$at   = '' !== $text ? strrpos( $html, $text ) : false;
 	$open = '<a href="' . esc_url( $link ) . '">';
 
@@ -202,16 +202,16 @@ function buddy_extras_safety_link_about( $html, $type, $id, $user_id ) {
  * @param int $id Row of the warning.
  * @return string HTML.
  */
-function buddy_extras_safety_understand_form( $id ) {
+function communitykit_safety_understand_form( $id ) {
 	// From AJAX the next warning's form leads back to the page, not to admin-ajax.php.
 	$back = wp_doing_ajax() || ! isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_get_raw_referer() : esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) );
 
-	return '<form class="buddy-extras-safety-understand" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post">'
-		. '<input type="hidden" name="action" value="' . esc_attr( BUDDY_EXTRAS_ACKNOWLEDGE_ACTION ) . '" />'
+	return '<form class="communitykit-safety-understand" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post">'
+		. '<input type="hidden" name="action" value="' . esc_attr( COMMUNITYKIT_ACKNOWLEDGE_ACTION ) . '" />'
 		. '<input type="hidden" name="warning" value="' . esc_attr( (string) $id ) . '" />'
 		. '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( $back ) . '" />'
-		. wp_nonce_field( BUDDY_EXTRAS_ACKNOWLEDGE_ACTION . '_' . (int) $id, '_wpnonce', false, false )
-		. '<button type="submit" class="button">' . esc_html__( 'I understand', 'buddy-extras' ) . '</button></form>';
+		. wp_nonce_field( COMMUNITYKIT_ACKNOWLEDGE_ACTION . '_' . (int) $id, '_wpnonce', false, false )
+		. '<button type="submit" class="button">' . esc_html__( 'I understand', 'communitykit-for-buddypress' ) . '</button></form>';
 }
 
 /**
@@ -223,22 +223,22 @@ function buddy_extras_safety_understand_form( $id ) {
  * @param bool  $folded Only the first sentence, with "Details" (a suspension).
  * @return string HTML.
  */
-function buddy_extras_safety_notice_html( array $row, $folded = false ) {
-	$suspended = Buddy_Extras_Member_Actions::SUSPENSION === $row['kind'];
-	$title     = '<strong>' . esc_html( buddy_extras_safety_notice_lines( $row )['title'] ) . '</strong>';
-	$rest      = implode( '', buddy_extras_safety_notice_paragraphs( $row ) );
+function communitykit_safety_notice_html( array $row, $folded = false ) {
+	$suspended = CommunityKit_Member_Actions::SUSPENSION === $row['kind'];
+	$title     = '<strong>' . esc_html( communitykit_safety_notice_lines( $row )['title'] ) . '</strong>';
+	$rest      = implode( '', communitykit_safety_notice_paragraphs( $row ) );
 
 	if ( $suspended && $folded ) {
-		$body = '<details><summary>' . $title . ' <span class="buddy-extras-safety-details">' . esc_html__( 'Details', 'buddy-extras' ) . '</span></summary>' . $rest . '</details>';
+		$body = '<details><summary>' . $title . ' <span class="communitykit-safety-details">' . esc_html__( 'Details', 'communitykit-for-buddypress' ) . '</span></summary>' . $rest . '</details>';
 	} else {
-		$body = '<p class="buddy-extras-safety-title">' . $title . '</p>' . $rest . ( $suspended ? '' : buddy_extras_safety_understand_form( (int) $row['id'] ) );
+		$body = '<p class="communitykit-safety-title">' . $title . '</p>' . $rest . ( $suspended ? '' : communitykit_safety_understand_form( (int) $row['id'] ) );
 	}
 
 	// Legacy's notices have no sign; Nouveau and Buddy Classic have this one.
-	$icon = 'legacy' === buddy_extras_ui_flavour() ? '' : '<span class="buddy-extras-safety-icon" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10 2 1 18h18L10 2ZM9 8h2v5H9V8Zm0 6h2v2H9v-2Z"/></svg></span>';
+	$icon = 'legacy' === communitykit_ui_flavour() ? '' : '<span class="communitykit-safety-icon" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10 2 1 18h18L10 2ZM9 8h2v5H9V8Zm0 6h2v2H9v-2Z"/></svg></span>';
 
-	return '<section class="buddy-extras-safety-notice" data-kind="' . esc_attr( (string) $row['kind'] ) . '" tabindex="-1" aria-label="' . esc_attr__( 'From the moderators', 'buddy-extras' ) . '">'
-		. $icon . '<div class="buddy-extras-safety-text">' . $body . '</div></section>';
+	return '<section class="communitykit-safety-notice" data-kind="' . esc_attr( (string) $row['kind'] ) . '" tabindex="-1" aria-label="' . esc_attr__( 'From the moderators', 'communitykit-for-buddypress' ) . '">'
+		. $icon . '<div class="communitykit-safety-text">' . $body . '</div></section>';
 }
 
 /**
@@ -251,22 +251,22 @@ function buddy_extras_safety_notice_html( array $row, $folded = false ) {
  * @param bool $move    For a script: move it to the top of the page.
  * @return string HTML.
  */
-function buddy_extras_safety_notices_html( $user_id, $move = false ) {
-	if ( ! buddy_extras_safety_has_notice( $user_id ) ) {
+function communitykit_safety_notices_html( $user_id, $move = false ) {
+	if ( ! communitykit_safety_has_notice( $user_id ) ) {
 		return '';
 	}
 
 	// The page of a warning or suspension says it all itself.
-	$shown = buddy_extras_safety_page_row();
+	$shown = communitykit_safety_page_row();
 	$html  = '';
-	foreach ( buddy_extras_safety_notice_rows( $user_id ) as $row ) {
+	foreach ( communitykit_safety_notice_rows( $user_id ) as $row ) {
 		if ( null === $shown || $shown->id !== (int) $row['id'] ) {
-			$html .= buddy_extras_safety_notice_html( $row, buddy_extras_safety_was_seen( (int) $row['id'] ) );
+			$html .= communitykit_safety_notice_html( $row, communitykit_safety_was_seen( (int) $row['id'] ) );
 		}
 	}
 
-	return '<div class="buddy-extras-safety-notices buddy-extras-safety-notices--' . esc_attr( buddy_extras_ui_flavour() ) . '"' . ( $move ? ' data-move' : '' ) . '>'
-		. $html . '<p class="buddy-extras-safety-status" role="status" tabindex="-1"></p></div>';
+	return '<div class="communitykit-safety-notices communitykit-safety-notices--' . esc_attr( communitykit_ui_flavour() ) . '"' . ( $move ? ' data-move' : '' ) . '>'
+		. $html . '<p class="communitykit-safety-status" role="status" tabindex="-1"></p></div>';
 }
 
 /*
@@ -282,30 +282,30 @@ function buddy_extras_safety_notices_html( $user_id, $move = false ) {
  * @since 1.7.0
  * @access private
  *
- * @param bool $move See buddy_extras_safety_notices_html().
+ * @param bool $move See communitykit_safety_notices_html().
  * @return string HTML.
  */
-function buddy_extras_safety_take_notices( $move = false ) {
+function communitykit_safety_take_notices( $move = false ) {
 	static $taken = false;
 
-	if ( $taken || ! buddy_extras_safety_has_notice() || ! buddy_extras_safety_is_page() ) {
+	if ( $taken || ! communitykit_safety_has_notice() || ! communitykit_safety_is_page() ) {
 		return '';
 	}
 	$taken = true;
 
-	return buddy_extras_safety_notices_html( get_current_user_id(), $move );
+	return communitykit_safety_notices_html( get_current_user_id(), $move );
 }
 
 /**
- * Prints the notices here: `do_action( 'buddy_extras_safety_notice' )` in a
+ * Prints the notices here: `do_action( 'communitykit_safety_notice' )` in a
  * theme. A theme whose place comes after wp_body_open() also calls
- * add_theme_support( 'buddy-extras-safety-notice' ), which keeps the automatic
+ * add_theme_support( 'communitykit-safety-notice' ), which keeps the automatic
  * places before it empty; wp_footer stays, for a page without that place.
  *
  * @since 1.7.0
  */
-function buddy_extras_safety_print_notices() {
-	echo wp_kses( buddy_extras_safety_take_notices(), buddy_extras_allowed_html() );
+function communitykit_safety_print_notices() {
+	echo wp_kses( communitykit_safety_take_notices(), communitykit_allowed_html() );
 }
 
 /**
@@ -313,9 +313,9 @@ function buddy_extras_safety_print_notices() {
  *
  * @since 1.7.0
  */
-function buddy_extras_safety_print_notices_early() {
-	if ( ! current_theme_supports( 'buddy-extras-safety-notice' ) ) {
-		buddy_extras_safety_print_notices();
+function communitykit_safety_print_notices_early() {
+	if ( ! current_theme_supports( 'communitykit-safety-notice' ) ) {
+		communitykit_safety_print_notices();
 	}
 }
 
@@ -329,13 +329,13 @@ function buddy_extras_safety_print_notices_early() {
  * @param array  $block Block.
  * @return string
  */
-function buddy_extras_safety_notices_after_header( $html, $block ) {
+function communitykit_safety_notices_after_header( $html, $block ) {
 	$slug = (string) ( $block['attrs']['slug'] ?? '' );
-	if ( ( false === strpos( $slug, 'header' ) && 'header' !== ( $block['attrs']['tagName'] ?? '' ) ) || current_theme_supports( 'buddy-extras-safety-notice' ) ) {
+	if ( ( false === strpos( $slug, 'header' ) && 'header' !== ( $block['attrs']['tagName'] ?? '' ) ) || current_theme_supports( 'communitykit-safety-notice' ) ) {
 		return $html;
 	}
 
-	return $html . buddy_extras_safety_take_notices();
+	return $html . communitykit_safety_take_notices();
 }
 
 /**
@@ -344,9 +344,9 @@ function buddy_extras_safety_notices_after_header( $html, $block ) {
  *
  * @since 1.7.0
  */
-function buddy_extras_safety_print_notices_body() {
-	if ( ! buddy_extras_buddy_classic_theme_active() ) {
-		buddy_extras_safety_print_notices_early();
+function communitykit_safety_print_notices_body() {
+	if ( ! communitykit_buddy_classic_theme_active() ) {
+		communitykit_safety_print_notices_early();
 	}
 }
 
@@ -356,8 +356,8 @@ function buddy_extras_safety_print_notices_body() {
  *
  * @since 1.7.0
  */
-function buddy_extras_safety_print_notices_footer() {
-	echo wp_kses( buddy_extras_safety_take_notices( true ), buddy_extras_allowed_html() );
+function communitykit_safety_print_notices_footer() {
+	echo wp_kses( communitykit_safety_take_notices( true ), communitykit_allowed_html() );
 }
 
 /**
@@ -366,14 +366,14 @@ function buddy_extras_safety_print_notices_footer() {
  *
  * @since 1.7.0
  */
-function buddy_extras_safety_notice_assets() {
-	if ( ! buddy_extras_safety_is_page() || ( ! buddy_extras_safety_has_notice() && null === buddy_extras_safety_page_row() ) ) {
+function communitykit_safety_notice_assets() {
+	if ( ! communitykit_safety_is_page() || ( ! communitykit_safety_has_notice() && null === communitykit_safety_page_row() ) ) {
 		return;
 	}
 
-	wp_enqueue_style( 'buddy_extras_safety_notice', BUDDY_EXTRAS_URL . 'assets/css/safety-notice.css', array(), BUDDY_EXTRAS_VERSION );
-	wp_enqueue_script( 'buddy_extras_safety_notice', BUDDY_EXTRAS_URL . 'assets/js/safety-notice.js', array(), BUDDY_EXTRAS_VERSION, true );
-	wp_localize_script( 'buddy_extras_safety_notice', 'buddyExtrasSafetyNotice', array( 'ajaxUrl' => admin_url( 'admin-ajax.php', 'relative' ) ) );
+	wp_enqueue_style( 'communitykit_safety_notice', COMMUNITYKIT_URL . 'assets/css/safety-notice.css', array(), COMMUNITYKIT_VERSION );
+	wp_enqueue_script( 'communitykit_safety_notice', COMMUNITYKIT_URL . 'assets/js/safety-notice.js', array(), COMMUNITYKIT_VERSION, true );
+	wp_localize_script( 'communitykit_safety_notice', 'communityKitSafetyNotice', array( 'ajaxUrl' => admin_url( 'admin-ajax.php', 'relative' ) ) );
 }
 
 /*
@@ -390,9 +390,9 @@ function buddy_extras_safety_notice_assets() {
  * @param int $id Row of the suspension.
  * @return bool
  */
-function buddy_extras_safety_was_seen( $id ) {
-	return isset( $_COOKIE[ BUDDY_EXTRAS_SUSPENSION_SEEN_COOKIE ] ) && is_string( $_COOKIE[ BUDDY_EXTRAS_SUSPENSION_SEEN_COOKIE ] )
-		&& absint( $_COOKIE[ BUDDY_EXTRAS_SUSPENSION_SEEN_COOKIE ] ) === $id;
+function communitykit_safety_was_seen( $id ) {
+	return isset( $_COOKIE[ COMMUNITYKIT_SUSPENSION_SEEN_COOKIE ] ) && is_string( $_COOKIE[ COMMUNITYKIT_SUSPENSION_SEEN_COOKIE ] )
+		&& absint( $_COOKIE[ COMMUNITYKIT_SUSPENSION_SEEN_COOKIE ] ) === $id;
 }
 
 /**
@@ -405,16 +405,16 @@ function buddy_extras_safety_was_seen( $id ) {
  * @param string $template Template, kept.
  * @return string
  */
-function buddy_extras_safety_remember_seen( $template ) {
-	$stored = buddy_extras_is_suspended() ? buddy_extras_stored_suspension( get_current_user_id() ) : null;
+function communitykit_safety_remember_seen( $template ) {
+	$stored = communitykit_is_suspended() ? communitykit_stored_suspension( get_current_user_id() ) : null;
 	// A page the browser fetches ahead may never be looked at.
 	$ahead = isset( $_SERVER['HTTP_SEC_PURPOSE'] ) && false !== strpos( sanitize_text_field( wp_unslash( $_SERVER['HTTP_SEC_PURPOSE'] ) ), 'prefetch' );
-	if ( null === $stored || $ahead || headers_sent() || ! buddy_extras_safety_is_page() || buddy_extras_safety_was_seen( $stored['id'] ) ) {
+	if ( null === $stored || $ahead || headers_sent() || ! communitykit_safety_is_page() || communitykit_safety_was_seen( $stored['id'] ) ) {
 		return $template;
 	}
 
 	setcookie(
-		BUDDY_EXTRAS_SUSPENSION_SEEN_COOKIE,
+		COMMUNITYKIT_SUSPENSION_SEEN_COOKIE,
 		(string) $stored['id'],
 		array(
 			'expires'  => $stored['until'] > 0 ? $stored['until'] : time() + YEAR_IN_SECONDS,
@@ -446,19 +446,19 @@ function buddy_extras_safety_remember_seen( $template ) {
  * @param string $nonce   Nonce of its form.
  * @return bool False when the request is not theirs or too old: nothing changed.
  */
-function buddy_extras_safety_answer_warning( $user_id, $id, $nonce ) {
-	if ( $user_id <= 0 || $id <= 0 || ! wp_verify_nonce( $nonce, BUDDY_EXTRAS_ACKNOWLEDGE_ACTION . '_' . $id ) ) {
+function communitykit_safety_answer_warning( $user_id, $id, $nonce ) {
+	if ( $user_id <= 0 || $id <= 0 || ! wp_verify_nonce( $nonce, COMMUNITYKIT_ACKNOWLEDGE_ACTION . '_' . $id ) ) {
 		return false;
 	}
-	$row = buddy_extras_safety_row_of( $id, $user_id );
-	if ( null === $row || Buddy_Extras_Member_Actions::WARNING !== $row->kind ) {
+	$row = communitykit_safety_row_of( $id, $user_id );
+	if ( null === $row || CommunityKit_Member_Actions::WARNING !== $row->kind ) {
 		return false;
 	}
 	if ( null !== $row->date_seen ) {
 		return true;
 	}
 
-	return (int) get_user_meta( $user_id, BUDDY_EXTRAS_WARNING_META, true ) === $id && true === buddy_extras_acknowledge_warning( $user_id );
+	return (int) get_user_meta( $user_id, COMMUNITYKIT_WARNING_META, true ) === $id && true === communitykit_acknowledge_warning( $user_id );
 }
 
 /**
@@ -469,13 +469,13 @@ function buddy_extras_safety_answer_warning( $user_id, $id, $nonce ) {
  *
  * @return int Row of the answered warning, 0 when nothing was answered.
  */
-function buddy_extras_safety_acknowledge_request() {
-	// phpcs:disable WordPress.Security.NonceVerification.Missing -- The nonce is read here and checked in buddy_extras_safety_answer_warning().
+function communitykit_safety_acknowledge_request() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- The nonce is read here and checked in communitykit_safety_answer_warning().
 	$id    = isset( $_POST['warning'] ) && is_scalar( $_POST['warning'] ) ? absint( $_POST['warning'] ) : 0;
 	$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
 	// phpcs:enable WordPress.Security.NonceVerification.Missing
 
-	return buddy_extras_safety_answer_warning( get_current_user_id(), $id, $nonce ) ? $id : 0;
+	return communitykit_safety_answer_warning( get_current_user_id(), $id, $nonce ) ? $id : 0;
 }
 
 /**
@@ -484,8 +484,8 @@ function buddy_extras_safety_acknowledge_request() {
  *
  * @since 1.7.0
  */
-function buddy_extras_safety_acknowledge_ajax() {
-	$id = buddy_extras_safety_acknowledge_request();
+function communitykit_safety_acknowledge_ajax() {
+	$id = communitykit_safety_acknowledge_request();
 	if ( 0 === $id ) {
 		// The script then sends the form itself, which comes back with a fresh page.
 		wp_send_json_error( null, 403 );
@@ -493,9 +493,9 @@ function buddy_extras_safety_acknowledge_ajax() {
 
 	$user_id = get_current_user_id();
 	$next    = '';
-	foreach ( buddy_extras_safety_notice_rows( $user_id ) as $row ) {
-		if ( Buddy_Extras_Member_Actions::WARNING === $row['kind'] ) {
-			$next = buddy_extras_safety_notice_html( $row );
+	foreach ( communitykit_safety_notice_rows( $user_id ) as $row ) {
+		if ( CommunityKit_Member_Actions::WARNING === $row['kind'] ) {
+			$next = communitykit_safety_notice_html( $row );
 		}
 	}
 
@@ -503,10 +503,10 @@ function buddy_extras_safety_acknowledge_ajax() {
 		array(
 			'id'       => $id,
 			'next'     => $next,
-			'answered' => buddy_extras_safety_answered_sentence( buddy_extras_safety_row_of( $id, $user_id ) ),
-			'message'  => buddy_extras_notifications_available()
-				? __( 'The notice is gone. You can read the warning again under Notifications.', 'buddy-extras' )
-				: __( 'The notice is gone.', 'buddy-extras' ),
+			'answered' => communitykit_safety_answered_sentence( communitykit_safety_row_of( $id, $user_id ) ),
+			'message'  => communitykit_notifications_available()
+				? __( 'The notice is gone. You can read the warning again under Notifications.', 'communitykit-for-buddypress' )
+				: __( 'The notice is gone.', 'communitykit-for-buddypress' ),
 		)
 	);
 }
@@ -518,9 +518,9 @@ function buddy_extras_safety_acknowledge_ajax() {
  *
  * @since 1.7.0
  */
-function buddy_extras_safety_acknowledge_post() {
-	buddy_extras_safety_acknowledge_request();
-	wp_safe_redirect( buddy_extras_safety_back_url() );
+function communitykit_safety_acknowledge_post() {
+	communitykit_safety_acknowledge_request();
+	wp_safe_redirect( communitykit_safety_back_url() );
 	exit;
 }
 
@@ -529,8 +529,8 @@ function buddy_extras_safety_acknowledge_post() {
  *
  * @since 1.7.0
  */
-function buddy_extras_safety_acknowledge_login() {
-	wp_safe_redirect( wp_login_url( buddy_extras_safety_back_url() ) );
+function communitykit_safety_acknowledge_login() {
+	wp_safe_redirect( wp_login_url( communitykit_safety_back_url() ) );
 	exit;
 }
 
@@ -542,6 +542,6 @@ function buddy_extras_safety_acknowledge_login() {
  *
  * @return string
  */
-function buddy_extras_safety_back_url() {
+function communitykit_safety_back_url() {
 	return wp_validate_redirect( (string) wp_get_raw_referer(), home_url( '/' ) );
 }

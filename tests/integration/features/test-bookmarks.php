@@ -12,7 +12,7 @@
  * - cleanup of a deleted member, personal data export and erasure;
  * - module off: no button.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -30,12 +30,12 @@ $tb_created  = array(
 	'activities' => array(),
 	'groups'     => array(),
 );
-$tb_settings = get_option( BUDDY_EXTRAS_SETTINGS_OPTION, null );
+$tb_settings = get_option( COMMUNITYKIT_SETTINGS_OPTION, null );
 // Blocks apply only while Block and Mute is on (it is off on a new site).
-update_option( BUDDY_EXTRAS_SETTINGS_OPTION, array_merge( (array) get_option( BUDDY_EXTRAS_SETTINGS_OPTION, array() ), array( 'privacy' => true ) ) );
+update_option( COMMUNITYKIT_SETTINGS_OPTION, array_merge( (array) get_option( COMMUNITYKIT_SETTINGS_OPTION, array() ), array( 'privacy' => true ) ) );
 
-if ( ! function_exists( 'buddy_extras_bookmarks_set' ) || ! function_exists( 'buddy_extras_content_relation_set' ) ) {
-	WP_CLI::error( 'Buddy Extras must be active, with BuddyPress and its activity component.' );
+if ( ! function_exists( 'communitykit_bookmarks_set' ) || ! function_exists( 'communitykit_content_relation_set' ) ) {
+	WP_CLI::error( 'CommunityKit must be active, with BuddyPress and its activity component.' );
 }
 
 /**
@@ -120,8 +120,8 @@ function tb_post( $user_id, $text ) {
  */
 function tb_as( $user_id ) {
 	wp_set_current_user( $user_id );
-	if ( function_exists( 'buddy_extras_visibility_flush_members' ) ) {
-		buddy_extras_visibility_flush_members();
+	if ( function_exists( 'communitykit_visibility_flush_members' ) ) {
+		communitykit_visibility_flush_members();
 	}
 }
 
@@ -136,7 +136,7 @@ function tb_as( $user_id ) {
 function tb_list( $owner, $page = 1, $per_page = 20 ) {
 	$result = bp_activity_get(
 		array(
-			'scope'            => BUDDY_EXTRAS_BOOKMARKS_SLUG,
+			'scope'            => COMMUNITYKIT_BOOKMARKS_SLUG,
 			'filter'           => array( 'user_id' => $owner ),
 			'page'             => $page,
 			'per_page'         => $per_page,
@@ -157,31 +157,31 @@ function tb_list( $owner, $page = 1, $per_page = 20 ) {
  * @param bool $on On.
  */
 function tb_module( $on ) {
-	$settings              = (array) get_option( BUDDY_EXTRAS_SETTINGS_OPTION, array() );
+	$settings              = (array) get_option( COMMUNITYKIT_SETTINGS_OPTION, array() );
 	$settings['bookmarks'] = $on;
-	update_option( BUDDY_EXTRAS_SETTINGS_OPTION, $settings );
+	update_option( COMMUNITYKIT_SETTINGS_OPTION, $settings );
 }
 
 add_filter( 'bp_loggedin_user_id', 'get_current_user_id' );
 
 // The module is off on the test site: hook it in for this run (its load
 // callback ran with $active false).
-if ( ! has_filter( 'bp_activity_set_saved_scope_args', 'buddy_extras_bookmarks_scope_args' ) ) {
-	buddy_extras_bookmarks_setup();
+if ( ! has_filter( 'bp_activity_set_saved_scope_args', 'communitykit_bookmarks_scope_args' ) ) {
+	communitykit_bookmarks_setup();
 }
 
 try {
 	// Registration.
-	$module = buddy_extras_get_module( 'bookmarks' );
+	$module = communitykit_get_module( 'bookmarks' );
 	tb_assert( is_array( $module ), 'registration: the module is registered' );
 	tb_equals( false, $module['default'], 'registration: off by default' );
 	tb_equals( true, $module['experimental'], 'registration: experimental' );
 	tb_equals( array(), $module['options'], 'registration: no options (nothing stored but relation rows)' );
 	tb_equals( null, $module['tables'], 'registration: no table of its own' );
-	$defaults = buddy_extras_default_settings();
+	$defaults = communitykit_default_settings();
 	tb_equals( false, $defaults['bookmarks'], 'registration: the switch defaults to off' );
-	tb_assert( null !== buddy_extras_get_relation_type( 'content', 'bookmark' ), 'relation: type `bookmark` registered' );
-	tb_assert( ! buddy_extras_content_relation_set( 1, 'topic', 1, 'bookmark' ), 'relation: only on activity' );
+	tb_assert( null !== communitykit_get_relation_type( 'content', 'bookmark' ), 'relation: type `bookmark` registered' );
+	tb_assert( ! communitykit_content_relation_set( 1, 'topic', 1, 'bookmark' ), 'relation: only on activity' );
 
 	$alice = tb_user( 'Alice' );
 	$bob   = tb_user( 'Bob' );
@@ -224,25 +224,25 @@ try {
 
 	// Who may save what.
 	$alice_post = new BP_Activity_Activity( $a1 );
-	tb_assert( buddy_extras_bookmarks_can_save( $alice_post, $bob ), 'permissions: a member may save a post they see' );
-	tb_assert( ! buddy_extras_bookmarks_can_save( $alice_post, 0 ), 'permissions: not logged out' );
-	tb_assert( ! buddy_extras_bookmarks_can_save( new BP_Activity_Activity( $reply ), $alice ), 'permissions: not a reply' );
-	tb_assert( buddy_extras_bookmarks_can_save( new BP_Activity_Activity( $g1 ), $bob ), 'permissions: a hidden group\'s post, for a member' );
-	tb_assert( ! buddy_extras_bookmarks_can_save( new BP_Activity_Activity( $g1 ), $alice ), 'permissions: not a hidden group\'s post for others' );
-	tb_assert( is_wp_error( buddy_extras_bookmarks_set( $alice, $g1, true ) ), 'permissions: saving a hidden post is refused' );
-	tb_assert( is_wp_error( buddy_extras_bookmarks_set( $alice, $reply, true ) ), 'permissions: saving a reply is refused' );
-	tb_equals( false, buddy_extras_bookmarks_has( $alice, $g1 ), 'permissions: nothing stored after a refusal' );
+	tb_assert( communitykit_bookmarks_can_save( $alice_post, $bob ), 'permissions: a member may save a post they see' );
+	tb_assert( ! communitykit_bookmarks_can_save( $alice_post, 0 ), 'permissions: not logged out' );
+	tb_assert( ! communitykit_bookmarks_can_save( new BP_Activity_Activity( $reply ), $alice ), 'permissions: not a reply' );
+	tb_assert( communitykit_bookmarks_can_save( new BP_Activity_Activity( $g1 ), $bob ), 'permissions: a hidden group\'s post, for a member' );
+	tb_assert( ! communitykit_bookmarks_can_save( new BP_Activity_Activity( $g1 ), $alice ), 'permissions: not a hidden group\'s post for others' );
+	tb_assert( is_wp_error( communitykit_bookmarks_set( $alice, $g1, true ) ), 'permissions: saving a hidden post is refused' );
+	tb_assert( is_wp_error( communitykit_bookmarks_set( $alice, $reply, true ) ), 'permissions: saving a reply is refused' );
+	tb_equals( false, communitykit_bookmarks_has( $alice, $g1 ), 'permissions: nothing stored after a refusal' );
 
 	$alice_notes = (int) BP_Notifications_Notification::get_total_count( array( 'user_id' => $alice ) );
 
 	// Saving, in this order; the dates are the same second, so the newest row comes first.
 	foreach ( array( $a1, $c1, $g1, $a2 ) as $tb_id ) {
-		tb_equals( true, buddy_extras_bookmarks_set( $bob, $tb_id, true ), 'save: ' . $tb_id );
+		tb_equals( true, communitykit_bookmarks_set( $bob, $tb_id, true ), 'save: ' . $tb_id );
 	}
-	tb_equals( true, buddy_extras_bookmarks_set( $bob, $a1, true ), 'save: twice is still saved' );
-	tb_assert( buddy_extras_bookmarks_has( $bob, $a1 ), 'save: has()' );
-	tb_assert( ! buddy_extras_bookmarks_has( $alice, $a1 ), 'save: private to the member' );
-	tb_equals( array( $bob ), array_map( 'intval', buddy_extras_content_relation_users( 'activity', $a1, 'bookmark' ) ), 'save: one row' );
+	tb_equals( true, communitykit_bookmarks_set( $bob, $a1, true ), 'save: twice is still saved' );
+	tb_assert( communitykit_bookmarks_has( $bob, $a1 ), 'save: has()' );
+	tb_assert( ! communitykit_bookmarks_has( $alice, $a1 ), 'save: private to the member' );
+	tb_equals( array( $bob ), array_map( 'intval', communitykit_content_relation_users( 'activity', $a1, 'bookmark' ) ), 'save: one row' );
 
 	// The Saved list, as Bob.
 	tb_as( $bob );
@@ -257,8 +257,8 @@ try {
 	tb_assert( ! $page2['more'], 'pagination: nothing after page 2' );
 
 	// Saved again later: moves to the top.
-	buddy_extras_bookmarks_set( $bob, $a1, false );
-	buddy_extras_bookmarks_set( $bob, $a1, true );
+	communitykit_bookmarks_set( $bob, $a1, false );
+	communitykit_bookmarks_set( $bob, $a1, true );
 	tb_equals( array( $a1, $a2, $g1, $c1 ), tb_list( $bob )['ids'], 'list: saved again comes first' );
 
 	// Nobody else sees Bob's list.
@@ -277,11 +277,11 @@ try {
 	tb_equals( 3, $list['total'], 'gone from group: total' );
 
 	// Carol blocks Bob: her post drops out.
-	buddy_extras_member_relation_add( $carol, $bob, 'block' );
+	communitykit_member_relation_add( $carol, $bob, 'block' );
 	tb_as( $bob );
 	tb_equals( array( $a1, $a2 ), tb_list( $bob )['ids'], 'blocked: the author\'s post drops out' );
-	tb_assert( ! buddy_extras_bookmarks_can_save( new BP_Activity_Activity( $c1 ), $bob ), 'blocked: no Save button' );
-	buddy_extras_member_relation_remove( $carol, $bob, 'block' );
+	tb_assert( ! communitykit_bookmarks_can_save( new BP_Activity_Activity( $c1 ), $bob ), 'blocked: no Save button' );
+	communitykit_member_relation_remove( $carol, $bob, 'block' );
 	tb_as( $bob );
 	tb_equals( array( $a1, $a2, $c1 ), tb_list( $bob )['ids'], 'unblocked: back' );
 
@@ -296,10 +296,10 @@ try {
 	// Deleted post: the relations layer removes the row.
 	bp_activity_delete( array( 'id' => $c1 ) );
 	tb_equals( array( $a1, $a2 ), tb_list( $bob )['ids'], 'deleted: drops out' );
-	tb_equals( null, buddy_extras_content_relation_get( $bob, 'activity', $c1, 'bookmark' ), 'deleted: row removed' );
+	tb_equals( null, communitykit_content_relation_get( $bob, 'activity', $c1, 'bookmark' ), 'deleted: row removed' );
 
 	// Unsave.
-	tb_equals( false, buddy_extras_bookmarks_set( $bob, $a2, false ), 'unsave' );
+	tb_equals( false, communitykit_bookmarks_set( $bob, $a2, false ), 'unsave' );
 	tb_equals( array( $a1 ), tb_list( $bob )['ids'], 'unsave: gone from the list' );
 
 	// No notification of any kind, no count for anyone else.
@@ -308,20 +308,20 @@ try {
 	// Personal data.
 	$bob_user  = get_userdata( $bob );
 	$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
-	$export    = call_user_func( $exporters['buddy-extras-content-relations']['callback'], $bob_user->user_email, 1 );
+	$export    = call_user_func( $exporters['communitykit-content-relations']['callback'], $bob_user->user_email, 1 );
 	$groups    = array_unique( wp_list_pluck( $export['data'], 'group_label' ) );
 	tb_assert( in_array( 'Saved posts', $groups, true ), 'export: saved posts under their own label' );
-	tb_assert( in_array( 'buddy-extras-relations-content-bookmark', wp_list_pluck( $export['data'], 'group_id' ), true ), 'export: group id' );
+	tb_assert( in_array( 'communitykit-relations-content-bookmark', wp_list_pluck( $export['data'], 'group_id' ), true ), 'export: group id' );
 	$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
-	call_user_func( $erasers['buddy-extras-relations']['callback'], $bob_user->user_email, 1 );
-	tb_equals( false, buddy_extras_bookmarks_has( $bob, $a1 ), 'erase: bookmarks removed' );
+	call_user_func( $erasers['communitykit-relations']['callback'], $bob_user->user_email, 1 );
+	tb_equals( false, communitykit_bookmarks_has( $bob, $a1 ), 'erase: bookmarks removed' );
 
 	// Deleted member.
-	buddy_extras_bookmarks_set( $alice, $a1, true );
+	communitykit_bookmarks_set( $alice, $a1, true );
 	require_once ABSPATH . 'wp-admin/includes/user.php';
 	wp_delete_user( $alice );
 	$tb_created['users'] = array_diff( $tb_created['users'], array( $alice ) );
-	tb_equals( array(), buddy_extras_content_relation_objects( $alice, 'activity', 'bookmark' ), 'deleted member: rows removed' );
+	tb_equals( array(), communitykit_content_relation_objects( $alice, 'activity', 'bookmark' ), 'deleted member: rows removed' );
 
 	// The button: only while the module is active.
 	tb_as( $bob );
@@ -331,8 +331,8 @@ try {
 	// Other modules may print their own buttons (Report, Pin): look at the
 	// Save button alone.
 	$tb_button = static function () use ( $tb_item, $bob ) {
-		$html = buddy_extras_ui_entry_actions_html( $tb_item, 'activity', $bob );
-		return preg_match( '/<a\b[^>]*data-buddy-extras-action="bookmark"[^>]*>/', $html, $match ) ? $match[0] : '';
+		$html = communitykit_ui_entry_actions_html( $tb_item, 'activity', $bob );
+		return preg_match( '/<a\b[^>]*data-communitykit-action="bookmark"[^>]*>/', $html, $match ) ? $match[0] : '';
 	};
 	tb_equals( '', $tb_button(), 'module off: no button' );
 	tb_module( true );
@@ -340,9 +340,9 @@ try {
 	tb_assert( '' !== $html, 'module on: the button' );
 	tb_assert( false !== strpos( $html, 'aria-pressed="false"' ), 'module on: not pressed' );
 	tb_assert( false !== strpos( $html, '_wpnonce=' ), 'module on: a no-JavaScript link with a nonce' );
-	buddy_extras_bookmarks_set( $bob, $c2, true );
+	communitykit_bookmarks_set( $bob, $c2, true );
 	tb_assert( false !== strpos( $tb_button(), 'aria-pressed="true"' ), 'module on: pressed once saved' );
-	tb_equals( '', buddy_extras_ui_entry_actions_html( $tb_item, 'activity', 0 ), 'module on: nothing logged out' );
+	tb_equals( '', communitykit_ui_entry_actions_html( $tb_item, 'activity', 0 ), 'module on: nothing logged out' );
 } catch ( Throwable $e ) {
 	tb_assert( false, 'exception: ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine() );
 }
@@ -360,9 +360,9 @@ foreach ( $tb_created['users'] as $tb_id ) {
 	wp_delete_user( $tb_id );
 }
 if ( null === $tb_settings ) {
-	delete_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+	delete_option( COMMUNITYKIT_SETTINGS_OPTION );
 } else {
-	update_option( BUDDY_EXTRAS_SETTINGS_OPTION, $tb_settings );
+	update_option( COMMUNITYKIT_SETTINGS_OPTION, $tb_settings );
 }
 
 // @phpstan-ignore if.alwaysFalse ($tb_failures is filled by tb_assert() through a global.)

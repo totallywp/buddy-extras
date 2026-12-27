@@ -14,13 +14,13 @@
  * - Idempotent: running it again only copies what is still missing.
  *
  * Photos, their tables and what is stored with them are left as they are: the
- * plugin that runs Photos copies them (Buddy Media).
+ * plugin that runs Photos copies them (MediaKit).
  *
  * Runs on plugin activation, after a theme switch, and, through a stored
- * version number, once after an update. `wp buddy-extras migrate
+ * version number, once after an update. `wp communitykit migrate
  * [--dry-run]` runs it by hand and reports.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.0.0
  */
 
@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Copies the Wall's settings and data into the plugin's keys.
  */
-class Buddy_Extras_Migration {
+class CommunityKit_Migration {
 
 	/**
 	 * Version of the data layout. Raise it, and add the step, when a new
@@ -43,17 +43,17 @@ class Buddy_Extras_Migration {
 	/**
 	 * Option that stores the migrated data version (the done-flag).
 	 */
-	const VERSION_OPTION = 'bc_extras_db_version';
+	const VERSION_OPTION = 'communitykit_db_version';
 
 	/**
 	 * Option that stores the summary of the last run.
 	 */
-	const LOG_OPTION = 'bc_extras_migration_log';
+	const LOG_OPTION = 'communitykit_migration_log';
 
 	/**
 	 * Transient that keeps two requests from migrating at the same time.
 	 */
-	const LOCK = 'bc_extras_migration_lock';
+	const LOCK = 'communitykit_migration_lock';
 
 	/**
 	 * Whether to only report what would change.
@@ -74,7 +74,7 @@ class Buddy_Extras_Migration {
 	 *
 	 * @var int
 	 */
-	protected $likes_batch_size = Buddy_Extras_Likes_Backfill::BATCH;
+	protected $likes_batch_size = CommunityKit_Likes_Backfill::BATCH;
 
 	/**
 	 * Passes of the likes backfill per run; 0 = until it is finished.
@@ -85,7 +85,7 @@ class Buddy_Extras_Migration {
 
 	/**
 	 * Whether the likes backfill starts again from the first member, also
-	 * when it finished before (`wp buddy-extras migrate`).
+	 * when it finished before (`wp communitykit migrate`).
 	 *
 	 * @var bool
 	 */
@@ -126,7 +126,7 @@ class Buddy_Extras_Migration {
 	public static function run_locked() {
 		// BuddyBoss 3.x still uses the old data: wait until the site has
 		// switched to another theme.
-		if ( buddy_extras_buddyboss_theme_active() ) {
+		if ( communitykit_buddyboss_theme_active() ) {
 			return;
 		}
 
@@ -138,7 +138,7 @@ class Buddy_Extras_Migration {
 		// One pass of the likes backfill per request, so a big site never
 		// times out; the next request goes on where this one stopped.
 		$migration = new self();
-		$migration->set_likes_batches( Buddy_Extras_Likes_Backfill::BATCH, 1 );
+		$migration->set_likes_batches( CommunityKit_Likes_Backfill::BATCH, 1 );
 		$migration->run();
 
 		delete_transient( self::LOCK );
@@ -263,14 +263,12 @@ class Buddy_Extras_Migration {
 	/**
 	 * Activity meta keys, copied per activity. Earlier entries win.
 	 *
-	 * The new keys keep the names Buddy Classic gave them: they are stored
-	 * data, and renaming them again would only add another copy.
-	 *
 	 * @return array<int, array{0: string, 1: string}> List of array( old key, new key ).
 	 */
 	public static function activity_meta_map() {
 		return array(
-			array( 'buddyboss_wall_action', 'buddy_classic_wall_action' ),
+			array( 'buddy_classic_wall_action', 'communitykit_wall_action' ),
+			array( 'buddyboss_wall_action', 'communitykit_wall_action' ),
 		);
 	}
 
@@ -288,9 +286,9 @@ class Buddy_Extras_Migration {
 	 * run creates them and the others find them.
 	 */
 	protected function install_relations_tables() {
-		$tables  = Buddy_Extras_Relations_Schema::member_table() . ', ' . Buddy_Extras_Relations_Schema::content_table();
-		$existed = Buddy_Extras_Relations_Schema::tables_exist();
-		$changes = Buddy_Extras_Relations_Schema::install( ! $this->dry_run );
+		$tables  = CommunityKit_Relations_Schema::member_table() . ', ' . CommunityKit_Relations_Schema::content_table();
+		$existed = CommunityKit_Relations_Schema::tables_exist();
+		$changes = CommunityKit_Relations_Schema::install( ! $this->dry_run );
 
 		if ( empty( $changes ) ) {
 			$this->add_log( 'relations', 'schema', $tables, 'exists' );
@@ -316,9 +314,9 @@ class Buddy_Extras_Migration {
 	 * @since 1.6.0
 	 */
 	protected function install_audience_column() {
-		$to = Buddy_Extras_Activity_Audience_Column::table() . '.' . Buddy_Extras_Activity_Audience_Column::COLUMN;
+		$to = CommunityKit_Activity_Audience_Column::table() . '.' . CommunityKit_Activity_Audience_Column::COLUMN;
 
-		switch ( Buddy_Extras_Activity_Audience_Column::install( ! $this->dry_run ) ) {
+		switch ( CommunityKit_Activity_Audience_Column::install( ! $this->dry_run ) ) {
 			case 'exists':
 				$this->add_log( 'audience', 'schema', $to, 'exists' );
 				break;
@@ -340,34 +338,34 @@ class Buddy_Extras_Migration {
 	}
 
 	/**
-	 * Copies BuddyPress favorites into like rows (Buddy_Extras_Likes_Backfill):
+	 * Copies BuddyPress favorites into like rows (CommunityKit_Likes_Backfill):
 	 * once, in passes of 500 members (one per request in the automatic runs,
 	 * which go on from where the last one stopped), and again from the first
-	 * member with `wp buddy-extras migrate` (only what is missing is added).
+	 * member with `wp communitykit migrate` (only what is missing is added).
 	 * Until it is finished the data version is not raised. It needs
 	 * BuddyPress's activity component (the items' types); without it the
 	 * step is skipped and does not hold the version back:
-	 * `wp buddy-extras migrate` copies the likes later.
+	 * `wp communitykit migrate` copies the likes later.
 	 */
 	protected function backfill_likes() {
 		$from = 'bp_favorite_activities';
-		$to   = Buddy_Extras_Relations_Schema::content_table();
+		$to   = CommunityKit_Relations_Schema::content_table();
 
-		if ( '' === buddy_extras_relations_activity_table() ) {
+		if ( '' === communitykit_relations_activity_table() ) {
 			$this->add_log( 'likes', $from, $to, 'skipped (the activity component is off)', 0 );
 			return;
 		}
-		if ( ! $this->likes_restart && Buddy_Extras_Likes_Backfill::is_done() ) {
+		if ( ! $this->likes_restart && CommunityKit_Likes_Backfill::is_done() ) {
 			$this->add_log( 'likes', $from, $to, 'exists', 0 );
 			return;
 		}
-		if ( ! $this->dry_run && ! Buddy_Extras_Relations_Schema::tables_exist() ) {
+		if ( ! $this->dry_run && ! CommunityKit_Relations_Schema::tables_exist() ) {
 			$this->add_log( 'likes', $from, $to, 'skipped (the tables could not be created)', 0 );
 			$this->complete = false;
 			return;
 		}
 
-		$result = Buddy_Extras_Likes_Backfill::run(
+		$result = CommunityKit_Likes_Backfill::run(
 			array(
 				'batch_size'  => $this->likes_batch_size,
 				'max_batches' => $this->likes_max_batches,
@@ -399,14 +397,14 @@ class Buddy_Extras_Migration {
 	 * old switch exists (the defaults apply).
 	 */
 	protected function migrate_settings() {
-		$target = BUDDY_EXTRAS_SETTINGS_OPTION;
+		$target = COMMUNITYKIT_SETTINGS_OPTION;
 
 		if ( null !== $this->get_existing_option( $target ) ) {
 			$this->add_log( 'settings', 'module switches', $target, 'exists' );
 			return;
 		}
 
-		$settings = buddy_extras_default_settings();
+		$settings = communitykit_default_settings();
 		$sources  = self::settings_sources();
 		$from     = array();
 		$on       = false;

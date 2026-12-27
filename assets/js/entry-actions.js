@@ -1,25 +1,25 @@
 /**
- * Buddy Extras: the entry actions of the interface layer
- * (includes/core/ui/entry-actions.php), global buddyExtras.entryActions.
+ * CommunityKit: the entry actions of the interface layer
+ * (includes/core/ui/entry-actions.php), global communityKit.entryActions.
  *
  * One click handler on the document for every action button
- * ([data-buddy-extras-action]), so buttons in entries loaded later (Nouveau
+ * ([data-communitykit-action]), so buttons in entries loaded later (Nouveau
  * loads the stream after the page; "Load more"; a new post) work too.
  *
- *   buddyExtras.entryActions.on( 'bookmark', function ( button, activityId, context ) {
+ *   communityKit.entryActions.on( 'bookmark', function ( button, activityId, context ) {
  *       // context: 'activity' or 'comment'
- *       buddyExtras.entryActions.toggle( button ); // flips aria-pressed and the label
+ *       communityKit.entryActions.toggle( button ); // flips aria-pressed and the label
  *   } );
  *
  *   toggle( button, pressed?, count? ) sets the state (or flips it): aria-pressed,
  *   the class is-pressed, the label (data-label / data-label-pressed, also
- *   Nouveau's tooltip) and the count (.buddy-extras-action__count).
+ *   Nouveau's tooltip) and the count (.communitykit-action__count).
  *
  *   undone( button ) removes a button that was only there to take something
- *   back (data-buddy-extras-undo: the member may not use the feature any more),
+ *   back (data-communitykit-undo: the member may not use the feature any more),
  *   once it was; call it after the server said yes. Others it leaves alone.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @license GPL-3.0-or-later
  */
 ( function ( window, document ) {
@@ -50,7 +50,7 @@
 		button.classList.toggle( 'is-pressed', pressed );
 
 		label = ( pressed && button.getAttribute( 'data-label-pressed' ) ) || button.getAttribute( 'data-label' ) || '';
-		labelEl = button.querySelector( '.buddy-extras-action__label' );
+		labelEl = button.querySelector( '.communitykit-action__label' );
 		if ( labelEl && label ) {
 			labelEl.textContent = label;
 		}
@@ -59,10 +59,10 @@
 		}
 
 		if ( 'number' === typeof count ) {
-			countEl = button.querySelector( '.buddy-extras-action__count' );
+			countEl = button.querySelector( '.communitykit-action__count' );
 			if ( ! countEl ) {
 				countEl = document.createElement( 'span' );
-				countEl.className = 'buddy-extras-action__count';
+				countEl.className = 'communitykit-action__count';
 				button.appendChild( document.createTextNode( ' ' ) );
 				button.appendChild( countEl );
 			}
@@ -75,7 +75,7 @@
 	function undone( button ) {
 		var item, next;
 
-		if ( ! button || ! button.hasAttribute( 'data-buddy-extras-undo' ) || 'true' === button.getAttribute( 'aria-pressed' ) ) {
+		if ( ! button || ! button.hasAttribute( 'data-communitykit-undo' ) || 'true' === button.getAttribute( 'aria-pressed' ) ) {
 			return;
 		}
 		item = button.closest( '.generic-button' ) || button;
@@ -91,18 +91,18 @@
 	}
 
 	document.addEventListener( 'click', function ( e ) {
-		var button = e.target && e.target.closest ? e.target.closest( '[data-buddy-extras-action]' ) : null,
-			id = button ? button.getAttribute( 'data-buddy-extras-action' ) : '';
+		var button = e.target && e.target.closest ? e.target.closest( '[data-communitykit-action]' ) : null,
+			id = button ? button.getAttribute( 'data-communitykit-action' ) : '';
 
 		if ( ! button || ! handlers[ id ] || ! handlers[ id ].length ) {
 			return;
 		}
 		e.preventDefault();
 		handlers[ id ].forEach( function ( callback ) {
-			callback( button, parseInt( button.getAttribute( 'data-activity-id' ), 10 ) || 0, button.getAttribute( 'data-buddy-extras-context' ) || 'activity', e );
+			callback( button, parseInt( button.getAttribute( 'data-activity-id' ), 10 ) || 0, button.getAttribute( 'data-communitykit-context' ) || 'activity', e );
 		} );
 	} );
 
-	window.buddyExtras = window.buddyExtras || {};
-	window.buddyExtras.entryActions = { on: on, off: off, toggle: toggle, undone: undone };
+	window.communityKit = window.communityKit || {};
+	window.communityKit.entryActions = { on: on, off: off, toggle: toggle, undone: undone };
 }( window, document ) );

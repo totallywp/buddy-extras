@@ -6,7 +6,7 @@
  * Loaded by the registry on its first read, also from uninstall.php without
  * the plugin: only callables here.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -15,17 +15,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-buddy_extras_register_module(
+communitykit_register_module(
 	'link_previews',
 	array(
 		'label'        => function () {
-			return __( 'Link Previews', 'buddy-extras' );
+			return __( 'Link Previews', 'communitykit-for-buddypress' );
 		},
 		'description'  => function () {
-			return __( 'A preview card (title, description, picture) under posts that share a link, fetched safely by the site; videos from YouTube, Vimeo and other embed providers fit the screen.', 'buddy-extras' );
+			return __( 'A preview card (title, description, picture) under posts that share a link, fetched safely by the site; videos from YouTube, Vimeo and other embed providers fit the screen.', 'communitykit-for-buddypress' );
 		},
 		'summary'      => function () {
-			return __( 'A preview card with title, description and picture under posts that share a link.', 'buddy-extras' );
+			return __( 'A preview card with title, description and picture under posts that share a link.', 'communitykit-for-buddypress' );
 		},
 		'group'        => 'posting',
 		'group_order'  => 50,
@@ -34,7 +34,7 @@ buddy_extras_register_module(
 		'experimental' => true,
 		'since'        => '1.5.0',
 		'requires'     => function () {
-			return buddy_extras_module_bp_requirements( array( 'activity' ) );
+			return communitykit_module_bp_requirements( array( 'activity' ) );
 		},
 		'settings'     => array(
 			// local: copied into the uploads folder; remote: shown from the site; none.
@@ -73,22 +73,22 @@ buddy_extras_register_module(
 		'tab'          => array(
 			'id'     => 'link-previews',
 			'order'  => 60,
-			'render' => 'buddy_extras_link_previews_render_tab',
+			'render' => 'communitykit_link_previews_render_tab',
 		),
 		// The data functions load whenever BuddyPress is active (a deleted
 		// post's picture goes with it); the cards, the endpoints and the
 		// embeds only while the module is on.
 		'load'         => function ( $active ) {
-			require_once BUDDY_EXTRAS_DIR . 'includes/link-previews/link-previews-http.php';
-			require_once BUDDY_EXTRAS_DIR . 'includes/link-previews/link-previews-parse.php';
-			require_once BUDDY_EXTRAS_DIR . 'includes/link-previews/link-previews-functions.php';
-			require_once BUDDY_EXTRAS_DIR . 'includes/link-previews/link-previews-settings.php';
-			buddy_extras_link_previews_setup_always();
+			require_once COMMUNITYKIT_DIR . 'includes/link-previews/link-previews-http.php';
+			require_once COMMUNITYKIT_DIR . 'includes/link-previews/link-previews-parse.php';
+			require_once COMMUNITYKIT_DIR . 'includes/link-previews/link-previews-functions.php';
+			require_once COMMUNITYKIT_DIR . 'includes/link-previews/link-previews-settings.php';
+			communitykit_link_previews_setup_always();
 			if ( $active ) {
-				require_once BUDDY_EXTRAS_DIR . 'includes/link-previews/link-previews-front.php';
-				require_once BUDDY_EXTRAS_DIR . 'includes/link-previews/link-previews-embeds.php';
-				buddy_extras_link_previews_setup();
-				buddy_extras_link_previews_embeds_setup();
+				require_once COMMUNITYKIT_DIR . 'includes/link-previews/link-previews-front.php';
+				require_once COMMUNITYKIT_DIR . 'includes/link-previews/link-previews-embeds.php';
+				communitykit_link_previews_setup();
+				communitykit_link_previews_embeds_setup();
 			}
 		},
 		'load_order'   => 70,

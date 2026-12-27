@@ -3,11 +3,11 @@
  * Relations: the store behind the public functions in relations-functions.php.
  *
  * Every query is prepared (table names through %i), every id is cast, every
- * value sanitised. Reads are cached in the group 'buddy_extras_relations';
+ * value sanitised. Reads are cached in the group 'communitykit_relations';
  * a change deletes exactly the keys it affects (see the key list at
  * cache_key()), and the bulk cleanups bump one group-wide salt.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -21,12 +21,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-final class Buddy_Extras_Relations {
+final class CommunityKit_Relations {
 
 	/**
 	 * Object cache group.
 	 */
-	const CACHE_GROUP = 'buddy_extras_relations';
+	const CACHE_GROUP = 'communitykit_relations';
 
 	/**
 	 * Longest type and object type (the columns are varchar(20)).
@@ -55,7 +55,7 @@ final class Buddy_Extras_Relations {
 	 */
 
 	/**
-	 * Registers a relation type. See buddy_extras_register_relation_type().
+	 * Registers a relation type. See communitykit_register_relation_type().
 	 *
 	 * @param string               $kind 'member' or 'content'.
 	 * @param string               $type Type, a key of at most 20 characters.
@@ -325,7 +325,7 @@ final class Buddy_Extras_Relations {
 	 */
 	private static function member_allowed( $user_id, $target_id, $type, $action, $check ) {
 		$args = self::get_type( 'member', $type );
-		if ( null === $args || ! Buddy_Extras_Relations_Schema::ready() || $user_id <= 0 || $target_id <= 0 ) {
+		if ( null === $args || ! CommunityKit_Relations_Schema::ready() || $user_id <= 0 || $target_id <= 0 ) {
 			return false;
 		}
 		if ( $user_id === $target_id && ! $args['self'] ) {
@@ -347,11 +347,11 @@ final class Buddy_Extras_Relations {
 		 * @param string $type      Type (follow, block, mute, ...).
 		 * @param string $action    'add' or 'remove'.
 		 */
-		return (bool) apply_filters( 'buddy_extras_member_relation_allowed', true, $user_id, $target_id, $type, $action );
+		return (bool) apply_filters( 'communitykit_member_relation_allowed', true, $user_id, $target_id, $type, $action );
 	}
 
 	/**
-	 * Adds a member relation. See buddy_extras_member_relation_add().
+	 * Adds a member relation. See communitykit_member_relation_add().
 	 *
 	 * @param int    $user_id   Who.
 	 * @param int    $target_id Whom.
@@ -376,7 +376,7 @@ final class Buddy_Extras_Relations {
 		$inserted = $wpdb->query(
 			$wpdb->prepare(
 				'INSERT INTO %i (user_id, target_id, type, date_recorded) VALUES (%d, %d, %s, %s)',
-				Buddy_Extras_Relations_Schema::member_table(),
+				CommunityKit_Relations_Schema::member_table(),
 				$user_id,
 				$target_id,
 				$type,
@@ -398,13 +398,13 @@ final class Buddy_Extras_Relations {
 		 * @param int    $target_id Whom.
 		 * @param string $type      Type.
 		 */
-		do_action( 'buddy_extras_member_relation_added', $user_id, $target_id, $type );
+		do_action( 'communitykit_member_relation_added', $user_id, $target_id, $type );
 
 		return true;
 	}
 
 	/**
-	 * Removes a member relation. See buddy_extras_member_relation_remove().
+	 * Removes a member relation. See communitykit_member_relation_remove().
 	 *
 	 * @param int    $user_id   Who.
 	 * @param int    $target_id Whom.
@@ -426,7 +426,7 @@ final class Buddy_Extras_Relations {
 		$deleted = $wpdb->query(
 			$wpdb->prepare(
 				'DELETE FROM %i WHERE user_id = %d AND target_id = %d AND type = %s',
-				Buddy_Extras_Relations_Schema::member_table(),
+				CommunityKit_Relations_Schema::member_table(),
 				$user_id,
 				$target_id,
 				$type
@@ -447,7 +447,7 @@ final class Buddy_Extras_Relations {
 			 * @param int    $target_id Whom.
 			 * @param string $type      Type.
 			 */
-			do_action( 'buddy_extras_member_relation_removed', $user_id, $target_id, $type );
+			do_action( 'communitykit_member_relation_removed', $user_id, $target_id, $type );
 		}
 
 		return true;
@@ -467,7 +467,7 @@ final class Buddy_Extras_Relations {
 		$user_id   = (int) $user_id;
 		$target_id = (int) $target_id;
 		$type      = (string) $type;
-		if ( null === self::get_type( 'member', $type ) || ! Buddy_Extras_Relations_Schema::ready() || $user_id <= 0 || $target_id <= 0 ) {
+		if ( null === self::get_type( 'member', $type ) || ! CommunityKit_Relations_Schema::ready() || $user_id <= 0 || $target_id <= 0 ) {
 			return false;
 		}
 
@@ -481,7 +481,7 @@ final class Buddy_Extras_Relations {
 		$exists = (bool) $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT 1 FROM %i WHERE user_id = %d AND target_id = %d AND type = %s',
-				Buddy_Extras_Relations_Schema::member_table(),
+				CommunityKit_Relations_Schema::member_table(),
 				$user_id,
 				$target_id,
 				$type
@@ -506,7 +506,7 @@ final class Buddy_Extras_Relations {
 		$user_id    = (int) $user_id;
 		$member_ids = array_values( array_diff( wp_parse_id_list( $member_ids ), array( 0 ) ) );
 		$types      = $types ? array_values( array_filter( array_map( 'strval', (array) $types ), array( __CLASS__, 'is_member_type' ) ) ) : array_keys( self::get_types( 'member' ) );
-		if ( $user_id <= 0 || ! $member_ids || ! $types || ! Buddy_Extras_Relations_Schema::ready() ) {
+		if ( $user_id <= 0 || ! $member_ids || ! $types || ! CommunityKit_Relations_Schema::ready() ) {
 			return;
 		}
 
@@ -514,7 +514,7 @@ final class Buddy_Extras_Relations {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT user_id, target_id, type FROM %i WHERE type IN ( ' . implode( ', ', array_fill( 0, count( $types ), '%s' ) ) . ' ) AND ( ( user_id = %d AND target_id IN ( ' . implode( ', ', array_fill( 0, count( $member_ids ), '%d' ) ) . ' ) ) OR ( target_id = %d AND user_id IN ( ' . implode( ', ', array_fill( 0, count( $member_ids ), '%d' ) ) . ' ) ) )',
-				array_merge( array( Buddy_Extras_Relations_Schema::member_table() ), $types, array( $user_id ), $member_ids, array( $user_id ), $member_ids )
+				array_merge( array( CommunityKit_Relations_Schema::member_table() ), $types, array( $user_id ), $member_ids, array( $user_id ), $member_ids )
 			)
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
@@ -545,7 +545,7 @@ final class Buddy_Extras_Relations {
 
 	/**
 	 * Member ids on the other side of a relation, newest first. See
-	 * buddy_extras_member_relation_ids().
+	 * communitykit_member_relation_ids().
 	 *
 	 * @param int                  $user_id   The member.
 	 * @param string               $type      Type.
@@ -568,7 +568,7 @@ final class Buddy_Extras_Relations {
 		);
 		$per_page  = max( 0, (int) $args['per_page'] );
 		$page      = max( 1, (int) $args['page'] );
-		if ( null === self::get_type( 'member', $type ) || ! Buddy_Extras_Relations_Schema::ready() || $user_id <= 0 ) {
+		if ( null === self::get_type( 'member', $type ) || ! CommunityKit_Relations_Schema::ready() || $user_id <= 0 ) {
 			return array();
 		}
 
@@ -582,7 +582,7 @@ final class Buddy_Extras_Relations {
 		$where  = 'to' === $direction ? 'user_id' : 'target_id';
 		$limit  = $per_page > 0 ? $wpdb->prepare( ' LIMIT %d, %d', ( $page - 1 ) * $per_page, $per_page ) : '';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Cached right below; $limit is prepared above.
-		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT %i FROM %i WHERE %i = %d AND type = %s ORDER BY date_recorded DESC, id DESC', $select, Buddy_Extras_Relations_Schema::member_table(), $where, $user_id, $type ) . $limit ) );
+		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT %i FROM %i WHERE %i = %d AND type = %s ORDER BY date_recorded DESC, id DESC', $select, CommunityKit_Relations_Schema::member_table(), $where, $user_id, $type ) . $limit ) );
 		self::cache_set( $key, $ids );
 
 		return $ids;
@@ -602,7 +602,7 @@ final class Buddy_Extras_Relations {
 		$user_id   = (int) $user_id;
 		$type      = (string) $type;
 		$direction = 'from' === $direction ? 'from' : 'to';
-		if ( null === self::get_type( 'member', $type ) || ! Buddy_Extras_Relations_Schema::ready() || $user_id <= 0 ) {
+		if ( null === self::get_type( 'member', $type ) || ! CommunityKit_Relations_Schema::ready() || $user_id <= 0 ) {
 			return 0;
 		}
 
@@ -613,7 +613,7 @@ final class Buddy_Extras_Relations {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached right below.
-		$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE %i = %d AND type = %s', Buddy_Extras_Relations_Schema::member_table(), 'to' === $direction ? 'user_id' : 'target_id', $user_id, $type ) );
+		$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE %i = %d AND type = %s', CommunityKit_Relations_Schema::member_table(), 'to' === $direction ? 'user_id' : 'target_id', $user_id, $type ) );
 		self::cache_set( $key, $count );
 
 		return $count;
@@ -639,7 +639,7 @@ final class Buddy_Extras_Relations {
 	 */
 	private static function content_allowed( $user_id, $object_type, $object_id, $type, $value, $action, $check ) {
 		$args = self::get_type( 'content', $type );
-		if ( null === $args || ! in_array( $object_type, $args['object_types'], true ) || ! Buddy_Extras_Relations_Schema::ready() || $user_id <= 0 || $object_id <= 0 ) {
+		if ( null === $args || ! in_array( $object_type, $args['object_types'], true ) || ! CommunityKit_Relations_Schema::ready() || $user_id <= 0 || $object_id <= 0 ) {
 			return null;
 		}
 		if ( null !== $value ) {
@@ -663,7 +663,7 @@ final class Buddy_Extras_Relations {
 			 * @param string|null $value       Value, sanitised ('' when unused; null when removing every value).
 			 * @param string      $action      'set' or 'remove'.
 			 */
-			if ( ! apply_filters( 'buddy_extras_content_relation_allowed', true, $user_id, $object_type, $object_id, $type, $value, $action ) ) {
+			if ( ! apply_filters( 'communitykit_content_relation_allowed', true, $user_id, $object_type, $object_id, $type, $value, $action ) ) {
 				return null;
 			}
 		}
@@ -674,7 +674,7 @@ final class Buddy_Extras_Relations {
 	}
 
 	/**
-	 * Sets a content relation. See buddy_extras_content_relation_set().
+	 * Sets a content relation. See communitykit_content_relation_set().
 	 *
 	 * @param int         $user_id     Member.
 	 * @param string      $object_type Object type.
@@ -702,7 +702,7 @@ final class Buddy_Extras_Relations {
 			return true;
 		}
 
-		$table = Buddy_Extras_Relations_Schema::content_table();
+		$table = CommunityKit_Relations_Schema::content_table();
 		$old   = null;
 		if ( ! $args['multiple'] && $current ) {
 			// Single-valued: change the value of the row there is.
@@ -736,13 +736,13 @@ final class Buddy_Extras_Relations {
 		 * @param string      $value       Value.
 		 * @param string|null $old_value   The value it had (single-valued types), or null.
 		 */
-		do_action( 'buddy_extras_content_relation_set', $user_id, $object_type, $object_id, $type, $value, $old );
+		do_action( 'communitykit_content_relation_set', $user_id, $object_type, $object_id, $type, $value, $old );
 
 		return true;
 	}
 
 	/**
-	 * Removes a content relation. See buddy_extras_content_relation_remove().
+	 * Removes a content relation. See communitykit_content_relation_remove().
 	 *
 	 * @param int         $user_id     Member.
 	 * @param string      $object_type Object type.
@@ -769,7 +769,7 @@ final class Buddy_Extras_Relations {
 			return true;
 		}
 
-		$table = Buddy_Extras_Relations_Schema::content_table();
+		$table = CommunityKit_Relations_Schema::content_table();
 		if ( null === $args['value'] || ! $args['multiple'] ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Own table; the cache is updated below.
 			$deleted = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d AND object_type = %s AND object_id = %d AND type = %s', $table, $user_id, $object_type, $object_id, $type ) );
@@ -795,7 +795,7 @@ final class Buddy_Extras_Relations {
 				 * @param string $type        Type.
 				 * @param string $value       The value removed.
 				 */
-				do_action( 'buddy_extras_content_relation_removed', $user_id, $object_type, $object_id, $type, (string) $gone_value );
+				do_action( 'communitykit_content_relation_removed', $user_id, $object_type, $object_id, $type, (string) $gone_value );
 			}
 		}
 
@@ -815,7 +815,7 @@ final class Buddy_Extras_Relations {
 	public static function content_get( $user_id, $object_type, $object_id, $type ) {
 		$user_id   = (int) $user_id;
 		$object_id = (int) $object_id;
-		if ( null === self::get_type( 'content', (string) $type ) || $user_id <= 0 || $object_id <= 0 || ! Buddy_Extras_Relations_Schema::ready() ) {
+		if ( null === self::get_type( 'content', (string) $type ) || $user_id <= 0 || $object_id <= 0 || ! CommunityKit_Relations_Schema::ready() ) {
 			return array();
 		}
 
@@ -839,7 +839,7 @@ final class Buddy_Extras_Relations {
 	 */
 	public static function content_counts( $object_type, $object_id, $type ) {
 		$object_id = (int) $object_id;
-		if ( null === self::get_type( 'content', (string) $type ) || $object_id <= 0 || ! Buddy_Extras_Relations_Schema::ready() ) {
+		if ( null === self::get_type( 'content', (string) $type ) || $object_id <= 0 || ! CommunityKit_Relations_Schema::ready() ) {
 			return array();
 		}
 
@@ -868,11 +868,11 @@ final class Buddy_Extras_Relations {
 		$object_type = (string) $object_type;
 		$object_ids  = array_values( array_diff( wp_parse_id_list( $object_ids ), array( 0 ) ) );
 		$user_id     = (int) $user_id;
-		if ( ! $object_ids || ! self::valid_key( $object_type ) || ! Buddy_Extras_Relations_Schema::ready() ) {
+		if ( ! $object_ids || ! self::valid_key( $object_type ) || ! CommunityKit_Relations_Schema::ready() ) {
 			return;
 		}
 
-		$table = Buddy_Extras_Relations_Schema::content_table();
+		$table = CommunityKit_Relations_Schema::content_table();
 
 		if ( $counts ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached right below.
@@ -929,7 +929,7 @@ final class Buddy_Extras_Relations {
 		$per_page    = max( 0, (int) $args['per_page'] );
 		$page        = max( 1, (int) $args['page'] );
 		$value       = null === $args['value'] ? null : (string) $args['value'];
-		if ( null === self::get_type( 'content', $type ) || ! self::valid_key( $object_type ) || $object_id <= 0 || ! Buddy_Extras_Relations_Schema::ready() ) {
+		if ( null === self::get_type( 'content', $type ) || ! self::valid_key( $object_type ) || $object_id <= 0 || ! CommunityKit_Relations_Schema::ready() ) {
 			return array();
 		}
 
@@ -942,7 +942,7 @@ final class Buddy_Extras_Relations {
 		$where = null === $value ? '' : $wpdb->prepare( ' AND value = %s', $value );
 		$limit = $per_page > 0 ? $wpdb->prepare( ' LIMIT %d, %d', ( $page - 1 ) * $per_page, $per_page ) : '';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Cached right below; $where and $limit are prepared above.
-		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM %i WHERE object_type = %s AND object_id = %d AND type = %s', Buddy_Extras_Relations_Schema::content_table(), $object_type, $object_id, $type ) . $where . ' GROUP BY user_id ORDER BY MAX(date_recorded) DESC, MAX(id) DESC' . $limit ) );
+		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM %i WHERE object_type = %s AND object_id = %d AND type = %s', CommunityKit_Relations_Schema::content_table(), $object_type, $object_id, $type ) . $where . ' GROUP BY user_id ORDER BY MAX(date_recorded) DESC, MAX(id) DESC' . $limit ) );
 		self::cache_set( $key, $ids );
 
 		return $ids;
@@ -976,7 +976,7 @@ final class Buddy_Extras_Relations {
 		$page        = max( 1, (int) $args['page'] );
 		$order       = 'ASC' === strtoupper( (string) $args['order'] ) ? 'ASC' : 'DESC';
 		$value       = null === $args['value'] ? null : (string) $args['value'];
-		if ( null === self::get_type( 'content', $type ) || ! self::valid_key( $object_type ) || $user_id <= 0 || ! Buddy_Extras_Relations_Schema::ready() ) {
+		if ( null === self::get_type( 'content', $type ) || ! self::valid_key( $object_type ) || $user_id <= 0 || ! CommunityKit_Relations_Schema::ready() ) {
 			return array();
 		}
 
@@ -989,7 +989,7 @@ final class Buddy_Extras_Relations {
 		$where = null === $value ? '' : $wpdb->prepare( ' AND value = %s', $value );
 		$limit = $per_page > 0 ? $wpdb->prepare( ' LIMIT %d, %d', ( $page - 1 ) * $per_page, $per_page ) : '';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Cached right below; $where and $limit are prepared above, $order is one of two literals.
-		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT object_id FROM %i WHERE user_id = %d AND type = %s AND object_type = %s', Buddy_Extras_Relations_Schema::content_table(), $user_id, $type, $object_type ) . $where . " GROUP BY object_id ORDER BY MAX(date_recorded) {$order}, MAX(id) {$order}" . $limit ) );
+		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT object_id FROM %i WHERE user_id = %d AND type = %s AND object_type = %s', CommunityKit_Relations_Schema::content_table(), $user_id, $type, $object_type ) . $where . " GROUP BY object_id ORDER BY MAX(date_recorded) {$order}, MAX(id) {$order}" . $limit ) );
 		self::cache_set( $key, $ids );
 
 		return $ids;
@@ -1018,7 +1018,7 @@ final class Buddy_Extras_Relations {
 		);
 		$since       = (string) $args['since'];
 		$limit       = max( 1, min( 100, (int) $args['limit'] ) );
-		if ( null === self::get_type( 'content', $type ) || ! self::valid_key( $object_type ) || ! Buddy_Extras_Relations_Schema::ready() ) {
+		if ( null === self::get_type( 'content', $type ) || ! self::valid_key( $object_type ) || ! CommunityKit_Relations_Schema::ready() ) {
 			return array();
 		}
 
@@ -1029,7 +1029,7 @@ final class Buddy_Extras_Relations {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached right below.
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT object_id, COUNT(*) AS total FROM %i WHERE type = %s AND date_recorded >= %s AND object_type = %s GROUP BY object_id ORDER BY total DESC, object_id DESC LIMIT %d', Buddy_Extras_Relations_Schema::content_table(), $type, $since, $object_type, $limit ) );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT object_id, COUNT(*) AS total FROM %i WHERE type = %s AND date_recorded >= %s AND object_type = %s GROUP BY object_id ORDER BY total DESC, object_id DESC LIMIT %d', CommunityKit_Relations_Schema::content_table(), $type, $since, $object_type, $limit ) );
 		$top  = array();
 		foreach ( (array) $rows as $row ) {
 			$top[ (int) $row->object_id ] = (int) $row->total;
@@ -1047,7 +1047,7 @@ final class Buddy_Extras_Relations {
 
 	/**
 	 * Deletes every row of a member, in both tables and both directions.
-	 * No per-row actions; fires buddy_extras_relations_deleted.
+	 * No per-row actions; fires communitykit_relations_deleted.
 	 *
 	 * @param int $user_id Member.
 	 * @return int Rows deleted.
@@ -1056,18 +1056,18 @@ final class Buddy_Extras_Relations {
 		global $wpdb;
 
 		$user_id = (int) $user_id;
-		if ( $user_id <= 0 || ! Buddy_Extras_Relations_Schema::ready() ) {
+		if ( $user_id <= 0 || ! CommunityKit_Relations_Schema::ready() ) {
 			return 0;
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Own table; the whole cache group is dropped below.
-		$deleted = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d OR target_id = %d', Buddy_Extras_Relations_Schema::member_table(), $user_id, $user_id ) );
+		$deleted = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d OR target_id = %d', CommunityKit_Relations_Schema::member_table(), $user_id, $user_id ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Own table; the whole cache group is dropped below.
-		$deleted += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', Buddy_Extras_Relations_Schema::content_table(), $user_id ) );
+		$deleted += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', CommunityKit_Relations_Schema::content_table(), $user_id ) );
 		self::flush_cache();
 
-		/** This action is documented in includes/core/relations/class-buddy-extras-relations.php */
-		do_action( 'buddy_extras_relations_deleted', 'user_id', array( $user_id ), $deleted );
+		/** This action is documented in includes/core/relations/class-communitykit-relations.php */
+		do_action( 'communitykit_relations_deleted', 'user_id', array( $user_id ), $deleted );
 
 		return $deleted;
 	}
@@ -1084,14 +1084,14 @@ final class Buddy_Extras_Relations {
 
 		$object_ids   = array_values( array_diff( wp_parse_id_list( $object_ids ), array( 0 ) ) );
 		$object_types = array_values( array_filter( (array) $object_types, array( __CLASS__, 'valid_key' ) ) );
-		if ( ! $object_ids || ! $object_types || ! Buddy_Extras_Relations_Schema::ready() ) {
+		if ( ! $object_ids || ! $object_types || ! CommunityKit_Relations_Schema::ready() ) {
 			return 0;
 		}
 
 		$deleted = 0;
 		foreach ( array_chunk( $object_ids, 500 ) as $chunk ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Own table; the whole cache group is dropped below.
-			$deleted += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE object_type IN ( ' . implode( ', ', array_fill( 0, count( $object_types ), '%s' ) ) . ' ) AND object_id IN ( ' . implode( ', ', array_fill( 0, count( $chunk ), '%d' ) ) . ' )', array_merge( array( Buddy_Extras_Relations_Schema::content_table() ), $object_types, $chunk ) ) );
+			$deleted += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE object_type IN ( ' . implode( ', ', array_fill( 0, count( $object_types ), '%s' ) ) . ' ) AND object_id IN ( ' . implode( ', ', array_fill( 0, count( $chunk ), '%d' ) ) . ' )', array_merge( array( CommunityKit_Relations_Schema::content_table() ), $object_types, $chunk ) ) );
 		}
 		if ( $deleted > 0 ) {
 			self::flush_cache();
@@ -1107,7 +1107,7 @@ final class Buddy_Extras_Relations {
 		 * @param int[]  $ids     Member or object ids.
 		 * @param int    $deleted Rows deleted.
 		 */
-		do_action( 'buddy_extras_relations_deleted', 'object_id', $object_ids, $deleted );
+		do_action( 'communitykit_relations_deleted', 'object_id', $object_ids, $deleted );
 
 		return $deleted;
 	}

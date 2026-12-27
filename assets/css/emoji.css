@@ -1,11 +1,11 @@
 /**
- * Buddy Extras: the emoji picker (assets/js/emoji.js) and its button in
+ * CommunityKit: the emoji picker (assets/js/emoji.js) and its button in
  * reply forms and the edit box. The post form's button is the interface
  * layer's (assets/css/ui.css). The picker sits on the body, outside the
  * packs' wrappers, so it resets what themes give every button.
  */
 
-.buddy-extras-emoji-button {
+.communitykit-emoji-button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -18,7 +18,7 @@
 	cursor: pointer;
 }
 
-form.buddy-extras-edit-form .buddy-extras-emoji-button {
+form.communitykit-edit-form .communitykit-emoji-button {
 	margin-top: 0.5em;
 }
 
@@ -27,7 +27,7 @@ form.buddy-extras-edit-form .buddy-extras-emoji-button {
  * theme's "Add Photos" (assets/js/emoji.js, mirrorThemeTool()); here only
  * what that cannot carry: the label shown, the icon's font and size.
  */
-#whats-new-icons .buddy-extras-composer-tool--theme {
+#whats-new-icons .communitykit-composer-tool--theme {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.35em;
@@ -37,7 +37,7 @@ form.buddy-extras-edit-form .buddy-extras-emoji-button {
 	cursor: pointer;
 }
 
-#whats-new-icons .buddy-extras-composer-tool--theme .buddy-extras-composer-tool__label {
+#whats-new-icons .communitykit-composer-tool--theme .communitykit-composer-tool__label {
 	position: static !important;
 	width: auto;
 	height: auto;
@@ -50,21 +50,21 @@ form.buddy-extras-edit-form .buddy-extras-emoji-button {
 
 /* Buddy Classic's phone styles set "body * { font-family: ... !important }",
    which pseudo-elements escape: draw the glyph with the icon font there. */
-#whats-new-form .buddy-extras-composer-tool--emoji .dashicons.dashicons-smiley,
-#whats-new-form .buddy-extras-composer-tool--emoji .dashicons.dashicons-smiley::before {
+#whats-new-form .communitykit-composer-tool--emoji .dashicons.dashicons-smiley,
+#whats-new-form .communitykit-composer-tool--emoji .dashicons.dashicons-smiley::before {
 	font-family: dashicons;
 	font-weight: 400;
 	font-style: normal;
 }
 
-#whats-new-icons .buddy-extras-composer-tool--theme .dashicons {
+#whats-new-icons .communitykit-composer-tool--theme .dashicons {
 	width: 1.4em;
 	height: 1.4em;
 	font-size: 1.4em;
 	line-height: 1;
 }
 
-.buddy-extras-emoji {
+.communitykit-emoji {
 	position: absolute;
 	z-index: 100050; /* Over the Toolbar (99999) and BuddyPress's overlays. */
 	box-sizing: border-box;
@@ -81,17 +81,17 @@ form.buddy-extras-edit-form .buddy-extras-emoji-button {
 	text-align: left;
 }
 
-.buddy-extras-emoji[hidden] {
+.communitykit-emoji[hidden] {
 	display: none;
 }
 
-.buddy-extras-emoji *,
-.buddy-extras-emoji *::before,
-.buddy-extras-emoji *::after {
+.communitykit-emoji *,
+.communitykit-emoji *::before,
+.communitykit-emoji *::after {
 	box-sizing: border-box;
 }
 
-.buddy-extras-emoji button {
+.communitykit-emoji button {
 	margin: 0;
 	padding: 0;
 	border: 0;
@@ -107,23 +107,23 @@ form.buddy-extras-edit-form .buddy-extras-emoji-button {
 	cursor: pointer;
 }
 
-.buddy-extras-emoji button:hover {
+.communitykit-emoji button:hover {
 	background: #f0f0f1;
 }
 
-.buddy-extras-emoji button:focus-visible,
-.buddy-extras-emoji input:focus-visible {
+.communitykit-emoji button:focus-visible,
+.communitykit-emoji input:focus-visible {
 	outline: 2px solid #2271b1;
 	outline-offset: 1px;
 }
 
-.buddy-extras-emoji__head {
+.communitykit-emoji__head {
 	display: flex;
 	gap: 6px;
 	align-items: center;
 }
 
-.buddy-extras-emoji input.buddy-extras-emoji__search {
+.communitykit-emoji input.communitykit-emoji__search {
 	flex: 1;
 	min-width: 0;
 	margin: 0;
@@ -136,14 +136,14 @@ form.buddy-extras-edit-form .buddy-extras-emoji-button {
 	height: auto;
 }
 
-.buddy-extras-emoji button.buddy-extras-emoji__close {
+.communitykit-emoji button.communitykit-emoji__close {
 	width: 32px;
 	height: 32px;
 	font-size: 22px;
 	line-height: 1;
 }
 
-.buddy-extras-emoji__cats {
+.communitykit-emoji__cats {
 	display: flex;
 	gap: 2px;
 	margin: 6px 0 2px;
@@ -151,7 +151,7 @@ form.buddy-extras-edit-form .buddy-extras-emoji-button {
 	border-bottom: 1px solid #dcdcde;
 }
 
-.buddy-extras-emoji button.buddy-extras-emoji__cat {
+.communitykit-emoji button.communitykit-emoji__cat {
 	flex: 0 0 auto;
 	width: 34px;
 	height: 34px;
@@ -162,39 +162,39 @@ form.buddy-extras-edit-form .buddy-extras-emoji-button {
 }
 
 /* Shown by an underline, not by colour alone. */
-.buddy-extras-emoji button.buddy-extras-emoji__cat[aria-pressed="true"] {
+.communitykit-emoji button.communitykit-emoji__cat[aria-pressed="true"] {
 	border-bottom-color: #2271b1;
 	background: #f0f6fc;
 }
 
-.buddy-extras-emoji__title {
+.communitykit-emoji__title {
 	margin: 4px 2px;
 	font-size: 12px;
 	font-weight: 600;
 	color: #50575e;
 }
 
-.buddy-extras-emoji__grid {
+.communitykit-emoji__grid {
 	height: 236px; /* Fixed: no jump between categories. */
 	overflow-y: auto;
 }
 
 /* Search results: as tall as their rows, up to a category's height. */
-.buddy-extras-emoji__grid.is-results {
+.communitykit-emoji__grid.is-results {
 	height: auto;
 	max-height: 236px;
 }
 
-.buddy-extras-emoji__grid[hidden] {
+.communitykit-emoji__grid[hidden] {
 	display: none;
 }
 
-.buddy-extras-emoji__row {
+.communitykit-emoji__row {
 	display: grid;
 	grid-template-columns: repeat(8, 1fr);
 }
 
-.buddy-extras-emoji button.buddy-extras-emoji__item {
+.communitykit-emoji button.communitykit-emoji__item {
 	display: block;
 	width: 100%;
 	height: 38px;
@@ -204,18 +204,18 @@ form.buddy-extras-edit-form .buddy-extras-emoji-button {
 	font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif;
 }
 
-.buddy-extras-emoji__empty {
+.communitykit-emoji__empty {
 	margin: 0;
 	padding: 24px 8px; /* Only shown for a search without results: no fixed height. */
 	text-align: center;
 	color: #50575e;
 }
 
-.buddy-extras-emoji__empty[hidden] {
+.communitykit-emoji__empty[hidden] {
 	display: none;
 }
 
-.buddy-extras-emoji__sr {
+.communitykit-emoji__sr {
 	position: absolute !important;
 	width: 1px;
 	height: 1px;
@@ -228,7 +228,7 @@ form.buddy-extras-edit-form .buddy-extras-emoji-button {
 }
 
 @media (max-width: 480px) {
-	.buddy-extras-emoji button.buddy-extras-emoji__item {
+	.communitykit-emoji button.communitykit-emoji__item {
 		height: 40px;
 		font-size: 22px;
 	}

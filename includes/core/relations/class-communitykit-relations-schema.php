@@ -2,7 +2,7 @@
 /**
  * Relations: the member and content relation tables.
  *
- * Created and upgraded with dbDelta by Buddy_Extras_Migration (data version
+ * Created and upgraded with dbDelta by CommunityKit_Migration (data version
  * 6). dbDelta only adds tables, columns and indexes; nothing here drops one.
  *
  * Prefix: BuddyPress's (bp_core_get_table_prefix(), the network's base
@@ -11,7 +11,7 @@
  * are too: one table for the network, like bp_activity. Deleting a site
  * therefore never touches them (WordPress drops only the site's own tables).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -25,10 +25,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-final class Buddy_Extras_Relations_Schema {
+final class CommunityKit_Relations_Schema {
 
 	/**
-	 * The Buddy_Extras_Migration::DB_VERSION that first created the tables.
+	 * The CommunityKit_Migration::DB_VERSION that first created the tables.
 	 */
 	const SINCE_DB_VERSION = 6;
 
@@ -37,7 +37,7 @@ final class Buddy_Extras_Relations_Schema {
 	 * schema version of the tables, written once they were created. It is
 	 * network-wide because the tables are.
 	 */
-	const SCHEMA_OPTION = 'buddy_extras_relations_schema';
+	const SCHEMA_OPTION = 'communitykit_relations_schema';
 
 	/**
 	 * Schema version of the tables (raise it with a change to sql()).
@@ -77,7 +77,7 @@ final class Buddy_Extras_Relations_Schema {
 	 * @return string
 	 */
 	public static function member_table() {
-		return self::prefix() . 'buddy_extras_member_relations';
+		return self::prefix() . 'communitykit_member_relations';
 	}
 
 	/**
@@ -86,7 +86,7 @@ final class Buddy_Extras_Relations_Schema {
 	 * @return string
 	 */
 	public static function content_table() {
-		return self::prefix() . 'buddy_extras_content_relations';
+		return self::prefix() . 'communitykit_content_relations';
 	}
 
 	/**
@@ -104,7 +104,7 @@ final class Buddy_Extras_Relations_Schema {
 	 * - unique (user_id, object_type, object_id, type, value): a multi-valued
 	 *   type (several reactions per member and object) has one row per value;
 	 *   for a single-valued type the API keeps one row per member and object
-	 *   (Buddy_Extras_Relations::content_set()). Also "did I react" for a
+	 *   (CommunityKit_Relations::content_set()). Also "did I react" for a
 	 *   page of objects (user_id = me AND object_type AND object_id IN (...)),
 	 *   and every row of a member (cleanup, personal data).
 	 * - object_type_value: counts per object and value, the members who
@@ -201,7 +201,7 @@ KEY type_date (type,date_recorded)
 	 * @return bool
 	 */
 	public static function ready() {
-		if ( (int) get_option( 'bc_extras_db_version', 0 ) >= self::SINCE_DB_VERSION ) {
+		if ( (int) get_option( 'communitykit_db_version', 0 ) >= self::SINCE_DB_VERSION ) {
 			return true;
 		}
 

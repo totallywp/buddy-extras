@@ -6,17 +6,17 @@
  *
  * - "Edit" buttons in the activity entry's meta (bp_activity_entry_meta)
  *   and in a reply's options (bp_activity_comment_options), for the posts
- *   buddy_extras_edit_activity_user_can() allows: the setting "Who can edit"
+ *   communitykit_edit_activity_user_can() allows: the setting "Who can edit"
  *   (members their own, admins any; or admins only), "Updates" and
  *   "Replies", a time limit after posting, which admins may skip.
  * - The button opens an edit form in place of the text (AJAX
- *   buddy_extras_edit_activity_form): the text as typed (mention links back
+ *   communitykit_edit_activity_form): the text as typed (mention links back
  *   to @name, entities and emoji decoded) and the fields of whatever else a
  *   post holds (see "What else a post holds" below).
- * - Saving (AJAX buddy_extras_edit_activity_save) checks the nonce and the
+ * - Saving (AJAX communitykit_edit_activity_save) checks the nonce and the
  *   permission again, saves the text through BuddyPress (its filters clean
  *   it, link @mentions, encode emoji; only newly mentioned members are
- *   notified), has what else was sent stored, records when and by whom (activity meta bc_extras_edited, bc_extras_edited_by)
+ *   notified), has what else was sent stored, records when and by whom (activity meta communitykit_edited, communitykit_edited_by)
  *   and answers the entry as the stream shows it, which the script puts in
  *   place.
  * - "Edited …" under an edited post's or reply's text.
@@ -28,23 +28,23 @@
  * or another plugin's pictures, files, a place, ...) takes part through
  * these hooks, each documented where it is applied:
  *
- * - the form: action buddy_extras_edit_activity_enqueue (scripts and
- *   styles) and filter buddy_extras_edit_activity_fields (the fields,
+ * - the form: action communitykit_edit_activity_enqueue (scripts and
+ *   styles) and filter communitykit_edit_activity_fields (the fields,
  *   between the text and the message line);
- * - the text: filter buddy_extras_edit_activity_html (its HTML before
+ * - the text: filter communitykit_edit_activity_html (its HTML before
  *   editing);
- * - saving, in this order: filter buddy_extras_edit_activity_prepare (check
- *   what was sent, or refuse), filter buddy_extras_edit_activity_holds_content
+ * - saving, in this order: filter communitykit_edit_activity_prepare (check
+ *   what was sent, or refuse), filter communitykit_edit_activity_holds_content
  *   (does the post hold anything besides text?) with
- *   buddy_extras_edit_activity_empty_message, then, once the text is saved,
- *   filter buddy_extras_edit_activity_store and action
- *   buddy_extras_edit_activity_stored (delete what is no longer needed).
+ *   communitykit_edit_activity_empty_message, then, once the text is saved,
+ *   filter communitykit_edit_activity_store and action
+ *   communitykit_edit_activity_stored (delete what is no longer needed).
  *
  * They run only for a member who may edit the post; nonces and permissions
  * are checked here. The form's script has DOM events for its fields, see
  * assets/js/edit-activity.js.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.2.0
  */
 
@@ -56,43 +56,43 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Activity meta: when a post or reply was last edited (GMT, MySQL format).
  */
-const BUDDY_EXTRAS_EDITED_META = 'bc_extras_edited';
+const COMMUNITYKIT_EDITED_META = 'communitykit_edited';
 
 /**
  * Activity meta: who edited it last (user id).
  */
-const BUDDY_EXTRAS_EDITED_BY_META = 'bc_extras_edited_by';
+const COMMUNITYKIT_EDITED_BY_META = 'communitykit_edited_by';
 
 /**
  * Nonce action of the edit requests.
  */
-const BUDDY_EXTRAS_EDIT_ACTIVITY_NONCE = 'buddy_extras_edit_activity';
+const COMMUNITYKIT_EDIT_ACTIVITY_NONCE = 'communitykit_edit_activity';
 
 /**
  * Hooks the module. Called on bp_include while it is active.
  *
  * @since 1.2.0
  */
-function buddy_extras_edit_activity_setup() {
+function communitykit_edit_activity_setup() {
 	// The Edit buttons, through the interface layer (includes/core/ui/):
 	// printed under posts and replies in every pack, its script loaded with
 	// the page in Nouveau and with the first button in Legacy, as before.
-	buddy_extras_register_entry_action(
+	communitykit_register_entry_action(
 		'edit',
 		array(
 			'where'   => 'both',
 			'order'   => 10,
 			'module'  => 'edit_activity',
-			'show'    => 'buddy_extras_edit_activity_user_can',
-			'render'  => 'buddy_extras_edit_activity_button_html',
-			'enqueue' => 'buddy_extras_edit_activity_enqueue',
+			'show'    => 'communitykit_edit_activity_user_can',
+			'render'  => 'communitykit_edit_activity_button_html',
+			'enqueue' => 'communitykit_edit_activity_enqueue',
 		)
 	);
-	add_action( 'wp_ajax_buddy_extras_edit_activity_form', 'buddy_extras_edit_activity_ajax_form' );
-	add_action( 'wp_ajax_buddy_extras_edit_activity_save', 'buddy_extras_edit_activity_ajax_save' );
-	add_filter( 'bp_get_activity_content_body', 'buddy_extras_edit_activity_content_marker', 30 );
-	add_action( 'bp_activity_entry_content', 'buddy_extras_edit_activity_no_text_marker', 11 );
-	add_filter( 'bp_activity_comment_content', 'buddy_extras_edit_activity_comment_marker', 30, 2 );
+	add_action( 'wp_ajax_communitykit_edit_activity_form', 'communitykit_edit_activity_ajax_form' );
+	add_action( 'wp_ajax_communitykit_edit_activity_save', 'communitykit_edit_activity_ajax_save' );
+	add_filter( 'bp_get_activity_content_body', 'communitykit_edit_activity_content_marker', 30 );
+	add_action( 'bp_activity_entry_content', 'communitykit_edit_activity_no_text_marker', 11 );
+	add_filter( 'bp_activity_comment_content', 'communitykit_edit_activity_comment_marker', 30, 2 );
 }
 
 /*
@@ -110,7 +110,7 @@ function buddy_extras_edit_activity_setup() {
  * - "Who can edit" `author`: members their own, admins (bp_moderate) any;
  *   `admin`: admins only.
  * - Not a post without text, unless something says it holds more (filter
- *   buddy_extras_edit_activity_holds_content).
+ *   communitykit_edit_activity_holds_content).
  * - The time limit (minutes after posting; 0 = none) applies to admins too
  *   unless "Admins can always edit" is on.
  *
@@ -120,21 +120,21 @@ function buddy_extras_edit_activity_setup() {
  * @param int|null    $user_id  Member; null = the current user.
  * @return bool
  */
-function buddy_extras_edit_activity_user_can( $activity, $user_id = null ) {
+function communitykit_edit_activity_user_can( $activity, $user_id = null ) {
 	$user_id = null === $user_id ? (int) get_current_user_id() : (int) $user_id;
 	$can     = false;
 
 	if ( $user_id > 0 && is_object( $activity ) && ! empty( $activity->id ) && empty( $activity->is_spam ) && ! bp_is_user_spammer( $user_id ) ) {
-		$settings = buddy_extras_get_settings();
+		$settings = communitykit_get_settings();
 		$type     = isset( $activity->type ) ? (string) $activity->type : '';
-		$is_admin = buddy_extras_edit_activity_is_admin( $user_id );
+		$is_admin = communitykit_edit_activity_is_admin( $user_id );
 		$can      = ( 'activity_update' === $type && $settings['edit_activity_updates'] ) || ( 'activity_comment' === $type && $settings['edit_activity_comments'] );
 
 		if ( $can && ! $is_admin ) {
 			$can = 'author' === $settings['edit_activity_access'] && (int) $activity->user_id === $user_id;
 		}
 
-		if ( $can && '' === trim( (string) $activity->content ) && ! buddy_extras_edit_activity_holds_content( $activity ) ) {
+		if ( $can && '' === trim( (string) $activity->content ) && ! communitykit_edit_activity_holds_content( $activity ) ) {
 			$can = false;
 		}
 
@@ -154,7 +154,7 @@ function buddy_extras_edit_activity_user_can( $activity, $user_id = null ) {
 	 * @param object $activity Activity item.
 	 * @param int    $user_id  Member.
 	 */
-	return (bool) apply_filters( 'buddy_extras_edit_activity_user_can', $can, $activity, $user_id );
+	return (bool) apply_filters( 'communitykit_edit_activity_user_can', $can, $activity, $user_id );
 }
 
 /**
@@ -166,7 +166,7 @@ function buddy_extras_edit_activity_user_can( $activity, $user_id = null ) {
  * @param int $user_id Member.
  * @return bool
  */
-function buddy_extras_edit_activity_is_admin( $user_id ) {
+function communitykit_edit_activity_is_admin( $user_id ) {
 	return user_can( (int) $user_id, 'bp_moderate' ) || is_super_admin( (int) $user_id );
 }
 
@@ -179,7 +179,7 @@ function buddy_extras_edit_activity_is_admin( $user_id ) {
  * @param array|null $prepared What an edit is about to store; null = the post as it is.
  * @return bool
  */
-function buddy_extras_edit_activity_holds_content( $activity, $prepared = null ) {
+function communitykit_edit_activity_holds_content( $activity, $prepared = null ) {
 	/**
 	 * Filters whether a post or reply holds anything besides its text, so it
 	 * may be without text. Asked only when the text is empty: before the Edit
@@ -192,9 +192,9 @@ function buddy_extras_edit_activity_holds_content( $activity, $prepared = null )
 	 *
 	 * @param bool       $holds    Whether it does.
 	 * @param object     $activity Activity item.
-	 * @param array|null $prepared What buddy_extras_edit_activity_prepare returned; null outside a save.
+	 * @param array|null $prepared What communitykit_edit_activity_prepare returned; null outside a save.
 	 */
-	return (bool) apply_filters( 'buddy_extras_edit_activity_holds_content', false, $activity, $prepared );
+	return (bool) apply_filters( 'communitykit_edit_activity_holds_content', false, $activity, $prepared );
 }
 
 /*
@@ -205,10 +205,10 @@ function buddy_extras_edit_activity_holds_content( $activity, $prepared = null )
 
 /**
  * The Edit button of a post or reply (the interface layer's render
- * callback; the layer checked buddy_extras_edit_activity_user_can()).
+ * callback; the layer checked communitykit_edit_activity_user_can()).
  *
  * - Buddy Classic (`theme`): the `<button>` since 1.2.0, which the theme
- *   styles as `.buddy-extras-edit-button`; in a reply the link of
+ *   styles as `.communitykit-edit-button`; in a reply the link of
  *   bp-legacy, which takes the look of the Reply and Delete beside it.
  * - bp-legacy (`legacy`): a link with `role="button"`, as the pack prints
  *   its Favorite and Delete: the pack styles `#buddypress a.button` and
@@ -222,7 +222,7 @@ function buddy_extras_edit_activity_holds_content( $activity, $prepared = null )
  *   aria-label keeps the name "Edit" while focused (the tooltip's `::after`
  *   would add its text to the name).
  *
- * Every flavour keeps the class `buddy-extras-edit-button`, the data
+ * Every flavour keeps the class `communitykit-edit-button`, the data
  * attributes and `aria-expanded` that edit-activity.js uses; the script
  * gives the links the keys of a button (Space).
  *
@@ -232,35 +232,35 @@ function buddy_extras_edit_activity_holds_content( $activity, $prepared = null )
  * @param object $activity Post or reply.
  * @param string $where    `activity` or `comment`.
  * @param string $flavour  `theme`, `legacy` or `nouveau`; default: the
- *                         interface layer's (buddy_extras_ui_flavour()).
+ *                         interface layer's (communitykit_ui_flavour()).
  * @return string
  */
-function buddy_extras_edit_activity_button_html( $activity, $where = 'activity', $flavour = '' ) {
-	$flavour = '' !== (string) $flavour ? (string) $flavour : buddy_extras_ui_flavour();
-	$label   = __( 'Edit', 'buddy-extras' );
+function communitykit_edit_activity_button_html( $activity, $where = 'activity', $flavour = '' ) {
+	$flavour = '' !== (string) $flavour ? (string) $flavour : communitykit_ui_flavour();
+	$label   = __( 'Edit', 'communitykit-for-buddypress' );
 	$data    = sprintf(
-		'data-buddy-extras-edit-activity="%1$d"%2$s aria-expanded="false"',
+		'data-communitykit-edit-activity="%1$d"%2$s aria-expanded="false"',
 		(int) $activity->id,
-		'comment' === $where ? ' data-buddy-extras-edit-comment="1"' : ''
+		'comment' === $where ? ' data-communitykit-edit-comment="1"' : ''
 	);
 
 	if ( 'nouveau' === $flavour ) {
 		if ( 'comment' === $where ) {
-			return '<div class="generic-button"><a href="#" role="button" class="bp-secondary-action buddy-extras-edit-button buddy-extras-edit-button--link" ' . $data . '>' . esc_html( $label ) . '</a></div>';
+			return '<div class="generic-button"><a href="#" role="button" class="bp-secondary-action communitykit-edit-button communitykit-edit-button--link" ' . $data . '>' . esc_html( $label ) . '</a></div>';
 		}
 
-		return '<div class="generic-button"><a href="#" role="button" class="button bp-secondary-action bp-tooltip buddy-extras-edit-button buddy-extras-edit-button--icon" data-bp-tooltip="' . esc_attr( $label ) . '" aria-label="' . esc_attr( $label ) . '" ' . $data . '><span class="bp-screen-reader-text">' . esc_html( $label ) . '</span></a></div>';
+		return '<div class="generic-button"><a href="#" role="button" class="button bp-secondary-action bp-tooltip communitykit-edit-button communitykit-edit-button--icon" data-bp-tooltip="' . esc_attr( $label ) . '" aria-label="' . esc_attr( $label ) . '" ' . $data . '><span class="bp-screen-reader-text">' . esc_html( $label ) . '</span></a></div>';
 	}
 
 	// In a reply also with Buddy Classic: its Reply and Delete are links too.
 	if ( 'legacy' === $flavour || 'comment' === $where ) {
-		return ' <a href="#" role="button" class="' . ( 'comment' === $where ? '' : 'button ' ) . 'bp-secondary-action buddy-extras-edit-button buddy-extras-edit-button--link" ' . $data . '>' . esc_html( $label ) . '</a>';
+		return ' <a href="#" role="button" class="' . ( 'comment' === $where ? '' : 'button ' ) . 'bp-secondary-action communitykit-edit-button communitykit-edit-button--link" ' . $data . '>' . esc_html( $label ) . '</a>';
 	}
 
 	return sprintf(
-		'<button type="button" class="button bp-secondary-action buddy-extras-edit-button" data-buddy-extras-edit-activity="%1$d" aria-expanded="false">%2$s</button>',
+		'<button type="button" class="button bp-secondary-action communitykit-edit-button" data-communitykit-edit-activity="%1$d" aria-expanded="false">%2$s</button>',
 		(int) $activity->id,
-		esc_html__( 'Edit', 'buddy-extras' )
+		esc_html__( 'Edit', 'communitykit-for-buddypress' )
 	);
 }
 
@@ -269,28 +269,28 @@ function buddy_extras_edit_activity_button_html( $activity, $where = 'activity',
  *
  * @since 1.2.0
  * @since 1.5.0 No longer hooked: the interface layer prints the button
- *              (buddy_extras_edit_activity_button_html()). Kept for themes
+ *              (communitykit_edit_activity_button_html()). Kept for themes
  *              that call it.
  */
-function buddy_extras_edit_activity_button() {
+function communitykit_edit_activity_button() {
 	global $activities_template;
 
 	$activity = $activities_template->activity ?? null;
-	if ( ! is_object( $activity ) || ! buddy_extras_edit_activity_user_can( $activity ) ) {
+	if ( ! is_object( $activity ) || ! communitykit_edit_activity_user_can( $activity ) ) {
 		return;
 	}
 
-	buddy_extras_edit_activity_enqueue();
-	echo wp_kses( buddy_extras_edit_activity_button_html( $activity, 'activity' ), buddy_extras_allowed_html() );
+	communitykit_edit_activity_enqueue();
+	echo wp_kses( communitykit_edit_activity_button_html( $activity, 'activity' ), communitykit_allowed_html() );
 }
 
 /**
  * Prints the Edit button of a reply (comment loop).
  *
  * @since 1.2.0
- * @since 1.5.0 No longer hooked, see buddy_extras_edit_activity_button().
+ * @since 1.5.0 No longer hooked, see communitykit_edit_activity_button().
  */
-function buddy_extras_edit_activity_comment_button() {
+function communitykit_edit_activity_comment_button() {
 	$comment = bp_activity_current_comment();
 	if ( ! is_object( $comment ) || empty( $comment->id ) ) {
 		return;
@@ -298,12 +298,12 @@ function buddy_extras_edit_activity_comment_button() {
 	if ( empty( $comment->type ) ) {
 		$comment->type = 'activity_comment';
 	}
-	if ( ! buddy_extras_edit_activity_user_can( $comment ) ) {
+	if ( ! communitykit_edit_activity_user_can( $comment ) ) {
 		return;
 	}
 
-	buddy_extras_edit_activity_enqueue();
-	echo wp_kses( buddy_extras_edit_activity_button_html( $comment, 'comment' ), buddy_extras_allowed_html() );
+	communitykit_edit_activity_enqueue();
+	echo wp_kses( communitykit_edit_activity_button_html( $comment, 'comment' ), communitykit_allowed_html() );
 }
 
 /**
@@ -312,8 +312,8 @@ function buddy_extras_edit_activity_comment_button() {
  *
  * @since 1.2.0
  */
-function buddy_extras_edit_activity_enqueue() {
-	if ( wp_script_is( 'buddy_extras_edit_activity', 'enqueued' ) ) {
+function communitykit_edit_activity_enqueue() {
+	if ( wp_script_is( 'communitykit_edit_activity', 'enqueued' ) ) {
 		return;
 	}
 
@@ -324,24 +324,24 @@ function buddy_extras_edit_activity_enqueue() {
 	 *
 	 * @since 1.6.0
 	 */
-	do_action( 'buddy_extras_edit_activity_enqueue' );
+	do_action( 'communitykit_edit_activity_enqueue' );
 
-	wp_enqueue_style( 'buddy_extras_edit_activity', BUDDY_EXTRAS_URL . 'assets/css/edit-activity.css', array(), BUDDY_EXTRAS_VERSION );
-	wp_enqueue_script( 'buddy_extras_edit_activity', BUDDY_EXTRAS_URL . 'assets/js/edit-activity.js', array( 'jquery' ), BUDDY_EXTRAS_VERSION, true );
+	wp_enqueue_style( 'communitykit_edit_activity', COMMUNITYKIT_URL . 'assets/css/edit-activity.css', array(), COMMUNITYKIT_VERSION );
+	wp_enqueue_script( 'communitykit_edit_activity', COMMUNITYKIT_URL . 'assets/js/edit-activity.js', array( 'jquery' ), COMMUNITYKIT_VERSION, true );
 	wp_localize_script(
-		'buddy_extras_edit_activity',
-		'BuddyExtrasEditActivity',
+		'communitykit_edit_activity',
+		'CommunityKitEditActivity',
 		array(
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-			'nonce'   => wp_create_nonce( BUDDY_EXTRAS_EDIT_ACTIVITY_NONCE ),
+			'nonce'   => wp_create_nonce( COMMUNITYKIT_EDIT_ACTIVITY_NONCE ),
 			'strings' => array(
-				'loading' => __( 'Loading the edit form…', 'buddy-extras' ),
-				'saving'  => __( 'Saving…', 'buddy-extras' ),
-				'saved'   => __( 'Your changes were saved.', 'buddy-extras' ),
-				'cancel'  => __( 'Editing cancelled.', 'buddy-extras' ),
-				'error'   => __( 'Something went wrong. Please try again.', 'buddy-extras' ),
-				'wait'    => __( 'Please wait a moment, then save again.', 'buddy-extras' ),
-				'confirm' => __( 'Discard your changes?', 'buddy-extras' ),
+				'loading' => __( 'Loading the edit form…', 'communitykit-for-buddypress' ),
+				'saving'  => __( 'Saving…', 'communitykit-for-buddypress' ),
+				'saved'   => __( 'Your changes were saved.', 'communitykit-for-buddypress' ),
+				'cancel'  => __( 'Editing cancelled.', 'communitykit-for-buddypress' ),
+				'error'   => __( 'Something went wrong. Please try again.', 'communitykit-for-buddypress' ),
+				'wait'    => __( 'Please wait a moment, then save again.', 'communitykit-for-buddypress' ),
+				'confirm' => __( 'Discard your changes?', 'communitykit-for-buddypress' ),
 			),
 		)
 	);
@@ -365,7 +365,7 @@ function buddy_extras_edit_activity_enqueue() {
  * @param object $activity Activity item (id, content).
  * @return string
  */
-function buddy_extras_edit_activity_text( $activity ) {
+function communitykit_edit_activity_text( $activity ) {
 	/**
 	 * Filters the text put in the edit box.
 	 *
@@ -374,13 +374,13 @@ function buddy_extras_edit_activity_text( $activity ) {
 	 * @param string $text     Text.
 	 * @param object $activity Activity item.
 	 */
-	return (string) apply_filters( 'buddy_extras_edit_activity_text', trim( html_entity_decode( buddy_extras_edit_activity_html( $activity ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ), $activity );
+	return (string) apply_filters( 'communitykit_edit_activity_text', trim( html_entity_decode( communitykit_edit_activity_html( $activity ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ), $activity );
 }
 
 /**
  * The stored text of a post or reply made ready for editing, still as HTML
  * (entities not decoded): unslashed, @mention links back to @name, an outer
- * paragraph removed. buddy_extras_edit_activity_text() decodes it for the
+ * paragraph removed. communitykit_edit_activity_text() decodes it for the
  * plain box; the Rich Text Editor turns it into its stored form.
  *
  * @since 1.5.0
@@ -388,7 +388,7 @@ function buddy_extras_edit_activity_text( $activity ) {
  * @param object $activity Activity item (id, content).
  * @return string HTML.
  */
-function buddy_extras_edit_activity_html( $activity ) {
+function communitykit_edit_activity_html( $activity ) {
 	/**
 	 * Filters the stored text of a post or reply before it is made ready for
 	 * editing. Leave out markup here that the member did not write (a link
@@ -400,12 +400,12 @@ function buddy_extras_edit_activity_html( $activity ) {
 	 * @param string $content  HTML, unslashed.
 	 * @param object $activity Activity item (id, content).
 	 */
-	$content = (string) apply_filters( 'buddy_extras_edit_activity_html', stripslashes( (string) $activity->content ), $activity );
+	$content = (string) apply_filters( 'communitykit_edit_activity_html', stripslashes( (string) $activity->content ), $activity );
 
-	$content = buddy_extras_edit_activity_unlink_mentions( $content );
+	$content = communitykit_edit_activity_unlink_mentions( $content );
 
 	// Empty paragraphs (left by removed links) and one outer paragraph.
-	$content = trim( buddy_extras_edit_activity_preg( '#<p>\s*</p>#i', '', $content ) );
+	$content = trim( communitykit_edit_activity_preg( '#<p>\s*</p>#i', '', $content ) );
 	if ( 1 === preg_match( '#^<p>(.*)</p>$#is', $content, $outer ) && false === stripos( $outer[1], '<p' ) ) {
 		$content = $outer[1];
 	}
@@ -422,8 +422,8 @@ function buddy_extras_edit_activity_html( $activity ) {
  * @param string $content HTML.
  * @return string
  */
-function buddy_extras_edit_activity_unlink_mentions( $content ) {
-	return buddy_extras_edit_activity_preg( '#<a\b[^>]*>\s*(@[^<\s]+)\s*</a>#iu', '$1', $content );
+function communitykit_edit_activity_unlink_mentions( $content ) {
+	return communitykit_edit_activity_preg( '#<a\b[^>]*>\s*(@[^<\s]+)\s*</a>#iu', '$1', $content );
 }
 
 /**
@@ -437,7 +437,7 @@ function buddy_extras_edit_activity_unlink_mentions( $content ) {
  * @param string $subject     Text.
  * @return string
  */
-function buddy_extras_edit_activity_preg( $pattern, $replacement, $subject ) {
+function communitykit_edit_activity_preg( $pattern, $replacement, $subject ) {
 	$result = preg_replace( $pattern, $replacement, $subject );
 
 	return is_string( $result ) ? $result : $subject;
@@ -451,7 +451,7 @@ function buddy_extras_edit_activity_preg( $pattern, $replacement, $subject ) {
 
 /**
  * Saves an edit of a post or reply: its text, and what else the hooks of
- * buddy_extras_edit_activity_save_edit() store.
+ * communitykit_edit_activity_save_edit() store.
  *
  * The text goes through BuddyPress's own save filters (kses, balanced
  * tags, emoji, @mention links), as when it was posted; members mentioned
@@ -466,8 +466,8 @@ function buddy_extras_edit_activity_preg( $pattern, $replacement, $subject ) {
  * @param int|null   $user_id     Editor; null = the current user.
  * @return array{activity: BP_Activity_Activity, added: int[], removed: int[]}|WP_Error
  */
-function buddy_extras_edit_activity_save( $activity_id, $text, $keep = null, $uploads = array(), $user_id = null ) {
-	return buddy_extras_edit_activity_save_edit(
+function communitykit_edit_activity_save( $activity_id, $text, $keep = null, $uploads = array(), $user_id = null ) {
+	return communitykit_edit_activity_save_edit(
 		$activity_id,
 		array(
 			'text'    => $text,
@@ -479,17 +479,17 @@ function buddy_extras_edit_activity_save( $activity_id, $text, $keep = null, $up
 }
 
 /**
- * Saves an edit. buddy_extras_edit_activity_save() with the fields the form
+ * Saves an edit. communitykit_edit_activity_save() with the fields the form
  * sent.
  *
  * @since 1.6.0
  * @access private
  *
  * @param int                  $activity_id Activity id.
- * @param array<string, mixed> $edit        See the filter buddy_extras_edit_activity_prepare.
+ * @param array<string, mixed> $edit        See the filter communitykit_edit_activity_prepare.
  * @return array{activity: BP_Activity_Activity, added: int[], removed: int[]}|WP_Error
  */
-function buddy_extras_edit_activity_save_edit( $activity_id, $edit ) {
+function communitykit_edit_activity_save_edit( $activity_id, $edit ) {
 	$edit = array_merge(
 		array(
 			'text'    => '',
@@ -509,10 +509,10 @@ function buddy_extras_edit_activity_save_edit( $activity_id, $edit ) {
 	$activity = new BP_Activity_Activity( (int) $activity_id );
 
 	if ( empty( $activity->id ) ) {
-		return new WP_Error( 'buddy_extras_edit_missing', __( 'This post no longer exists.', 'buddy-extras' ), array( 'status' => 404 ) );
+		return new WP_Error( 'communitykit_edit_missing', __( 'This post no longer exists.', 'communitykit-for-buddypress' ), array( 'status' => 404 ) );
 	}
-	if ( ! buddy_extras_edit_activity_user_can( $activity, $user_id ) ) {
-		return new WP_Error( 'buddy_extras_edit_forbidden', __( 'You can\'t edit this post (any more).', 'buddy-extras' ), array( 'status' => 403 ) );
+	if ( ! communitykit_edit_activity_user_can( $activity, $user_id ) ) {
+		return new WP_Error( 'communitykit_edit_forbidden', __( 'You can\'t edit this post (any more).', 'communitykit-for-buddypress' ), array( 'status' => 403 ) );
 	}
 
 	/**
@@ -536,18 +536,18 @@ function buddy_extras_edit_activity_save_edit( $activity_id, $edit ) {
 	 *     @type int        $user_id Who edits.
 	 *     @type array      $fields  The form's other named fields as they were sent: unslashed, not
 	 *                               sanitized. Empty when the save was called from PHP.
-	 *     @type int[]|null $keep    From buddy_extras_edit_activity_save(): row ids of the attached
+	 *     @type int[]|null $keep    From communitykit_edit_activity_save(): row ids of the attached
 	 *                               items that stay, in order; null keeps them all.
-	 *     @type int[]      $uploads From buddy_extras_edit_activity_save(): attachment ids to add.
+	 *     @type int[]      $uploads From communitykit_edit_activity_save(): attachment ids to add.
 	 * }
 	 */
-	$prepared = apply_filters( 'buddy_extras_edit_activity_prepare', array(), $activity, $edit );
+	$prepared = apply_filters( 'communitykit_edit_activity_prepare', array(), $activity, $edit );
 	if ( is_wp_error( $prepared ) ) {
 		return $prepared;
 	}
 	$prepared = (array) $prepared;
 
-	if ( '' === trim( wp_strip_all_tags( $text ) ) && ! buddy_extras_edit_activity_holds_content( $activity, $prepared ) ) {
+	if ( '' === trim( wp_strip_all_tags( $text ) ) && ! communitykit_edit_activity_holds_content( $activity, $prepared ) ) {
 		/**
 		 * Filters what the member reads when an edit would leave a post or
 		 * reply without any content.
@@ -558,9 +558,9 @@ function buddy_extras_edit_activity_save_edit( $activity_id, $edit ) {
 		 * @param BP_Activity_Activity $activity The post or reply.
 		 * @param int                  $user_id  Who edits.
 		 */
-		$message = (string) apply_filters( 'buddy_extras_edit_activity_empty_message', __( 'Write something.', 'buddy-extras' ), $activity, $user_id );
+		$message = (string) apply_filters( 'communitykit_edit_activity_empty_message', __( 'Write something.', 'communitykit-for-buddypress' ), $activity, $user_id );
 
-		return new WP_Error( 'buddy_extras_edit_empty', $message, array( 'status' => 400 ) );
+		return new WP_Error( 'communitykit_edit_empty', $message, array( 'status' => 400 ) );
 	}
 
 	$old_content = (string) $activity->content;
@@ -597,7 +597,7 @@ function buddy_extras_edit_activity_save_edit( $activity_id, $edit ) {
 	}
 
 	if ( ! $saved || is_wp_error( $saved ) ) {
-		return new WP_Error( 'buddy_extras_edit_not_saved', __( 'Your changes could not be saved.', 'buddy-extras' ), array( 'status' => 500 ) );
+		return new WP_Error( 'communitykit_edit_not_saved', __( 'Your changes could not be saved.', 'communitykit-for-buddypress' ), array( 'status' => 500 ) );
 	}
 
 	$result = array(
@@ -609,16 +609,16 @@ function buddy_extras_edit_activity_save_edit( $activity_id, $edit ) {
 	/**
 	 * Filters the result of an edit, right after the text was saved: store
 	 * here what you prepared. Don't delete files yet, see
-	 * buddy_extras_edit_activity_stored.
+	 * communitykit_edit_activity_stored.
 	 *
 	 * @since 1.6.0
 	 *
 	 * @param array                $result   activity, added (attachment ids), removed (row ids): add yours and return it.
 	 * @param BP_Activity_Activity $activity The saved post or reply.
-	 * @param array                $prepared What buddy_extras_edit_activity_prepare returned.
+	 * @param array                $prepared What communitykit_edit_activity_prepare returned.
 	 * @param int                  $user_id  Who edits.
 	 */
-	$result = array_merge( $result, (array) apply_filters( 'buddy_extras_edit_activity_store', $result, $activity, $prepared, $user_id ) );
+	$result = array_merge( $result, (array) apply_filters( 'communitykit_edit_activity_store', $result, $activity, $prepared, $user_id ) );
 
 	/**
 	 * Fires once everything of an edit is stored. The place to delete files
@@ -629,13 +629,13 @@ function buddy_extras_edit_activity_save_edit( $activity_id, $edit ) {
 	 *
 	 * @param BP_Activity_Activity $activity The saved post or reply.
 	 * @param array                $result   activity, added, removed.
-	 * @param array                $prepared What buddy_extras_edit_activity_prepare returned.
+	 * @param array                $prepared What communitykit_edit_activity_prepare returned.
 	 * @param int                  $user_id  Who edits.
 	 */
-	do_action( 'buddy_extras_edit_activity_stored', $activity, $result, $prepared, $user_id );
+	do_action( 'communitykit_edit_activity_stored', $activity, $result, $prepared, $user_id );
 
-	bp_activity_update_meta( (int) $activity->id, BUDDY_EXTRAS_EDITED_META, bp_core_current_time() );
-	bp_activity_update_meta( (int) $activity->id, BUDDY_EXTRAS_EDITED_BY_META, $user_id );
+	bp_activity_update_meta( (int) $activity->id, COMMUNITYKIT_EDITED_META, bp_core_current_time() );
+	bp_activity_update_meta( (int) $activity->id, COMMUNITYKIT_EDITED_BY_META, $user_id );
 
 	/**
 	 * Fires after a member edited a post or reply.
@@ -647,7 +647,7 @@ function buddy_extras_edit_activity_save_edit( $activity_id, $edit ) {
 	 * @param string               $old_content The text before.
 	 * @param array                $result      added (attachment ids), removed (row ids).
 	 */
-	do_action( 'buddy_extras_activity_edited', $activity, $user_id, $old_content, $result );
+	do_action( 'communitykit_activity_edited', $activity, $user_id, $old_content, $result );
 
 	return $result;
 }
@@ -668,35 +668,35 @@ function buddy_extras_edit_activity_save_edit( $activity_id, $edit ) {
  *
  * @return BP_Activity_Activity
  */
-function buddy_extras_edit_activity_check_request() {
+function communitykit_edit_activity_check_request() {
 	if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
-		wp_send_json_error( array( 'message' => __( 'Bad request.', 'buddy-extras' ) ), 405 );
+		wp_send_json_error( array( 'message' => __( 'Bad request.', 'communitykit-for-buddypress' ) ), 405 );
 	}
-	if ( ! is_user_logged_in() || ! check_ajax_referer( BUDDY_EXTRAS_EDIT_ACTIVITY_NONCE, 'nonce', false ) ) {
-		wp_send_json_error( array( 'message' => __( 'Your session has expired. Please reload the page and try again.', 'buddy-extras' ) ), 403 );
+	if ( ! is_user_logged_in() || ! check_ajax_referer( COMMUNITYKIT_EDIT_ACTIVITY_NONCE, 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Your session has expired. Please reload the page and try again.', 'communitykit-for-buddypress' ) ), 403 );
 	}
 
 	$activity_id = isset( $_POST['activity_id'] ) ? absint( wp_unslash( $_POST['activity_id'] ) ) : 0;
 	$activity    = new BP_Activity_Activity( $activity_id );
 	if ( empty( $activity->id ) ) {
-		wp_send_json_error( array( 'message' => __( 'This post no longer exists.', 'buddy-extras' ) ), 404 );
+		wp_send_json_error( array( 'message' => __( 'This post no longer exists.', 'communitykit-for-buddypress' ) ), 404 );
 	}
-	if ( ! buddy_extras_edit_activity_user_can( $activity ) ) {
-		wp_send_json_error( array( 'message' => __( 'You can\'t edit this post (any more).', 'buddy-extras' ) ), 403 );
+	if ( ! communitykit_edit_activity_user_can( $activity ) ) {
+		wp_send_json_error( array( 'message' => __( 'You can\'t edit this post (any more).', 'communitykit-for-buddypress' ) ), 403 );
 	}
 
 	return $activity;
 }
 
 /**
- * AJAX buddy_extras_edit_activity_form: the edit form of a post or reply.
+ * AJAX communitykit_edit_activity_form: the edit form of a post or reply.
  *
  * @since 1.2.0
  */
-function buddy_extras_edit_activity_ajax_form() {
-	$activity = buddy_extras_edit_activity_check_request();
+function communitykit_edit_activity_ajax_form() {
+	$activity = communitykit_edit_activity_check_request();
 
-	wp_send_json_success( array( 'html' => buddy_extras_edit_activity_form( $activity ) ) );
+	wp_send_json_success( array( 'html' => communitykit_edit_activity_form( $activity ) ) );
 }
 
 /**
@@ -710,7 +710,7 @@ function buddy_extras_edit_activity_ajax_form() {
  *   pack's look of `button.ac-reply-cancel` comes from edit-activity.css);
  * - Buddy Classic: the two `<button>`s since 1.2.0, which the theme styles.
  *
- * The classes `buddy-extras-edit-form__save` and `__cancel` stay in every
+ * The classes `communitykit-edit-form__save` and `__cancel` stay in every
  * flavour (the script and the tests use them).
  *
  * @since 1.5.0
@@ -718,20 +718,20 @@ function buddy_extras_edit_activity_ajax_form() {
  * @param string $flavour `theme`, `legacy` or `nouveau`.
  * @return string HTML.
  */
-function buddy_extras_edit_activity_form_buttons( $flavour ) {
-	$save   = __( 'Save', 'buddy-extras' );
-	$cancel = __( 'Cancel', 'buddy-extras' );
+function communitykit_edit_activity_form_buttons( $flavour ) {
+	$save   = __( 'Save', 'communitykit-for-buddypress' );
+	$cancel = __( 'Cancel', 'communitykit-for-buddypress' );
 
 	if ( 'legacy' === $flavour || 'nouveau' === $flavour ) {
-		$html = '<input type="submit" class="buddy-extras-edit-form__save" value="' . esc_attr( $save ) . '" /> ';
+		$html = '<input type="submit" class="communitykit-edit-form__save" value="' . esc_attr( $save ) . '" /> ';
 
 		return $html . ( 'legacy' === $flavour
-			? '<a href="#" role="button" class="buddy-extras-edit-form__cancel">' . esc_html( $cancel ) . '</a>'
-			: '<button type="button" class="buddy-extras-edit-form__cancel">' . esc_html( $cancel ) . '</button>' );
+			? '<a href="#" role="button" class="communitykit-edit-form__cancel">' . esc_html( $cancel ) . '</a>'
+			: '<button type="button" class="communitykit-edit-form__cancel">' . esc_html( $cancel ) . '</button>' );
 	}
 
-	return '<button type="submit" class="button buddy-extras-edit-form__save">' . esc_html( $save ) . '</button> '
-		. '<button type="button" class="button buddy-extras-edit-form__cancel">' . esc_html( $cancel ) . '</button>';
+	return '<button type="submit" class="button communitykit-edit-form__save">' . esc_html( $save ) . '</button> '
+		. '<button type="button" class="button communitykit-edit-form__cancel">' . esc_html( $cancel ) . '</button>';
 }
 
 /**
@@ -742,15 +742,15 @@ function buddy_extras_edit_activity_form_buttons( $flavour ) {
  * @param BP_Activity_Activity $activity Activity item.
  * @return string HTML.
  */
-function buddy_extras_edit_activity_form( $activity ) {
+function communitykit_edit_activity_form( $activity ) {
 	$id         = (int) $activity->id;
 	$is_comment = 'activity_comment' === $activity->type;
-	$field_id   = 'buddy-extras-edit-text-' . $id;
+	$field_id   = 'communitykit-edit-text-' . $id;
 
 	/**
 	 * Filters the fields of the edit form between the text and the message
 	 * line: add the HTML of yours, escaped. Every field with a name is sent
-	 * on Save and reaches buddy_extras_edit_activity_prepare; start the names
+	 * on Save and reaches communitykit_edit_activity_prepare; start the names
 	 * with your own prefix. The form's script tells your fields when the form
 	 * opens, saves and closes (DOM events, see assets/js/edit-activity.js).
 	 *
@@ -759,20 +759,20 @@ function buddy_extras_edit_activity_form( $activity ) {
 	 * @param string               $fields   HTML.
 	 * @param BP_Activity_Activity $activity The post or reply.
 	 */
-	$fields = (string) apply_filters( 'buddy_extras_edit_activity_fields', '', $activity );
+	$fields = (string) apply_filters( 'communitykit_edit_activity_fields', '', $activity );
 
-	$flavour = buddy_extras_ui_flavour();
+	$flavour = communitykit_ui_flavour();
 	// bp-legacy and Nouveau get a class of their own (edit-activity.css styles
 	// what their packs leave out); Buddy Classic's form stays as the theme knows it.
-	$classes = 'buddy-extras-edit-form' . ( $is_comment ? ' buddy-extras-edit-form--comment' : '' ) . ( 'theme' !== $flavour ? ' buddy-extras-edit-form--' . sanitize_html_class( $flavour ) : '' );
+	$classes = 'communitykit-edit-form' . ( $is_comment ? ' communitykit-edit-form--comment' : '' ) . ( 'theme' !== $flavour ? ' communitykit-edit-form--' . sanitize_html_class( $flavour ) : '' );
 
-	$html  = '<form class="' . esc_attr( $classes ) . '" data-buddy-extras-edit-form="' . $id . '" novalidate>';
-	$html .= '<label for="' . esc_attr( $field_id ) . '" class="buddy-extras-edit-form__label">' . esc_html( $is_comment ? __( 'Edit your reply', 'buddy-extras' ) : __( 'Edit your update', 'buddy-extras' ) ) . '</label>';
-	$html .= '<textarea id="' . esc_attr( $field_id ) . '" class="buddy-extras-edit-form__text bp-suggestions" name="content" rows="' . ( $is_comment ? 3 : 4 ) . '" cols="50">' . esc_textarea( buddy_extras_edit_activity_text( $activity ) ) . '</textarea>';
+	$html  = '<form class="' . esc_attr( $classes ) . '" data-communitykit-edit-form="' . $id . '" novalidate>';
+	$html .= '<label for="' . esc_attr( $field_id ) . '" class="communitykit-edit-form__label">' . esc_html( $is_comment ? __( 'Edit your reply', 'communitykit-for-buddypress' ) : __( 'Edit your update', 'communitykit-for-buddypress' ) ) . '</label>';
+	$html .= '<textarea id="' . esc_attr( $field_id ) . '" class="communitykit-edit-form__text bp-suggestions" name="content" rows="' . ( $is_comment ? 3 : 4 ) . '" cols="50">' . esc_textarea( communitykit_edit_activity_text( $activity ) ) . '</textarea>';
 	$html .= $fields;
-	$html .= '<p class="buddy-extras-edit-form__message" role="alert"></p>';
-	$html .= '<p class="buddy-extras-edit-form__actions">';
-	$html .= buddy_extras_edit_activity_form_buttons( $flavour );
+	$html .= '<p class="communitykit-edit-form__message" role="alert"></p>';
+	$html .= '<p class="communitykit-edit-form__actions">';
+	$html .= communitykit_edit_activity_form_buttons( $flavour );
 	$html .= '</p>';
 	$html .= '</form>';
 
@@ -784,14 +784,14 @@ function buddy_extras_edit_activity_form( $activity ) {
 	 * @param string               $html     HTML.
 	 * @param BP_Activity_Activity $activity Activity item.
 	 */
-	return (string) apply_filters( 'buddy_extras_edit_activity_form', $html, $activity );
+	return (string) apply_filters( 'communitykit_edit_activity_form', $html, $activity );
 }
 
 /**
  * The names of the fields that other plugins add to the edit form of a post,
  * which a save reads from the request; nothing else is read.
  *
- * Buddy Media's present fields count without its help, so a Buddy Media from
+ * MediaKit's present fields count without its help, so a MediaKit from
  * before 4.0.0 keeps its photos and files in an edit.
  *
  * @since 4.0.0
@@ -799,12 +799,12 @@ function buddy_extras_edit_activity_form( $activity ) {
  * @param BP_Activity_Activity $activity The post or reply being saved.
  * @return string[]
  */
-function buddy_extras_edit_activity_field_names( $activity ) {
+function communitykit_edit_activity_field_names( $activity ) {
 	$names = array();
-	if ( defined( 'BUDDY_MEDIA_PHOTO_IDS_FIELD' ) ) {
+	if ( defined( 'MEDIAKIT_BP_PHOTO_IDS_FIELD' ) ) {
 		$names[] = 'photos';
 	}
-	foreach ( array( 'BUDDY_MEDIA_PHOTO_IDS_FIELD', 'BUDDY_MEDIA_PHOTO_KEEP_FIELD', 'BUDDY_MEDIA_FILES_EDIT_FIELD', 'BUDDY_MEDIA_FILES_KEEP_FIELD', 'BUDDY_MEDIA_FILES_IDS_FIELD' ) as $constant ) {
+	foreach ( array( 'MEDIAKIT_BP_PHOTO_IDS_FIELD', 'MEDIAKIT_BP_PHOTO_KEEP_FIELD', 'MEDIAKIT_BP_FILES_EDIT_FIELD', 'MEDIAKIT_BP_FILES_KEEP_FIELD', 'MEDIAKIT_BP_FILES_IDS_FIELD' ) as $constant ) {
 		if ( defined( $constant ) ) {
 			$names[] = (string) constant( $constant );
 		}
@@ -812,8 +812,8 @@ function buddy_extras_edit_activity_field_names( $activity ) {
 
 	/**
 	 * Filters the names of the fields a plugin adds to the edit form (with
-	 * buddy_extras_edit_activity_fields or from its script). Only fields
-	 * named here reach buddy_extras_edit_activity_prepare, in $edit['fields'].
+	 * communitykit_edit_activity_fields or from its script). Only fields
+	 * named here reach communitykit_edit_activity_prepare, in $edit['fields'].
 	 * Start the names with your plugin's prefix; an array field is named
 	 * without its brackets.
 	 *
@@ -822,7 +822,7 @@ function buddy_extras_edit_activity_field_names( $activity ) {
 	 * @param string[]             $names    Field names.
 	 * @param BP_Activity_Activity $activity The post or reply being saved.
 	 */
-	$names = (array) apply_filters( 'buddy_extras_edit_activity_field_names', $names, $activity );
+	$names = (array) apply_filters( 'communitykit_edit_activity_field_names', $names, $activity );
 
 	$names = array_filter(
 		array_map( 'strval', $names ),
@@ -835,28 +835,28 @@ function buddy_extras_edit_activity_field_names( $activity ) {
 }
 
 /**
- * AJAX buddy_extras_edit_activity_save: saves the edit and answers the entry
+ * AJAX communitykit_edit_activity_save: saves the edit and answers the entry
  * as the stream shows it (the post, with its replies), for the script to
  * take the edited part from.
  *
  * @since 1.2.0
  */
-function buddy_extras_edit_activity_ajax_save() {
-	$activity = buddy_extras_edit_activity_check_request();
+function communitykit_edit_activity_ajax_save() {
+	$activity = communitykit_edit_activity_check_request();
 
-	// phpcs:disable WordPress.Security.NonceVerification.Missing -- The nonce and the member's right to edit this post were checked in buddy_extras_edit_activity_check_request(), above.
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- The nonce and the member's right to edit this post were checked in communitykit_edit_activity_check_request(), above.
 	$text = isset( $_POST['content'] ) && is_string( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- A post's text, which may hold HTML: BuddyPress's own save filters clean it (bp_activity_filter_kses), as when it was posted.
 
 	// Other plugins' fields of the form, by name only: plain text, each checked again by its plugin.
 	$fields = array();
-	foreach ( buddy_extras_edit_activity_field_names( $activity ) as $name ) {
+	foreach ( communitykit_edit_activity_field_names( $activity ) as $name ) {
 		if ( isset( $_POST[ $name ] ) ) {
 			$fields[ $name ] = map_deep( wp_unslash( $_POST[ $name ] ), 'sanitize_text_field' );
 		}
 	}
 	// phpcs:enable
 
-	$result = buddy_extras_edit_activity_save_edit(
+	$result = communitykit_edit_activity_save_edit(
 		(int) $activity->id,
 		array(
 			'text'   => $text,
@@ -871,7 +871,7 @@ function buddy_extras_edit_activity_ajax_save() {
 	wp_send_json_success(
 		array(
 			'id'   => (int) $activity->id,
-			'html' => buddy_extras_edit_activity_render_entry( $result['activity'] ),
+			'html' => communitykit_edit_activity_render_entry( $result['activity'] ),
 		)
 	);
 }
@@ -885,7 +885,7 @@ function buddy_extras_edit_activity_ajax_save() {
  * @param BP_Activity_Activity $activity Post or reply.
  * @return string HTML.
  */
-function buddy_extras_edit_activity_render_entry( $activity ) {
+function communitykit_edit_activity_render_entry( $activity ) {
 	$root_id = 'activity_comment' === $activity->type ? (int) $activity->item_id : (int) $activity->id;
 	$html    = '';
 
@@ -897,7 +897,7 @@ function buddy_extras_edit_activity_render_entry( $activity ) {
 			'per_page'         => 1,
 		)
 	) ) {
-		$restore = buddy_extras_edit_activity_set_screen( $activity );
+		$restore = communitykit_edit_activity_set_screen( $activity );
 		ob_start();
 		while ( bp_activities() ) {
 			bp_the_activity();
@@ -922,7 +922,7 @@ function buddy_extras_edit_activity_render_entry( $activity ) {
  * @param BP_Activity_Activity $activity Post or reply.
  * @return callable Puts everything back.
  */
-function buddy_extras_edit_activity_set_screen( $activity ) {
+function communitykit_edit_activity_set_screen( $activity ) {
 	/**
 	 * BuddyPress keeps these behind __get() and __set().
 	 *
@@ -931,7 +931,7 @@ function buddy_extras_edit_activity_set_screen( $activity ) {
 	$bp   = buddypress();
 	$kept = array( $bp->current_component, $bp->current_action, $bp->is_single_item );
 
-	if ( buddy_extras_is_nouveau() && ! bp_current_component() ) {
+	if ( communitykit_is_nouveau() && ! bp_current_component() ) {
 		$bp->current_component = $bp->activity->id;
 
 		$root = 'activity_comment' === $activity->type ? new BP_Activity_Activity( (int) $activity->item_id ) : $activity;
@@ -965,18 +965,18 @@ function buddy_extras_edit_activity_set_screen( $activity ) {
  * @param int $activity_id Activity id.
  * @return string HTML.
  */
-function buddy_extras_edit_activity_marker( $activity_id ) {
-	$date = (string) bp_activity_get_meta( (int) $activity_id, BUDDY_EXTRAS_EDITED_META );
+function communitykit_edit_activity_marker( $activity_id ) {
+	$date = (string) bp_activity_get_meta( (int) $activity_id, COMMUNITYKIT_EDITED_META );
 	if ( '' === $date ) {
 		return '';
 	}
 
 	$html = sprintf(
-		'<p class="buddy-extras-edited"><time datetime="%1$s" title="%2$s">%3$s</time></p>',
+		'<p class="communitykit-edited"><time datetime="%1$s" title="%2$s">%3$s</time></p>',
 		esc_attr( bp_core_get_iso8601_date( $date ) ),
 		esc_attr( (string) get_date_from_gmt( $date, (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ) ) ),
 		/* translators: %s: how long ago, e.g. "5 minutes ago". */
-		esc_html( sprintf( __( 'Edited %s', 'buddy-extras' ), bp_core_time_since( $date ) ) )
+		esc_html( sprintf( __( 'Edited %s', 'communitykit-for-buddypress' ), bp_core_time_since( $date ) ) )
 	);
 
 	/**
@@ -988,7 +988,7 @@ function buddy_extras_edit_activity_marker( $activity_id ) {
 	 * @param int    $activity_id Activity id.
 	 * @param string $date        When it was edited (GMT).
 	 */
-	return (string) apply_filters( 'buddy_extras_edit_activity_marker', $html, (int) $activity_id, $date );
+	return (string) apply_filters( 'communitykit_edit_activity_marker', $html, (int) $activity_id, $date );
 }
 
 /**
@@ -999,30 +999,30 @@ function buddy_extras_edit_activity_marker( $activity_id ) {
  * @param mixed $content Activity content.
  * @return mixed
  */
-function buddy_extras_edit_activity_content_marker( $content ) {
+function communitykit_edit_activity_content_marker( $content ) {
 	global $activities_template;
 
 	if ( ! is_string( $content ) || empty( $activities_template->activity->id ) ) {
 		return $content;
 	}
 
-	return $content . buddy_extras_edit_activity_marker( (int) $activities_template->activity->id );
+	return $content . communitykit_edit_activity_marker( (int) $activities_template->activity->id );
 }
 
 /**
  * Prints the "Edited" note of a post without text, after what it holds
  * instead.
  *
- * @since 1.6.0 Was buddy_extras_edit_activity_photos_only_marker().
+ * @since 1.6.0 Was communitykit_edit_activity_photos_only_marker().
  */
-function buddy_extras_edit_activity_no_text_marker() {
+function communitykit_edit_activity_no_text_marker() {
 	global $activities_template;
 
 	if ( empty( $activities_template->activity->id ) || bp_activity_has_content() ) {
 		return;
 	}
 
-	echo wp_kses( buddy_extras_edit_activity_marker( (int) $activities_template->activity->id ), buddy_extras_allowed_html() );
+	echo wp_kses( communitykit_edit_activity_marker( (int) $activities_template->activity->id ), communitykit_allowed_html() );
 }
 
 /**
@@ -1034,7 +1034,7 @@ function buddy_extras_edit_activity_no_text_marker() {
  * @param string $context 'get' when shown, 'new' when saved.
  * @return mixed
  */
-function buddy_extras_edit_activity_comment_marker( $content, $context = 'get' ) {
+function communitykit_edit_activity_comment_marker( $content, $context = 'get' ) {
 	if ( 'get' !== $context || ! is_string( $content ) ) {
 		return $content;
 	}
@@ -1044,5 +1044,5 @@ function buddy_extras_edit_activity_comment_marker( $content, $context = 'get' )
 		return $content;
 	}
 
-	return $content . buddy_extras_edit_activity_marker( (int) $comment->id );
+	return $content . communitykit_edit_activity_marker( (int) $comment->id );
 }

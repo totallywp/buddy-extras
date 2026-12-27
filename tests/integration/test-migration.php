@@ -1,6 +1,6 @@
 <?php
 /**
- * Integration test for Buddy_Extras_Migration.
+ * Integration test for CommunityKit_Migration.
  *
  * Run through tests/integration/run.sh (wp eval-file) on a site where the
  * plugin and BuddyPress (with the activity component) are active. It seeds
@@ -16,7 +16,7 @@
  * Wall/Photos data is activity meta, slides are buddyboss_slides posts with
  * _subtitle/_text/_url meta.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -102,8 +102,8 @@ function t_meta_rows() {
 	return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE activity_id IN ( {$ids} )" );
 }
 
-if ( ! class_exists( 'Buddy_Extras_Migration' ) ) {
-	WP_CLI::error( 'Buddy Extras must be active.' );
+if ( ! class_exists( 'CommunityKit_Migration' ) ) {
+	WP_CLI::error( 'CommunityKit must be active.' );
 }
 if ( ! function_exists( 'bp_activity_add' ) ) {
 	WP_CLI::error( 'BuddyPress with the activity component must be active.' );
@@ -124,9 +124,9 @@ $touched = array(
 	'buddy_classic_theme_options',
 	'boss_links_color',
 	'buddy_classic_links_color',
-	BUDDY_EXTRAS_SETTINGS_OPTION,
-	Buddy_Extras_Migration::VERSION_OPTION,
-	Buddy_Extras_Migration::LOG_OPTION,
+	COMMUNITYKIT_SETTINGS_OPTION,
+	CommunityKit_Migration::VERSION_OPTION,
+	CommunityKit_Migration::LOG_OPTION,
 	// Of the slides: which were renamed, and that the theme runs them.
 	'buddy_classic_migrated_slide_ids',
 );
@@ -187,7 +187,7 @@ foreach ( $touched as $name ) {
 	}
 }
 // Keep the done-flags current while seeding, so a concurrent web request does not migrate the seed data.
-update_option( Buddy_Extras_Migration::VERSION_OPTION, Buddy_Extras_Migration::DB_VERSION );
+update_option( CommunityKit_Migration::VERSION_OPTION, CommunityKit_Migration::DB_VERSION );
 if ( class_exists( 'Buddy_Classic_Migration' ) ) {
 	update_option( Buddy_Classic_Migration::VERSION_OPTION, Buddy_Classic_Migration::DB_VERSION );
 }
@@ -307,18 +307,18 @@ try {
 	WP_CLI::log( '1. Dry run' );
 	// The site has not been migrated yet: the Photos slug is decided on the
 	// run that first takes it to schema version 4 or later.
-	update_option( Buddy_Extras_Migration::VERSION_OPTION, 0 );
-	$dry  = new Buddy_Extras_Migration( true );
+	update_option( CommunityKit_Migration::VERSION_OPTION, 0 );
+	$dry  = new CommunityKit_Migration( true );
 	$rows = $dry->run();
 	t_assert( count( array_filter( $rows, array( $dry, 'is_change' ) ) ) > 0, 'dry run reports changes' );
 	t_assert( ! in_array( 'copied', wp_list_pluck( $rows, 'result' ), true ), 'dry run reports nothing as copied' );
-	t_equals( null, t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'dry run: settings not created' );
-	t_equals( null, t_option( Buddy_Extras_Migration::LOG_OPTION ), 'dry run: no migration log' );
+	t_equals( null, t_option( COMMUNITYKIT_SETTINGS_OPTION ), 'dry run: settings not created' );
+	t_equals( null, t_option( CommunityKit_Migration::LOG_OPTION ), 'dry run: no migration log' );
 	t_equals( 'buddyboss_slides', get_post_type( $slides[0] ), 'dry run: slide post type unchanged' );
 	t_equals( $meta_rows_seeded, t_meta_rows(), 'dry run: no activity meta added' );
 
 	$cli = WP_CLI::runcommand(
-		'buddy-extras migrate --dry-run --format=json',
+		'communitykit migrate --dry-run --format=json',
 		array(
 			'return'     => true,
 			'parse'      => 'json',
@@ -326,8 +326,8 @@ try {
 			'exit_error' => false,
 		)
 	);
-	t_assert( is_array( $cli ) && in_array( 'would copy', wp_list_pluck( $cli, 'result' ), true ), 'wp buddy-extras migrate --dry-run lists what would be copied' );
-	t_equals( null, t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'CLI dry run: settings not created' );
+	t_assert( is_array( $cli ) && in_array( 'would copy', wp_list_pluck( $cli, 'result' ), true ), 'wp communitykit migrate --dry-run lists what would be copied' );
+	t_equals( null, t_option( COMMUNITYKIT_SETTINGS_OPTION ), 'CLI dry run: settings not created' );
 
 	/*
 	 * The command without flags waits, as the automatic runs do, while a
@@ -347,14 +347,14 @@ try {
 		'exit_error' => false,
 	);
 	try {
-		t_assert( buddy_extras_buddyboss_theme_active(), 'a BuddyBoss theme counts as active' );
-		$cli = WP_CLI::runcommand( 'buddy-extras migrate', $t_cli_options );
+		t_assert( communitykit_buddyboss_theme_active(), 'a BuddyBoss theme counts as active' );
+		$cli = WP_CLI::runcommand( 'communitykit migrate', $t_cli_options );
 		t_equals( 1, (int) $cli->return_code, 'with a BuddyBoss theme: the command fails' );
 		t_assert( false !== strpos( (string) $cli->stderr, 'BuddyBoss 3.x or 4.x theme' ), 'with a BuddyBoss theme: the command says why' );
 		t_equals( 'buddyboss_slides', get_post_type( $slides[0] ), 'with a BuddyBoss theme: slides keep their post type' );
-		t_equals( null, t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'with a BuddyBoss theme: settings not created' );
-		t_equals( false, get_transient( Buddy_Extras_Migration::LOCK ), 'with a BuddyBoss theme: no lock left behind' );
-		$cli = WP_CLI::runcommand( 'buddy-extras migrate --dry-run --format=json', $t_cli_options );
+		t_equals( null, t_option( COMMUNITYKIT_SETTINGS_OPTION ), 'with a BuddyBoss theme: settings not created' );
+		t_equals( false, get_transient( CommunityKit_Migration::LOCK ), 'with a BuddyBoss theme: no lock left behind' );
+		$cli = WP_CLI::runcommand( 'communitykit migrate --dry-run --format=json', $t_cli_options );
 		t_equals( 0, (int) $cli->return_code, 'with a BuddyBoss theme: a dry run still reports' );
 	} finally {
 		remove_filter( 'template_directory', $t_fake_dir );
@@ -362,15 +362,15 @@ try {
 		rmdir( $t_fake_theme ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Removes the empty test folder it made.
 	}
 
-	set_transient( Buddy_Extras_Migration::LOCK, 1, MINUTE_IN_SECONDS );
+	set_transient( CommunityKit_Migration::LOCK, 1, MINUTE_IN_SECONDS );
 	try {
-		$cli = WP_CLI::runcommand( 'buddy-extras migrate', $t_cli_options );
+		$cli = WP_CLI::runcommand( 'communitykit migrate', $t_cli_options );
 		t_equals( 1, (int) $cli->return_code, 'while another request migrates: the command fails' );
 		t_assert( false !== strpos( (string) $cli->stderr, 'running in another request' ), 'while another request migrates: the command says so' );
 		t_equals( 'buddyboss_slides', get_post_type( $slides[0] ), 'while another request migrates: slides keep their post type' );
-		t_equals( null, t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'while another request migrates: settings not created' );
+		t_equals( null, t_option( COMMUNITYKIT_SETTINGS_OPTION ), 'while another request migrates: settings not created' );
 	} finally {
-		delete_transient( Buddy_Extras_Migration::LOCK );
+		delete_transient( CommunityKit_Migration::LOCK );
 	}
 
 	/*
@@ -379,7 +379,7 @@ try {
 	 * -----------------------------------------------------------------------
 	 */
 	WP_CLI::log( '2. Migration' );
-	( new Buddy_Extras_Migration() )->run();
+	( new CommunityKit_Migration() )->run();
 	wp_cache_flush();
 
 	// Settings: wall off by its switch but on by mod_wall (on, as the theme read
@@ -396,7 +396,7 @@ try {
 		'edit_activity_admins_unlimited' => true,
 		'tabs'                           => false,
 	);
-	$t_stored_settings  = (array) t_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+	$t_stored_settings  = (array) t_option( COMMUNITYKIT_SETTINGS_OPTION );
 	t_equals(
 		$t_builtin_settings,
 		array_intersect_key( $t_stored_settings, $t_builtin_settings ),
@@ -405,16 +405,16 @@ try {
 	t_equals( array_keys( $t_builtin_settings ), array_slice( array_keys( $t_stored_settings ), 0, count( $t_builtin_settings ) ), 'the built-in modules\' settings first, in their order' );
 	// Modules added after 1.4.0 (includes/*/module.php): their settings at their defaults.
 	$t_later_settings = array_diff_key( $t_stored_settings, $t_builtin_settings );
-	t_equals( array_intersect_key( buddy_extras_default_settings(), $t_later_settings ), $t_later_settings, 'later modules\' settings at their defaults' );
+	t_equals( array_intersect_key( communitykit_default_settings(), $t_later_settings ), $t_later_settings, 'later modules\' settings at their defaults' );
 	t_equals( '1', t_option( 'buddyboss_pics_on' ), 'old switch kept' );
 	t_equals( null, t_option( 'buddy_classic_pics_on' ), 'no theme-era switch created' );
 	t_equals( null, t_option( 'buddy_classic_links_color' ), 'theme settings are left to the theme' );
-	t_equals( Buddy_Extras_Migration::DB_VERSION, (int) t_option( Buddy_Extras_Migration::VERSION_OPTION ), 'done-flag recorded' );
-	$log = t_option( Buddy_Extras_Migration::LOG_OPTION );
+	t_equals( CommunityKit_Migration::DB_VERSION, (int) t_option( CommunityKit_Migration::VERSION_OPTION ), 'done-flag recorded' );
+	$log = t_option( CommunityKit_Migration::LOG_OPTION );
 	t_assert( is_array( $log ) && ! empty( $log['changes'] ), 'migration log stored' );
 
 	// Activity meta.
-	t_equals( '<a>A</a> wrote on <a>B\'s</a> Wall', t_ameta( $act['wall'], 'buddy_classic_wall_action' ), 'wall action copied' );
+	t_equals( '<a>A</a> wrote on <a>B\'s</a> Wall', t_ameta( $act['wall'], 'communitykit_wall_action' ), 'wall action copied' );
 	t_equals( '', (string) t_ameta( $act['pics'], 'buddy_classic_pics_aid' ), 'photos are not copied: the plugin that runs Photos does that' );
 	t_equals( array( '101', '202', '499' ), array( (string) t_ameta( $act['pics'], 'buddyboss_pics_aid' ), (string) t_ameta( $act['bboss'], 'bboss_pics_aid' ), (string) t_ameta( $act['preset'], 'buddy_classic_pics_aid' ) ), 'and their meta stays as it is' );
 	$rows_after_first = t_meta_rows();
@@ -435,7 +435,7 @@ try {
 	 * -----------------------------------------------------------------------
 	 */
 	WP_CLI::log( '3. Idempotency' );
-	$again = new Buddy_Extras_Migration();
+	$again = new CommunityKit_Migration();
 	$rows  = $again->run();
 	wp_cache_flush();
 	t_equals( array(), array_values( array_filter( $rows, array( $again, 'is_change' ) ) ), 'second run makes no changes' );
@@ -455,14 +455,14 @@ try {
 		'wall'        => false,
 		'delete_data' => true,
 	);
-	update_option( BUDDY_EXTRAS_SETTINGS_OPTION, $saved );
+	update_option( COMMUNITYKIT_SETTINGS_OPTION, $saved );
 	update_option( 'buddyboss_wall_on', '1' ); // Changed in BuddyBoss meanwhile.
-	bp_activity_update_meta( $act['wall'], 'buddy_classic_wall_action', 'edited' );
-	( new Buddy_Extras_Migration() )->run();
+	bp_activity_update_meta( $act['wall'], 'communitykit_wall_action', 'edited' );
+	( new CommunityKit_Migration() )->run();
 	wp_cache_flush();
-	$after = t_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+	$after = t_option( COMMUNITYKIT_SETTINGS_OPTION );
 	t_equals( $saved, array_intersect_key( (array) $after, $saved ), 'saved settings kept' );
-	t_equals( 'edited', t_ameta( $act['wall'], 'buddy_classic_wall_action' ), 'changed activity meta kept' );
+	t_equals( 'edited', t_ameta( $act['wall'], 'communitykit_wall_action' ), 'changed activity meta kept' );
 
 	/*
 	 * -----------------------------------------------------------------------
@@ -470,22 +470,22 @@ try {
 	 * -----------------------------------------------------------------------
 	 */
 	WP_CLI::log( '5. Theme-era switches' );
-	delete_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+	delete_option( COMMUNITYKIT_SETTINGS_OPTION );
 	update_option( 'buddy_classic_wall_on', '0' );
 	update_option( 'buddy_classic_pics_on', '0' );
 	update_option( 'buddy_classic_theme_options', array() );
-	( new Buddy_Extras_Migration() )->run();
+	( new CommunityKit_Migration() )->run();
 	wp_cache_flush();
-	$settings = t_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+	$settings = t_option( COMMUNITYKIT_SETTINGS_OPTION );
 	t_equals( false, $settings['wall'] ?? null, 'theme-era wall switch wins over BuddyBoss 3.x' );
 
-	delete_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+	delete_option( COMMUNITYKIT_SETTINGS_OPTION );
 	foreach ( array( 'buddyboss_wall_on', 'buddyboss_pics_on', 'buddyboss_theme_options', 'buddy_classic_wall_on', 'buddy_classic_pics_on', 'buddy_classic_theme_options' ) as $name ) {
 		delete_option( $name );
 	}
-	update_option( Buddy_Extras_Migration::VERSION_OPTION, 0 );
-	( new Buddy_Extras_Migration() )->run();
-	t_equals( null, t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'nothing written when no switch was found' );
+	update_option( CommunityKit_Migration::VERSION_OPTION, 0 );
+	( new CommunityKit_Migration() )->run();
+	t_equals( null, t_option( COMMUNITYKIT_SETTINGS_OPTION ), 'nothing written when no switch was found' );
 
 	/*
 	 * -----------------------------------------------------------------------
@@ -494,20 +494,20 @@ try {
 	 */
 	WP_CLI::log( '6. Version check' );
 	update_option( 'buddyboss_wall_on', '1' );
-	Buddy_Extras_Migration::maybe_run();
-	t_equals( null, t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'maybe_run() does nothing when the version is current' );
-	update_option( Buddy_Extras_Migration::VERSION_OPTION, 0 );
-	Buddy_Extras_Migration::maybe_run();
-	t_equals( true, t_option( BUDDY_EXTRAS_SETTINGS_OPTION )['wall'] ?? null, 'maybe_run() migrates when the version is old' );
-	t_equals( Buddy_Extras_Migration::DB_VERSION, (int) t_option( Buddy_Extras_Migration::VERSION_OPTION ), 'maybe_run() records the version' );
+	CommunityKit_Migration::maybe_run();
+	t_equals( null, t_option( COMMUNITYKIT_SETTINGS_OPTION ), 'maybe_run() does nothing when the version is current' );
+	update_option( CommunityKit_Migration::VERSION_OPTION, 0 );
+	CommunityKit_Migration::maybe_run();
+	t_equals( true, t_option( COMMUNITYKIT_SETTINGS_OPTION )['wall'] ?? null, 'maybe_run() migrates when the version is old' );
+	t_equals( CommunityKit_Migration::DB_VERSION, (int) t_option( CommunityKit_Migration::VERSION_OPTION ), 'maybe_run() records the version' );
 
 	// Version 6: a site on 1.4.0 (data version 5) gets the relation tables.
-	t_equals( 7, Buddy_Extras_Migration::DB_VERSION, 'the data version is 7' );
-	update_option( Buddy_Extras_Migration::VERSION_OPTION, 5 );
-	Buddy_Extras_Migration::maybe_run();
-	t_equals( 7, (int) t_option( Buddy_Extras_Migration::VERSION_OPTION ), 'from 1.4.0 (version 5): data version 7' );
-	t_assert( Buddy_Extras_Relations_Schema::tables_exist(), 'from 1.4.0 (version 5): the relation tables exist' );
-	t_assert( buddy_extras_relations_likes_in_sync(), 'from 1.4.0 (version 5): likes and favorites in sync' );
+	t_equals( 7, CommunityKit_Migration::DB_VERSION, 'the data version is 7' );
+	update_option( CommunityKit_Migration::VERSION_OPTION, 5 );
+	CommunityKit_Migration::maybe_run();
+	t_equals( 7, (int) t_option( CommunityKit_Migration::VERSION_OPTION ), 'from 1.4.0 (version 5): data version 7' );
+	t_assert( CommunityKit_Relations_Schema::tables_exist(), 'from 1.4.0 (version 5): the relation tables exist' );
+	t_assert( communitykit_relations_likes_in_sync(), 'from 1.4.0 (version 5): likes and favorites in sync' );
 
 	/*
 	 * -----------------------------------------------------------------------
@@ -516,11 +516,11 @@ try {
 	 */
 	WP_CLI::log( '7. Theme and plugin migrations together' );
 	if ( class_exists( 'Buddy_Classic_Migration' ) ) {
-		$plugin_settings = t_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+		$plugin_settings = t_option( COMMUNITYKIT_SETTINGS_OPTION );
 		$plugin_meta     = t_meta_rows();
 		( new Buddy_Classic_Migration() )->run();
 		wp_cache_flush();
-		t_equals( $plugin_settings, t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'theme migration leaves the plugin settings alone' );
+		t_equals( $plugin_settings, t_option( COMMUNITYKIT_SETTINGS_OPTION ), 'theme migration leaves the plugin settings alone' );
 		t_equals( $plugin_meta, t_meta_rows(), 'theme migration adds no activity meta' );
 		clean_post_cache( $slides[0] );
 		if ( function_exists( 'buddy_classic_slides_owner' ) ) {
@@ -532,10 +532,10 @@ try {
 		t_equals( null, t_option( 'buddy_classic_pics_on' ), 'theme migration no longer copies the photos switch' );
 		$links = t_option( 'buddy_classic_links_color' );
 		t_equals( '#ff0000', $links, 'theme migration still copies theme settings' );
-		( new Buddy_Extras_Migration() )->run();
+		( new CommunityKit_Migration() )->run();
 		wp_cache_flush();
 		t_equals( $links, t_option( 'buddy_classic_links_color' ), 'plugin migration leaves theme settings alone' );
-		t_equals( $plugin_settings, t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'running both again changes nothing' );
+		t_equals( $plugin_settings, t_option( COMMUNITYKIT_SETTINGS_OPTION ), 'running both again changes nothing' );
 	} else {
 		WP_CLI::log( '   (Buddy Classic is not active: skipped)' );
 	}
@@ -552,7 +552,7 @@ t_restore();
 foreach ( $t_created['posts'] as $t_post_id ) {
 	t_assert( null === get_post( $t_post_id ), 'cleanup: post ' . $t_post_id . ' deleted' );
 }
-t_equals( $t_backup[ BUDDY_EXTRAS_SETTINGS_OPTION ], t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'cleanup: settings restored' );
+t_equals( $t_backup[ COMMUNITYKIT_SETTINGS_OPTION ], t_option( COMMUNITYKIT_SETTINGS_OPTION ), 'cleanup: settings restored' );
 
 // @phpstan-ignore if.alwaysFalse ($t_failures is filled by t_assert() through a global.)
 if ( $t_failures ) {

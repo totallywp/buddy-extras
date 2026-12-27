@@ -27,18 +27,18 @@ const MU_PLUGIN = path.resolve(REPO_DIR, '../../mu-plugins/bx-e2e-audience-form-
 // A GIPHY that answers from the site (as feature-rich-text-layout.spec.js).
 const STUB = `<?php
 // Written by tests/e2e/specs/feature-audience-form.spec.js; removed after its run.
-add_filter( 'buddy_extras_gifs_media_hosts', function ( $hosts ) {
+add_filter( 'communitykit_gifs_media_hosts', function ( $hosts ) {
 	$hosts[] = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	return $hosts;
 } );
-add_filter( 'buddy_extras_gifs_media_schemes', function () {
+add_filter( 'communitykit_gifs_media_schemes', function () {
 	return array( 'https', 'http' );
 } );
 add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 	if ( 0 !== strpos( $url, 'https://api.giphy.com/' ) ) {
 		return $pre;
 	}
-	$file = content_url( 'plugins/' . basename( BUDDY_EXTRAS_DIR ) . '/tests/e2e/fixtures/photo.jpg' );
+	$file = content_url( 'plugins/' . basename( COMMUNITYKIT_DIR ) . '/tests/e2e/fixtures/photo.jpg' );
 	$gif  = function ( $id ) use ( $file ) {
 		return array( 'id' => $id, 'title' => 'Cat ' . $id, 'url' => 'https://giphy.com/gifs/' . $id, 'rating' => 'g',
 			'images' => array( 'fixed_width' => array( 'url' => $file . '?g=' . $id, 'width' => '200', 'height' => '150' ), 'fixed_width_still' => array( 'url' => $file . '?s=' . $id ), 'fixed_width_small' => array( 'url' => $file . '?p=' . $id ) ) );
@@ -76,11 +76,11 @@ let shut; // Private group.
 const tag = uniq('audf');
 
 const directory = () => php('return bp_get_activity_directory_permalink();');
-const list = (page) => page.locator('#buddy-extras-audience');
-const means = (page) => page.locator('#buddy-extras-audience-means');
-const warning = (page) => page.locator('#buddy-extras-audience-warning');
-const surface = (page) => page.locator('#whats-new-form .buddy-extras-rt-surface');
-const toolbar = (page) => page.locator('#whats-new-form .buddy-extras-photo-tools, #whats-new-form > #whats-new-icons');
+const list = (page) => page.locator('#communitykit-audience');
+const means = (page) => page.locator('#communitykit-audience-means');
+const warning = (page) => page.locator('#communitykit-audience-warning');
+const surface = (page) => page.locator('#whats-new-form .communitykit-rt-surface');
+const toolbar = (page) => page.locator('#whats-new-form .communitykit-photo-tools, #whats-new-form > #whats-new-icons');
 const stored = (text) => php('global $wpdb; return $wpdb->get_row( $wpdb->prepare( "SELECT id, privacy, component, item_id FROM " . buddypress()->activity->table_name . " WHERE user_id = %d AND content LIKE %s ORDER BY id DESC LIMIT 1", $args[0], "%" . $args[1] . "%" ), ARRAY_A );', [A.id, text]);
 // Display names: the warnings call members by their first name.
 const NAMES = ['Ann Author', 'Fay Field', 'Sam Stone', 'Sam Taylor'];
@@ -104,9 +104,9 @@ async function write(page, text) {
  * for them (they never break, so a long line may carry them to the next).
  */
 async function expectOnTimeLine(entry, words, testInfo) {
-	await expect(entry.locator('.buddy-extras-audience-mark')).toContainText(words);
+	await expect(entry.locator('.communitykit-audience-mark')).toContainText(words);
 	const where = await entry.evaluate((item) => {
-		const mark = item.querySelector('.buddy-extras-audience-mark');
+		const mark = item.querySelector('.communitykit-audience-mark');
 		const time = item.querySelector('.time-since');
 		const link = time && (time.closest('a') || time);
 		const rects = link.getClientRects();
@@ -247,7 +247,7 @@ test('each choice is posted through the form and seen by the right people @phone
 		if (WORDS[level]) {
 			lines.push(await expectOnTimeLine(entry, WORDS[level], testInfo));
 		} else {
-			await expect(entry.locator('.buddy-extras-audience-mark')).toHaveCount(0);
+			await expect(entry.locator('.communitykit-audience-mark')).toHaveCount(0);
 		}
 		expect(stored(text).privacy).toBe(level);
 		// The next post starts with the site's choice.
@@ -268,7 +268,7 @@ test('each choice is posted through the form and seen by the right people @phone
 			await expect(streamItems(other).filter({ hasText: `For ${level} ${run}` }), `${who}: ${level}`).toHaveCount(sees.includes(level) ? 1 : 0);
 		}
 		if (user === F) {
-			await expect(streamItems(other).filter({ hasText: `For friends ${run}` }).locator('.buddy-extras-audience-mark')).toContainText('Friends');
+			await expect(streamItems(other).filter({ hasText: `For friends ${run}` }).locator('.communitykit-audience-mark')).toContainText('Friends');
 		}
 	}
 });
@@ -288,11 +288,11 @@ test('"Post in": the choices follow the group, a private group has its sentence 
 	await expect(means(page)).toHaveText(`“Only me” does not exist in ${open.name}. This post is now for Group members.`);
 
 	await postIn(page, shut);
-	await expect(page.locator('.buddy-extras-audience')).toBeHidden();
+	await expect(page.locator('.communitykit-audience')).toBeHidden();
 	await expect(means(page)).toHaveText(`${shut.name} is a private group: only its members can see this post.`);
 
 	await postIn(page, null);
-	await expect(page.locator('.buddy-extras-audience')).toBeVisible();
+	await expect(page.locator('.communitykit-audience')).toBeVisible();
 	await expect(list(page)).toHaveValue('friends');
 	await expect(means(page)).toContainText('“Group members” does not exist in');
 
@@ -349,15 +349,15 @@ test('the keyboard meets the list, then its lines, then the button', async ({ as
 	// The lines stand between the list and the button in the page.
 	expect(await page.evaluate(() => {
 		const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-		const l = document.getElementById('buddy-extras-audience');
-		const m = document.getElementById('buddy-extras-audience-means');
+		const l = document.getElementById('communitykit-audience');
+		const m = document.getElementById('communitykit-audience-means');
 		const s = document.getElementById('aw-whats-new-submit');
 		return after(l, m) && after(m, s);
 	})).toBe(true);
 	await page.keyboard.press('Tab');
 	await expect(page.locator('#aw-whats-new-submit')).toBeFocused();
 	await page.keyboard.press('Enter');
-	await expect(streamItems(page).filter({ hasText: `By keyboard ${run}` }).locator('.buddy-extras-audience-mark')).toContainText('Logged-in members');
+	await expect(streamItems(page).filter({ hasText: `By keyboard ${run}` }).locator('.communitykit-audience-mark')).toContainText('Logged-in members');
 });
 
 test('photos without text keep the choice', async ({ as }, testInfo) => {
@@ -366,8 +366,8 @@ test('photos without text keep the choice', async ({ as }, testInfo) => {
 	await page.goto(directory());
 	await write(page, '');
 	await list(page).selectOption('friends');
-	await page.locator('#whats-new-form [data-buddy-extras-uploader] input[type=file]').first().setInputFiles(photoFile('e2e-audf.jpg'));
-	await expect(page.locator('#whats-new-form .buddy-extras-uploader__item.is-done')).toHaveCount(1);
+	await page.locator('#whats-new-form [data-mediakit-bp-uploader] input[type=file]').first().setInputFiles(photoFile('e2e-audf.jpg'));
+	await expect(page.locator('#whats-new-form .mediakit-bp-uploader__item.is-done')).toHaveCount(1);
 	const before = php('global $wpdb; return (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(id) FROM " . buddypress()->activity->table_name . " WHERE user_id = %d", $args ) );', A.id);
 	await page.locator('#aw-whats-new-submit').click();
 	const photosOnly = () => php('global $wpdb; return $wpdb->get_row( $wpdb->prepare( "SELECT id, privacy FROM " . buddypress()->activity->table_name . " WHERE user_id = %d AND id > %d AND type = %s ORDER BY id DESC LIMIT 1", $args[0], $args[1], "activity_update" ), ARRAY_A );', [A.id, before]) || {};
@@ -389,7 +389,7 @@ test('a poll and a GIF keep the choice', async ({ as }, testInfo) => {
 	await write(page, `Poll ${run}`);
 	await list(page).selectOption('onlyme');
 	await toolbar(page).getByRole('button', { name: 'Add a poll' }).click();
-	const pollForm = page.locator('#whats-new-form [data-buddy-extras-poll-form]');
+	const pollForm = page.locator('#whats-new-form [data-communitykit-poll-form]');
 	await pollForm.getByLabel('Option 1', { exact: true }).fill('Yes');
 	await pollForm.getByLabel('Option 2', { exact: true }).fill('No');
 	await post(page, `Poll ${run}`);
@@ -415,7 +415,7 @@ test('the Wall of a friend has no Only me @phone', async ({ as }, testInfo) => {
 	await page.locator('#aw-whats-new-submit').click();
 	await expect.poll(() => (stored(`On the Wall ${run}`) || {}).privacy).toBe('friends');
 	const id = Number(stored(`On the Wall ${run}`).id);
-	expect(php('return (int) bp_activity_get_meta( (int) $args[0], "buddy_extras_audience_wall" );', [id])).toBe(F.id);
+	expect(php('return (int) bp_activity_get_meta( (int) $args[0], "communitykit_audience_wall" );', [id])).toBe(F.id);
 	// The Wall builds its own line ("… on Fay Field's Wall"): the words follow its time.
 	await page.goto(F.url + '/');
 	await expectOnTimeLine(page.locator(`#activity-${id}`), 'My friends', testInfo);
@@ -431,7 +431,7 @@ test('with the Rich Text Editor off', async ({ as }, testInfo) => {
 	await list(page).selectOption('friends');
 	await expect(means(page)).toHaveText('Only your friends can see this post. Site administrators can too.');
 	const entry = await post(page, `Plain ${run}`);
-	await expect(entry.locator('.buddy-extras-audience-mark')).toContainText('My friends');
+	await expect(entry.locator('.communitykit-audience-mark')).toContainText('My friends');
 });
 
 test('without JavaScript the choice is posted (bp-legacy)', async ({ browser, guard }, testInfo) => {

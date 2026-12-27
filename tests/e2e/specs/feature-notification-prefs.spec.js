@@ -38,7 +38,7 @@ defined( 'ABSPATH' ) || exit;
 add_action(
 	'bp_send_email',
 	static function ( $email, $type ) {
-		$GLOBALS['bx_e2e_np_counting'] = 'buddy-extras-follow' === $type;
+		$GLOBALS['bx_e2e_np_counting'] = 'communitykit-follow' === $type;
 	},
 	10,
 	2
@@ -71,11 +71,11 @@ let settings;
 
 const name = (member) => 'E2E ' + member.login;
 const setSettings = (changes) =>
-	php("$s = get_option( 'bc_extras_settings', array() ); $s = is_array( $s ) ? $s : array(); update_option( 'bc_extras_settings', array_merge( $s, $args ) ); return true;", changes);
-const follow = (follower, followed) => php('return buddy_extras_following_follow( (int) $args[0], (int) $args[1] );', [follower.id, followed.id]);
+	php("$s = get_option( 'communitykit_settings', array() ); $s = is_array( $s ) ? $s : array(); update_option( 'communitykit_settings', array_merge( $s, $args ) ); return true;", changes);
+const follow = (follower, followed) => php('return communitykit_following_follow( (int) $args[0], (int) $args[1] );', [follower.id, followed.id]);
 const followRows = (member) =>
 	php(
-		"return count( BP_Notifications_Notification::get( array( 'user_id' => (int) $args, 'component_name' => 'buddy_extras', 'component_action' => 'follow', 'is_new' => 'both' ) ) );",
+		"return count( BP_Notifications_Notification::get( array( 'user_id' => (int) $args, 'component_name' => 'communitykit', 'component_action' => 'follow', 'is_new' => 'both' ) ) );",
 		member.id
 	);
 const mails = () => php('return (int) get_option( $args, 0 );', MAILS);
@@ -83,7 +83,7 @@ const screenUrl = (member) => member.url + '/settings/notification-preferences/'
 const reset = () =>
 	php(
 		`foreach ( $args as $a ) {
-			foreach ( $args as $b ) { if ( $a !== $b ) { buddy_extras_member_relation_remove( (int) $a, (int) $b, 'follow' ); } }
+			foreach ( $args as $b ) { if ( $a !== $b ) { communitykit_member_relation_remove( (int) $a, (int) $b, 'follow' ); } }
 			BP_Notifications_Notification::delete( array( 'user_id' => (int) $a ) );
 			global $wpdb;
 			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE user_id = %d AND meta_key LIKE %s", (int) $a, 'buddy\\\\_extras\\\\_notify\\\\_%' ) );
@@ -96,17 +96,17 @@ const reset = () =>
 
 test.beforeAll(() => {
 	test.skip(!php('return function_exists( "bp_is_active" ) && bp_is_active( "notifications" ) && bp_is_active( "settings" ) && bp_is_active( "activity" );'), 'needs BuddyPress with Notifications, Settings and Activity');
-	settings = php("return get_option( 'bc_extras_settings', array() );");
+	settings = php("return get_option( 'communitykit_settings', array() );");
 	fs.writeFileSync(MU_PLUGIN, MAIL_PLUGIN);
 	setSettings({ notifications: true, notifications_policy: '', following: true });
-	test.skip(!php('return buddy_extras_is_module_active( "notifications" ) && buddy_extras_is_module_active( "following" );'), 'Notification Preferences and Following cannot be switched on here');
+	test.skip(!php('return communitykit_is_module_active( "notifications" ) && communitykit_is_module_active( "following" );'), 'Notification Preferences and Following cannot be switched on here');
 	[A, B, C, D, E] = createMembers(5, 'e2enp');
 	php('delete_option( $args ); return true;', MAILS);
 });
 
 test.afterAll(() => {
 	if (settings !== undefined) {
-		php("update_option( 'bc_extras_settings', $args ); return true;", settings);
+		php("update_option( 'communitykit_settings', $args ); return true;", settings);
 	}
 	if (A) {
 		reset();
@@ -129,11 +129,11 @@ test('notification preferences: Alice switches follows off on the site, keeps th
 	await page.goto(screenUrl(A));
 
 	// The events of the active modules, grouped, and BuddyPress's own.
-	await expect(page.locator('#buddy-extras-np-following th.title')).toHaveText('Following');
-	const row = page.locator('#buddy-extras-np-follow');
+	await expect(page.locator('#communitykit-np-following th.title')).toHaveText('Following');
+	const row = page.locator('#communitykit-np-follow');
 	await expect(row).toContainText('A member starts following you');
-	await expect(page.locator('#buddy-extras-np-buddypress')).toContainText('A member mentions you');
-	await expect(page.locator('#buddy-extras-np-moderation-report')).toHaveCount(0); // Moderators only.
+	await expect(page.locator('#communitykit-np-buddypress')).toContainText('A member mentions you');
+	await expect(page.locator('#communitykit-np-moderation-report')).toHaveCount(0); // Moderators only.
 	await expect(page.locator('body')).not.toContainText(/push/i);
 
 	const web = row.getByRole('checkbox', { name: 'On this site' });
@@ -145,11 +145,11 @@ test('notification preferences: Alice switches follows off on the site, keeps th
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
 	await web.uncheck();
-	await page.locator('#buddy-extras-np-submit').click();
+	await page.locator('#communitykit-np-submit').click();
 	await expect(page).toHaveURL(/\/settings\/notification-preferences\/?$/);
-	await expect(page.locator('#buddy-extras-np-follow').getByRole('checkbox', { name: 'On this site' })).not.toBeChecked();
-	await expect(page.locator('#buddy-extras-np-follow').getByRole('checkbox', { name: 'Email' })).toBeChecked();
-	expect(php('return get_user_meta( (int) $args, "buddy_extras_notify_follow_web", true );', A.id)).toBe('no');
+	await expect(page.locator('#communitykit-np-follow').getByRole('checkbox', { name: 'On this site' })).not.toBeChecked();
+	await expect(page.locator('#communitykit-np-follow').getByRole('checkbox', { name: 'Email' })).toBeChecked();
+	expect(php('return get_user_meta( (int) $args, "communitykit_notify_follow_web", true );', A.id)).toBe('no');
 
 	const before = mails();
 	expect(follow(B, A)).toBe(true);
@@ -162,7 +162,7 @@ test('notification preferences: pausing both channels stops the notification and
 	await page.goto(screenUrl(A));
 	await page.getByRole('checkbox', { name: 'Pause notifications on this site' }).check();
 	await page.getByRole('checkbox', { name: 'Pause notification emails' }).check();
-	await page.locator('#buddy-extras-np-submit').click();
+	await page.locator('#communitykit-np-submit').click();
 	await expect(page.getByRole('checkbox', { name: 'Pause notifications on this site' })).toBeChecked();
 	await expect(page.getByRole('checkbox', { name: 'Pause notification emails' })).toBeChecked();
 
@@ -174,7 +174,7 @@ test('notification preferences: pausing both channels stops the notification and
 	// Resumed: both again.
 	await page.getByRole('checkbox', { name: 'Pause notifications on this site' }).uncheck();
 	await page.getByRole('checkbox', { name: 'Pause notification emails' }).uncheck();
-	await page.locator('#buddy-extras-np-submit').click();
+	await page.locator('#communitykit-np-submit').click();
 	await expect(page.getByRole('checkbox', { name: 'Pause notification emails' })).not.toBeChecked();
 	follow(C, A);
 	expect(followRows(A)).toBe(1);
@@ -185,7 +185,7 @@ test('notification preferences: a locked event cannot be changed, and says why @
 	setSettings({ notifications_policy: JSON.stringify({ follow: { web: 1, email: 0, locked: 1 } }) });
 	const page = await as(A);
 	await page.goto(screenUrl(A));
-	const row = page.locator('#buddy-extras-np-follow');
+	const row = page.locator('#communitykit-np-follow');
 	await expect(row.getByRole('checkbox', { name: 'On this site' })).toBeDisabled();
 	await expect(row.getByRole('checkbox', { name: 'On this site' })).toBeChecked();
 	await expect(row.getByRole('checkbox', { name: 'Email' })).toBeDisabled();
@@ -193,8 +193,8 @@ test('notification preferences: a locked event cannot be changed, and says why @
 	await expect(row).toContainText('Set by the site: you cannot change this one.');
 
 	// Saving the form leaves it as the site set it.
-	await page.locator('#buddy-extras-np-submit').click();
-	await expect(page.locator('#buddy-extras-np-follow').getByRole('checkbox', { name: 'On this site' })).toBeChecked();
+	await page.locator('#communitykit-np-submit').click();
+	await expect(page.locator('#communitykit-np-follow').getByRole('checkbox', { name: 'On this site' })).toBeChecked();
 	const before = mails();
 	follow(B, A);
 	expect(followRows(A)).toBe(1);
@@ -236,20 +236,20 @@ test('notification preferences: with the module off, no screen and Settings > Em
 	await page.goto(A.url + '/settings/');
 	await expect(page.locator('a[href*="notification-preferences"]')).toHaveCount(0);
 	await page.goto(A.url + '/settings/notifications/');
-	await expect(page.locator('#buddy-extras-np-email-link')).toHaveCount(0);
-	await expect(page.locator('#buddy-extras-following-notification-settings')).toBeVisible();
+	await expect(page.locator('#communitykit-np-email-link')).toHaveCount(0);
+	await expect(page.locator('#communitykit-following-notification-settings')).toBeVisible();
 	await expect(page.locator('link[href*="assets/css/notifications.css"]')).toHaveCount(0);
 
 	// On: the email table there gives way to a link to the new screen.
 	setSettings({ notifications: true });
 	await page.reload();
-	await expect(page.locator('#buddy-extras-following-notification-settings')).toHaveCount(0);
-	await expect(page.locator('#buddy-extras-np-email-link a')).toHaveAttribute('href', /\/settings\/notification-preferences\/$/);
+	await expect(page.locator('#communitykit-following-notification-settings')).toHaveCount(0);
+	await expect(page.locator('#communitykit-np-email-link a')).toHaveAttribute('href', /\/settings\/notification-preferences\/$/);
 });
 
 test('notification preferences: the site owner sets a default and a lock on the settings tab', async ({ as }) => {
 	const admin = await as(1);
-	await admin.goto('/wp-admin/options-general.php?page=buddy-extras&tab=notifications');
+	await admin.goto('/wp-admin/options-general.php?page=communitykit&tab=notifications');
 	const web = admin.getByRole('checkbox', { name: 'On this site: A member starts following you' });
 	const locked = admin.getByRole('checkbox', { name: 'Members may not change: A member starts following you' });
 	await expect(web).toBeChecked();
@@ -259,12 +259,12 @@ test('notification preferences: the site owner sets a default and a lock on the 
 	await admin.locator('#submit').click();
 	await expect(admin.getByRole('checkbox', { name: 'On this site: A member starts following you' })).not.toBeChecked();
 	await expect(admin.getByRole('checkbox', { name: 'Members may not change: A member starts following you' })).toBeChecked();
-	expect(php('return buddy_extras_notification_prefs_row_policy( "follow" );')).toEqual({ web: false, email: true, locked: true });
+	expect(php('return communitykit_notification_prefs_row_policy( "follow" );')).toEqual({ web: false, email: true, locked: true });
 
 	// Alice sees it unticked and locked; a follow stores nothing.
 	const page = await as(A);
 	await page.goto(screenUrl(A));
-	const row = page.locator('#buddy-extras-np-follow');
+	const row = page.locator('#communitykit-np-follow');
 	await expect(row.getByRole('checkbox', { name: 'On this site' })).not.toBeChecked();
 	await expect(row.getByRole('checkbox', { name: 'On this site' })).toBeDisabled();
 	follow(B, A);
@@ -274,13 +274,13 @@ test('notification preferences: the site owner sets a default and a lock on the 
 test('notification preferences: the screen\'s lines, header bands and intro are drawn whole @phone', async ({ as }) => {
 	const page = await as(A);
 	await page.goto(screenUrl(A));
-	await expect(page.locator('table.buddy-extras-np-table').first()).toBeVisible();
+	await expect(page.locator('table.communitykit-np-table').first()).toBeVisible();
 	const problems = await page.evaluate(() => {
 		const out = [];
 		const classic = /buddy-classic-style-/.test(document.body.className);
 		const phone = window.innerWidth <= 600;
 		// The intro's text does not touch its box's edge (Nouveau: flush left).
-		const intro = document.querySelector('.buddy-extras-np-intro');
+		const intro = document.querySelector('.communitykit-np-intro');
 		const range = document.createRange();
 		range.selectNodeContents(intro);
 		const look = getComputedStyle(intro);
@@ -288,7 +288,7 @@ test('notification preferences: the screen\'s lines, header bands and intro are 
 		if (boxed && range.getBoundingClientRect().left - intro.getBoundingClientRect().left < 4) {
 			out.push('intro text flush left');
 		}
-		for (const table of document.querySelectorAll('table.buddy-extras-np-table')) {
+		for (const table of document.querySelectorAll('table.communitykit-np-table')) {
 			// The header band runs the table's width (Buddy Classic on a phone: 80%).
 			const title = table.querySelector('thead th.title');
 			if (phone && Math.abs(title.getBoundingClientRect().width - table.getBoundingClientRect().width) > 1) {
@@ -316,8 +316,8 @@ test('notification preferences: the site owner\'s tables line their columns up',
 	setSettings({ moderation: true });
 	try {
 		const admin = await as(1);
-		await admin.goto('/wp-admin/options-general.php?page=buddy-extras&tab=notifications');
-		const lefts = await admin.locator('table.buddy-extras-notifications-policy').evaluateAll((tables) =>
+		await admin.goto('/wp-admin/options-general.php?page=communitykit&tab=notifications');
+		const lefts = await admin.locator('table.communitykit-notifications-policy').evaluateAll((tables) =>
 			tables.map((table) => Array.from(table.querySelectorAll('thead th')).map((th) => Math.round(th.getBoundingClientRect().left)))
 		);
 		expect(lefts.length).toBeGreaterThan(1);
@@ -327,7 +327,7 @@ test('notification preferences: the site owner\'s tables line their columns up',
 		// Every column header on one line, also in an 850 px window ("Members
 		// may not change this" wrapped there; the header is "Locked" now).
 		await admin.setViewportSize({ width: 850, height: 900 });
-		const lines = await admin.locator('table.buddy-extras-notifications-policy').first().evaluate((table) =>
+		const lines = await admin.locator('table.communitykit-notifications-policy').first().evaluate((table) =>
 			Array.from(table.querySelectorAll('thead th')).map((th) => {
 				const tops = new Set();
 				// What shows: not the screen-reader text.
@@ -345,7 +345,7 @@ test('notification preferences: the site owner\'s tables line their columns up',
 		for (const [text, count] of lines) {
 			expect(count, text).toBeLessThanOrEqual(1);
 		}
-		await expect(admin.locator('table.buddy-extras-notifications-policy thead th').last()).toHaveAttribute('title', 'Members may not change this');
+		await expect(admin.locator('table.communitykit-notifications-policy thead th').last()).toHaveAttribute('title', 'Members may not change this');
 	} finally {
 		setSettings({ moderation: settings.moderation || false });
 	}

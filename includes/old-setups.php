@@ -12,7 +12,7 @@
  *
  * Loaded first, before the plugin defines anything.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 4.0.0
  */
 
@@ -35,7 +35,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return bool
  */
-function buddy_extras_buddyboss_theme_active() {
+function communitykit_buddyboss_theme_active() {
 	return is_dir( get_template_directory() . '/buddyboss-inc' );
 }
 
@@ -49,7 +49,7 @@ function buddy_extras_buddyboss_theme_active() {
  * @param string $module Module id: wall.
  * @return bool|null
  */
-function buddy_extras_legacy_module_override( $module ) {
+function communitykit_legacy_module_override( $module ) {
 	static $overrides = null;
 
 	if ( null === $overrides ) {
@@ -72,4 +72,4 @@ function buddy_extras_legacy_module_override( $module ) {
 }
 
 // Record what the site defined before anything else can define these names.
-buddy_extras_legacy_module_override( 'wall' );
+communitykit_legacy_module_override( 'wall' );

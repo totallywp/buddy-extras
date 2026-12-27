@@ -12,7 +12,7 @@
  * deleted follower go too; the service shows and sends them only while
  * the module is active.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -24,31 +24,31 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * BuddyPress email type of the follow email.
  */
-const BUDDY_EXTRAS_FOLLOWING_EMAIL = 'buddy-extras-follow';
+const COMMUNITYKIT_FOLLOWING_EMAIL = 'communitykit-follow';
 
 /**
  * Registers the event.
  *
  * @since 1.5.0
  */
-function buddy_extras_following_register_notification() {
-	if ( ! function_exists( 'buddy_extras_register_notification' ) || null !== buddy_extras_get_notification_event( 'follow' ) ) {
+function communitykit_following_register_notification() {
+	if ( ! function_exists( 'communitykit_register_notification' ) || null !== communitykit_get_notification_event( 'follow' ) ) {
 		return;
 	}
 
-	buddy_extras_register_notification(
+	communitykit_register_notification(
 		'follow',
 		array(
 			'module'       => 'following',
 			'label'        => function () {
-				return __( 'A member starts following you', 'buddy-extras' );
+				return __( 'A member starts following you', 'communitykit-for-buddypress' );
 			},
-			'format'       => 'buddy_extras_following_notification_text',
+			'format'       => 'communitykit_following_notification_text',
 			'group'        => true,
 			'context'      => 'follow',
-			'email'        => BUDDY_EXTRAS_FOLLOWING_EMAIL,
-			'email_schema' => 'buddy_extras_following_email_schema',
-			'email_tokens' => 'buddy_extras_following_email_tokens',
+			'email'        => COMMUNITYKIT_FOLLOWING_EMAIL,
+			'email_schema' => 'communitykit_following_email_schema',
+			'email_tokens' => 'communitykit_following_email_tokens',
 			'default'      => array(
 				'web'   => true,
 				'email' => true,
@@ -64,19 +64,19 @@ function buddy_extras_following_register_notification() {
  *
  * @since 1.5.0
  *
- * @param array $n See buddy_extras_notification_format().
+ * @param array $n See communitykit_notification_format().
  * @return array{text: string, link: string}
  */
-function buddy_extras_following_notification_text( array $n ) {
+function communitykit_following_notification_text( array $n ) {
 	$actors = ! empty( $n['actors'] ) ? array_map( 'intval', (array) $n['actors'] ) : array( (int) $n['actor_id'] );
 	$total  = max( count( $actors ), (int) $n['total'] );
-	$names  = buddy_extras_notification_actors_text( $actors, $total );
+	$names  = communitykit_notification_actors_text( $actors, $total );
 
 	/* translators: %s: a member's name, or several ("A, B and 3 others"). */
-	$text = sprintf( __( '%s started following you', 'buddy-extras' ), $names );
+	$text = sprintf( __( '%s started following you', 'communitykit-for-buddypress' ), $names );
 
 	$recipient = ! empty( $n['recipient_id'] ) ? (int) $n['recipient_id'] : get_current_user_id();
-	$link      = $recipient > 0 && function_exists( 'buddy_extras_following_tab_url' ) ? buddy_extras_following_tab_url( $recipient, 'followers' ) : '';
+	$link      = $recipient > 0 && function_exists( 'communitykit_following_tab_url' ) ? communitykit_following_tab_url( $recipient, 'followers' ) : '';
 	if ( '' === $link && $recipient > 0 ) {
 		$link = bp_members_get_user_url( $recipient, bp_members_get_path_chunks( array( 'followers' ) ) );
 	}
@@ -87,10 +87,10 @@ function buddy_extras_following_notification_text( array $n ) {
 	 * @since 1.5.0
 	 *
 	 * @param array $result `text` (plain) and `link`.
-	 * @param array $n      The notification (see buddy_extras_notification_format()).
+	 * @param array $n      The notification (see communitykit_notification_format()).
 	 */
 	return (array) apply_filters(
-		'buddy_extras_following_notification',
+		'communitykit_following_notification',
 		array(
 			'text' => $text,
 			'link' => $link,
@@ -106,15 +106,15 @@ function buddy_extras_following_notification_text( array $n ) {
  *
  * @return array
  */
-function buddy_extras_following_email_schema() {
+function communitykit_following_email_schema() {
 	return array(
 		/* translators: do not remove {} brackets or translate its contents. */
-		'post_title'   => __( '[{{{site.name}}}] {{actor.name}} is now following you', 'buddy-extras' ),
+		'post_title'   => __( '[{{{site.name}}}] {{actor.name}} is now following you', 'communitykit-for-buddypress' ),
 		/* translators: do not remove {} brackets or translate its contents. */
-		'post_content' => __( '<a href="{{{actor.url}}}">{{actor.name}}</a> is now following you.', 'buddy-extras' ) . "\n\n" . __( '<a href="{{{followers.url}}}">See who follows you</a>.', 'buddy-extras' ),
+		'post_content' => __( '<a href="{{{actor.url}}}">{{actor.name}}</a> is now following you.', 'communitykit-for-buddypress' ) . "\n\n" . __( '<a href="{{{followers.url}}}">See who follows you</a>.', 'communitykit-for-buddypress' ),
 		/* translators: do not remove {} brackets or translate its contents. */
-		'post_excerpt' => __( "{{actor.name}} is now following you.\n\nTo see their profile: {{{actor.url}}}\n\nTo see who follows you: {{{followers.url}}}", 'buddy-extras' ),
-		'description'  => __( 'A member starts following another member.', 'buddy-extras' ),
+		'post_excerpt' => __( "{{actor.name}} is now following you.\n\nTo see their profile: {{{actor.url}}}\n\nTo see who follows you: {{{followers.url}}}", 'communitykit-for-buddypress' ),
+		'description'  => __( 'A member starts following another member.', 'communitykit-for-buddypress' ),
 	);
 }
 
@@ -127,11 +127,11 @@ function buddy_extras_following_email_schema() {
  * @param array $delivery The delivery.
  * @return array
  */
-function buddy_extras_following_email_tokens( array $delivery ) {
+function communitykit_following_email_tokens( array $delivery ) {
 	$recipient = (int) $delivery['recipient_id'];
 
 	return array(
-		'followers.url' => function_exists( 'buddy_extras_following_tab_url' ) ? buddy_extras_following_tab_url( $recipient, 'followers' ) : bp_members_get_user_url( $recipient ),
+		'followers.url' => function_exists( 'communitykit_following_tab_url' ) ? communitykit_following_tab_url( $recipient, 'followers' ) : bp_members_get_user_url( $recipient ),
 		'actor.url'     => bp_members_get_user_url( (int) $delivery['actor_id'] ),
 	);
 }
@@ -145,12 +145,12 @@ function buddy_extras_following_email_tokens( array $delivery ) {
  * @param int $followed_id Member followed.
  * @return bool
  */
-function buddy_extras_following_notify( $follower_id, $followed_id ) {
-	if ( ! function_exists( 'buddy_extras_notify' ) ) {
+function communitykit_following_notify( $follower_id, $followed_id ) {
+	if ( ! function_exists( 'communitykit_notify' ) ) {
 		return false;
 	}
 
-	return buddy_extras_notify(
+	return communitykit_notify(
 		'follow',
 		(int) $followed_id,
 		array(
@@ -169,9 +169,9 @@ function buddy_extras_following_notify( $follower_id, $followed_id ) {
  * @param int $follower_id Follower.
  * @param int $followed_id Member followed.
  */
-function buddy_extras_following_unnotify( $follower_id, $followed_id ) {
-	if ( function_exists( 'buddy_extras_notification_delete' ) ) {
-		buddy_extras_notification_delete(
+function communitykit_following_unnotify( $follower_id, $followed_id ) {
+	if ( function_exists( 'communitykit_notification_delete' ) ) {
+		communitykit_notification_delete(
 			'follow',
 			array(
 				'user_id'  => (int) $followed_id,
@@ -189,8 +189,8 @@ function buddy_extras_following_unnotify( $follower_id, $followed_id ) {
  *
  * @param int $user_id Member.
  */
-function buddy_extras_following_mark_read( $user_id ) {
-	if ( (int) $user_id > 0 && function_exists( 'buddy_extras_notification_mark_read' ) ) {
-		buddy_extras_notification_mark_read( 'follow', array( 'user_id' => (int) $user_id ) );
+function communitykit_following_mark_read( $user_id ) {
+	if ( (int) $user_id > 0 && function_exists( 'communitykit_notification_mark_read' ) ) {
+		communitykit_notification_mark_read( 'follow', array( 'user_id' => (int) $user_id ) );
 	}
 }

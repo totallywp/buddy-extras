@@ -13,9 +13,9 @@
  * comments, XML-RPC and an export; a site without photos.
  *
  * Run through tests/integration/run.sh (wp eval-file); it runs in a process
- * without Buddy Media (without-photos.php). It deletes everything it creates.
+ * without MediaKit (without-photos.php). It deletes everything it creates.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -29,7 +29,7 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 $bxp_test = __FILE__;
 require __DIR__ . '/without-photos.php';
 
-if ( ! function_exists( 'buddy_extras_photos_library_limited' ) || ! bp_is_active( 'groups' ) || ! bp_is_active( 'friends' ) ) {
+if ( ! function_exists( 'communitykit_photos_library_limited' ) || ! bp_is_active( 'groups' ) || ! bp_is_active( 'friends' ) ) {
 	WP_CLI::error( 'This test needs BuddyPress and its activity, groups and friends components.' );
 }
 foreach ( array( 'post', 'media', 'image', 'file', 'user', 'ajax-actions', 'class-wp-screen', 'screen', 'template', 'list-table' ) as $mla_file ) {
@@ -78,7 +78,7 @@ function mla_equals( $expected, $actual, $message ) {
 function mla_fire( $action ) {
 	foreach ( isset( $GLOBALS['wp_filter'][ $action ] ) ? $GLOBALS['wp_filter'][ $action ]->callbacks : array() as $callbacks ) {
 		foreach ( $callbacks as $callback ) {
-			if ( is_string( $callback['function'] ) && 0 === strpos( $callback['function'], 'buddy_extras_photos_library_' ) ) {
+			if ( is_string( $callback['function'] ) && 0 === strpos( $callback['function'], 'communitykit_photos_library_' ) ) {
 				call_user_func( $callback['function'] );
 			}
 		}
@@ -262,7 +262,7 @@ function mla_image( $name, $author, $year ) {
  * @return int
  */
 function mla_post( $args ) {
-	$id                       = (int) wp_insert_post( $args + array( 'post_title' => 'bcxmla post' ) );
+	$id                        = (int) wp_insert_post( $args + array( 'post_title' => 'bcxmla post' ) );
 	$GLOBALS['mla']['posts'][] = $id;
 
 	return $id;
@@ -342,8 +342,8 @@ register_shutdown_function( 'mla_restore' );
 global $wpdb;
 $mla_page = $GLOBALS['pagenow'] ?? null;
 // The site has photos.
-$GLOBALS['mla']['options']['buddy_extras_photos_library'] = get_option( 'buddy_extras_photos_library', null );
-update_option( 'buddy_extras_photos_library', '1' );
+$GLOBALS['mla']['options']['mediakit_bp_photos_library'] = get_option( 'mediakit_bp_photos_library', null );
+update_option( 'mediakit_bp_photos_library', '1' );
 
 try {
 	$owner   = mla_user( 'owner', 'author' );
@@ -356,7 +356,7 @@ try {
 		'admin'  => mla_user( 'admin', 'administrator' ),
 	);
 	friends_add_friend( $owner, $viewers['friend'], true );
-	$group                     = (int) groups_create_group( array( 'creator_id' => $owner, 'name' => 'bcxmla hidden', 'status' => 'hidden' ) );
+	$group                      = (int) groups_create_group( array( 'creator_id' => $owner, 'name' => 'bcxmla hidden', 'status' => 'hidden' ) );
 	$GLOBALS['mla']['groups'][] = $group;
 	groups_join_group( $group, $viewers['member'] );
 
@@ -378,14 +378,14 @@ try {
 			$row['group_id']    = $group;
 			$row['activity_id'] = (int) groups_post_update( array( 'user_id' => $who, 'content' => 'bcxmla ' . $name, 'group_id' => $group ) );
 		} else {
-			$row['album_id']           = bxp_add_album(
+			$row['album_id']    = bxp_add_album(
 				array(
 					'user_id' => $who,
 					'title'   => 'bcxmla ' . $name,
 					'privacy' => in_array( $name, array( 'public', 'friends' ), true ) ? $name : 'onlyme',
 				)
 			);
-			$row['activity_id']        = (int) bp_activity_post_update( array( 'user_id' => $who, 'content' => 'bcxmla ' . $name ) );
+			$row['activity_id'] = (int) bp_activity_post_update( array( 'user_id' => $who, 'content' => 'bcxmla ' . $name ) );
 		}
 		$GLOBALS['mla']['activities'][] = $row['activity_id'];
 		if ( 'loose' === $name ) {
@@ -393,7 +393,7 @@ try {
 		}
 		$photo = bxp_add_photo( $row );
 		// As the plugin that runs Photos marks it.
-		update_post_meta( $images[ $name ], BUDDY_EXTRAS_PHOTO_LIBRARY_META, '1' );
+		update_post_meta( $images[ $name ], COMMUNITYKIT_PHOTO_LIBRARY_META, '1' );
 		if ( 'left' === $name ) {
 			bxp_clean( $photo );
 		}
@@ -413,7 +413,7 @@ try {
 	// A comment on each, awaiting moderation.
 	$comments = array();
 	foreach ( $images as $name => $image ) {
-		$comments[ $name ]           = (int) wp_insert_comment(
+		$comments[ $name ]            = (int) wp_insert_comment(
 			array(
 				'comment_post_ID'  => $image,
 				'comment_content'  => 'bcxmla on ' . $name,
@@ -535,7 +535,7 @@ try {
 			$_REQUEST = array();
 
 			// In a post of theirs, for a visitor.
-			$html = mla_for_visitor( $draft, '[gallery ids="' . $image . '"]' );
+			$html  = mla_for_visitor( $draft, '[gallery ids="' . $image . '"]' );
 			$there = false !== strpos( $html, 'bcxmla-' . $name );
 			mla_equals( $sees, $there, $about . 'its address in a gallery' );
 			$block = '<!-- wp:image {"id":' . $image . ',"lightbox":{"enabled":true}} --><figure class="wp-block-image"><img src="https://example.com/other.jpg" alt=""/></figure><!-- /wp:image -->';
@@ -583,12 +583,12 @@ try {
 	foreach ( array( 'author' => false, 'nobody, for the author' => false, 'editor' => true ) as $who => $counts ) {
 		wp_set_current_user( $viewers[ $who ] ?? 0 );
 		$public = mla_post( array( 'post_status' => 'publish', 'post_author' => $viewers[ $who ] ?? $viewers['author'], 'post_content' => $content ) );
-		mla_equals( $counts ? array( (string) $images['onlyme'] ) : array(), get_post_meta( $public, BUDDY_EXTRAS_PHOTO_USED_META, false ), "the address of a hidden photo in a post saved by {$who}" );
-		mla_equals( $counts, buddy_extras_photos_library_can_see( $images['onlyme'], 0 ), "and whether it is public after {$who}" );
+		mla_equals( $counts ? array( (string) $images['onlyme'] ) : array(), get_post_meta( $public, COMMUNITYKIT_PHOTO_USED_META, false ), "the address of a hidden photo in a post saved by {$who}" );
+		mla_equals( $counts, communitykit_photos_library_can_see( $images['onlyme'], 0 ), "and whether it is public after {$who}" );
 		if ( 'editor' === $who ) {
 			wp_set_current_user( $viewers['author'] );
 			wp_update_post( array( 'ID' => $public, 'post_title' => 'bcxmla again' ) );
-			mla_equals( array( (string) $images['onlyme'] ), get_post_meta( $public, BUDDY_EXTRAS_PHOTO_USED_META, false ), 'and it stays when somebody else saves that post' );
+			mla_equals( array( (string) $images['onlyme'] ), get_post_meta( $public, COMMUNITYKIT_PHOTO_USED_META, false ), 'and it stays when somebody else saves that post' );
 		}
 		wp_delete_post( $public, true );
 	}
@@ -605,19 +605,19 @@ try {
 		$GLOBALS['pagenow'] = 'upload.php';
 		$image              = $images['onlyme'];
 		$rule               = array();
-		$rule['list']       = isset( mla_library()->query_vars[ BUDDY_EXTRAS_PHOTO_LIBRARY_VAR ] );
+		$rule['list']       = isset( mla_library()->query_vars[ COMMUNITYKIT_PHOTO_LIBRARY_VAR ] );
 		$comments           = new WP_Comment_Query();
 		$comments->query( array( 'number' => 1 ) );
-		$rule['comments'] = isset( $comments->query_vars[ BUDDY_EXTRAS_PHOTO_LIBRARY_VAR ] );
+		$rule['comments'] = isset( $comments->query_vars[ COMMUNITYKIT_PHOTO_LIBRARY_VAR ] );
 		// What is asked once per request for any user (capabilities, the draft) is read by now.
 		$ask = function () use ( $image, $draft, $months_sql, $export_sql ) {
-			$args                = array( 'post_type' => 'attachment' );
-			$counts              = (object) array( 'image/jpeg' => 3 );
-			$GLOBALS['post']     = get_post( $draft );
-			$_GET                = array( 'post' => (string) $image );
-			$_REQUEST            = $_GET + array( 'preview_id' => '1', '_thumbnail_id' => (string) $image );
-			$GLOBALS['pagenow']  = 'post.php';
-			$request             = $_REQUEST;
+			$args               = array( 'post_type' => 'attachment' );
+			$counts             = (object) array( 'image/jpeg' => 3 );
+			$GLOBALS['post']    = get_post( $draft );
+			$_GET               = array( 'post' => (string) $image );
+			$_REQUEST           = $_GET + array( 'preview_id' => '1', '_thumbnail_id' => (string) $image );
+			$GLOBALS['pagenow'] = 'post.php';
+			$request            = $_REQUEST;
 			mla_fire( 'admin_init' );
 			mla_fire( 'init' );
 			$same               = array( 'requests' => $request === $_REQUEST );
@@ -625,15 +625,15 @@ try {
 			$same['old window'] = apply_filters( 'query', $months_sql ) === $months_sql; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's, as are those below.
 			$GLOBALS['pagenow'] = 'export.php';
 			$same['export']     = apply_filters( 'query', $export_sql ) === $export_sql; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- As above.
-			$same['grid']       = buddy_extras_photos_library_rest_query( $args ) === $args;
-			$same['counts']     = buddy_extras_photos_library_count( $counts, '' ) === $counts;
-			$same['types']      = null === buddy_extras_photos_library_types( null, 'attachment' );
-			$same['months']     = null === buddy_extras_photos_library_modal_months( null ) && false === buddy_extras_photos_library_list_months( false, 'attachment' );
-			$same['comments']   = array() === buddy_extras_photos_library_count_comments( array(), 0 );
-			$same['send']       = 'x' === buddy_extras_photos_library_send( 'x', $image );
-			$same['box']        = 'x' === buddy_extras_photos_library_thumbnail_html( 'x', $draft, $image );
-			$same['featured']   = null === buddy_extras_photos_library_set_thumbnail( null, $draft, '_thumbnail_id', $image );
-			$same['in a post']  = array( $image ) === buddy_extras_photos_library_in_post( array( $image ) );
+			$same['grid']       = communitykit_photos_library_rest_query( $args ) === $args;
+			$same['counts']     = communitykit_photos_library_count( $counts, '' ) === $counts;
+			$same['types']      = null === communitykit_photos_library_types( null, 'attachment' );
+			$same['months']     = null === communitykit_photos_library_modal_months( null ) && false === communitykit_photos_library_list_months( false, 'attachment' );
+			$same['comments']   = array() === communitykit_photos_library_count_comments( array(), 0 );
+			$same['send']       = 'x' === communitykit_photos_library_send( 'x', $image );
+			$same['box']        = 'x' === communitykit_photos_library_thumbnail_html( 'x', $draft, $image );
+			$same['featured']   = null === communitykit_photos_library_set_thumbnail( null, $draft, '_thumbnail_id', $image );
+			$same['in a post']  = array( $image ) === communitykit_photos_library_in_post( array( $image ) );
 			$GLOBALS['post']    = null;
 			$_GET               = array();
 			$_REQUEST           = array();
@@ -652,9 +652,9 @@ try {
 	$none = function () {
 		return '0';
 	};
-	add_filter( 'pre_option_' . BUDDY_EXTRAS_PHOTO_LIBRARY_OPTION, $none );
+	add_filter( 'pre_option_' . COMMUNITYKIT_PHOTO_LIBRARY_OPTION, $none );
 	mla_equals( array( array(), array(), 0 ), $untouched( $viewers['author'] ), 'a site without photos, as an author: no condition, no change, no query' );
-	remove_filter( 'pre_option_' . BUDDY_EXTRAS_PHOTO_LIBRARY_OPTION, $none );
+	remove_filter( 'pre_option_' . COMMUNITYKIT_PHOTO_LIBRARY_OPTION, $none );
 	mla_equals( true, array( array(), array(), 0 ) !== $untouched( $viewers['author'] ), 'the same check does see the rule at work' );
 
 	/*

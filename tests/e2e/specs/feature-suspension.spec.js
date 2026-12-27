@@ -30,9 +30,9 @@ let DAY;
 /** Everything that takes part, by what the packs, the theme, bbPress and this plugin print. */
 const TAKES_PART = [
 	'#whats-new-form', '#whats-new', '.ac-form', 'a.acomment-reply', 'a.fav', 'a.unfav', 'button.fav', 'button.unfav',
-	'.buddy-extras-reactions__toggle', '.buddy-extras-reactions__main', '.buddy-extras-poll__input', '.buddy-extras-poll__vote',
-	'.buddy-extras-action:not(.buddy-extras-action--report)', '.buddy-extras-edit-button', '.buddy-extras-tag-button', '.buddy-extras-album-button',
-	'.buddy-extras-composer-tool', '.buddy-extras-uploader', '.buddy-extras-follow-button', '.friendship-button.not_friends', '.friendship-button.awaiting_response', 'a.add.friendship-button',
+	'.communitykit-reactions__toggle', '.communitykit-reactions__main', '.communitykit-poll__input', '.communitykit-poll__vote',
+	'.communitykit-action:not(.communitykit-action--report)', '.communitykit-edit-button', '.mediakit-bp-tag-button', '.mediakit-bp-album-button',
+	'.communitykit-composer-tool', '.mediakit-bp-uploader', '.communitykit-follow-button', '.friendship-button.not_friends', '.friendship-button.awaiting_response', 'a.add.friendship-button',
 	'#post-mention', '#send-private-message', '.group-button.join-group', '.group-button.request-membership', '.group-button.accept-invite',
 	'a.accept', 'a.reject', 'button.accept', 'button.reject', '#create-group-form', '#send-invite-form', '#request-membership-form', '#group-settings-form',
 	'#profile-edit-form', '#avatar-upload-form', '.bp-uploader', '#drag-drop-area', '#send_message_form', '#bp-messages-send', '#send-reply', '#send_reply_button',
@@ -60,7 +60,7 @@ const offers = (page) =>
 
 const suspend = (id, until = UNTIL) =>
 	expect(suspendMember(id, { message: 'Please stop.', until })).toBeGreaterThan(0);
-const free = (id) => php('buddy_extras_lift_suspension( (int) $args, 0 ); return true;', id);
+const free = (id) => php('communitykit_lift_suspension( (int) $args, 0 ); return true;', id);
 /** What a member has written, to compare before and after. */
 const written = (id) =>
 	php(
@@ -92,8 +92,8 @@ test.beforeAll(() => {
 		$out['reply'] = (int) bp_activity_new_comment( array( 'user_id' => $t, 'activity_id' => $out['post'], 'content' => 'A reply to read ' . $tag, 'skip_notification' => true ) );
 		bp_activity_add_user_favorite( $out['post'], $t );
 		$out['poll'] = (int) bp_activity_post_update( array( 'user_id' => $a, 'content' => 'A poll of Alice ' . $tag ) );
-		// With Buddy Extras Pro a poll, without it a post like the other.
-		if ( function_exists( 'buddy_extras_polls_save' ) ) buddy_extras_polls_save( $out['poll'], array( 'question' => '', 'options' => array( array( 'id' => 'aaaaaaaa', 'label' => 'The coast' ), array( 'id' => 'bbbbbbbb', 'label' => 'The lakes' ) ), 'multiple' => false, 'closes' => time() + 3 * DAY_IN_SECONDS, 'closed' => 0 ) );
+		// With CommunityKit Pro a poll, without it a post like the other.
+		if ( function_exists( 'communitykit_polls_save' ) ) communitykit_polls_save( $out['poll'], array( 'question' => '', 'options' => array( array( 'id' => 'aaaaaaaa', 'label' => 'The coast' ), array( 'id' => 'bbbbbbbb', 'label' => 'The lakes' ) ), 'multiple' => false, 'closes' => time() + 3 * DAY_IN_SECONDS, 'closed' => 0 ) );
 		groups_edit_group_settings( $closed, 0, 'private' );
 		$out['forum'] = function_exists( 'bbp_insert_forum' ) ? bbp_insert_forum( array( 'post_title' => 'Suspension forum ' . $tag, 'post_author' => 1 ) ) : 0;
 		$topic = function ( $by ) use ( $out, $tag ) {
@@ -122,7 +122,7 @@ test.beforeAll(() => {
 	Object.assign(data, { open, ours, closed });
 	UNTIL = Math.floor(Date.now() / 1000) + 5 * 86400;
 	suspend(S.id);
-	[SENTENCE, DAY] = php('return array( buddy_extras_suspension_sentence( (int) $args[0] ), wp_date( "j F", (int) $args[1] ) );', [S.id, UNTIL]);
+	[SENTENCE, DAY] = php('return array( communitykit_suspension_sentence( (int) $args[0] ), wp_date( "j F", (int) $args[1] ) );', [S.id, UNTIL]);
 	// The site's own order: "24 December" or "December 24".
 	if (/F j/.test(php('return get_option( "date_format" );'))) {
 		DAY = DAY.split(' ').reverse().join(' ');
@@ -178,7 +178,7 @@ test('no screen offers to take part; a line stands where a form was', async ({ a
 	let found = 0;
 	for (const [name, url] of screens(F)) {
 		await other.goto(url);
-		await expect.soft(other.locator('.buddy-extras-suspended-line, #buddy_extras_suspended-css'), name).toHaveCount(0);
+		await expect.soft(other.locator('.communitykit-suspended-line, #communitykit_suspended-css'), name).toHaveCount(0);
 		postForm[name] = await other.locator('#whats-new-form').isVisible();
 		found += (await offers(other)).length;
 	}
@@ -192,7 +192,7 @@ test('no screen offers to take part; a line stands where a form was', async ({ a
 		}
 		// With the Wall there is also a form on the profile of somebody else.
 		const expected = line || (postForm[name] ? 'post' : null);
-		await expect.soft(page.locator('.buddy-extras-suspended-line'), name).toHaveText(expected ? [lines[expected]] : []);
+		await expect.soft(page.locator('.communitykit-suspended-line'), name).toHaveText(expected ? [lines[expected]] : []);
 		expect.soft(await offers(page), name).toEqual([]);
 	}
 
@@ -200,14 +200,14 @@ test('no screen offers to take part; a line stands where a form was', async ({ a
 	await page.goto('/groups/create/');
 	expect(await offers(page)).toEqual([]);
 
-	// The poll (Buddy Extras Pro) looks like one, and does not ask for the vote.
+	// The poll (CommunityKit Pro) looks like one, and does not ask for the vote.
 	if (!proRuns()) {
 		return;
 	}
 	await page.goto('/activity/p/' + data.poll + '/');
-	const option = page.locator('.buddy-extras-poll__option').first();
+	const option = page.locator('.communitykit-poll__option').first();
 	expect(await option.evaluate((el) => getComputedStyle(el).listStyleType)).toBe('none');
-	await expect(page.locator('.buddy-extras-poll__meta').first()).toHaveText(/^Closes in \d+ days$/);
+	await expect(page.locator('.communitykit-poll__meta').first()).toHaveText(/^Closes in \d+ days$/);
 });
 
 test('without an end date the lines say so', async ({ as }) => {
@@ -216,9 +216,9 @@ test('without an end date the lines say so', async ({ as }) => {
 	try {
 		const page = await as(S);
 		await page.goto('/activity/');
-		await expect(page.locator('.buddy-extras-suspended-line')).toHaveText('You cannot post while your account is suspended.');
+		await expect(page.locator('.communitykit-suspended-line')).toHaveText('You cannot post while your account is suspended.');
 		await page.goto(S.url + '/profile/edit/');
-		await expect(page.locator('.buddy-extras-suspended-line')).toHaveText('You cannot change your profile while your account is suspended.');
+		await expect(page.locator('.communitykit-suspended-line')).toHaveText('You cannot change your profile while your account is suspended.');
 	} finally {
 		free(S.id);
 		suspend(S.id);
@@ -228,9 +228,9 @@ test('without an end date the lines say so', async ({ as }) => {
 test('reporting, muting and deleting still work @phone', async ({ as }) => {
 	const page = await as(S);
 	await page.goto('/activity/p/' + data.post + '/');
-	// Reporting is in Buddy Extras Pro.
+	// Reporting is in CommunityKit Pro.
 	if (proRuns()) {
-		const report = page.locator(`#activity-${data.post} .buddy-extras-action--report`).first();
+		const report = page.locator(`#activity-${data.post} .communitykit-action--report`).first();
 		await report.click();
 		const dialog = page.getByRole('dialog');
 		await dialog.getByRole('radio', { name: 'Spam' }).check();
@@ -240,11 +240,11 @@ test('reporting, muting and deleting still work @phone', async ({ as }) => {
 	}
 
 	await page.goto(A.url + '/');
-	const mute = page.locator('[data-buddy-extras-privacy="mute"]').filter({ visible: true }).first();
-	await expect(page.locator('[data-buddy-extras-privacy="block"], a[href*="buddy_extras_privacy=block"], a[href*="block"]').filter({ visible: true }).first()).toBeVisible();
+	const mute = page.locator('[data-communitykit-privacy="mute"]').filter({ visible: true }).first();
+	await expect(page.locator('[data-communitykit-privacy="block"], a[href*="communitykit_privacy=block"], a[href*="block"]').filter({ visible: true }).first()).toBeVisible();
 	await mute.click();
-	await expect.poll(() => php('return buddy_extras_member_relation_exists( (int) $args[0], (int) $args[1], "mute" );', [S.id, A.id])).toBe(true);
-	php('buddy_extras_member_relation_remove( (int) $args[0], (int) $args[1], "mute" ); return true;', [S.id, A.id]);
+	await expect.poll(() => php('return communitykit_member_relation_exists( (int) $args[0], (int) $args[1], "mute" );', [S.id, A.id])).toBe(true);
+	php('communitykit_member_relation_remove( (int) $args[0], (int) $args[1], "mute" ); return true;', [S.id, A.id]);
 
 	const own = php('wp_set_current_user( 0 ); return (int) bp_activity_add( array( "user_id" => (int) $args, "component" => "activity", "type" => "activity_update", "content" => "To delete" ) );', S.id);
 	await page.goto('/activity/p/' + own + '/');
@@ -321,7 +321,7 @@ test('a page that was open before the suspension is refused with the sentence, a
 			[nonce]
 		);
 		expect(rest[0]).toBe(403);
-		expect(rest[1]).toMatchObject({ code: 'buddy_extras_suspended', message: SENTENCE });
+		expect(rest[1]).toMatchObject({ code: 'communitykit_suspended', message: SENTENCE });
 
 		// A form without JavaScript, on a page without BuddyPress's notices.
 		if (data.forum) {
@@ -331,7 +331,7 @@ test('a page that was open before the suspension is refused with the sentence, a
 			expect(await offers(noscript)).toEqual([]);
 		}
 		await noscript.goto('/activity/');
-		await expect(noscript.locator('.buddy-extras-suspended-line')).toHaveText(`You can post again on ${DAY}.`);
+		await expect(noscript.locator('.communitykit-suspended-line')).toHaveText(`You can post again on ${DAY}.`);
 		await plain.close();
 
 		expect(written(member.id)).toEqual(before);
@@ -340,7 +340,7 @@ test('a page that was open before the suspension is refused with the sentence, a
 		free(member.id);
 		await page.goto('/activity/');
 		await expect(page.locator('#whats-new')).toBeVisible();
-		await expect(page.locator('.buddy-extras-suspended-line')).toHaveCount(0);
+		await expect(page.locator('.communitykit-suspended-line')).toHaveCount(0);
 	} finally {
 		deleteUsers([member.id]);
 	}
@@ -370,14 +370,14 @@ test('phone width and right to left: nothing sticks out, no empty row of buttons
 		// The line keeps the page's distance from the edge of the screen.
 		for (const url of [S.url + '/activity/', S.url + '/profile/edit/', data.ours.url, data.blog.url, '/activity/']) {
 			await page.goto(url);
-			const box = await page.locator('.buddy-extras-suspended-line').boundingBox();
+			const box = await page.locator('.communitykit-suspended-line').boundingBox();
 			expect(box.x, url).toBeGreaterThanOrEqual(10);
 		}
 		await page.evaluate(() => {
 			document.documentElement.dir = 'rtl';
 			document.body.classList.add('rtl');
 		});
-		const line = await page.locator('.buddy-extras-suspended-line').evaluate((el) => {
+		const line = await page.locator('.communitykit-suspended-line').evaluate((el) => {
 			const range = document.createRange();
 			range.selectNodeContents(el);
 			const [text, box] = [range.getBoundingClientRect(), el.getBoundingClientRect()];

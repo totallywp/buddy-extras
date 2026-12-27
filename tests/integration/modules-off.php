@@ -13,7 +13,7 @@
  * turned into the site's own settings again before it is stored. So the option
  * holds the site's settings whenever the test has not changed them.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test tool loaded by WP-CLI, not plugin code.
@@ -84,11 +84,11 @@ final class BX_Modules_Off {
 				putenv( self::ENV . '=' . self::$site ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_putenv -- For the processes this one starts.
 			}
 		}
-		if ( self::sum( $value ) !== self::$site || ! function_exists( 'buddy_extras_registered_modules' ) ) {
+		if ( self::sum( $value ) !== self::$site || ! function_exists( 'communitykit_registered_modules' ) ) {
 			return $value;
 		}
 		self::$settings = $value;
-		foreach ( array_diff( array_keys( buddy_extras_registered_modules() ), buddy_extras_builtin_module_ids() ) as $id ) {
+		foreach ( array_diff( array_keys( communitykit_registered_modules() ), communitykit_builtin_module_ids() ) as $id ) {
 			$value[ $id ] = false;
 		}
 		self::$given[ self::sum( $value ) ] = true;
@@ -108,5 +108,5 @@ final class BX_Modules_Off {
 }
 
 // sanitize_option_* and not pre_update_option_*: it runs for add_option() too.
-WP_CLI::add_wp_hook( 'option_bc_extras_settings', array( 'BX_Modules_Off', 'read' ), PHP_INT_MAX );
-WP_CLI::add_wp_hook( 'sanitize_option_bc_extras_settings', array( 'BX_Modules_Off', 'store' ), PHP_INT_MAX );
+WP_CLI::add_wp_hook( 'option_communitykit_settings', array( 'BX_Modules_Off', 'read' ), PHP_INT_MAX );
+WP_CLI::add_wp_hook( 'sanitize_option_communitykit_settings', array( 'BX_Modules_Off', 'store' ), PHP_INT_MAX );

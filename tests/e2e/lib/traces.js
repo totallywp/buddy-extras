@@ -22,12 +22,12 @@ export function noteTraces() {
 	const site = php(
 		`require_once $args; bx_note_site(); global $wpdb;
 		$p = bp_core_get_table_prefix(); $max = array( 'users' => (int) $wpdb->get_var( "SELECT MAX(ID) FROM {$wpdb->users}" ) );
-		foreach ( array( 'bp_messages_messages', 'bp_invitations', 'bp_notifications', 'buddy_extras_member_actions', 'buddy_extras_moderation_log', 'buddy_extras_hashtags' ) as $t ) {
+		foreach ( array( 'bp_messages_messages', 'bp_invitations', 'bp_notifications', 'communitykit_member_actions', 'communitykit_moderation_log', 'communitykit_hashtags' ) as $t ) {
 			$max[ $t ] = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $p . $t ) ) ? (int) $wpdb->get_var( "SELECT MAX(id) FROM {$p}{$t}" ) : 0;
 		}
 		$mods = array();
 		foreach ( $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'theme\\\\_mods\\\\_%'" ) as $o ) { $mods[ $o ] = base64_encode( serialize( get_option( $o ) ) ); }
-		$new = array_values( array_filter( array( 'buddy_extras_posting_rules_since', 'buddy_extras_waiting_told' ), function ( $o ) { return false === get_option( $o ); } ) );
+		$new = array_values( array_filter( array( 'communitykit_posting_rules_since', 'communitykit_waiting_told' ), function ( $o ) { return false === get_option( $o ); } ) );
 		return array( 'site' => $GLOBALS['bx_site'], 'max' => $max, 'mods' => $mods, 'unset' => $new );`,
 		HELPERS,
 		CLI
@@ -56,7 +56,7 @@ export function clearTraces() {
 		$gone = array_filter( array_unique( array_map( 'intval', $ids ) ), function ( $id ) { return ! get_userdata( $id ); } );
 
 		// Deleting a member keeps the warning and the log line, without the member.
-		foreach ( array( 'buddy_extras_member_actions', 'buddy_extras_moderation_log' ) as $t ) {
+		foreach ( array( 'communitykit_member_actions', 'communitykit_moderation_log' ) as $t ) {
 			if ( ! $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $p . $t ) ) ) { continue; }
 			foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT id, user_id FROM %i WHERE id > %d', $p . $t, $max[ $t ] ) ) as $row ) {
 				if ( ! (int) $row->user_id || ( (int) $row->user_id > $max['users'] && ! get_userdata( (int) $row->user_id ) ) ) { $wpdb->delete( $p . $t, array( 'id' => (int) $row->id ) ); }
@@ -65,8 +65,8 @@ export function clearTraces() {
 		bx_put_site_back( $gone );
 
 		// A post deleted while Hashtags is off keeps its rows.
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $p . 'buddy_extras_hashtags' ) ) ) {
-			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id > %d AND activity_id NOT IN ( SELECT id FROM %i )', $p . 'buddy_extras_hashtags', $max['buddy_extras_hashtags'], $p . 'bp_activity' ) );
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $p . 'communitykit_hashtags' ) ) ) {
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id > %d AND activity_id NOT IN ( SELECT id FROM %i )', $p . 'communitykit_hashtags', $max['communitykit_hashtags'], $p . 'bp_activity' ) );
 		}
 
 		foreach ( $note['unset'] as $o ) { delete_option( $o ); }

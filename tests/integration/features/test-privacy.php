@@ -14,7 +14,7 @@
  * the setting back; creates its own members, posts, group and messages and
  * deletes them.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -28,14 +28,14 @@ require_once __DIR__ . '/../leave-nothing.php';
 
 global $tp_failures, $tp_passes, $tp_created, $tp_settings;
 
-$tp_settings = get_option( 'bc_extras_settings' );
+$tp_settings = get_option( 'communitykit_settings' );
 
 // The module loads on bp_include: when it is off in this process, switch it
 // on and run the test again in a new one, then check "off" from here.
-if ( ! buddy_extras_is_module_active( 'privacy' ) && ! getenv( 'BX_PRIVACY_CHILD' ) ) {
+if ( ! communitykit_is_module_active( 'privacy' ) && ! getenv( 'BX_PRIVACY_CHILD' ) ) {
 	$on            = (array) $tp_settings;
 	$on['privacy'] = true;
-	update_option( 'bc_extras_settings', $on );
+	update_option( 'communitykit_settings', $on );
 	putenv( 'BX_PRIVACY_CHILD=1' );
 	$child = WP_CLI::runcommand(
 		'eval-file ' . escapeshellarg( __FILE__ ),
@@ -45,7 +45,7 @@ if ( ! buddy_extras_is_module_active( 'privacy' ) && ! getenv( 'BX_PRIVACY_CHILD
 			'return'     => 'all',
 		)
 	);
-	update_option( 'bc_extras_settings', $tp_settings );
+	update_option( 'communitykit_settings', $tp_settings );
 	echo $child->stdout; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
 	if ( $child->stderr ) {
 		fwrite( STDERR, $child->stderr ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
@@ -116,7 +116,7 @@ function tp_user( $name, $role = 'subscriber' ) {
  */
 function tp_as( $user_id ) {
 	wp_set_current_user( $user_id );
-	buddy_extras_visibility_flush_members();
+	communitykit_visibility_flush_members();
 }
 
 /**
@@ -177,7 +177,7 @@ function tp_restore() {
 		'groups' => array(),
 		'posts'  => array(),
 	);
-	update_option( 'bc_extras_settings', $tp_settings );
+	update_option( 'communitykit_settings', $tp_settings );
 }
 bx_note_site();
 register_shutdown_function( 'tp_restore' );
@@ -269,12 +269,12 @@ function tp_rest_ids( $result, $field = 'id' ) {
 	return 200 === $result[0] ? array_map( 'intval', wp_list_pluck( (array) $result[1], $field ) ) : array();
 }
 
-tp_assert( buddy_extras_is_module_active( 'privacy' ), 'the module is active for the run' );
+tp_assert( communitykit_is_module_active( 'privacy' ), 'the module is active for the run' );
 
 /*
  * Registration.
  */
-$module = buddy_extras_get_module( 'privacy' );
+$module = communitykit_get_module( 'privacy' );
 tp_assert( is_array( $module ) && false === $module['default'] && true === $module['experimental'], 'registered off by default and experimental' );
 tp_assert( isset( $module['settings']['privacy_mute'] ) && true === $module['settings']['privacy_mute']['default'], 'setting privacy_mute, default on' );
 tp_assert( array() === $module['options'] && null === $module['tables'], 'declares no option and no table (it creates none: the rows are the relations layer\'s)' );
@@ -292,11 +292,11 @@ $mod   = tp_user( 'mod', 'administrator' );
 /*
  * Who may block and mute whom.
  */
-tp_assert( ! buddy_extras_privacy_can( $alice, $alice, 'block' ), 'nobody blocks themself' );
-tp_assert( ! buddy_extras_privacy_can( $alice, $mod, 'block' ) && ! buddy_extras_privacy_can( $alice, $mod, 'mute' ), 'a moderator can be neither blocked nor muted' );
-tp_assert( ! buddy_extras_privacy_can( $mod, $alice, 'block' ), 'a moderator does not block' );
-tp_assert( ! buddy_extras_privacy_add( $alice, $mod, 'block' ) && ! buddy_extras_privacy_has( $alice, $mod, 'block' ), 'blocking a moderator stores nothing' );
-tp_assert( ! buddy_extras_privacy_can( $alice, 999999999, 'block' ), 'a member who does not exist cannot be blocked' );
+tp_assert( ! communitykit_privacy_can( $alice, $alice, 'block' ), 'nobody blocks themself' );
+tp_assert( ! communitykit_privacy_can( $alice, $mod, 'block' ) && ! communitykit_privacy_can( $alice, $mod, 'mute' ), 'a moderator can be neither blocked nor muted' );
+tp_assert( ! communitykit_privacy_can( $mod, $alice, 'block' ), 'a moderator does not block' );
+tp_assert( ! communitykit_privacy_add( $alice, $mod, 'block' ) && ! communitykit_privacy_has( $alice, $mod, 'block' ), 'blocking a moderator stores nothing' );
+tp_assert( ! communitykit_privacy_can( $alice, 999999999, 'block' ), 'a member who does not exist cannot be blocked' );
 
 /*
  * What a block ends.
@@ -322,9 +322,9 @@ groups_invite_user(
 	)
 );
 tp_assert( (bool) groups_check_user_has_invite( $bob, $group, 'all' ), 'setup: alice invited bob to her group' );
-$has_follow = function_exists( 'buddy_extras_get_relation_type' ) && buddy_extras_get_relation_type( 'member', 'follow' );
+$has_follow = function_exists( 'communitykit_get_relation_type' ) && communitykit_get_relation_type( 'member', 'follow' );
 if ( $has_follow ) {
-	buddy_extras_member_relation_add( $bob, $alice, 'follow' );
+	communitykit_member_relation_add( $bob, $alice, 'follow' );
 }
 $note = bp_notifications_add_notification(
 	array(
@@ -339,20 +339,20 @@ $note = bp_notifications_add_notification(
 tp_assert( (bool) $note, 'setup: alice has a notification from bob' );
 $tp_reply_note = bp_notifications_add_notification( array( 'user_id' => $alice, 'item_id' => 1, 'secondary_item_id' => $bob, 'component_name' => 'activity', 'component_action' => 'update_reply', 'allow_duplicate' => true ) );
 
-tp_assert( buddy_extras_privacy_add( $alice, $bob, 'block' ), 'alice blocks bob' );
-tp_assert( buddy_extras_privacy_has( $alice, $bob, 'block' ) && ! buddy_extras_privacy_has( $bob, $alice, 'block' ), 'the row is alice\'s, one way' );
+tp_assert( communitykit_privacy_add( $alice, $bob, 'block' ), 'alice blocks bob' );
+tp_assert( communitykit_privacy_has( $alice, $bob, 'block' ) && ! communitykit_privacy_has( $bob, $alice, 'block' ), 'the row is alice\'s, one way' );
 tp_assert( ! BP_Friends_Friendship::get_friendship_id( $alice, $bob ), 'the block ended their friendship' );
 tp_assert( (bool) BP_Friends_Friendship::get_friendship_id( $bob, $uma ), 'bob\'s request to uma (not involved) stays' );
 tp_assert( ! groups_check_user_has_invite( $bob, $group, 'all' ), 'the block withdrew alice\'s group invitation to bob' );
 if ( $has_follow ) {
-	tp_assert( ! buddy_extras_member_relation_exists( $bob, $alice, 'follow' ), 'the block removed bob\'s follow of alice' );
+	tp_assert( ! communitykit_member_relation_exists( $bob, $alice, 'follow' ), 'the block removed bob\'s follow of alice' );
 }
 tp_assert( ! BP_Notifications_Notification::get( array( 'id' => $note ) ), 'the block removed alice\'s notification from bob' );
 tp_assert( $tp_reply_note && ! BP_Notifications_Notification::get( array( 'id' => $tp_reply_note ) ), 'and the one about his reply' );
 
 // Carol mutes dave.
-tp_assert( buddy_extras_privacy_add( $carol, $dave, 'mute' ), 'carol mutes dave' );
-tp_assert( buddy_extras_privacy_list( $carol, 'mute' ) === array( $dave ), 'carol\'s muted list' );
+tp_assert( communitykit_privacy_add( $carol, $dave, 'mute' ), 'carol mutes dave' );
+tp_assert( communitykit_privacy_list( $carol, 'mute' ) === array( $dave ), 'carol\'s muted list' );
 
 /*
  * Content.
@@ -474,42 +474,42 @@ tp_assert( array( $carol ) === array_keys( $mentioned ), '1.7 dave (muted) can s
 
 // 1.2 The Wall's id queries.
 tp_as( $bob );
-$where = apply_filters( 'buddy_extras_wall_ids_where', '( 1 = 1 )', 'user_id' );
+$where = apply_filters( 'communitykit_wall_ids_where', '( 1 = 1 )', 'user_id' );
 tp_assert( false !== strpos( $where, 'user_id NOT IN ( ' . $alice . ' )' ), '1.2 the Wall\'s id queries leave alice out for bob' );
 
 // 2.x Photos.
-tp_assert( false !== strpos( apply_filters( 'buddy_media_photos_privacy_sql', '( 1 = 1 )', $bob, array( 'alias' => 'p' ) ), 'p.user_id NOT IN' ), '2.3 photo listings leave alice out for bob' );
-tp_assert( '( 1 = 1 )' === apply_filters( 'buddy_media_photos_privacy_sql', '( 1 = 1 )', $mod, array( 'alias' => 'p' ) ), '2.3 nothing for the moderator' );
-tp_assert( ! apply_filters( 'buddy_media_photos_viewer_can_see', true, (object) array( 'user_id' => $alice ), $bob ), '2.4 bob cannot open alice\'s photo' );
-tp_assert( ! apply_filters( 'buddy_media_photos_member_can_be_tagged', true, (object) array( 'user_id' => $alice ), $bob ), '2.1 alice cannot tag bob' );
-tp_assert( apply_filters( 'buddy_media_photos_display_tags', array( $alice, $uma ), 1, $bob ) === array( $uma ), '2.2 bob is not shown alice\'s tag' );
+tp_assert( false !== strpos( apply_filters( 'mediakit_bp_photos_privacy_sql', '( 1 = 1 )', $bob, array( 'alias' => 'p' ) ), 'p.user_id NOT IN' ), '2.3 photo listings leave alice out for bob' );
+tp_assert( '( 1 = 1 )' === apply_filters( 'mediakit_bp_photos_privacy_sql', '( 1 = 1 )', $mod, array( 'alias' => 'p' ) ), '2.3 nothing for the moderator' );
+tp_assert( ! apply_filters( 'mediakit_bp_photos_viewer_can_see', true, (object) array( 'user_id' => $alice ), $bob ), '2.4 bob cannot open alice\'s photo' );
+tp_assert( ! apply_filters( 'mediakit_bp_photos_member_can_be_tagged', true, (object) array( 'user_id' => $alice ), $bob ), '2.1 alice cannot tag bob' );
+tp_assert( apply_filters( 'mediakit_bp_photos_display_tags', array( $alice, $uma ), 1, $bob ) === array( $uma ), '2.2 bob is not shown alice\'s tag' );
 
-// 2.5 The rules hang on Buddy Media's own hook names only (4.0.0): Buddy Media
+// 2.5 The rules hang on MediaKit's own hook names only (4.0.0): MediaKit
 // 0.4.0 fires no other, and 0.3.0, which fires the old names too, runs them once.
-foreach ( array( 'viewer_can_see' => 'buddy_extras_privacy_photos_viewer_can_see', 'member_can_be_tagged' => 'buddy_extras_privacy_can_be_tagged', 'display_tags' => 'buddy_extras_privacy_display_tags', 'privacy_sql' => 'buddy_extras_privacy_photos_sql' ) as $tp_hook => $tp_callback ) {
-	tp_assert( false !== has_filter( 'buddy_media_photos_' . $tp_hook, $tp_callback ), "2.5 {$tp_callback} hangs on buddy_media_photos_{$tp_hook}" );
-	tp_assert( false === has_filter( 'buddy_extras_photos_' . $tp_hook, $tp_callback ), "2.5 and not on the old name buddy_extras_photos_{$tp_hook}" );
+foreach ( array( 'viewer_can_see' => 'communitykit_privacy_photos_viewer_can_see', 'member_can_be_tagged' => 'communitykit_privacy_can_be_tagged', 'display_tags' => 'communitykit_privacy_display_tags', 'privacy_sql' => 'communitykit_privacy_photos_sql' ) as $tp_hook => $tp_callback ) {
+	tp_assert( false !== has_filter( 'mediakit_bp_photos_' . $tp_hook, $tp_callback ), "2.5 {$tp_callback} hangs on mediakit_bp_photos_{$tp_hook}" );
+	tp_assert( false === has_filter( 'communitykit_photos_' . $tp_hook, $tp_callback ), "2.5 and not on the old name communitykit_photos_{$tp_hook}" );
 }
 
-// 2.6 With Buddy Media active: through its own dispatcher, as it fires them, a
+// 2.6 With MediaKit active: through its own dispatcher, as it fires them, a
 // blocked member can neither see the photo nor be tagged nor be shown tagged.
-if ( function_exists( 'buddy_media_photos_apply_filters' ) ) {
+if ( function_exists( 'mediakit_bp_photos_apply_filters' ) ) {
 	$tp_runs  = 0;
 	$tp_count = static function ( $value ) use ( &$tp_runs ) {
 		++$tp_runs;
 		return $value;
 	};
-	add_filter( 'buddy_media_photos_viewer_can_see', $tp_count, 5 );
+	add_filter( 'mediakit_bp_photos_viewer_can_see', $tp_count, 5 );
 	$tp_photo = (object) array( 'user_id' => $alice );
-	tp_assert( ! buddy_media_photos_apply_filters( 'buddy_media_photos_viewer_can_see', true, $tp_photo, $bob ), '2.6 Buddy Media: bob cannot see alice\'s photo' );
-	tp_assert( (bool) buddy_media_photos_apply_filters( 'buddy_media_photos_viewer_can_see', true, $tp_photo, $uma ), '2.6 Buddy Media: uma, not blocked, can' );
-	tp_assert( (bool) buddy_media_photos_apply_filters( 'buddy_media_photos_viewer_can_see', true, $tp_photo, $mod ), '2.6 Buddy Media: the moderator can' );
-	tp_assert( 3 === $tp_runs, "2.6 Buddy Media: each check ran the rules once (ran {$tp_runs} times for 3 checks)" );
-	remove_filter( 'buddy_media_photos_viewer_can_see', $tp_count, 5 );
-	tp_assert( ! buddy_media_photos_apply_filters( 'buddy_media_photos_member_can_be_tagged', true, (object) array( 'user_id' => $alice ), $bob ), '2.6 Buddy Media: alice cannot tag bob' );
-	tp_assert( array( $uma ) === array_values( buddy_media_photos_apply_filters( 'buddy_media_photos_display_tags', array( $alice, $uma ), 1, $bob ) ), '2.6 Buddy Media: bob is not shown alice\'s tag' );
+	tp_assert( ! mediakit_bp_photos_apply_filters( 'mediakit_bp_photos_viewer_can_see', true, $tp_photo, $bob ), '2.6 MediaKit: bob cannot see alice\'s photo' );
+	tp_assert( (bool) mediakit_bp_photos_apply_filters( 'mediakit_bp_photos_viewer_can_see', true, $tp_photo, $uma ), '2.6 MediaKit: uma, not blocked, can' );
+	tp_assert( (bool) mediakit_bp_photos_apply_filters( 'mediakit_bp_photos_viewer_can_see', true, $tp_photo, $mod ), '2.6 MediaKit: the moderator can' );
+	tp_assert( 3 === $tp_runs, "2.6 MediaKit: each check ran the rules once (ran {$tp_runs} times for 3 checks)" );
+	remove_filter( 'mediakit_bp_photos_viewer_can_see', $tp_count, 5 );
+	tp_assert( ! mediakit_bp_photos_apply_filters( 'mediakit_bp_photos_member_can_be_tagged', true, (object) array( 'user_id' => $alice ), $bob ), '2.6 MediaKit: alice cannot tag bob' );
+	tp_assert( array( $uma ) === array_values( mediakit_bp_photos_apply_filters( 'mediakit_bp_photos_display_tags', array( $alice, $uma ), 1, $bob ) ), '2.6 MediaKit: bob is not shown alice\'s tag' );
 } else {
-	WP_CLI::log( '2.6 skipped: Buddy Media is not active on this site, so its own dispatcher cannot be asked. 2.1 to 2.5 checked the same rules on its hook names.' );
+	WP_CLI::log( '2.6 skipped: MediaKit is not active on this site, so its own dispatcher cannot be asked. 2.1 to 2.5 checked the same rules on its hook names.' );
 }
 
 // 3.1 Friend request.
@@ -602,8 +602,8 @@ tp_assert( (bool) groups_check_user_has_invite( $uma, $group, 'all' ), '4.6 alic
  * Moderators: alice has a block row and carol a mute row towards one (made
  * before they became a moderator, say): neither hides or stops anything.
  */
-buddy_extras_member_relation_add( $alice, $mod, 'block' );
-buddy_extras_member_relation_add( $carol, $mod, 'mute' );
+communitykit_member_relation_add( $alice, $mod, 'block' );
+communitykit_member_relation_add( $carol, $mod, 'mute' );
 foreach ( array( $alice, $bob, $carol, $dave, $uma, $mod ) as $tp_member ) {
 	BP_Notifications_Notification::delete( array( 'user_id' => $tp_member ) );
 }
@@ -1050,9 +1050,9 @@ if ( ! $tp_has_forums ) {
  * The module switched off while alice still blocks bob and carol mutes dave:
  * in a new process none of the above happens.
  */
-$tp_off            = get_option( 'bc_extras_settings' );
+$tp_off            = get_option( 'communitykit_settings' );
 $tp_off['privacy'] = false;
-update_option( 'bc_extras_settings', $tp_off );
+update_option( 'communitykit_settings', $tp_off );
 $tp_code  = 'remove_filter( "rest_request_before_callbacks", "bbp_filter_rest_user_discovery" ); add_filter( "bp_loggedin_user_id", "get_current_user_id" ); add_filter( "bp_email_use_wp_mail", "__return_true" );';
 $tp_code .= 'add_filter( "pre_wp_mail", function ( $s, $a ) { $GLOBALS["tp_to"][] = wp_json_encode( $a ); return true; }, 10, 2 ); $GLOBALS["tp_to"] = array(); $out = array();';
 $tp_code .= '$rest = function ( $user, $route, $params = array() ) { wp_set_current_user( $user ); $r = new WP_REST_Request( "GET", "/" . bp_rest_namespace() . "/" . bp_rest_version() . "/" . $route ); $r->set_query_params( $params ); return rest_do_request( $r )->get_status(); };';
@@ -1071,38 +1071,38 @@ if ( $tp_has_forums ) {
 }
 tp_assert( $tp_want === $tp_state, 'off: REST, emails and forums enforce nothing (got ' . wp_json_encode( $tp_state ) . ' ' . $tp_check->stderr . ')' );
 $tp_off['privacy'] = true;
-update_option( 'bc_extras_settings', $tp_off );
+update_option( 'communitykit_settings', $tp_off );
 wp_cache_flush();
 
-buddy_extras_member_relation_remove( $alice, $mod, 'block' );
-buddy_extras_member_relation_remove( $carol, $mod, 'mute' );
+communitykit_member_relation_remove( $alice, $mod, 'block' );
+communitykit_member_relation_remove( $carol, $mod, 'mute' );
 
 /*
  * Personal data: the relations layer exports a member's own rows only.
  */
-$export_bob   = buddy_extras_relations_export_member( 'bcx-prv-bob@example.invalid' );
-$export_alice = buddy_extras_relations_export_member( 'bcx-prv-alice@example.invalid' );
+$export_bob   = communitykit_relations_export_member( 'bcx-prv-bob@example.invalid' );
+$export_alice = communitykit_relations_export_member( 'bcx-prv-alice@example.invalid' );
 $groups_bob   = wp_list_pluck( $export_bob['data'], 'group_id' );
-tp_assert( ! in_array( 'buddy-extras-relations-member-block', $groups_bob, true ), 'personal data: bob\'s export does not say alice blocked him' );
-tp_assert( in_array( 'buddy-extras-relations-member-block', wp_list_pluck( $export_alice['data'], 'group_id' ), true ), 'personal data: alice\'s export lists her block' );
+tp_assert( ! in_array( 'communitykit-relations-member-block', $groups_bob, true ), 'personal data: bob\'s export does not say alice blocked him' );
+tp_assert( in_array( 'communitykit-relations-member-block', wp_list_pluck( $export_alice['data'], 'group_id' ), true ), 'personal data: alice\'s export lists her block' );
 
 /*
  * The Mute setting.
  */
-$settings                 = get_option( 'bc_extras_settings' );
+$settings                 = get_option( 'communitykit_settings' );
 $settings['privacy_mute'] = false;
-update_option( 'bc_extras_settings', $settings );
-tp_assert( ! buddy_extras_privacy_can( $uma, $carol, 'mute' ) && buddy_extras_privacy_can( $uma, $carol, 'block' ), 'with Mute not offered, nobody can mute; block stays' );
+update_option( 'communitykit_settings', $settings );
+tp_assert( ! communitykit_privacy_can( $uma, $carol, 'mute' ) && communitykit_privacy_can( $uma, $carol, 'block' ), 'with Mute not offered, nobody can mute; block stays' );
 tp_as( $carol );
 list( $seen ) = tp_stream( $mine );
 tp_assert( ! in_array( $tp_posts['dave'], $seen, true ), 'mutes made before stay in force' );
 $settings['privacy_mute'] = true;
-update_option( 'bc_extras_settings', $settings );
+update_option( 'communitykit_settings', $settings );
 
 /*
  * Unblocking restores nothing it ended.
  */
-tp_assert( buddy_extras_privacy_remove( $alice, $bob, 'block' ), 'alice unblocks bob' );
+tp_assert( communitykit_privacy_remove( $alice, $bob, 'block' ), 'alice unblocks bob' );
 tp_as( $bob );
 list( $seen ) = tp_stream( $mine );
 tp_assert( in_array( $tp_posts['alice'], $seen, true ), 'after the unblock bob sees alice\'s post again' );
@@ -1111,20 +1111,20 @@ tp_assert( ! BP_Friends_Friendship::get_friendship_id( $alice, $bob ), 'the frie
 /*
  * A deleted member.
  */
-buddy_extras_privacy_add( $uma, $bob, 'block' );
+communitykit_privacy_add( $uma, $bob, 'block' );
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( $bob );
 tp_as( $uma );
-tp_assert( array() === buddy_extras_privacy_list( $uma, 'block' ), 'a deleted member leaves no block behind' );
+tp_assert( array() === communitykit_privacy_list( $uma, 'block' ), 'a deleted member leaves no block behind' );
 
 /*
  * The module switched off: rows kept, nothing enforced (a new process).
  */
-$off            = get_option( 'bc_extras_settings' );
+$off            = get_option( 'communitykit_settings' );
 $off['privacy'] = false;
-update_option( 'bc_extras_settings', $off );
+update_option( 'communitykit_settings', $off );
 $check = WP_CLI::runcommand(
-	'eval ' . escapeshellarg( 'echo wp_json_encode( array( "row" => buddy_extras_member_relation_exists( ' . $carol . ', ' . $dave . ', "mute" ), "hides" => buddy_extras_member_hides( ' . $carol . ', ' . $dave . ' ), "hook" => (bool) has_filter( "bp_activity_get_where_conditions", "buddy_extras_privacy_activity_where" ), "buttons" => function_exists( "buddy_extras_privacy_buttons" ) ) );' ),
+	'eval ' . escapeshellarg( 'echo wp_json_encode( array( "row" => communitykit_member_relation_exists( ' . $carol . ', ' . $dave . ', "mute" ), "hides" => communitykit_member_hides( ' . $carol . ', ' . $dave . ' ), "hook" => (bool) has_filter( "bp_activity_get_where_conditions", "communitykit_privacy_activity_where" ), "buttons" => function_exists( "communitykit_privacy_buttons" ) ) );' ),
 	array(
 		'launch'     => true,
 		'exit_error' => false,
@@ -1135,9 +1135,9 @@ $state = json_decode( (string) $check->stdout, true );
 tp_assert( is_array( $state ) && true === $state['row'], 'off: carol\'s mute row is kept' );
 tp_assert( is_array( $state ) && false === $state['hides'] && false === $state['hook'] && false === $state['buttons'], 'off: nothing enforced, no hook, no buttons' );
 $off['privacy'] = true;
-update_option( 'bc_extras_settings', $off );
+update_option( 'communitykit_settings', $off );
 $check = WP_CLI::runcommand(
-	'eval ' . escapeshellarg( 'echo wp_json_encode( buddy_extras_member_hides( ' . $carol . ', ' . $dave . ' ) );' ),
+	'eval ' . escapeshellarg( 'echo wp_json_encode( communitykit_member_hides( ' . $carol . ', ' . $dave . ' ) );' ),
 	array(
 		'launch'     => true,
 		'exit_error' => false,

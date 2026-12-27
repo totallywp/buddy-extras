@@ -2,16 +2,16 @@
 /**
  * Safety: publishing what waits for a moderator.
  *
- * Making posts wait, and refusing them, is Posting Rules, a module of Buddy
- * Extras Pro. Approving is here, so that what members wrote never stays
+ * Making posts wait, and refusing them, is Posting Rules, a module of CommunityKit
+ *  Pro. Approving is here, so that what members wrote never stays
  * hidden for want of Pro: Pro's queue approves one post at a time with
- * buddy_extras_approve_activity(), and Settings > Buddy Extras > Tools has
+ * communitykit_approve_activity(), and Settings > CommunityKit > Tools has
  * "Publish all", which approves every post and reply that waits
- * (buddy_extras_publish_waiting()) while nothing holds new ones.
+ * (communitykit_publish_waiting()) while nothing holds new ones.
  *
  * Approving keeps the function names and hooks it had in Pro.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 4.0.0
  */
 
@@ -24,14 +24,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Activity meta of a post that was approved: when it was written (GMT, as
  * BuddyPress stores dates). Its date is the moment it was approved.
  */
-const BUDDY_EXTRAS_WRITTEN_META = 'buddy_extras_written';
+const COMMUNITYKIT_WRITTEN_META = 'communitykit_written';
 
 /**
  * The admin-post action of "Publish all".
  */
-const BUDDY_EXTRAS_PUBLISH_WAITING_ACTION = 'buddy_extras_publish_waiting';
+const COMMUNITYKIT_PUBLISH_WAITING_ACTION = 'communitykit_publish_waiting';
 
-add_action( 'admin_post_buddy_extras_publish_waiting', 'buddy_extras_publish_waiting_form' );
+add_action( 'admin_post_communitykit_publish_waiting', 'communitykit_publish_waiting_form' );
 
 /*
  * ---------------------------------------------------------------------------
@@ -43,30 +43,30 @@ add_action( 'admin_post_buddy_extras_publish_waiting', 'buddy_extras_publish_wai
  * Whether somebody may decide about what waits: a moderator, or code that
  * acts for nobody (0, while nobody is logged in: WP-CLI, cron).
  *
- * @since 1.7.0 In Buddy Extras Pro.
+ * @since 1.7.0 In CommunityKit Pro.
  * @access private
  *
  * @param int $by Moderator, 0 for nobody.
  * @return true|WP_Error
  */
-function buddy_extras_approval_may_decide( $by ) {
-	if ( buddy_extras_member_is_moderator( $by ) || ( 0 === $by && 0 === get_current_user_id() && ( ( defined( 'WP_CLI' ) && WP_CLI ) || wp_doing_cron() ) ) ) {
+function communitykit_approval_may_decide( $by ) {
+	if ( communitykit_member_is_moderator( $by ) || ( 0 === $by && 0 === get_current_user_id() && ( ( defined( 'WP_CLI' ) && WP_CLI ) || wp_doing_cron() ) ) ) {
 		return true;
 	}
 
-	return new WP_Error( 'buddy_extras_act_cap', __( 'Sorry, you are not allowed to moderate.', 'buddy-extras' ), array( 'status' => 403 ) );
+	return new WP_Error( 'communitykit_act_cap', __( 'Sorry, you are not allowed to moderate.', 'communitykit-for-buddypress' ), array( 'status' => 403 ) );
 }
 
 /**
  * The answer to a second decision about the same post.
  *
- * @since 1.7.0 In Buddy Extras Pro.
+ * @since 1.7.0 In CommunityKit Pro.
  * @access private
  *
  * @return WP_Error
  */
-function buddy_extras_approval_decided() {
-	return new WP_Error( 'buddy_extras_approval_decided', __( 'Somebody else already decided about this post.', 'buddy-extras' ), array( 'status' => 409 ) );
+function communitykit_approval_decided() {
+	return new WP_Error( 'communitykit_approval_decided', __( 'Somebody else already decided about this post.', 'communitykit-for-buddypress' ), array( 'status' => 409 ) );
 }
 
 /**
@@ -79,76 +79,76 @@ function buddy_extras_approval_decided() {
  * second changes no row and gets an error. BuddyPress's save() and its
  * "posted" actions do not run again.
  *
- * @since 1.7.0 In Buddy Extras Pro.
- * @since 4.0.0 In Buddy Extras, for "Publish all" on Tools.
+ * @since 1.7.0 In CommunityKit Pro.
+ * @since 4.0.0 In CommunityKit, for "Publish all" on Tools.
  *
  * @param int      $activity_id Post or reply.
  * @param int|null $by          Moderator; null = the current user (0 from WP-CLI and cron).
- * @return true|WP_Error `buddy_extras_approval_decided` when it does not wait (any more).
+ * @return true|WP_Error `communitykit_approval_decided` when it does not wait (any more).
  */
-function buddy_extras_approve_activity( $activity_id, $by = null ) {
+function communitykit_approve_activity( $activity_id, $by = null ) {
 	global $wpdb;
 
 	$id  = (int) $activity_id;
 	$by  = null === $by ? get_current_user_id() : (int) $by;
-	$may = buddy_extras_approval_may_decide( $by );
+	$may = communitykit_approval_may_decide( $by );
 	if ( is_wp_error( $may ) ) {
 		return $may;
 	}
 
 	wp_cache_delete( $id, 'bp_activity' );
-	$row = Buddy_Extras_Activity_Audience_Column::row( $id );
+	$row = CommunityKit_Activity_Audience_Column::row( $id );
 	if ( ! $row ) {
-		return new WP_Error( 'buddy_extras_approval_gone', __( 'This post does not exist any more.', 'buddy-extras' ), array( 'status' => 404 ) );
+		return new WP_Error( 'communitykit_approval_gone', __( 'This post does not exist any more.', 'communitykit-for-buddypress' ), array( 'status' => 404 ) );
 	}
-	if ( ! Buddy_Extras_Activity_Audience_Column::is_waiting( $row ) ) {
-		return buddy_extras_approval_decided();
+	if ( ! CommunityKit_Activity_Audience_Column::is_waiting( $row ) ) {
+		return communitykit_approval_decided();
 	}
 
-	$details  = buddy_extras_waiting_details( $id );
+	$details  = communitykit_waiting_details( $id );
 	$is_reply = 'activity_comment' === $row->type;
 	$written  = (string) $row->date_recorded;
 	if ( $is_reply ) {
 		// As its post is now, whatever it was when the reply was written.
 		wp_cache_delete( (int) $row->item_id, 'bp_activity' );
-		$post = Buddy_Extras_Activity_Audience_Column::row( (int) $row->item_id );
+		$post = CommunityKit_Activity_Audience_Column::row( (int) $row->item_id );
 		if ( ! $post ) {
-			return new WP_Error( 'buddy_extras_approval_gone', __( 'The post this reply belongs to does not exist any more.', 'buddy-extras' ), array( 'status' => 404 ) );
+			return new WP_Error( 'communitykit_approval_gone', __( 'The post this reply belongs to does not exist any more.', 'communitykit-for-buddypress' ), array( 'status' => 404 ) );
 		}
-		if ( Buddy_Extras_Activity_Audience_Column::is_waiting( $post ) ) {
-			return new WP_Error( 'buddy_extras_approval_post_waits', __( 'The post this reply belongs to is waiting for approval itself.', 'buddy-extras' ), array( 'status' => 409 ) );
+		if ( CommunityKit_Activity_Audience_Column::is_waiting( $post ) ) {
+			return new WP_Error( 'communitykit_approval_post_waits', __( 'The post this reply belongs to is waiting for approval itself.', 'communitykit-for-buddypress' ), array( 'status' => 409 ) );
 		}
-		$level  = Buddy_Extras_Activity_Audience_Column::level( $post );
+		$level  = CommunityKit_Activity_Audience_Column::level( $post );
 		$hidden = (int) $post->hide_sitewide;
 		$date   = $written;
 	} else {
 		$level  = $details['audience'];
-		$hidden = 'public' !== $level || $details['hidden'] || bp_activity_get_meta( $id, BUDDY_EXTRAS_AUDIENCE_HIDDEN_META ) || buddy_extras_activity_audience_in_closed_group( $row ) ? 1 : 0;
+		$hidden = 'public' !== $level || $details['hidden'] || bp_activity_get_meta( $id, COMMUNITYKIT_AUDIENCE_HIDDEN_META ) || communitykit_activity_audience_in_closed_group( $row ) ? 1 : 0;
 		// Hidden only because of a group that has become public meanwhile.
-		if ( 'public' === $level && 'groups' === $row->component && ! buddy_extras_activity_audience_in_closed_group( $row ) ) {
+		if ( 'public' === $level && 'groups' === $row->component && ! communitykit_activity_audience_in_closed_group( $row ) ) {
 			$hidden = 0;
 		}
 		$date = bp_core_current_time();
 		// Kept for the limits on fast posting, before the date changes.
-		bp_activity_update_meta( $id, BUDDY_EXTRAS_WRITTEN_META, $written );
+		bp_activity_update_meta( $id, COMMUNITYKIT_WRITTEN_META, $written );
 	}
 
-	$done = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET privacy = %s, hide_sitewide = %d, date_recorded = %s WHERE id = %d AND privacy = %s AND is_spam = 0 AND NOT EXISTS ( SELECT 1 FROM %i bcx_ref WHERE bcx_ref.activity_id = %d AND bcx_ref.meta_key = %s )', Buddy_Extras_Activity_Audience_Column::table(), $level, $hidden, $date, $id, Buddy_Extras_Activity_Audience_Column::WAITING, Buddy_Extras_Activity_Audience_Column::table() . '_meta', $id, BUDDY_EXTRAS_REFUSED_META ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Only one of two decisions may change the row; the caches are cleared next.
+	$done = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET privacy = %s, hide_sitewide = %d, date_recorded = %s WHERE id = %d AND privacy = %s AND is_spam = 0 AND NOT EXISTS ( SELECT 1 FROM %i bcx_ref WHERE bcx_ref.activity_id = %d AND bcx_ref.meta_key = %s )', CommunityKit_Activity_Audience_Column::table(), $level, $hidden, $date, $id, CommunityKit_Activity_Audience_Column::WAITING, CommunityKit_Activity_Audience_Column::table() . '_meta', $id, COMMUNITYKIT_REFUSED_META ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Only one of two decisions may change the row; the caches are cleared next.
 	if ( ! $done ) {
 		wp_cache_delete( $id, 'bp_activity' );
 
-		return false === $done ? new WP_Error( 'buddy_extras_approval_not_saved', __( 'Your change could not be saved. Please try again.', 'buddy-extras' ), array( 'status' => 500 ) ) : buddy_extras_approval_decided();
+		return false === $done ? new WP_Error( 'communitykit_approval_not_saved', __( 'Your change could not be saved. Please try again.', 'communitykit-for-buddypress' ), array( 'status' => 500 ) ) : communitykit_approval_decided();
 	}
 
 	if ( 'public' === $level ) {
-		bp_activity_delete_meta( $id, BUDDY_EXTRAS_AUDIENCE_HIDDEN_META );
+		bp_activity_delete_meta( $id, COMMUNITYKIT_AUDIENCE_HIDDEN_META );
 	} elseif ( $is_reply && 'public' !== $details['audience'] ) {
-		bp_activity_update_meta( $id, BUDDY_EXTRAS_AUDIENCE_WRITTEN_META, $details['audience'] );
+		bp_activity_update_meta( $id, COMMUNITYKIT_AUDIENCE_WRITTEN_META, $details['audience'] );
 	}
-	bp_activity_delete_meta( $id, BUDDY_EXTRAS_WAITING_META );
-	buddy_extras_activity_audience_forget( $is_reply ? (int) $row->item_id : $id );
+	bp_activity_delete_meta( $id, COMMUNITYKIT_WAITING_META );
+	communitykit_activity_audience_forget( $is_reply ? (int) $row->item_id : $id );
 
-	buddy_extras_moderation_log(
+	communitykit_moderation_log(
 		'post_approved',
 		array(
 			'actor_id'    => $by,
@@ -159,23 +159,23 @@ function buddy_extras_approve_activity( $activity_id, $by = null ) {
 	);
 
 	if ( ! $is_reply ) {
-		buddy_extras_approval_release_post( $id, $details, $level );
+		communitykit_approval_release_post( $id, $details, $level );
 	}
-	buddy_extras_approval_release_mentions( $id );
+	communitykit_approval_release_mentions( $id );
 	if ( $is_reply ) {
-		buddy_extras_approval_release_reply( $id );
+		communitykit_approval_release_reply( $id );
 	}
 
 	/**
 	 * Fires after a post or reply was approved: it is visible, and everybody
 	 * BuddyPress tells about it was told. Its author was not.
 	 *
-	 * @since 1.7.0 In Buddy Extras Pro.
+	 * @since 1.7.0 In CommunityKit Pro.
 	 *
 	 * @param int $activity_id Post or reply.
 	 * @param int $by          Moderator, 0 for code that acts for nobody.
 	 */
-	do_action( 'buddy_extras_post_approved', $id, $by );
+	do_action( 'communitykit_post_approved', $id, $by );
 
 	return true;
 }
@@ -185,36 +185,36 @@ function buddy_extras_approve_activity( $activity_id, $by = null ) {
  * poll, its author's latest update, its group, the tags in its photos, and
  * the modules that keep something about posts.
  *
- * @since 1.7.0 In Buddy Extras Pro.
+ * @since 1.7.0 In CommunityKit Pro.
  * @access private
  *
  * @param int                  $id      Post.
  * @param array<string, mixed> $details What was kept while it waited.
  * @param string               $level   Its audience now.
  */
-function buddy_extras_approval_release_post( $id, $details, $level ) {
-	$row = Buddy_Extras_Activity_Audience_Column::row( $id );
+function communitykit_approval_release_post( $id, $details, $level ) {
+	$row = CommunityKit_Activity_Audience_Column::row( $id );
 	if ( ! $row ) {
 		return;
 	}
 
-	if ( $details['poll'] && $details['written'] > 0 && function_exists( 'buddy_extras_polls_get' ) && function_exists( 'buddy_extras_polls_save' ) ) {
-		$poll = buddy_extras_polls_get( $id );
+	if ( $details['poll'] && $details['written'] > 0 && function_exists( 'communitykit_polls_get' ) && function_exists( 'communitykit_polls_save' ) ) {
+		$poll = communitykit_polls_get( $id );
 		if ( $poll && $poll['closes'] > 0 ) {
 			$poll['closes'] += max( 0, time() - $details['written'] );
-			buddy_extras_polls_save( $id, $poll );
+			communitykit_polls_save( $id, $poll );
 		}
 	}
 
 	if ( 'activity' === $row->component && 'activity_update' === $row->type && 'public' === $level ) {
-		buddy_extras_audience_restore_latest_update( (int) $row->user_id );
+		communitykit_audience_restore_latest_update( (int) $row->user_id );
 	}
 	if ( 'groups' === $row->component && bp_is_active( 'groups' ) ) {
 		groups_update_groupmeta( (int) $row->item_id, 'last_activity', bp_core_current_time() );
 	}
 
 	/** This action is documented in includes/audience/audience-change.php */
-	do_action( 'buddy_extras_activity_audience_changed', $id, $level, 'onlyme' );
+	do_action( 'communitykit_activity_audience_changed', $id, $level, 'onlyme' );
 }
 
 /**
@@ -222,12 +222,12 @@ function buddy_extras_approval_release_post( $id, $details, $level ) {
  * saving a new one: a notice, an email and the count, for those who may see
  * it. From its present text: what an edit took out is told to nobody.
  *
- * @since 1.7.0 In Buddy Extras Pro.
+ * @since 1.7.0 In CommunityKit Pro.
  * @access private
  *
  * @param int $id Post or reply.
  */
-function buddy_extras_approval_release_mentions( $id ) {
+function communitykit_approval_release_mentions( $id ) {
 	$activity = new BP_Activity_Activity( $id );
 	$found    = bp_activity_do_mentions() && ! empty( $activity->id ) ? bp_activity_find_mentions( stripslashes( (string) $activity->content ) ) : array();
 	if ( ! $found || ! is_array( $found ) ) {
@@ -238,7 +238,7 @@ function buddy_extras_approval_release_mentions( $id ) {
 	// item in the request (a blog comment copied for the reply before this one).
 	$off = remove_filter( 'bp_activity_at_name_do_notifications', '__return_false' );
 	foreach ( array_keys( $found ) as $member_id ) {
-		if ( ! buddy_extras_user_can_see_activity( $id, (int) $member_id ) ) {
+		if ( ! communitykit_user_can_see_activity( $id, (int) $member_id ) ) {
 			continue;
 		}
 		/** This filter is documented in bp-activity/bp-activity-functions.php */
@@ -254,16 +254,16 @@ function buddy_extras_approval_release_mentions( $id ) {
 
 /**
  * The two things BuddyPress does with a new reply, which were left out while
- * it waited (buddy_extras_approval_hush_reply()): telling who is answered,
+ * it waited (communitykit_approval_hush_reply()): telling who is answered,
  * and the copy among the comments of a blog post. Each only when BuddyPress
  * still does it itself on this site.
  *
- * @since 1.7.0 In Buddy Extras Pro.
+ * @since 1.7.0 In CommunityKit Pro.
  * @access private
  *
  * @param int $id Reply.
  */
-function buddy_extras_approval_release_reply( $id ) {
+function communitykit_approval_release_reply( $id ) {
 	$reply = new BP_Activity_Activity( $id );
 	if ( empty( $reply->id ) ) {
 		return;
@@ -310,19 +310,19 @@ function buddy_extras_approval_release_reply( $id ) {
  * @param int $limit Most ids.
  * @return int[]
  */
-function buddy_extras_publish_waiting_ids( $limit ) {
+function communitykit_publish_waiting_ids( $limit ) {
 	global $wpdb;
 
-	if ( ! function_exists( 'bp_is_active' ) || ! bp_is_active( 'activity' ) || ! buddy_extras_activity_audience_enforced() ) {
+	if ( ! function_exists( 'bp_is_active' ) || ! bp_is_active( 'activity' ) || ! communitykit_activity_audience_enforced() ) {
 		return array();
 	}
 
 	$sql = $wpdb->prepare(
 		'SELECT a.id FROM %i a WHERE a.privacy = %s AND a.is_spam = 0 AND NOT EXISTS ( SELECT 1 FROM %i m WHERE m.activity_id = a.id AND m.meta_key = %s ) ORDER BY a.id ASC LIMIT %d',
-		Buddy_Extras_Activity_Audience_Column::table(),
-		Buddy_Extras_Activity_Audience_Column::WAITING,
-		Buddy_Extras_Activity_Audience_Column::table() . '_meta',
-		BUDDY_EXTRAS_REFUSED_META,
+		CommunityKit_Activity_Audience_Column::table(),
+		CommunityKit_Activity_Audience_Column::WAITING,
+		CommunityKit_Activity_Audience_Column::table() . '_meta',
+		COMMUNITYKIT_REFUSED_META,
 		max( 1, (int) $limit )
 	);
 
@@ -343,9 +343,9 @@ function buddy_extras_publish_waiting_ids( $limit ) {
  * @param int      $seconds Longest run.
  * @return array{published: int, failed: int, left: int}|WP_Error
  */
-function buddy_extras_publish_waiting( $by = null, $seconds = 10 ) {
+function communitykit_publish_waiting( $by = null, $seconds = 10 ) {
 	$by  = null === $by ? get_current_user_id() : (int) $by;
-	$may = buddy_extras_approval_may_decide( $by );
+	$may = communitykit_approval_may_decide( $by );
 	if ( is_wp_error( $may ) ) {
 		return $may;
 	}
@@ -358,12 +358,12 @@ function buddy_extras_publish_waiting( $by = null, $seconds = 10 ) {
 	);
 	$failed = array();
 	do {
-		$ids = array_diff( buddy_extras_publish_waiting_ids( 50 + count( $failed ) ), $failed );
+		$ids = array_diff( communitykit_publish_waiting_ids( 50 + count( $failed ) ), $failed );
 		foreach ( $ids as $id ) {
 			if ( microtime( true ) - $start > $seconds ) {
 				break 2;
 			}
-			if ( true === buddy_extras_approve_activity( $id, $by ) ) {
+			if ( true === communitykit_approve_activity( $id, $by ) ) {
 				++$result['published'];
 			} else {
 				$failed[] = $id;
@@ -372,7 +372,7 @@ function buddy_extras_publish_waiting( $by = null, $seconds = 10 ) {
 	} while ( $ids );
 
 	$result['failed'] = count( $failed );
-	$result['left']   = max( 0, count( buddy_extras_publish_waiting_ids( 1000 ) ) - $result['failed'] );
+	$result['left']   = max( 0, count( communitykit_publish_waiting_ids( 1000 ) ) - $result['failed'] );
 
 	return $result;
 }
@@ -385,8 +385,8 @@ function buddy_extras_publish_waiting( $by = null, $seconds = 10 ) {
  *
  * @return bool
  */
-function buddy_extras_publish_waiting_offered() {
-	return ! buddy_extras_approval_enabled() && buddy_extras_publish_waiting_ids( 1 );
+function communitykit_publish_waiting_offered() {
+	return ! communitykit_approval_enabled() && communitykit_publish_waiting_ids( 1 );
 }
 
 /**
@@ -395,19 +395,19 @@ function buddy_extras_publish_waiting_offered() {
  * @since 4.0.0
  * @access private
  */
-function buddy_extras_publish_waiting_form() {
-	if ( ! current_user_can( 'manage_options' ) || ! buddy_extras_member_is_administrator( get_current_user_id() ) ) {
-		wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'buddy-extras' ), 403 );
+function communitykit_publish_waiting_form() {
+	if ( ! current_user_can( 'manage_options' ) || ! communitykit_member_is_administrator( get_current_user_id() ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'communitykit-for-buddypress' ), 403 );
 	}
-	check_admin_referer( BUDDY_EXTRAS_PUBLISH_WAITING_ACTION );
+	check_admin_referer( COMMUNITYKIT_PUBLISH_WAITING_ACTION );
 
-	$result = buddy_extras_publish_waiting();
-	$args   = is_wp_error( $result ) ? array( 'buddy_extras_published' => 'error' ) : array(
-		'buddy_extras_published' => $result['published'],
-		'buddy_extras_left'      => $result['left'],
-		'buddy_extras_failed'    => $result['failed'],
+	$result = communitykit_publish_waiting();
+	$args   = is_wp_error( $result ) ? array( 'communitykit_published' => 'error' ) : array(
+		'communitykit_published' => $result['published'],
+		'communitykit_left'      => $result['left'],
+		'communitykit_failed'    => $result['failed'],
 	);
 
-	wp_safe_redirect( add_query_arg( $args, Buddy_Extras_Settings::url( 'tools' ) ) . '#buddy-extras-waiting' );
+	wp_safe_redirect( add_query_arg( $args, CommunityKit_Settings::url( 'tools' ) ) . '#communitykit-waiting' );
 	exit;
 }

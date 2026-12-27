@@ -15,7 +15,7 @@
  *
  *     BX_WRITE_LOADED=1 wp eval-file tests/integration/test-photos-gone.php
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -31,7 +31,7 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
  */
 function bx_loaded_lines() {
 	global $wp_filter, $wp_rewrite, $shortcode_tags;
-	$dir  = realpath( BUDDY_EXTRAS_DIR ) . '/';
+	$dir  = realpath( COMMUNITYKIT_DIR ) . '/';
 	$ours = function ( $reflection ) use ( $dir ) {
 		$file = (string) realpath( (string) $reflection->getFileName() );
 		return 0 === strpos( $file, $dir ) && 0 !== strpos( $file, $dir . 'tests/' ) ? substr( $file, strlen( $dir ) ) : '';
@@ -49,34 +49,34 @@ function bx_loaded_lines() {
 		}
 	}
 	foreach ( get_defined_constants( true )['user'] as $name => $value ) {
-		if ( preg_match( '/^(BUDDY_EXTRAS|BUDDY_CLASSIC|BUDDYBOSS)_/', $name ) ) {
+		if ( preg_match( '/^(COMMUNITYKIT|MEDIAKIT_BP|BUDDY_CLASSIC|BUDDYBOSS)_/', $name ) ) {
 			$lines[] = 'constant ' . $name . ( is_bool( $value ) ? ' ' . wp_json_encode( $value ) : '' );
 		}
 	}
 	foreach ( array_keys( wp_get_registered_image_subsizes() ) as $name ) {
-		if ( preg_match( '/^(buddy_classic|buddy_extras|buddyboss)/', $name ) ) {
+		if ( preg_match( '/^(buddy_classic|communitykit|mediakit_bp|buddyboss)/', $name ) ) {
 			$lines[] = 'image size ' . $name;
 		}
 	}
 	foreach ( _get_cron_array() as $events ) {
 		foreach ( array_keys( $events ) as $name ) {
-			if ( preg_match( '/^(bc_extras|buddy_extras)/', $name ) ) {
+			if ( preg_match( '/^(communitykit|mediakit_bp)/', $name ) ) {
 				$lines[] = 'cron ' . $name;
 			}
 		}
 	}
 	// Built anew, not stored.
 	foreach ( $wp_rewrite->rewrite_rules() as $rule => $query ) {
-		if ( false !== strpos( $query, 'buddy_extras' ) || false !== strpos( $query, 'bc_extras' ) ) {
+		if ( false !== strpos( $query, 'communitykit' ) || false !== strpos( $query, 'mediakit_bp' ) ) {
 			$lines[] = 'rewrite ' . $rule . ' ' . $query;
 		}
 	}
 	foreach ( array( 'script' => wp_scripts(), 'style' => wp_styles() ) as $kind => $assets ) { // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- One line.
 		foreach ( $assets->registered as $handle => $asset ) {
-			if ( is_string( $asset->src ) && false !== strpos( $asset->src, BUDDY_EXTRAS_URL ) ) {
+			if ( is_string( $asset->src ) && false !== strpos( $asset->src, COMMUNITYKIT_URL ) ) {
 				$lines[] = $kind . ' ' . $handle . ' ' . basename( $asset->src );
 			}
-			foreach ( preg_grep( '/^(buddy_extras|bc_extras)_photo/', $asset->deps ) as $needs ) {
+			foreach ( preg_grep( '/^(communitykit|mediakit_bp)_photo/', $asset->deps ) as $needs ) {
 				$lines[] = $kind . ' ' . $handle . ' needs ' . $needs;
 			}
 		}

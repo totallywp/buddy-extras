@@ -10,7 +10,7 @@
  * groups never come in through a follow, and spam is left out by
  * BuddyPress. Members hidden from the viewer (blocks, mutes) are left out.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -24,12 +24,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_activity_setup() {
-	add_filter( 'bp_activity_set_following_scope_args', 'buddy_extras_following_scope_args', 10, 2 );
-	add_action( 'bp_before_activity_type_tab_groups', 'buddy_extras_following_legacy_activity_tab' );
-	add_filter( 'bp_nouveau_get_activity_directory_nav_items', 'buddy_extras_following_nouveau_activity_tab' );
-	add_action( 'bp_setup_nav', 'buddy_extras_following_activity_subnav', 20 );
-	add_filter( 'buddy_extras_wall_feed_member_ids', 'buddy_extras_following_wall_feed_ids', 10, 2 );
+function communitykit_following_activity_setup() {
+	add_filter( 'bp_activity_set_following_scope_args', 'communitykit_following_scope_args', 10, 2 );
+	add_action( 'bp_before_activity_type_tab_groups', 'communitykit_following_legacy_activity_tab' );
+	add_filter( 'bp_nouveau_get_activity_directory_nav_items', 'communitykit_following_nouveau_activity_tab' );
+	add_action( 'bp_setup_nav', 'communitykit_following_activity_subnav', 20 );
+	add_filter( 'communitykit_wall_feed_member_ids', 'communitykit_following_wall_feed_ids', 10, 2 );
 }
 
 /**
@@ -41,10 +41,10 @@ function buddy_extras_following_activity_setup() {
  * @param int $user_id Member.
  * @return int[]
  */
-function buddy_extras_following_stream_ids( $user_id ) {
-	$ids = buddy_extras_following_get_following( (int) $user_id, array( 'viewer_id' => false ) );
-	if ( $ids && function_exists( 'buddy_extras_hidden_member_ids' ) ) {
-		$ids = array_values( array_diff( $ids, array_map( 'intval', (array) buddy_extras_hidden_member_ids( (int) $user_id ) ) ) );
+function communitykit_following_stream_ids( $user_id ) {
+	$ids = communitykit_following_get_following( (int) $user_id, array( 'viewer_id' => false ) );
+	if ( $ids && function_exists( 'communitykit_hidden_member_ids' ) ) {
+		$ids = array_values( array_diff( $ids, array_map( 'intval', (array) communitykit_hidden_member_ids( (int) $user_id ) ) ) );
 	}
 
 	return $ids;
@@ -60,14 +60,14 @@ function buddy_extras_following_stream_ids( $user_id ) {
  * @param array $filter The query's arguments.
  * @return array
  */
-function buddy_extras_following_scope_args( $retval = array(), $filter = array() ) {
+function communitykit_following_scope_args( $retval = array(), $filter = array() ) {
 	if ( ! empty( $filter['user_id'] ) ) {
 		$user_id = (int) $filter['user_id'];
 	} else {
 		$user_id = bp_displayed_user_id() ? (int) bp_displayed_user_id() : (int) bp_loggedin_user_id();
 	}
 
-	$ids = $user_id ? buddy_extras_following_stream_ids( $user_id ) : array();
+	$ids = $user_id ? communitykit_following_stream_ids( $user_id ) : array();
 
 	return array(
 		'relation' => 'AND',
@@ -95,7 +95,7 @@ function buddy_extras_following_scope_args( $retval = array(), $filter = array()
  *
  * @return string
  */
-function buddy_extras_following_activity_url() {
+function communitykit_following_activity_url() {
 	return bp_loggedin_user_url( bp_members_get_path_chunks( array( bp_get_activity_slug(), 'following' ) ) );
 }
 
@@ -106,15 +106,15 @@ function buddy_extras_following_activity_url() {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_legacy_activity_tab() {
+function communitykit_following_legacy_activity_tab() {
 	if ( ! is_user_logged_in() ) {
 		return;
 	}
 
 	printf(
 		'<li id="activity-following"><a href="%1$s">%2$s</a></li>',
-		esc_url( buddy_extras_following_activity_url() ),
-		esc_html__( 'Following', 'buddy-extras' )
+		esc_url( communitykit_following_activity_url() ),
+		esc_html__( 'Following', 'communitykit-for-buddypress' )
 	);
 }
 
@@ -126,7 +126,7 @@ function buddy_extras_following_legacy_activity_tab() {
  * @param array $items Nav items.
  * @return array
  */
-function buddy_extras_following_nouveau_activity_tab( $items ) {
+function communitykit_following_nouveau_activity_tab( $items ) {
 	if ( ! is_user_logged_in() ) {
 		return $items;
 	}
@@ -135,8 +135,8 @@ function buddy_extras_following_nouveau_activity_tab( $items ) {
 		'component' => 'activity',
 		'slug'      => 'following',
 		'li_class'  => array( 'dynamic' ),
-		'link'      => buddy_extras_following_activity_url(),
-		'text'      => __( 'Following', 'buddy-extras' ),
+		'link'      => communitykit_following_activity_url(),
+		'text'      => __( 'Following', 'communitykit-for-buddypress' ),
 		'count'     => '',
 		'position'  => 16,
 	);
@@ -150,7 +150,7 @@ function buddy_extras_following_nouveau_activity_tab( $items ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_activity_subnav() {
+function communitykit_following_activity_subnav() {
 	$user_id = (int) bp_displayed_user_id();
 	if ( ! $user_id || ! bp_is_active( 'activity' ) ) {
 		return;
@@ -158,11 +158,11 @@ function buddy_extras_following_activity_subnav() {
 
 	bp_core_new_subnav_item(
 		array(
-			'name'            => _x( 'Following', 'Member activity sub-tab', 'buddy-extras' ),
+			'name'            => _x( 'Following', 'Member activity sub-tab', 'communitykit-for-buddypress' ),
 			'slug'            => 'following',
 			'parent_url'      => bp_displayed_user_url( bp_members_get_path_chunks( array( bp_get_activity_slug() ) ) ),
 			'parent_slug'     => bp_get_activity_slug(),
-			'screen_function' => 'buddy_extras_following_activity_screen',
+			'screen_function' => 'communitykit_following_activity_screen',
 			'position'        => 25,
 			'item_css_id'     => 'activity-following',
 			'user_has_access' => bp_core_can_edit_settings(),
@@ -177,7 +177,7 @@ function buddy_extras_following_activity_subnav() {
  *
  * @since 1.5.0
  */
-function buddy_extras_following_activity_screen() {
+function communitykit_following_activity_screen() {
 	bp_update_is_item_admin( bp_current_user_can( 'bp_moderate' ), 'activity' );
 	bp_core_load_template( array( 'members/single/home' ) );
 }
@@ -193,10 +193,10 @@ function buddy_extras_following_activity_screen() {
  * @param int   $user_id    Member whose feed it is.
  * @return int[]
  */
-function buddy_extras_following_wall_feed_ids( $member_ids, $user_id ) {
-	if ( ! buddy_extras_get_setting( 'following_news_feed' ) ) {
+function communitykit_following_wall_feed_ids( $member_ids, $user_id ) {
+	if ( ! communitykit_get_setting( 'following_news_feed' ) ) {
 		return $member_ids;
 	}
 
-	return array_values( array_unique( array_merge( array_map( 'intval', (array) $member_ids ), buddy_extras_following_stream_ids( (int) $user_id ) ) ) );
+	return array_values( array_unique( array_merge( array_map( 'intval', (array) $member_ids ), communitykit_following_stream_ids( (int) $user_id ) ) ) );
 }

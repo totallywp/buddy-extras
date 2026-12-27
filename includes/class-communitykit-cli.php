@@ -1,8 +1,8 @@
 <?php
 /**
- * WP-CLI commands for Buddy Extras.
+ * WP-CLI commands for CommunityKit.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.0.0
  */
 
@@ -12,9 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Manages Buddy Extras.
+ * Manages CommunityKit.
  */
-class Buddy_Extras_CLI {
+class CommunityKit_CLI {
 
 	/**
 	 * Copies the Wall's settings and data from BuddyBoss 3.x and from the
@@ -28,7 +28,7 @@ class Buddy_Extras_CLI {
 	 * runs, it does not run while a BuddyBoss 3.x or 4.x theme is active (that
 	 * theme still uses the old data) or while another request is migrating.
 	 *
-	 * Photos are copied by the plugin Buddy Media: wp buddy-media migrate.
+	 * Photos are copied by the plugin MediaKit: wp mediakit-bp migrate.
 	 * Slides are the Buddy Classic theme's: wp buddy-classic migrate.
 	 *
 	 * With --edit-activity or --reorder-tabs it copies the settings of the
@@ -83,14 +83,14 @@ class Buddy_Extras_CLI {
 	 * ## EXAMPLES
 	 *
 	 *     # See what would be copied.
-	 *     $ wp buddy-extras migrate --dry-run
+	 *     $ wp communitykit migrate --dry-run
 	 *
 	 *     # Run the migration.
-	 *     $ wp buddy-extras migrate
+	 *     $ wp communitykit migrate
 	 *
 	 *     # Copy the settings of BuddyPress Edit Activity and BuddyPress
 	 *     # Reorder Tabs, and switch both modules on.
-	 *     $ wp buddy-extras migrate --edit-activity --reorder-tabs --switch-on
+	 *     $ wp communitykit migrate --edit-activity --reorder-tabs --switch-on
 	 *
 	 * @when after_wp_load
 	 *
@@ -102,7 +102,7 @@ class Buddy_Extras_CLI {
 		$verbose  = (bool) \WP_CLI\Utils\get_flag_value( $assoc_args, 'verbose', false );
 		$show_all = $verbose || (bool) \WP_CLI\Utils\get_flag_value( $assoc_args, 'all', false );
 		$format   = \WP_CLI\Utils\get_flag_value( $assoc_args, 'format', 'table' );
-		$batch    = (int) \WP_CLI\Utils\get_flag_value( $assoc_args, 'batch-size', Buddy_Extras_Likes_Backfill::BATCH );
+		$batch    = (int) \WP_CLI\Utils\get_flag_value( $assoc_args, 'batch-size', CommunityKit_Likes_Backfill::BATCH );
 
 		$old_plugins = array_values(
 			array_filter(
@@ -117,7 +117,7 @@ class Buddy_Extras_CLI {
 			return;
 		}
 
-		$migration = new Buddy_Extras_Migration( $dry_run );
+		$migration = new CommunityKit_Migration( $dry_run );
 		$migration->set_likes_batches( $batch, 0, true );
 		$rows = $this->run_migration( $migration, $dry_run );
 
@@ -151,15 +151,15 @@ class Buddy_Extras_CLI {
 
 	/**
 	 * Runs the migration as the automatic runs do (see
-	 * Buddy_Extras_Migration::run_locked()): not while a BuddyBoss 3.x or 4.x
+	 * CommunityKit_Migration::run_locked()): not while a BuddyBoss 3.x or 4.x
 	 * theme is active, and holding the lock. A dry run only warns.
 	 *
-	 * @param Buddy_Extras_Migration $migration The migration.
+	 * @param CommunityKit_Migration $migration The migration.
 	 * @param bool                   $dry_run   Only report.
 	 * @return array<int, array<string, string|int>> Report rows.
 	 */
 	private function run_migration( $migration, $dry_run ) {
-		$theme = buddy_extras_buddyboss_theme_active();
+		$theme = communitykit_buddyboss_theme_active();
 
 		if ( $dry_run ) {
 			if ( $theme ) {
@@ -172,15 +172,15 @@ class Buddy_Extras_CLI {
 			WP_CLI::error( sprintf( 'Nothing was migrated: the active theme, %s, is a BuddyBoss 3.x or 4.x theme, which still uses the old data. Switch to another theme first; the migration then runs by itself.', wp_get_theme()->get( 'Name' ) ) );
 		}
 
-		if ( get_transient( Buddy_Extras_Migration::LOCK ) ) {
+		if ( get_transient( CommunityKit_Migration::LOCK ) ) {
 			WP_CLI::error( 'Nothing was migrated: the migration is running in another request. Try again in a few minutes.' );
 		}
 
-		set_transient( Buddy_Extras_Migration::LOCK, 1, 5 * MINUTE_IN_SECONDS );
+		set_transient( CommunityKit_Migration::LOCK, 1, 5 * MINUTE_IN_SECONDS );
 		try {
 			$rows = $migration->run();
 		} finally {
-			delete_transient( Buddy_Extras_Migration::LOCK );
+			delete_transient( CommunityKit_Migration::LOCK );
 		}
 
 		return $rows;
@@ -196,24 +196,24 @@ class Buddy_Extras_CLI {
 	 */
 	private function copy_old_plugins( $plugins, $dry_run, $switch_on, $format ) {
 		$rows = array();
-		$info = Buddy_Extras_Old_Plugins::plugins();
+		$info = CommunityKit_Old_Plugins::plugins();
 
 		foreach ( $plugins as $plugin ) {
-			$rows = array_merge( $rows, Buddy_Extras_Old_Plugins::copy( $plugin, $dry_run ) );
+			$rows = array_merge( $rows, CommunityKit_Old_Plugins::copy( $plugin, $dry_run ) );
 
 			if ( $switch_on ) {
 				$module   = $info[ $plugin ]['module'];
-				$settings = get_option( BUDDY_EXTRAS_SETTINGS_OPTION, array() );
+				$settings = get_option( COMMUNITYKIT_SETTINGS_OPTION, array() );
 				$settings = is_array( $settings ) ? $settings : array();
 				$was      = ! empty( $settings[ $module ] );
 				if ( ! $dry_run && ! $was ) {
 					$settings[ $module ] = true;
-					update_option( BUDDY_EXTRAS_SETTINGS_OPTION, $settings );
+					update_option( COMMUNITYKIT_SETTINGS_OPTION, $settings );
 				}
 				$rows[] = array(
 					'step'   => 'switch_on',
 					'from'   => '',
-					'to'     => BUDDY_EXTRAS_SETTINGS_OPTION . '[' . $module . ']',
+					'to'     => COMMUNITYKIT_SETTINGS_OPTION . '[' . $module . ']',
 					'result' => $was ? 'exists' : ( $dry_run ? 'would switch on' : 'switched on' ),
 					'count'  => $was ? 0 : 1,
 				);
@@ -228,8 +228,8 @@ class Buddy_Extras_CLI {
 
 		WP_CLI::success( $dry_run ? 'Dry run: nothing was changed.' : 'Copied.' );
 		foreach ( $plugins as $plugin ) {
-			if ( ! $dry_run && Buddy_Extras_Old_Plugins::is_active( $plugin ) ) {
-				WP_CLI::warning( sprintf( '%1$s is still active, so %2$s stays off. Deactivate it now: wp plugin deactivate %3$s', $info[ $plugin ]['name'], buddy_extras_modules()[ $info[ $plugin ]['module'] ], 'edit-activity' === $plugin ? 'buddypress-edit-activity' : 'bp-reorder-tabs' ) );
+			if ( ! $dry_run && CommunityKit_Old_Plugins::is_active( $plugin ) ) {
+				WP_CLI::warning( sprintf( '%1$s is still active, so %2$s stays off. Deactivate it now: wp plugin deactivate %3$s', $info[ $plugin ]['name'], communitykit_modules()[ $info[ $plugin ]['module'] ], 'edit-activity' === $plugin ? 'buddypress-edit-activity' : 'bp-reorder-tabs' ) );
 			}
 		}
 	}

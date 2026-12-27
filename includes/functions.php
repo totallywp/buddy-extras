@@ -5,7 +5,7 @@
  * Themes call these to find out whether a feature is on, always behind a
  * function_exists() check so they keep working when the plugin is not active.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.0.0
  */
 
@@ -17,13 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Name of the option that holds the plugin settings.
  */
-const BUDDY_EXTRAS_SETTINGS_OPTION = 'bc_extras_settings';
+const COMMUNITYKIT_SETTINGS_OPTION = 'communitykit_settings';
 
 /**
  * The longest time limit for editing a post (Edit Activity), in minutes: a
  * year.
  */
-const BUDDY_EXTRAS_EDIT_ACTIVITY_MAX_TIMEOUT = 525600;
+const COMMUNITYKIT_EDIT_ACTIVITY_MAX_TIMEOUT = 525600;
 
 // Whether another plugin runs Photos. Before the registry: it hooks the same
 // moment (plugins_loaded priority 1) and has to be first.
@@ -34,12 +34,12 @@ require_once __DIR__ . '/photos-elsewhere.php';
 // setting while this file loads.
 require_once __DIR__ . '/core/modules/registry.php';
 
-// The names of the modules that are in Buddy Extras Pro.
+// The names of the modules that are in CommunityKit Pro.
 require_once __DIR__ . '/pro-modules.php';
 
 /**
  * The modules, with their (translated) names, in registration order (see
- * buddy_extras_register_module()).
+ * communitykit_register_module()).
  *
  * Only call this from init on: it translates strings.
  *
@@ -48,11 +48,11 @@ require_once __DIR__ . '/pro-modules.php';
  *
  * @return array<string, string> Module id => name.
  */
-function buddy_extras_modules() {
+function communitykit_modules() {
 	$modules = array();
 
-	foreach ( buddy_extras_registered_modules() as $id => $module ) {
-		$modules[ $id ] = buddy_extras_modules_text( $module['label'] );
+	foreach ( communitykit_registered_modules() as $id => $module ) {
+		$modules[ $id ] = communitykit_modules_text( $module['label'] );
 	}
 
 	return $modules;
@@ -62,7 +62,7 @@ function buddy_extras_modules() {
  * Default settings: every module off, keep all data on uninstall.
  *
  * Switches are booleans; the other settings have the type of their default
- * (see buddy_extras_sanitize_setting()).
+ * (see communitykit_sanitize_setting()).
  *
  * Edit Activity (edit_activity) and Profile & Group Tabs (tabs) are off, so
  * a site that updates gets nothing new until it switches them on. Edit
@@ -73,7 +73,7 @@ function buddy_extras_modules() {
  * edited, without a time limit (edit_activity_timeout, minutes, 0 = none),
  * and the time limit never applies to admins (edit_activity_admins_unlimited).
  * The tab order of Profile & Group Tabs is in its own option (see
- * buddy_extras_tabs_get_config()).
+ * communitykit_tabs_get_config()).
  *
  * @since 1.0.0
  * @since 1.2.0 Added edit_activity, edit_activity_access, edit_activity_updates,
@@ -87,8 +87,8 @@ function buddy_extras_modules() {
  *
  * @return array<string, bool|int|string>
  */
-function buddy_extras_default_settings() {
-	return buddy_extras_modules_default_settings();
+function communitykit_default_settings() {
+	return communitykit_modules_default_settings();
 }
 
 /**
@@ -98,14 +98,14 @@ function buddy_extras_default_settings() {
  * @since 1.1.0
  * @since 1.5.0 A registered setting's `sanitize` callback cleans it.
  *
- * @param string $key   Setting key (one of buddy_extras_default_settings()).
+ * @param string $key   Setting key (one of communitykit_default_settings()).
  * @param mixed  $value Raw value.
  * @return bool|int|string
  */
-function buddy_extras_sanitize_setting( $key, $value ) {
-	$defaults = buddy_extras_default_settings();
+function communitykit_sanitize_setting( $key, $value ) {
+	$defaults = communitykit_default_settings();
 	$default  = $defaults[ $key ] ?? false;
-	$owner    = buddy_extras_setting_owner( (string) $key );
+	$owner    = communitykit_setting_owner( (string) $key );
 
 	// The setting's own cleaner (Edit Activity's, say).
 	if ( null !== $owner && null !== $owner['sanitize'] && is_callable( $owner['sanitize'] ) ) {
@@ -132,14 +132,14 @@ function buddy_extras_sanitize_setting( $key, $value ) {
  *
  * @return array<string, bool|int|string>
  */
-function buddy_extras_get_settings() {
-	$saved    = get_option( BUDDY_EXTRAS_SETTINGS_OPTION, array() );
+function communitykit_get_settings() {
+	$saved    = get_option( COMMUNITYKIT_SETTINGS_OPTION, array() );
 	$saved    = is_array( $saved ) ? $saved : array();
 	$settings = array();
 
-	foreach ( buddy_extras_default_settings() as $key => $default ) {
+	foreach ( communitykit_default_settings() as $key => $default ) {
 		if ( array_key_exists( $key, $saved ) ) {
-			$settings[ $key ] = buddy_extras_sanitize_setting( $key, $saved[ $key ] );
+			$settings[ $key ] = communitykit_sanitize_setting( $key, $saved[ $key ] );
 		} else {
 			$settings[ $key ] = $default;
 		}
@@ -149,22 +149,22 @@ function buddy_extras_get_settings() {
 }
 
 /**
- * One setting, from buddy_extras_get_settings().
+ * One setting, from communitykit_get_settings().
  *
  * @since 1.1.0
  *
  * @param string $key Setting key.
  * @return bool|int|string|null Null for an unknown key.
  */
-function buddy_extras_get_setting( $key ) {
-	$settings = buddy_extras_get_settings();
+function communitykit_get_setting( $key ) {
+	$settings = communitykit_get_settings();
 
 	return $settings[ $key ] ?? null;
 }
 
 /**
  * One setting as it is stored, also when the module it belongs to is not
- * there (Buddy Extras Pro is switched off): what the safety layer keeps doing
+ * there (CommunityKit Pro is switched off): what the safety layer keeps doing
  * then needs it, such as the words of a reason. A registered setting is
  * cleaned as always.
  *
@@ -173,11 +173,11 @@ function buddy_extras_get_setting( $key ) {
  * @param string $key Setting key.
  * @return mixed Null when nothing is stored.
  */
-function buddy_extras_stored_setting( $key ) {
-	if ( null !== buddy_extras_setting_owner( $key ) ) {
-		return buddy_extras_get_setting( $key );
+function communitykit_stored_setting( $key ) {
+	if ( null !== communitykit_setting_owner( $key ) ) {
+		return communitykit_get_setting( $key );
 	}
-	$saved = get_option( BUDDY_EXTRAS_SETTINGS_OPTION, array() );
+	$saved = get_option( COMMUNITYKIT_SETTINGS_OPTION, array() );
 
 	return is_array( $saved ) && isset( $saved[ $key ] ) && is_scalar( $saved[ $key ] ) ? $saved[ $key ] : null;
 }
@@ -194,14 +194,14 @@ function buddy_extras_stored_setting( $key ) {
  * @param string $module Module id: wall, edit_activity or tabs.
  * @return bool
  */
-function buddy_extras_is_module_enabled( $module ) {
-	$override = buddy_extras_legacy_module_override( $module );
+function communitykit_is_module_enabled( $module ) {
+	$override = communitykit_legacy_module_override( $module );
 
 	if ( null !== $override ) {
 		return $override;
 	}
 
-	$settings = buddy_extras_get_settings();
+	$settings = communitykit_get_settings();
 
 	return ! empty( $settings[ $module ] );
 }
@@ -210,7 +210,7 @@ function buddy_extras_is_module_enabled( $module ) {
  * What a module needs that is missing on this site.
  *
  * Every module is stopped by a BuddyBoss 3.x theme; otherwise the module's
- * `requires` callback answers (buddy_extras_register_module()). An unknown
+ * `requires` callback answers (communitykit_register_module()). An unknown
  * module misses nothing (and is never on).
  *
  * @since 1.0.0
@@ -224,13 +224,13 @@ function buddy_extras_is_module_enabled( $module ) {
  *                  bp-reorder-tabs, and the keys of other modules
  *                  (their `requirement_labels`).
  */
-function buddy_extras_module_missing_requirements( $module ) {
+function communitykit_module_missing_requirements( $module ) {
 	// BuddyBoss 3.x runs its own Wall.
-	if ( buddy_extras_buddyboss_theme_active() ) {
+	if ( communitykit_buddyboss_theme_active() ) {
 		return array( 'buddyboss-theme' );
 	}
 
-	$registered = buddy_extras_get_module( (string) $module );
+	$registered = communitykit_get_module( (string) $module );
 
 	if ( null === $registered || null === $registered['requires'] || ! is_callable( $registered['requires'] ) ) {
 		return array();
@@ -245,7 +245,7 @@ function buddy_extras_module_missing_requirements( $module ) {
  * Legacy or Nouveau, only Legacy with Buddy Classic), then each component
  * asked for that is not active, by its id (`activity`, `friends`, ...).
  *
- * For a module's `requires` callback (buddy_extras_register_module()).
+ * For a module's `requires` callback (communitykit_register_module()).
  *
  * @since 1.5.0
  *
@@ -254,14 +254,14 @@ function buddy_extras_module_missing_requirements( $module ) {
  *                                actions of BuddyPress's own template packs.
  * @return string[] Missing requirement keys.
  */
-function buddy_extras_module_bp_requirements( $components = array(), $template_pack = true ) {
+function communitykit_module_bp_requirements( $components = array(), $template_pack = true ) {
 	if ( ! function_exists( 'bp_is_active' ) ) {
 		return array( 'buddypress' );
 	}
 
 	$missing = array();
 
-	if ( $template_pack && ! buddy_extras_template_pack_supported() ) {
+	if ( $template_pack && ! communitykit_template_pack_supported() ) {
 		$missing[] = 'legacy';
 	}
 
@@ -283,7 +283,7 @@ function buddy_extras_module_bp_requirements( $components = array(), $template_p
  *
  * @return string
  */
-function buddy_extras_template_pack() {
+function communitykit_template_pack() {
 	return function_exists( 'bp_get_theme_package_id' ) ? (string) bp_get_theme_package_id() : '';
 }
 
@@ -296,8 +296,8 @@ function buddy_extras_template_pack() {
  *
  * @return bool
  */
-function buddy_extras_is_nouveau() {
-	return 'nouveau' === buddy_extras_template_pack();
+function communitykit_is_nouveau() {
+	return 'nouveau' === communitykit_template_pack();
 }
 
 /**
@@ -311,7 +311,7 @@ function buddy_extras_is_nouveau() {
  *
  * @return bool
  */
-function buddy_extras_buddy_classic_theme_active() {
+function communitykit_buddy_classic_theme_active() {
 	return 'buddy-classic' === get_template();
 }
 
@@ -324,11 +324,11 @@ function buddy_extras_buddy_classic_theme_active() {
  *
  * @return bool
  */
-function buddy_extras_template_pack_supported() {
-	$pack      = buddy_extras_template_pack();
+function communitykit_template_pack_supported() {
+	$pack      = communitykit_template_pack();
 	$supported = in_array( $pack, array( 'legacy', 'nouveau' ), true );
 
-	if ( 'legacy' !== $pack && buddy_extras_buddy_classic_theme_active() ) {
+	if ( 'legacy' !== $pack && communitykit_buddy_classic_theme_active() ) {
 		$supported = false;
 	}
 
@@ -341,7 +341,7 @@ function buddy_extras_template_pack_supported() {
 	 * @param bool   $supported Whether it is supported.
 	 * @param string $pack      The template pack's id.
 	 */
-	return (bool) apply_filters( 'buddy_extras_template_pack_supported', $supported, $pack );
+	return (bool) apply_filters( 'communitykit_template_pack_supported', $supported, $pack );
 }
 
 /**
@@ -355,7 +355,7 @@ function buddy_extras_template_pack_supported() {
  * @param string $basename Main file name, e.g. bp-reorder-tabs.php.
  * @return bool
  */
-function buddy_extras_plugin_file_active( $basename ) {
+function communitykit_plugin_file_active( $basename ) {
 	$plugins = (array) get_option( 'active_plugins', array() );
 	if ( is_multisite() ) {
 		$plugins = array_merge( $plugins, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
@@ -381,8 +381,8 @@ function buddy_extras_plugin_file_active( $basename ) {
  *
  * @return bool
  */
-function buddy_extras_edit_activity_plugin_active() {
-	$active = defined( 'BUDDYBOSS_EDIT_ACTIVITY_PLUGIN_VERSION' ) || function_exists( 'buddyboss_edit_activity_init' ) || buddy_extras_plugin_file_active( 'buddypress-edit-activity.php' );
+function communitykit_edit_activity_plugin_active() {
+	$active = defined( 'BUDDYBOSS_EDIT_ACTIVITY_PLUGIN_VERSION' ) || function_exists( 'buddyboss_edit_activity_init' ) || communitykit_plugin_file_active( 'buddypress-edit-activity.php' );
 
 	/**
 	 * Filters whether the BuddyPress Edit Activity plugin counts as active.
@@ -391,7 +391,7 @@ function buddy_extras_edit_activity_plugin_active() {
 	 *
 	 * @param bool $active Whether it is active.
 	 */
-	return (bool) apply_filters( 'buddy_extras_edit_activity_plugin_active', $active );
+	return (bool) apply_filters( 'communitykit_edit_activity_plugin_active', $active );
 }
 
 /**
@@ -406,8 +406,8 @@ function buddy_extras_edit_activity_plugin_active() {
  *
  * @return bool
  */
-function buddy_extras_reorder_tabs_plugin_active() {
-	$active = defined( 'BUDDYBOSS_REORDER_TABS_PLUGIN_VERSION' ) || function_exists( 'buddypress_reorder_tabs_init' ) || buddy_extras_plugin_file_active( 'bp-reorder-tabs.php' );
+function communitykit_reorder_tabs_plugin_active() {
+	$active = defined( 'BUDDYBOSS_REORDER_TABS_PLUGIN_VERSION' ) || function_exists( 'buddypress_reorder_tabs_init' ) || communitykit_plugin_file_active( 'bp-reorder-tabs.php' );
 
 	/**
 	 * Filters whether the BuddyPress Reorder Tabs plugin counts as active.
@@ -416,7 +416,7 @@ function buddy_extras_reorder_tabs_plugin_active() {
 	 *
 	 * @param bool $active Whether it is active.
 	 */
-	return (bool) apply_filters( 'buddy_extras_reorder_tabs_plugin_active', $active );
+	return (bool) apply_filters( 'communitykit_reorder_tabs_plugin_active', $active );
 }
 
 /**
@@ -429,21 +429,21 @@ function buddy_extras_reorder_tabs_plugin_active() {
  * @param string $module Module id: wall, edit_activity or tabs.
  * @return bool
  */
-function buddy_extras_is_module_active( $module ) {
-	$active = buddy_extras_is_module_enabled( $module ) && array() === buddy_extras_module_missing_requirements( $module );
+function communitykit_is_module_active( $module ) {
+	$active = communitykit_is_module_enabled( $module ) && array() === communitykit_module_missing_requirements( $module );
 
 	/**
 	 * Filters whether a module is active.
 	 *
 	 * `photos` is no module of this plugin any more: the plugin that runs
-	 * Photos (buddy_extras_photos_run_elsewhere()) answers for it here.
+	 * Photos (communitykit_photos_run_elsewhere()) answers for it here.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param bool   $active Whether the module is on and its requirements are met.
 	 * @param string $module Module id: wall, edit_activity or tabs, or photos.
 	 */
-	return (bool) apply_filters( 'buddy_extras_is_module_active', $active, $module );
+	return (bool) apply_filters( 'communitykit_is_module_active', $active, $module );
 }
 
 /**
@@ -455,7 +455,7 @@ function buddy_extras_is_module_active( $module ) {
  * @param int $user_id Member.
  * @return bool
  */
-function buddy_extras_member_is_administrator( $user_id ) {
+function communitykit_member_is_administrator( $user_id ) {
 	$user_id = (int) $user_id;
 
 	return $user_id > 0 && ( user_can( $user_id, 'bp_moderate' ) || is_super_admin( $user_id ) );
@@ -466,7 +466,7 @@ function buddy_extras_member_is_administrator( $user_id ) {
  * poll, share, follow, save, pin, edit ("Who Can Use What"). Seeing what
  * others made is never limited, so do not ask this before showing something.
  *
- * The option buddy_extras_feature_roles holds the roles per module
+ * The option communitykit_feature_roles holds the roles per module
  * (array( 'photos' => array( 'author', 'editor' ) )). It counts only while
  * the module feature_roles ("Who Can Use What") is on. A module that is not
  * in it, or has no role chosen, is for everyone. Administrators always may,
@@ -487,21 +487,21 @@ function buddy_extras_member_is_administrator( $user_id ) {
  * @param int|null $user_id Member; null = the current user.
  * @return bool
  */
-function buddy_extras_member_can_use( $module, $user_id = null ) {
+function communitykit_member_can_use( $module, $user_id = null ) {
 	static $answers = array();
 	static $basis   = null;
 
 	$module   = (string) $module;
 	$user_id  = null === $user_id ? get_current_user_id() : (int) $user_id;
-	$can      = buddy_extras_is_module_active( $module );
+	$can      = communitykit_is_module_active( $module );
 	$chosen   = array();
 	$switched = false;
 
-	if ( buddy_extras_is_module_active( 'feature_roles' ) ) {
+	if ( communitykit_is_module_active( 'feature_roles' ) ) {
 		if ( is_multisite() && function_exists( 'bp_get_root_blog_id' ) && (int) bp_get_root_blog_id() !== get_current_blog_id() ) {
 			$switched = switch_to_blog( (int) bp_get_root_blog_id() );
 		}
-		$chosen = get_option( 'buddy_extras_feature_roles', array() );
+		$chosen = get_option( 'communitykit_feature_roles', array() );
 	}
 	if ( $chosen !== $basis ) {
 		$answers = array();
@@ -514,7 +514,7 @@ function buddy_extras_member_can_use( $module, $user_id = null ) {
 	$key   = $module . '|' . $user_id . '|' . (int) $can . '|' . implode( ',', $has );
 
 	if ( ! isset( $answers[ $key ] ) ) {
-		if ( $can && $roles && ! buddy_extras_member_is_administrator( $user_id ) ) {
+		if ( $can && $roles && ! communitykit_member_is_administrator( $user_id ) ) {
 			$can = (bool) array_intersect( $roles, $has, array_keys( wp_roles()->roles ) );
 		}
 
@@ -528,7 +528,7 @@ function buddy_extras_member_can_use( $module, $user_id = null ) {
 		 * @param string $module  Module id.
 		 * @param int    $user_id Member, 0 for a visitor.
 		 */
-		$answers[ $key ] = (bool) apply_filters( 'buddy_extras_member_can_use', $can, $module, $user_id );
+		$answers[ $key ] = (bool) apply_filters( 'communitykit_member_can_use', $can, $module, $user_id );
 	}
 	if ( $switched ) {
 		restore_current_blog();
@@ -543,10 +543,10 @@ function buddy_extras_member_can_use( $module, $user_id = null ) {
  *
  * @since 1.0.0
  *
- * @return Buddy_Extras_Wall|null
+ * @return CommunityKit_Wall|null
  */
-function buddy_extras_wall() {
-	return isset( $GLOBALS['buddy_extras_wall'] ) && $GLOBALS['buddy_extras_wall'] instanceof Buddy_Extras_Wall ? $GLOBALS['buddy_extras_wall'] : null;
+function communitykit_wall() {
+	return isset( $GLOBALS['communitykit_wall'] ) && $GLOBALS['communitykit_wall'] instanceof CommunityKit_Wall ? $GLOBALS['communitykit_wall'] : null;
 }
 
 /**
@@ -559,8 +559,8 @@ function buddy_extras_wall() {
  *
  * @return object|null
  */
-function buddy_extras_photos() {
-	if ( true !== buddy_extras_photos_elsewhere_answer() ) {
+function communitykit_photos() {
+	if ( true !== communitykit_photos_elsewhere_answer() ) {
 		return null;
 	}
 
@@ -571,7 +571,7 @@ function buddy_extras_photos() {
 	 *
 	 * @param object|null $component The component, null while photos are off.
 	 */
-	$component = apply_filters( 'buddy_extras_photos_component', null );
+	$component = apply_filters( 'communitykit_photos_component', null );
 
 	return is_object( $component ) ? $component : null;
 }
@@ -579,7 +579,7 @@ function buddy_extras_photos() {
 /**
  * Whether the active theme prints the plugin's markup itself.
  *
- * Buddy Classic declares add_theme_support( 'buddy-extras' ): its
+ * Buddy Classic declares add_theme_support( 'communitykit' ): its
  * templates show the Like buttons in their own places, and its JavaScript reads the Wall's JSON like responses.
  * With other themes the plugin adds its own markup through BuddyPress hooks.
  *
@@ -587,8 +587,8 @@ function buddy_extras_photos() {
  *
  * @return bool
  */
-function buddy_extras_theme_integration() {
-	return current_theme_supports( 'buddy-extras' );
+function communitykit_theme_integration() {
+	return current_theme_supports( 'communitykit' );
 }
 
 /**
@@ -598,7 +598,7 @@ function buddy_extras_theme_integration() {
  *
  * @return int
  */
-function buddy_extras_get_loop_activity_id() {
+function communitykit_get_loop_activity_id() {
 	global $activities_template;
 
 	if ( ! isset( $activities_template->current_activity, $activities_template->activities ) ) {
@@ -617,25 +617,25 @@ function buddy_extras_get_loop_activity_id() {
  *
  * @return bool
  */
-function buddy_extras_current_user_is_admin() {
+function communitykit_current_user_is_admin() {
 	return is_user_logged_in() && ( current_user_can( 'manage_options' ) || is_super_admin() );
 }
 
 /**
  * The HTML the plugin prints: what a post may hold, and the parts of its
  * interface (buttons, form fields, small SVG icons) with their ARIA, data-*
- * and state attributes. Printed as wp_kses( $html, buddy_extras_allowed_html() ),
+ * and state attributes. Printed as wp_kses( $html, communitykit_allowed_html() ),
  * escaped at the moment it is printed.
  *
  * @since 4.0.0
  *
  * @return array<string, array<string, bool>>
  */
-function buddy_extras_allowed_html() {
+function communitykit_allowed_html() {
 	static $base = null;
 	if ( null !== $base ) {
 		/** This filter is documented below. */
-		return (array) apply_filters( 'buddy_extras_allowed_html', $base );
+		return (array) apply_filters( 'communitykit_allowed_html', $base );
 	}
 
 	$common = array(
@@ -804,5 +804,5 @@ function buddy_extras_allowed_html() {
 	 */
 	$base = $allowed;
 
-	return (array) apply_filters( 'buddy_extras_allowed_html', $base );
+	return (array) apply_filters( 'communitykit_allowed_html', $base );
 }

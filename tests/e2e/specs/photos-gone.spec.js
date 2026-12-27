@@ -1,9 +1,9 @@
-// A site of 2.0.0 whose photos no plugin shows: Buddy Media, which has Photos
+// A site of 2.0.0 whose photos no plugin shows: MediaKit, which has Photos
 // since then, is deactivated for this spec and activated again after it (or
 // was never there). The photos stay in the database and the media library:
 //
 // - the Dashboard and the Plugins screen say so, with a button that activates
-//   Buddy Media when it is installed; Features says where Photos went;
+//   MediaKit when it is installed; Features says where Photos went;
 // - a post with photos shows one line, and no page a picture or its address:
 //   not to a visitor, another member or the author;
 // - the profile has no Photos tab, and the old address of it is no PHP error;
@@ -19,13 +19,13 @@ import { PHOTO, SITE_URL, cookiesFor, createMembers, deleteUsers, php, uniq, wp 
 import { photosRun } from '../lib/photos.js';
 import { restoreState } from '../lib/state.js';
 
-const PLUGIN = 'buddy-media';
+const PLUGIN = 'mediakit-for-buddypress';
 const LINE = 'Photos in this post are not shown at the moment.';
 const tag = uniq('pg');
 
 let A; // Posts the photos.
 let B; // Another member.
-let running = false; // Whether Buddy Media ran Photos when the spec started.
+let running = false; // Whether MediaKit ran Photos when the spec started.
 let installed = false;
 let slug; // The Photos tab's, as it was.
 let seeded;
@@ -33,9 +33,9 @@ let seeded;
 test.beforeAll(() => {
 	running = photosRun();
 	installed = php('return file_exists( WP_PLUGIN_DIR . "/" . $args . "/" . $args . ".php" );', PLUGIN);
-	test.skip(!running && php('return buddy_extras_photos_run_elsewhere();'), 'another plugin than Buddy Media runs Photos here');
-	test.skip(!php('global $wpdb; return (bool) $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $wpdb->prefix . "bc_extras_photos" ) );'), 'this site never had photos: there is no table for them');
-	slug = php('return buddy_extras_photos_tab_slug();');
+	test.skip(!running && php('return communitykit_photos_run_elsewhere();'), 'another plugin than MediaKit runs Photos here');
+	test.skip(!php('global $wpdb; return (bool) $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $wpdb->prefix . "mediakit_bp_photos" ) );'), 'this site never had photos: there is no table for them');
+	slug = php('return communitykit_photos_tab_slug();');
 	[A, B] = createMembers(2, 'e2epg');
 
 	// Rows as the plugin that runs Photos stores them: a post with two
@@ -48,7 +48,7 @@ test.beforeAll(() => {
 		list( $user, $tag, $photo ) = $args;
 		$now  = current_time( 'mysql', true );
 		$post = (int) bp_activity_post_update( array( 'user_id' => $user, 'content' => 'Two photos ' . $tag ) );
-		$wpdb->insert( $wpdb->prefix . 'bc_extras_albums', array( 'user_id' => $user, 'title' => 'Private ' . $tag, 'description' => '', 'privacy' => 'onlyme', 'date_created' => $now, 'date_updated' => $now ) );
+		$wpdb->insert( $wpdb->prefix . 'mediakit_bp_albums', array( 'user_id' => $user, 'title' => 'Private ' . $tag, 'description' => '', 'privacy' => 'onlyme', 'date_created' => $now, 'date_updated' => $now ) );
 		$album = (int) $wpdb->insert_id;
 		$out   = array( 'post' => $post, 'album' => $album, 'rows' => array(), 'files' => array() );
 		foreach ( array( $post, $post, 0 ) as $i => $activity ) {
@@ -57,7 +57,7 @@ test.beforeAll(() => {
 			$file = media_handle_sideload( array( 'name' => 'e2e-gone-' . $tag . '-' . $i . '.jpg', 'tmp_name' => $tmp ), 0, null, array( 'post_author' => $user ) );
 			if ( is_wp_error( $file ) ) { throw new Exception( $file->get_error_message() ); }
 			$out['files'][] = (int) $file;
-			$wpdb->insert( $wpdb->prefix . 'bc_extras_photos', array( 'attachment_id' => $file, 'user_id' => $user, 'activity_id' => $activity, 'album_id' => $activity ? 0 : $album, 'position' => $i, 'date_created' => $now ) );
+			$wpdb->insert( $wpdb->prefix . 'mediakit_bp_photos', array( 'attachment_id' => $file, 'user_id' => $user, 'activity_id' => $activity, 'album_id' => $activity ? 0 : $album, 'position' => $i, 'date_created' => $now ) );
 			if ( ! $wpdb->insert_id ) { throw new Exception( $wpdb->last_error ); }
 			$out['rows'][] = (int) $wpdb->insert_id;
 		}
@@ -68,11 +68,11 @@ test.beforeAll(() => {
 	if (running) {
 		wp('plugin', 'deactivate', PLUGIN);
 	}
-	expect(php('return buddy_extras_photos_run_elsewhere();'), 'nobody runs Photos now').toBe(false);
+	expect(php('return communitykit_photos_run_elsewhere();'), 'nobody runs Photos now').toBe(false);
 });
 
 // Runs whether the tests passed or not. (A run that is killed: the next run's
-// setup, or the teardown, puts the active plugins back, and Buddy Media takes
+// setup, or the teardown, puts the active plugins back, and MediaKit takes
 // Photos up again at the first visit to wp-admin.)
 test.afterAll(async () => {
 	if (running) {
@@ -80,17 +80,17 @@ test.afterAll(async () => {
 	}
 	restoreState();
 	if (running) {
-		// Buddy Media finishes taking over in wp-admin or cron.
+		// MediaKit finishes taking over in wp-admin or cron.
 		await fetch(SITE_URL + '/wp-cron.php');
-		expect(php('return buddy_media_runs_photos();'), 'Buddy Media runs Photos again').toBe(true);
+		expect(php('return mediakit_bp_runs_photos();'), 'MediaKit runs Photos again').toBe(true);
 	}
 	if (seeded) {
 		php(
 			`global $wpdb;
 			bp_activity_delete( array( 'id' => $args['post'] ) );
 			foreach ( $args['files'] as $file ) { wp_delete_attachment( $file, true ); }
-			foreach ( $args['rows'] as $row ) { $wpdb->delete( $wpdb->prefix . 'bc_extras_photos', array( 'id' => $row ) ); }
-			$wpdb->delete( $wpdb->prefix . 'bc_extras_albums', array( 'id' => $args['album'] ) );
+			foreach ( $args['rows'] as $row ) { $wpdb->delete( $wpdb->prefix . 'mediakit_bp_photos', array( 'id' => $row ) ); }
+			$wpdb->delete( $wpdb->prefix . 'mediakit_bp_albums', array( 'id' => $args['album'] ) );
 			return true;`,
 			seeded
 		);
@@ -105,15 +105,15 @@ async function expectNoPhoto(page, where) {
 
 test('the Dashboard and the Plugins screen say the photos are safe but not shown, with a button', async ({ context, page, as }) => {
 	await context.addCookies(cookiesFor(1));
-	const notice = page.locator('.buddy-extras-photos-moved');
+	const notice = page.locator('.communitykit-photos-moved');
 	for (const screen of ['index.php', 'plugins.php']) {
 		await page.goto('/wp-admin/' + screen);
 		await expect(notice, screen).toHaveCount(1);
-		await expect(notice, screen).toContainText('Your photos are safe, but not shown. Install Buddy Media to show them.');
-		const button = notice.getByRole('link', { name: 'Activate Buddy Media' });
+		await expect(notice, screen).toContainText('Your photos are safe, but not shown. Install MediaKit to show them.');
+		const button = notice.getByRole('link', { name: 'Activate MediaKit' });
 		await expect(button, screen).toHaveCount(installed ? 1 : 0);
 		if (installed) {
-			await expect(button, screen).toHaveAttribute('href', /plugins\.php\?action=activate&plugin=buddy-media%2Fbuddy-media\.php&_wpnonce=/);
+			await expect(button, screen).toHaveAttribute('href', /plugins\.php\?action=activate&plugin=mediakit-for-buddypress%2Fmediakit-for-buddypress\.php&_wpnonce=/);
 		}
 		// It stays until the photos are shown.
 		await expect(notice.locator('.notice-dismiss'), screen).toHaveCount(0);
@@ -126,14 +126,14 @@ test('the Dashboard and the Plugins screen say the photos are safe but not shown
 	// Only for who can do something about it.
 	const other = await as(B);
 	await other.goto('/wp-admin/profile.php');
-	await expect(other.locator('.buddy-extras-photos-moved')).toHaveCount(0);
+	await expect(other.locator('.communitykit-photos-moved')).toHaveCount(0);
 });
 
-test('Features says that Photos is the plugin Buddy Media now', async ({ context, page }) => {
+test('Features says that Photos is the plugin MediaKit now', async ({ context, page }) => {
 	await context.addCookies(cookiesFor(1));
-	await page.goto('/wp-admin/options-general.php?page=buddy-extras');
-	const row = page.locator('#buddy-extras-photos-elsewhere');
-	await expect(row).toContainText('Photos is now a plugin of its own, Buddy Media.');
+	await page.goto('/wp-admin/options-general.php?page=communitykit');
+	const row = page.locator('#communitykit-photos-elsewhere');
+	await expect(row).toContainText('Photos is now a plugin of its own, MediaKit.');
 	await expect(row.locator('a, input')).toHaveCount(0);
 });
 
@@ -144,7 +144,7 @@ for (const who of ['a visitor', 'another member', 'the author']) {
 		for (const url of [php('return wp_make_link_relative( bp_activity_get_permalink( (int) $args ) );', seeded.post), '/activity/', A.url + '/activity/']) {
 			await page.goto(url);
 			await expect(item, url).toContainText('Two photos ' + tag);
-			await expect(item.locator('.buddy-extras-photos-not-shown'), url).toHaveText(LINE);
+			await expect(item.locator('.communitykit-photos-not-shown'), url).toHaveText(LINE);
 			await expect(item.locator('.activity-content img, .activity-content a[href*="/uploads/"]'), url).toHaveCount(0);
 			await expectNoPhoto(page, url);
 		}

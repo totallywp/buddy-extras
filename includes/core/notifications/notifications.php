@@ -1,9 +1,9 @@
 <?php
 /**
- * Notifications: the event registry, buddy_extras_notify() and its checks,
+ * Notifications: the event registry, communitykit_notify() and its checks,
  * the deliverer, BuddyPress's format route, deleting and marking read.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -15,16 +15,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Component of new events (stored in BuddyPress's notifications table).
  */
-const BUDDY_EXTRAS_NOTIFICATION_COMPONENT = 'buddy_extras';
+const COMMUNITYKIT_NOTIFICATION_COMPONENT = 'communitykit';
 
 // BuddyPress: which components list notifications, their text, hidden events.
-add_filter( 'bp_notifications_get_registered_components', 'buddy_extras_notification_components' );
-add_filter( 'bp_notifications_get_notifications_for_user', 'buddy_extras_notification_format_filter', 10, 8 );
-add_filter( 'bp_notifications_get_where_conditions', 'buddy_extras_notification_hide_unavailable', 10, 2 );
+add_filter( 'bp_notifications_get_registered_components', 'communitykit_notification_components' );
+add_filter( 'bp_notifications_get_notifications_for_user', 'communitykit_notification_format_filter', 10, 8 );
+add_filter( 'bp_notifications_get_where_conditions', 'communitykit_notification_hide_unavailable', 10, 2 );
 
 // Cleanup and reading, for every event whose items are activities.
-add_action( 'bp_activity_deleted_activities', 'buddy_extras_notification_activities_deleted' );
-add_action( 'bp_activity_screen_single_activity_permalink', 'buddy_extras_notification_activity_viewed' );
+add_action( 'bp_activity_deleted_activities', 'communitykit_notification_activities_deleted' );
+add_action( 'bp_activity_screen_single_activity_permalink', 'communitykit_notification_activity_viewed' );
 
 /*
  * ---------------------------------------------------------------------------
@@ -48,12 +48,12 @@ add_action( 'bp_activity_screen_single_activity_permalink', 'buddy_extras_notifi
  * @param array  $args {
  *     The event.
  *
- *     @type string        $component    Stored BuddyPress component name. Default 'buddy_extras'.
+ *     @type string        $component    Stored BuddyPress component name. Default 'communitykit'.
  *     @type string        $action       Stored BuddyPress action name. Default the event id.
  *     @type string        $module       Module id whose switch must be on ('' for none). Default ''.
  *     @type callable|null $active       Extra condition (returns bool), e.g. a module's own setting.
  *     @type callable      $label        Returns the translated label (preferences screen). Required.
- *     @type callable      $format       Receives an array (see buddy_extras_notification_format())
+ *     @type callable      $format       Receives an array (see communitykit_notification_format())
  *                                       and returns array( 'text' => string, 'link' => string ),
  *                                       plain text and a URL ('' for none). Required.
  *     @type bool          $group        Repeated events collapse ("A, B and 3 others"): the
@@ -61,11 +61,11 @@ add_action( 'bp_activity_screen_single_activity_permalink', 'buddy_extras_notifi
  *     @type string        $item_type    'activity' when the item id is an activity id: the
  *                                       service then deletes the event's notifications with
  *                                       the activity and marks them read on its page. Default ''.
- *     @type string        $context      Context passed to buddy_extras_can_interact(). Default the event id.
+ *     @type string        $context      Context passed to communitykit_can_interact(). Default the event id.
  *     @type string|null   $email        BuddyPress email type, or null for none. Default null.
  *     @type callable|null $email_schema Returns array( 'post_title', 'post_content', 'post_excerpt',
  *                                       'description' ) to install the email's post (see
- *                                       buddy_extras_notification_install_email()).
+ *                                       communitykit_notification_install_email()).
  *     @type callable|null $email_tokens Receives the delivery array, returns the email's tokens.
  *     @type array         $default      Per channel: array( 'web' => bool, 'email' => bool ).
  *                                       Default both true.
@@ -76,14 +76,14 @@ add_action( 'bp_activity_screen_single_activity_permalink', 'buddy_extras_notifi
  * }
  * @return bool Whether the event was registered (false for a bad or duplicate event).
  */
-function buddy_extras_register_notification( $event, array $args ) {
+function communitykit_register_notification( $event, array $args ) {
 	$event = is_scalar( $event ) ? (string) $event : '';
 	$error = '';
 
 	$args = wp_parse_args(
 		$args,
 		array(
-			'component'    => BUDDY_EXTRAS_NOTIFICATION_COMPONENT,
+			'component'    => COMMUNITYKIT_NOTIFICATION_COMPONENT,
 			'action'       => $event,
 			'module'       => '',
 			'active'       => null,
@@ -108,7 +108,7 @@ function buddy_extras_register_notification( $event, array $args ) {
 		is_array( $args['default'] ) ? array_map( 'boolval', $args['default'] ) : array()
 	);
 
-	$events = buddy_extras_notification_events();
+	$events = communitykit_notification_events();
 
 	if ( ! preg_match( '/^[a-z0-9_]{1,40}$/', $event ) ) {
 		$error = 'The event id must be 1 to 40 lower-case letters, digits or underscores.';
@@ -142,7 +142,7 @@ function buddy_extras_register_notification( $event, array $args ) {
 	$args['group']    = (bool) $args['group'];
 	$args['required'] = (bool) $args['required'];
 
-	$GLOBALS['buddy_extras_notification_events'][ $event ] = $args;
+	$GLOBALS['communitykit_notification_events'][ $event ] = $args;
 
 	return true;
 }
@@ -155,12 +155,12 @@ function buddy_extras_register_notification( $event, array $args ) {
  * @param string $event Event id.
  * @return bool Whether it was registered.
  */
-function buddy_extras_unregister_notification( $event ) {
-	if ( ! isset( $GLOBALS['buddy_extras_notification_events'][ $event ] ) ) {
+function communitykit_unregister_notification( $event ) {
+	if ( ! isset( $GLOBALS['communitykit_notification_events'][ $event ] ) ) {
 		return false;
 	}
 
-	unset( $GLOBALS['buddy_extras_notification_events'][ $event ] );
+	unset( $GLOBALS['communitykit_notification_events'][ $event ] );
 	return true;
 }
 
@@ -171,8 +171,8 @@ function buddy_extras_unregister_notification( $event ) {
  *
  * @return array<string, array> Event id => its arguments.
  */
-function buddy_extras_notification_events() {
-	return isset( $GLOBALS['buddy_extras_notification_events'] ) && is_array( $GLOBALS['buddy_extras_notification_events'] ) ? $GLOBALS['buddy_extras_notification_events'] : array();
+function communitykit_notification_events() {
+	return isset( $GLOBALS['communitykit_notification_events'] ) && is_array( $GLOBALS['communitykit_notification_events'] ) ? $GLOBALS['communitykit_notification_events'] : array();
 }
 
 /**
@@ -183,8 +183,8 @@ function buddy_extras_notification_events() {
  * @param mixed $event Event id (a string).
  * @return array|null Its arguments, or null.
  */
-function buddy_extras_get_notification_event( $event ) {
-	$events = buddy_extras_notification_events();
+function communitykit_get_notification_event( $event ) {
+	$events = communitykit_notification_events();
 	return is_string( $event ) && isset( $events[ $event ] ) ? $events[ $event ] : null;
 }
 
@@ -197,8 +197,8 @@ function buddy_extras_get_notification_event( $event ) {
  * @param string $action    Action name.
  * @return array|null The event's arguments, or null.
  */
-function buddy_extras_notification_event_by_action( $component, $action ) {
-	foreach ( buddy_extras_notification_events() as $args ) {
+function communitykit_notification_event_by_action( $component, $action ) {
+	foreach ( communitykit_notification_events() as $args ) {
 		if ( $args['component'] === $component && $args['action'] === $action ) {
 			return $args;
 		}
@@ -214,7 +214,7 @@ function buddy_extras_notification_event_by_action( $component, $action ) {
  *
  * @return bool
  */
-function buddy_extras_notifications_available() {
+function communitykit_notifications_available() {
 	return function_exists( 'bp_is_active' ) && bp_is_active( 'notifications' ) && function_exists( 'bp_notifications_add_notification' );
 }
 
@@ -227,13 +227,13 @@ function buddy_extras_notifications_available() {
  * @param string $event Event id.
  * @return bool
  */
-function buddy_extras_notification_event_active( $event ) {
-	$args = buddy_extras_get_notification_event( $event );
+function communitykit_notification_event_active( $event ) {
+	$args = communitykit_get_notification_event( $event );
 	if ( null === $args ) {
 		return false;
 	}
 
-	if ( '' !== $args['module'] && ! buddy_extras_is_module_active( $args['module'] ) ) {
+	if ( '' !== $args['module'] && ! communitykit_is_module_active( $args['module'] ) ) {
 		return false;
 	}
 
@@ -250,15 +250,15 @@ function buddy_extras_notification_event_active( $event ) {
  * Tells a member that something happened.
  *
  * Checks, in this order (the first that fails ends it; the action
- * buddy_extras_notification_refused receives which): BuddyPress's
+ * communitykit_notification_refused receives which): BuddyPress's
  * Notifications component and the event exist (`unavailable`, `unknown`);
  * the recipient is a member and not the actor (`self`); the event's module
- * is active (`inactive`); buddy_extras_can_interact() of the Visibility layer,
- * when it exists (`gate`); buddy_extras_member_hides() (the recipient muted
+ * is active (`inactive`); communitykit_can_interact() of the Visibility layer,
+ * when it exists (`gate`); communitykit_member_hides() (the recipient muted
  * or blocked the actor), when it exists (`hidden`); the member's preference
  * for each channel (`preference` when no channel is left); the filter
- * buddy_extras_notification_allowed (`filter`). What passes goes to the
- * deliverer (see buddy_extras_notification_deliver()).
+ * communitykit_notification_allowed (`filter`). What passes goes to the
+ * deliverer (see communitykit_notification_deliver()).
  *
  * @since 1.5.0
  *
@@ -274,8 +274,8 @@ function buddy_extras_notification_event_active( $event ) {
  * }
  * @return bool Whether it was delivered on at least one channel.
  */
-function buddy_extras_notify( $event, $recipient_id, array $args = array() ) {
-	$delivery = buddy_extras_notification_decide( $event, $recipient_id, $args );
+function communitykit_notify( $event, $recipient_id, array $args = array() ) {
+	$delivery = communitykit_notification_decide( $event, $recipient_id, $args );
 
 	if ( is_string( $delivery ) ) {
 		/**
@@ -286,13 +286,13 @@ function buddy_extras_notify( $event, $recipient_id, array $args = array() ) {
 		 * @param string $reason       unavailable, unknown, self, inactive, gate, hidden, preference or filter.
 		 * @param string $event        Event id.
 		 * @param int    $recipient_id Recipient.
-		 * @param array  $args         The arguments of buddy_extras_notify().
+		 * @param array  $args         The arguments of communitykit_notify().
 		 */
-		do_action( 'buddy_extras_notification_refused', $delivery, $event, (int) $recipient_id, $args );
+		do_action( 'communitykit_notification_refused', $delivery, $event, (int) $recipient_id, $args );
 		return false;
 	}
 
-	return buddy_extras_notification_deliver( $delivery );
+	return communitykit_notification_deliver( $delivery );
 }
 
 /**
@@ -303,15 +303,15 @@ function buddy_extras_notify( $event, $recipient_id, array $args = array() ) {
  *
  * @param string $event        Event id.
  * @param int    $recipient_id Recipient.
- * @param array  $args         The arguments of buddy_extras_notify().
- * @return array|string The delivery (see buddy_extras_notification_deliver()), or why not.
+ * @param array  $args         The arguments of communitykit_notify().
+ * @return array|string The delivery (see communitykit_notification_deliver()), or why not.
  */
-function buddy_extras_notification_decide( $event, $recipient_id, array $args ) {
-	if ( ! buddy_extras_notifications_available() ) {
+function communitykit_notification_decide( $event, $recipient_id, array $args ) {
+	if ( ! communitykit_notifications_available() ) {
 		return 'unavailable';
 	}
 
-	$registered = buddy_extras_get_notification_event( $event );
+	$registered = communitykit_get_notification_event( $event );
 	if ( null === $registered ) {
 		return 'unknown';
 	}
@@ -325,25 +325,25 @@ function buddy_extras_notification_decide( $event, $recipient_id, array $args ) 
 		return 'self';
 	}
 
-	if ( ! buddy_extras_notification_event_active( $event ) ) {
+	if ( ! communitykit_notification_event_active( $event ) ) {
 		return 'inactive';
 	}
 
 	if ( $actor_id > 0 ) {
-		if ( function_exists( 'buddy_extras_can_interact' ) && ! buddy_extras_can_interact( $actor_id, $recipient_id, $registered['context'] ) ) {
+		if ( function_exists( 'communitykit_can_interact' ) && ! communitykit_can_interact( $actor_id, $recipient_id, $registered['context'] ) ) {
 			return 'gate';
 		}
 
-		if ( function_exists( 'buddy_extras_member_hides' ) && buddy_extras_member_hides( $recipient_id, $actor_id ) ) {
+		if ( function_exists( 'communitykit_member_hides' ) && communitykit_member_hides( $recipient_id, $actor_id ) ) {
 			return 'hidden';
 		}
 	}
 
 	$channels = array();
-	if ( buddy_extras_notification_enabled( $event, $recipient_id, 'web' ) ) {
+	if ( communitykit_notification_enabled( $event, $recipient_id, 'web' ) ) {
 		$channels[] = 'web';
 	}
-	if ( null !== $registered['email'] && buddy_extras_notification_enabled( $event, $recipient_id, 'email' ) ) {
+	if ( null !== $registered['email'] && communitykit_notification_enabled( $event, $recipient_id, 'email' ) ) {
 		$channels[] = 'email';
 	}
 	if ( array() === $channels ) {
@@ -358,10 +358,10 @@ function buddy_extras_notification_decide( $event, $recipient_id, array $args ) 
 	 * @param bool     $allowed      Default true.
 	 * @param string   $event        Event id.
 	 * @param int      $recipient_id Recipient.
-	 * @param array    $args         The arguments of buddy_extras_notify().
+	 * @param array    $args         The arguments of communitykit_notify().
 	 * @param string[] $channels     The channels it would go to (web, email).
 	 */
-	if ( ! apply_filters( 'buddy_extras_notification_allowed', true, $event, $recipient_id, $args, $channels ) ) {
+	if ( ! apply_filters( 'communitykit_notification_allowed', true, $event, $recipient_id, $args, $channels ) ) {
 		return 'filter';
 	}
 
@@ -379,10 +379,10 @@ function buddy_extras_notification_decide( $event, $recipient_id, array $args ) 
 /**
  * Hands a delivery to the deliverer.
  *
- * The default deliverer (buddy_extras_notification_deliver_now()) writes the
+ * The default deliverer (communitykit_notification_deliver_now()) writes the
  * BuddyPress notification and sends the email at once. A queue (digests,
  * quiet hours) replaces it through the filter, stores the array and calls
- * buddy_extras_notification_deliver_now() with it later.
+ * communitykit_notification_deliver_now() with it later.
  *
  * @since 1.5.0
  * @access private
@@ -398,7 +398,7 @@ function buddy_extras_notification_decide( $event, $recipient_id, array $args ) 
  * }
  * @return bool
  */
-function buddy_extras_notification_deliver( array $delivery ) {
+function communitykit_notification_deliver( array $delivery ) {
 	/**
 	 * Filters the deliverer of notifications.
 	 *
@@ -407,10 +407,10 @@ function buddy_extras_notification_deliver( array $delivery ) {
 	 * @param mixed $deliverer A callable: receives the delivery array, returns whether it was delivered (or queued).
 	 * @param array    $delivery  The delivery.
 	 */
-	$deliverer = apply_filters( 'buddy_extras_notification_deliverer', 'buddy_extras_notification_deliver_now', $delivery );
+	$deliverer = apply_filters( 'communitykit_notification_deliverer', 'communitykit_notification_deliver_now', $delivery );
 
 	if ( ! is_callable( $deliverer ) ) {
-		$deliverer = 'buddy_extras_notification_deliver_now';
+		$deliverer = 'communitykit_notification_deliver_now';
 	}
 
 	return (bool) call_user_func( $deliverer, $delivery );
@@ -422,12 +422,12 @@ function buddy_extras_notification_deliver( array $delivery ) {
  *
  * @since 1.5.0
  *
- * @param array $delivery See buddy_extras_notification_deliver().
+ * @param array $delivery See communitykit_notification_deliver().
  * @return bool Whether at least one channel delivered.
  */
-function buddy_extras_notification_deliver_now( array $delivery ) {
-	$event = buddy_extras_get_notification_event( isset( $delivery['event'] ) ? $delivery['event'] : '' );
-	if ( null === $event || ! buddy_extras_notifications_available() ) {
+function communitykit_notification_deliver_now( array $delivery ) {
+	$event = communitykit_get_notification_event( isset( $delivery['event'] ) ? $delivery['event'] : '' );
+	if ( null === $event || ! communitykit_notifications_available() ) {
 		return false;
 	}
 
@@ -449,7 +449,7 @@ function buddy_extras_notification_deliver_now( array $delivery ) {
 	}
 
 	if ( in_array( 'email', $channels, true ) && null !== $event['email'] ) {
-		$delivered = buddy_extras_notification_send_email( $delivery ) || $delivered;
+		$delivered = communitykit_notification_send_email( $delivery ) || $delivered;
 	}
 
 	return $delivered;
@@ -471,11 +471,11 @@ function buddy_extras_notification_deliver_now( array $delivery ) {
  * @param mixed $components Component names (an array).
  * @return string[]
  */
-function buddy_extras_notification_components( $components ) {
+function communitykit_notification_components( $components ) {
 	$components = is_array( $components ) ? $components : array();
 
-	foreach ( buddy_extras_notification_events() as $event => $args ) {
-		if ( ! in_array( $args['component'], $components, true ) && buddy_extras_notification_event_active( $event ) ) {
+	foreach ( communitykit_notification_events() as $event => $args ) {
+		if ( ! in_array( $args['component'], $components, true ) && communitykit_notification_event_active( $event ) ) {
 			$components[] = $args['component'];
 		}
 	}
@@ -494,7 +494,7 @@ function buddy_extras_notification_components( $components ) {
  * @param mixed $args       Query arguments.
  * @return mixed
  */
-function buddy_extras_notification_hide_unavailable( $conditions, $args ) {
+function communitykit_notification_hide_unavailable( $conditions, $args ) {
 	if ( ! is_array( $conditions ) || ! is_array( $args ) || empty( $args['component_name'] ) || ! empty( $args['component_action'] ) ) {
 		return $conditions;
 	}
@@ -502,8 +502,8 @@ function buddy_extras_notification_hide_unavailable( $conditions, $args ) {
 	$listed = (array) $args['component_name'];
 	$hide   = array();
 
-	foreach ( buddy_extras_notification_events() as $event => $event_args ) {
-		if ( in_array( $event_args['component'], $listed, true ) && ! buddy_extras_notification_event_active( $event ) ) {
+	foreach ( communitykit_notification_events() as $event => $event_args ) {
+		if ( in_array( $event_args['component'], $listed, true ) && ! communitykit_notification_event_active( $event ) ) {
 			$hide[ $event_args['component'] ][] = $event_args['action'];
 		}
 	}
@@ -511,20 +511,20 @@ function buddy_extras_notification_hide_unavailable( $conditions, $args ) {
 	global $wpdb;
 
 	// This plugin's own component also holds the notifications of events that
-	// are not registered, such as those of Buddy Extras Pro while it is
+	// are not registered, such as those of CommunityKit Pro while it is
 	// switched off: nothing could say what they mean. They stay stored. Not
 	// before every event is there (bp_init, 20 at the latest).
-	if ( in_array( BUDDY_EXTRAS_NOTIFICATION_COMPONENT, $listed, true ) && did_action( 'bp_init' ) && ! doing_action( 'bp_init' ) ) {
-		unset( $hide[ BUDDY_EXTRAS_NOTIFICATION_COMPONENT ] );
+	if ( in_array( COMMUNITYKIT_NOTIFICATION_COMPONENT, $listed, true ) && did_action( 'bp_init' ) && ! doing_action( 'bp_init' ) ) {
+		unset( $hide[ COMMUNITYKIT_NOTIFICATION_COMPONENT ] );
 		$known = array( '' );
-		foreach ( buddy_extras_notification_events() as $event => $event_args ) {
-			if ( BUDDY_EXTRAS_NOTIFICATION_COMPONENT === $event_args['component'] && buddy_extras_notification_event_active( $event ) ) {
+		foreach ( communitykit_notification_events() as $event => $event_args ) {
+			if ( COMMUNITYKIT_NOTIFICATION_COMPONENT === $event_args['component'] && communitykit_notification_event_active( $event ) ) {
 				$known[] = $event_args['action'];
 			}
 		}
 		$conditions[] = $wpdb->prepare(
 			'NOT ( component_name = %s AND component_action NOT IN ( ' . implode( ', ', array_fill( 0, count( $known ), '%s' ) ) . ' ) )',
-			array_merge( array( BUDDY_EXTRAS_NOTIFICATION_COMPONENT ), $known )
+			array_merge( array( COMMUNITYKIT_NOTIFICATION_COMPONENT ), $known )
 		);
 	}
 
@@ -559,13 +559,13 @@ function buddy_extras_notification_hide_unavailable( $conditions, $args ) {
  * @param int    $id                Notification id.
  * @return mixed
  */
-function buddy_extras_notification_format_filter( $content, $item_id = 0, $secondary_item_id = 0, $total_items = 1, $format = 'string', $action = '', $component = '', $id = 0 ) {
-	$event = is_string( $component ) && is_string( $action ) ? buddy_extras_notification_event_by_action( $component, $action ) : null;
+function communitykit_notification_format_filter( $content, $item_id = 0, $secondary_item_id = 0, $total_items = 1, $format = 'string', $action = '', $component = '', $id = 0 ) {
+	$event = is_string( $component ) && is_string( $action ) ? communitykit_notification_event_by_action( $component, $action ) : null;
 	if ( null === $event ) {
 		return $content;
 	}
 
-	return buddy_extras_notification_format( $event['id'], (int) $item_id, (int) $secondary_item_id, (int) $total_items, (string) $format, (int) $id );
+	return communitykit_notification_format( $event['id'], (int) $item_id, (int) $secondary_item_id, (int) $total_items, (string) $format, (int) $id );
 }
 
 /**
@@ -577,7 +577,7 @@ function buddy_extras_notification_format_filter( $content, $item_id = 0, $secon
  * secondary item), `total`, `notification_id`, `format` ('string' or
  * 'object') and, for grouped events with more than one unread, `actors`
  * (the distinct actors of the recipient's unread notifications of the
- * event, newest first; buddy_extras_notification_actors_text() makes "A, B
+ * event, newest first; communitykit_notification_actors_text() makes "A, B
  * and 3 others" of them). It returns plain text and a link.
  *
  * @since 1.5.0
@@ -591,8 +591,8 @@ function buddy_extras_notification_format_filter( $content, $item_id = 0, $secon
  * @return string|array{text: string, link: string} HTML, or text and link
  *                                                 (the member's notifications when the event has no link).
  */
-function buddy_extras_notification_format( $event, $item_id, $secondary_item_id, $total = 1, $format = 'string', $notification_id = 0 ) {
-	$args = buddy_extras_get_notification_event( $event );
+function communitykit_notification_format( $event, $item_id, $secondary_item_id, $total = 1, $format = 'string', $notification_id = 0 ) {
+	$args = communitykit_get_notification_event( $event );
 	if ( null === $args ) {
 		return 'string' === $format ? '' : array(
 			'text' => '',
@@ -617,7 +617,7 @@ function buddy_extras_notification_format( $event, $item_id, $secondary_item_id,
 	);
 
 	if ( $args['group'] && $total > 1 && $recipient > 0 ) {
-		$data['actors'] = buddy_extras_notification_unread_actors( $event, $recipient );
+		$data['actors'] = communitykit_notification_unread_actors( $event, $recipient );
 	}
 
 	/**
@@ -629,7 +629,7 @@ function buddy_extras_notification_format( $event, $item_id, $secondary_item_id,
 	 * @param array $data The notification (see above).
 	 * @param array $args The event's arguments.
 	 */
-	$data = (array) apply_filters( 'buddy_extras_notification_format_data', $data, $args );
+	$data = (array) apply_filters( 'communitykit_notification_format_data', $data, $args );
 
 	$result = call_user_func( $args['format'], $data );
 	$text   = is_array( $result ) && isset( $result['text'] ) ? (string) $result['text'] : '';
@@ -655,9 +655,9 @@ function buddy_extras_notification_format( $event, $item_id, $secondary_item_id,
  * @param int    $recipient_id Member.
  * @return int[]
  */
-function buddy_extras_notification_unread_actors( $event, $recipient_id ) {
-	$args = buddy_extras_get_notification_event( $event );
-	if ( null === $args || ! buddy_extras_notifications_available() ) {
+function communitykit_notification_unread_actors( $event, $recipient_id ) {
+	$args = communitykit_get_notification_event( $event );
+	if ( null === $args || ! communitykit_notifications_available() ) {
 		return array();
 	}
 
@@ -694,7 +694,7 @@ function buddy_extras_notification_unread_actors( $event, $recipient_id ) {
  *                         more when not all are listed).
  * @return string
  */
-function buddy_extras_notification_actors_text( array $actor_ids, $total = 0 ) {
+function communitykit_notification_actors_text( array $actor_ids, $total = 0 ) {
 	$actor_ids = array_values( array_unique( array_filter( array_map( 'intval', $actor_ids ) ) ) );
 	$total     = max( count( $actor_ids ), (int) $total );
 
@@ -712,23 +712,23 @@ function buddy_extras_notification_actors_text( array $actor_ids, $total = 0 ) {
 
 	if ( 2 === $total && 2 === count( $actor_ids ) ) {
 		/* translators: 1: a member's name, or several names joined by the list separator, 2: the last name. */
-		return sprintf( __( '%1$s and %2$s', 'buddy-extras' ), $name( $actor_ids[0] ), $name( $actor_ids[1] ) );
+		return sprintf( __( '%1$s and %2$s', 'communitykit-for-buddypress' ), $name( $actor_ids[0] ), $name( $actor_ids[1] ) );
 	}
 
 	if ( 3 === $total && 3 === count( $actor_ids ) ) {
 		/* translators: 1, 2, 3: members' names. */
-		return sprintf( __( '%1$s, %2$s and %3$s', 'buddy-extras' ), $name( $actor_ids[0] ), $name( $actor_ids[1] ), $name( $actor_ids[2] ) );
+		return sprintf( __( '%1$s, %2$s and %3$s', 'communitykit-for-buddypress' ), $name( $actor_ids[0] ), $name( $actor_ids[1] ), $name( $actor_ids[2] ) );
 	}
 
 	if ( 1 === count( $actor_ids ) ) {
 		$others = $total - 1;
 		/* translators: 1: a member's name, 2: how many others. */
-		return sprintf( _n( '%1$s and %2$s other', '%1$s and %2$s others', $others, 'buddy-extras' ), $name( $actor_ids[0] ), number_format_i18n( $others ) );
+		return sprintf( _n( '%1$s and %2$s other', '%1$s and %2$s others', $others, 'communitykit-for-buddypress' ), $name( $actor_ids[0] ), number_format_i18n( $others ) );
 	}
 
 	$others = $total - 2;
 	/* translators: 1: a member's name, 2: another member's name, 3: how many others. */
-	return sprintf( _n( '%1$s, %2$s and %3$s other', '%1$s, %2$s and %3$s others', $others, 'buddy-extras' ), $name( $actor_ids[0] ), $name( $actor_ids[1] ), number_format_i18n( $others ) );
+	return sprintf( _n( '%1$s, %2$s and %3$s other', '%1$s, %2$s and %3$s others', $others, 'communitykit-for-buddypress' ), $name( $actor_ids[0] ), $name( $actor_ids[1] ), number_format_i18n( $others ) );
 }
 
 /*
@@ -747,9 +747,9 @@ function buddy_extras_notification_actors_text( array $actor_ids, $total = 0 ) {
  * @param array  $args  user_id (recipient), item_id, secondary_item_id (actor) or actor_id; each optional.
  * @return array|null Null for an unknown event or without the Notifications component.
  */
-function buddy_extras_notification_where( $event, array $args ) {
-	$registered = buddy_extras_get_notification_event( $event );
-	if ( null === $registered || ! buddy_extras_notifications_available() ) {
+function communitykit_notification_where( $event, array $args ) {
+	$registered = communitykit_get_notification_event( $event );
+	if ( null === $registered || ! communitykit_notifications_available() ) {
 		return null;
 	}
 
@@ -782,8 +782,8 @@ function buddy_extras_notification_where( $event, array $args ) {
  *                      or actor_id. At least one is required.
  * @return bool Whether the query ran.
  */
-function buddy_extras_notification_delete( $event, array $args ) {
-	$where = buddy_extras_notification_where( $event, $args );
+function communitykit_notification_delete( $event, array $args ) {
+	$where = communitykit_notification_where( $event, $args );
 	if ( null === $where || count( $where ) < 3 ) {
 		return false;
 	}
@@ -802,8 +802,8 @@ function buddy_extras_notification_delete( $event, array $args ) {
  * @param bool   $is_new False to mark read (default), true to mark unread.
  * @return bool Whether the query ran.
  */
-function buddy_extras_notification_mark_read( $event, array $args, $is_new = false ) {
-	$where = buddy_extras_notification_where( $event, $args );
+function communitykit_notification_mark_read( $event, array $args, $is_new = false ) {
+	$where = communitykit_notification_where( $event, $args );
 	if ( null === $where || count( $where ) < 3 ) {
 		return false;
 	}
@@ -823,17 +823,17 @@ function buddy_extras_notification_mark_read( $event, array $args, $is_new = fal
  * @param int    $user_id   Member (default the logged-in member).
  * @return bool Whether anything was asked.
  */
-function buddy_extras_notification_mark_item_viewed( $item_type, $item_id, $user_id = 0 ) {
+function communitykit_notification_mark_item_viewed( $item_type, $item_id, $user_id = 0 ) {
 	$user_id = $user_id ? (int) $user_id : (int) get_current_user_id();
 	$item_id = (int) $item_id;
-	if ( $user_id <= 0 || $item_id <= 0 || ! buddy_extras_notifications_available() ) {
+	if ( $user_id <= 0 || $item_id <= 0 || ! communitykit_notifications_available() ) {
 		return false;
 	}
 
 	$asked = false;
-	foreach ( buddy_extras_notification_events() as $event => $args ) {
+	foreach ( communitykit_notification_events() as $event => $args ) {
 		if ( $args['item_type'] === $item_type ) {
-			$asked = buddy_extras_notification_mark_read(
+			$asked = communitykit_notification_mark_read(
 				$event,
 				array(
 					'user_id' => $user_id,
@@ -854,9 +854,9 @@ function buddy_extras_notification_mark_item_viewed( $item_type, $item_id, $user
  *
  * @param object|null $activity Activity item.
  */
-function buddy_extras_notification_activity_viewed( $activity ) {
+function communitykit_notification_activity_viewed( $activity ) {
 	if ( is_user_logged_in() && is_object( $activity ) && ! empty( $activity->id ) ) {
-		buddy_extras_notification_mark_item_viewed( 'activity', (int) $activity->id, (int) bp_loggedin_user_id() );
+		communitykit_notification_mark_item_viewed( 'activity', (int) $activity->id, (int) bp_loggedin_user_id() );
 	}
 }
 
@@ -868,8 +868,8 @@ function buddy_extras_notification_activity_viewed( $activity ) {
  *
  * @param int[] $activity_ids Deleted activity ids.
  */
-function buddy_extras_notification_activities_deleted( $activity_ids ) {
-	if ( ! buddy_extras_notifications_available() ) {
+function communitykit_notification_activities_deleted( $activity_ids ) {
+	if ( ! communitykit_notifications_available() ) {
 		return;
 	}
 
@@ -878,13 +878,13 @@ function buddy_extras_notification_activities_deleted( $activity_ids ) {
 		return;
 	}
 
-	foreach ( buddy_extras_notification_events() as $event => $args ) {
+	foreach ( communitykit_notification_events() as $event => $args ) {
 		if ( 'activity' !== $args['item_type'] ) {
 			continue;
 		}
 
 		foreach ( $activity_ids as $activity_id ) {
-			buddy_extras_notification_delete( $event, array( 'item_id' => $activity_id ) );
+			communitykit_notification_delete( $event, array( 'item_id' => $activity_id ) );
 		}
 	}
 }

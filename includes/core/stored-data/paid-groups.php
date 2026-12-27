@@ -1,18 +1,18 @@
 <?php
 /**
  * Stored data: who has access to a paid group, with Paid Groups, a module of
- * Buddy Extras Pro.
+ * CommunityKit Pro.
  *
  * A member gets the groups they paid for or were given: the group, how they
  * got in, until when, and whether they still have it. Erasing removes those
  * lines; the group membership itself is BuddyPress's. A deleted account and a
  * deleted group take their lines along.
  *
- * The table is Pro's (`{bp prefix}buddy_extras_paid_members`, schema number in
- * the option `buddy_extras_paid_groups_schema`); a site that never had the
+ * The table is Pro's (`{bp prefix}communitykit_paid_members`, schema number in
+ * the option `communitykit_paid_groups_schema`); a site that never had the
  * module has none, and then nothing here asks the database.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 3.1.0
  */
 
@@ -21,10 +21,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_filter( 'wp_privacy_personal_data_exporters', 'buddy_extras_stored_paid_exporters' );
-add_filter( 'wp_privacy_personal_data_erasers', 'buddy_extras_stored_paid_erasers' );
-add_action( 'deleted_user', 'buddy_extras_stored_paid_user_deleted' );
-add_action( 'groups_delete_group', 'buddy_extras_stored_paid_group_deleted' );
+add_filter( 'wp_privacy_personal_data_exporters', 'communitykit_stored_paid_exporters' );
+add_filter( 'wp_privacy_personal_data_erasers', 'communitykit_stored_paid_erasers' );
+add_action( 'deleted_user', 'communitykit_stored_paid_user_deleted' );
+add_action( 'groups_delete_group', 'communitykit_stored_paid_group_deleted' );
 
 /**
  * The table of paid access, or '' on a site that has none.
@@ -34,8 +34,8 @@ add_action( 'groups_delete_group', 'buddy_extras_stored_paid_group_deleted' );
  *
  * @return string
  */
-function buddy_extras_stored_paid_table() {
-	return (int) get_option( 'buddy_extras_paid_groups_schema', 0 ) >= 1 ? bp_core_get_table_prefix() . 'buddy_extras_paid_members' : '';
+function communitykit_stored_paid_table() {
+	return (int) get_option( 'communitykit_paid_groups_schema', 0 ) >= 1 ? bp_core_get_table_prefix() . 'communitykit_paid_members' : '';
 }
 
 /**
@@ -46,10 +46,10 @@ function buddy_extras_stored_paid_table() {
  * @param array $exporters Exporters.
  * @return array
  */
-function buddy_extras_stored_paid_exporters( $exporters ) {
-	$exporters['buddy-extras-paid-groups'] = array(
-		'exporter_friendly_name' => __( 'Buddy Extras Paid Groups', 'buddy-extras' ),
-		'callback'               => 'buddy_extras_stored_paid_export',
+function communitykit_stored_paid_exporters( $exporters ) {
+	$exporters['communitykit-paid-groups'] = array(
+		'exporter_friendly_name' => __( 'CommunityKit Paid Groups', 'communitykit-for-buddypress' ),
+		'callback'               => 'communitykit_stored_paid_export',
 	);
 
 	return $exporters;
@@ -63,10 +63,10 @@ function buddy_extras_stored_paid_exporters( $exporters ) {
  * @param array $erasers Erasers.
  * @return array
  */
-function buddy_extras_stored_paid_erasers( $erasers ) {
-	$erasers['buddy-extras-paid-groups'] = array(
-		'eraser_friendly_name' => __( 'Buddy Extras Paid Groups', 'buddy-extras' ),
-		'callback'             => 'buddy_extras_stored_paid_erase',
+function communitykit_stored_paid_erasers( $erasers ) {
+	$erasers['communitykit-paid-groups'] = array(
+		'eraser_friendly_name' => __( 'CommunityKit Paid Groups', 'communitykit-for-buddypress' ),
+		'callback'             => 'communitykit_stored_paid_erase',
 	);
 
 	return $erasers;
@@ -81,13 +81,13 @@ function buddy_extras_stored_paid_erasers( $erasers ) {
  * @param string $source purchase, subscription, trial, import or manual.
  * @return string
  */
-function buddy_extras_stored_paid_source( $source ) {
+function communitykit_stored_paid_source( $source ) {
 	$sources = array(
-		'purchase'     => __( 'Purchase', 'buddy-extras' ),
-		'subscription' => __( 'Subscription', 'buddy-extras' ),
-		'trial'        => __( 'Free period', 'buddy-extras' ),
-		'import'       => __( 'Given by the site', 'buddy-extras' ),
-		'manual'       => __( 'Given by the site', 'buddy-extras' ),
+		'purchase'     => __( 'Purchase', 'communitykit-for-buddypress' ),
+		'subscription' => __( 'Subscription', 'communitykit-for-buddypress' ),
+		'trial'        => __( 'Free period', 'communitykit-for-buddypress' ),
+		'import'       => __( 'Given by the site', 'communitykit-for-buddypress' ),
+		'manual'       => __( 'Given by the site', 'communitykit-for-buddypress' ),
 	);
 
 	return $sources[ $source ] ?? $source;
@@ -102,12 +102,12 @@ function buddy_extras_stored_paid_source( $source ) {
  * @param string $state active, reader, ended or left.
  * @return string
  */
-function buddy_extras_stored_paid_state( $state ) {
+function communitykit_stored_paid_state( $state ) {
 	$states = array(
-		'active' => __( 'Has access', 'buddy-extras' ),
-		'reader' => __( 'Access ended; can still read', 'buddy-extras' ),
-		'ended'  => __( 'Access ended', 'buddy-extras' ),
-		'left'   => __( 'Left the group', 'buddy-extras' ),
+		'active' => __( 'Has access', 'communitykit-for-buddypress' ),
+		'reader' => __( 'Access ended; can still read', 'communitykit-for-buddypress' ),
+		'ended'  => __( 'Access ended', 'communitykit-for-buddypress' ),
+		'left'   => __( 'Left the group', 'communitykit-for-buddypress' ),
 	);
 
 	return $states[ $state ] ?? $state;
@@ -122,11 +122,11 @@ function buddy_extras_stored_paid_state( $state ) {
  * @param int    $page  Page, from 1; 100 lines each.
  * @return array
  */
-function buddy_extras_stored_paid_export( $email, $page = 1 ) {
+function communitykit_stored_paid_export( $email, $page = 1 ) {
 	global $wpdb;
 
 	$user  = get_user_by( 'email', $email );
-	$table = buddy_extras_stored_paid_table();
+	$table = communitykit_stored_paid_table();
 	$rows  = array();
 	$data  = array();
 	if ( $user && '' !== $table ) {
@@ -136,31 +136,31 @@ function buddy_extras_stored_paid_export( $email, $page = 1 ) {
 
 	foreach ( $rows as $row ) {
 		$group  = bp_is_active( 'groups' ) ? groups_get_group( (int) $row->group_id ) : null;
-		$name   = $group && ! empty( $group->id ) ? $group->name . ' (' . bp_get_group_url( $group ) . ')' : __( 'deleted', 'buddy-extras' );
+		$name   = $group && ! empty( $group->id ) ? $group->name . ' (' . bp_get_group_url( $group ) . ')' : __( 'deleted', 'communitykit-for-buddypress' );
 		$until  = (int) $row->access_until;
 		$data[] = array(
-			'group_id'    => 'buddy-extras-paid-groups',
-			'group_label' => __( 'Paid groups', 'buddy-extras' ),
-			'item_id'     => 'buddy-extras-paid-member-' . (int) $row->id,
+			'group_id'    => 'communitykit-paid-groups',
+			'group_label' => __( 'Paid groups', 'communitykit-for-buddypress' ),
+			'item_id'     => 'communitykit-paid-member-' . (int) $row->id,
 			'data'        => array(
 				array(
-					'name'  => __( 'Group', 'buddy-extras' ),
+					'name'  => __( 'Group', 'communitykit-for-buddypress' ),
 					'value' => $name,
 				),
 				array(
-					'name'  => __( 'How they joined', 'buddy-extras' ),
-					'value' => buddy_extras_stored_paid_source( (string) $row->source ),
+					'name'  => __( 'How they joined', 'communitykit-for-buddypress' ),
+					'value' => communitykit_stored_paid_source( (string) $row->source ),
 				),
 				array(
-					'name'  => __( 'Access', 'buddy-extras' ),
-					'value' => buddy_extras_stored_paid_state( (string) $row->state ),
+					'name'  => __( 'Access', 'communitykit-for-buddypress' ),
+					'value' => communitykit_stored_paid_state( (string) $row->state ),
 				),
 				array(
-					'name'  => __( 'Access until', 'buddy-extras' ),
-					'value' => $until > 0 ? wp_date( get_option( 'date_format' ), $until ) : __( 'No end date', 'buddy-extras' ),
+					'name'  => __( 'Access until', 'communitykit-for-buddypress' ),
+					'value' => $until > 0 ? wp_date( get_option( 'date_format' ), $until ) : __( 'No end date', 'communitykit-for-buddypress' ),
 				),
 				array(
-					'name'  => __( 'Joined', 'buddy-extras' ),
+					'name'  => __( 'Joined', 'communitykit-for-buddypress' ),
 					'value' => mysql2date( get_option( 'date_format' ), (string) $row->date_joined ),
 				),
 			),
@@ -183,10 +183,10 @@ function buddy_extras_stored_paid_export( $email, $page = 1 ) {
  * @param int    $page  Page (all at once).
  * @return array
  */
-function buddy_extras_stored_paid_erase( $email, $page = 1 ) {
+function communitykit_stored_paid_erase( $email, $page = 1 ) {
 	unset( $page );
 	$user    = get_user_by( 'email', $email );
-	$removed = $user ? buddy_extras_stored_paid_delete( array( 'user_id' => (int) $user->ID ) ) : 0;
+	$removed = $user ? communitykit_stored_paid_delete( array( 'user_id' => (int) $user->ID ) ) : 0;
 
 	return array(
 		'items_removed'  => $removed > 0,
@@ -203,9 +203,9 @@ function buddy_extras_stored_paid_erase( $email, $page = 1 ) {
  *
  * @param int $user_id User id.
  */
-function buddy_extras_stored_paid_user_deleted( $user_id ) {
+function communitykit_stored_paid_user_deleted( $user_id ) {
 	if ( (int) $user_id > 0 ) {
-		buddy_extras_stored_paid_delete( array( 'user_id' => (int) $user_id ) );
+		communitykit_stored_paid_delete( array( 'user_id' => (int) $user_id ) );
 	}
 }
 
@@ -217,9 +217,9 @@ function buddy_extras_stored_paid_user_deleted( $user_id ) {
  *
  * @param int $group_id Group id.
  */
-function buddy_extras_stored_paid_group_deleted( $group_id ) {
+function communitykit_stored_paid_group_deleted( $group_id ) {
 	if ( (int) $group_id > 0 ) {
-		buddy_extras_stored_paid_delete( array( 'group_id' => (int) $group_id ) );
+		communitykit_stored_paid_delete( array( 'group_id' => (int) $group_id ) );
 	}
 }
 
@@ -232,10 +232,10 @@ function buddy_extras_stored_paid_group_deleted( $group_id ) {
  * @param array<string, int> $where user_id or group_id.
  * @return int How many.
  */
-function buddy_extras_stored_paid_delete( array $where ) {
+function communitykit_stored_paid_delete( array $where ) {
 	global $wpdb;
 
-	$table = buddy_extras_stored_paid_table();
+	$table = communitykit_stored_paid_table();
 	if ( '' === $table ) {
 		return 0;
 	}

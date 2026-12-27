@@ -2,7 +2,7 @@
 /**
  * The module registry's state (includes/core/modules/registry.php).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.5.0
  * @access private
  */
-final class Buddy_Extras_Module_Registry {
+final class CommunityKit_Module_Registry {
 
 	/**
 	 * Registered modules, id => normalised arguments, in registration order.

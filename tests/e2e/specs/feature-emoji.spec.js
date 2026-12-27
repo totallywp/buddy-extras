@@ -33,7 +33,7 @@ test.afterAll(() => {
 		fs.unlinkSync(MU_PLUGIN);
 	}
 	restoreState();
-	php('delete_option( "buddy_extras_emoji_storage" ); return true;');
+	php('delete_option( "communitykit_emoji_storage" ); return true;');
 	deleteUsers([A && A.id, B && B.id]);
 });
 
@@ -58,7 +58,7 @@ test('the post form: mouse, search, insert in the middle, post', { tag: '@phone'
 	const tool = page.locator('#whats-new-form').getByRole('button', { name: 'Add an emoji' });
 	await expect(tool).toHaveAttribute('aria-expanded', 'false');
 	// The emoji load only when the picker first opens.
-	expect(await page.evaluate(() => !!window.buddyExtrasEmojiData)).toBe(false);
+	expect(await page.evaluate(() => !!window.communityKitEmojiData)).toBe(false);
 	await tool.click();
 	const picker = page.getByRole('dialog', { name: 'Emoji' });
 	await expect(picker).toBeVisible();
@@ -168,7 +168,7 @@ test('"sun" finds the sun; a short result list takes only its rows', async ({ as
 	const picker = page.getByRole('dialog', { name: 'Emoji' });
 	const search = picker.getByRole('searchbox', { name: 'Search emoji' });
 	await expect(search).toBeFocused();
-	const grid = picker.locator('.buddy-extras-emoji__grid');
+	const grid = picker.locator('.communitykit-emoji__grid');
 	await expect(grid.locator('button').first()).toBeVisible();
 	const full = (await grid.boundingBox()).height;
 	await search.fill('sun');
@@ -217,7 +217,7 @@ test('the edit box gets the button; the edited post keeps the emoji', { tag: '@p
 	await page.goto(permalink(id));
 	const item = page.locator('#activity-' + id);
 	await item.getByRole('button', { name: 'Edit', exact: true }).click();
-	const form = item.locator('form.buddy-extras-edit-form');
+	const form = item.locator('form.communitykit-edit-form');
 	const box = form.getByRole('textbox', { name: 'Edit your update' });
 	await expect(box).toBeFocused();
 	await box.evaluate((f) => f.setSelectionRange(f.value.length, f.value.length));
@@ -247,34 +247,34 @@ test('module off: no button, no script; a database without utf8mb4: no button an
 		await page.goto(directory());
 		await openPostForm(page);
 		await expect(page.locator('#whats-new')).toBeVisible();
-		await expect(page.locator('[data-buddy-extras-tool="emoji"]')).toHaveCount(0);
+		await expect(page.locator('[data-communitykit-tool="emoji"]')).toHaveCount(0);
 		expect(await page.locator('script[src*="assets/js/emoji"]').count()).toBe(0);
 		expect(await page.locator('link[href*="assets/css/emoji"]').count()).toBe(0);
 		await page.goto(permalink(id));
 		await page.locator('#acomment-comment-' + id).click();
 		await expect(page.locator('#ac-form-' + id + ' textarea')).toBeVisible();
-		await expect(page.locator('.buddy-extras-emoji-button')).toHaveCount(0);
+		await expect(page.locator('.communitykit-emoji-button')).toHaveCount(0);
 	} finally {
 		setExtrasModules({ emoji: true });
 	}
 
 	// The database cannot keep emoji (simulated through the module's filter).
 	fs.mkdirSync(path.dirname(MU_PLUGIN), { recursive: true });
-	fs.writeFileSync(MU_PLUGIN, "<?php\n// Test-only, written and removed by tests/e2e/specs/feature-emoji.spec.js.\nadd_filter( 'buddy_extras_emoji_storage_ok', '__return_false' );\n");
+	fs.writeFileSync(MU_PLUGIN, "<?php\n// Test-only, written and removed by tests/e2e/specs/feature-emoji.spec.js.\nadd_filter( 'communitykit_emoji_storage_ok', '__return_false' );\n");
 	try {
 		const page = await as(A);
 		await page.goto(directory());
 		await openPostForm(page);
 		await expect(page.locator('#whats-new')).toBeVisible();
-		await expect(page.locator('[data-buddy-extras-tool="emoji"]')).toHaveCount(0);
+		await expect(page.locator('[data-communitykit-tool="emoji"]')).toHaveCount(0);
 		await page.goto(permalink(id));
 		await page.locator('#acomment-comment-' + id).click();
 		await expect(page.locator('#ac-form-' + id + ' textarea')).toBeVisible();
-		await expect(page.locator('.buddy-extras-emoji-button')).toHaveCount(0);
+		await expect(page.locator('.communitykit-emoji-button')).toHaveCount(0);
 
 		const admin = await as(1);
-		await admin.goto('/wp-admin/options-general.php?page=buddy-extras&tab=emoji');
-		await expect(admin.locator('#buddy-extras-emoji-storage-note')).toContainText('cannot store emoji');
+		await admin.goto('/wp-admin/options-general.php?page=communitykit&tab=emoji');
+		await expect(admin.locator('#communitykit-emoji-storage-note')).toContainText('cannot store emoji');
 	} finally {
 		fs.unlinkSync(MU_PLUGIN);
 	}
@@ -282,7 +282,7 @@ test('module off: no button, no script; a database without utf8mb4: no button an
 
 // The same picker with the Rich Text Editor on: the text is the editor's
 // surface (the textarea is hidden and holds the stored form), and the
-// picker goes through the text field (buddyExtras.composer.field()).
+// picker goes through the text field (communityKit.composer.field()).
 test.describe('with the Rich Text Editor on', () => {
 	const MOD = process.platform === 'darwin' ? 'Meta' : 'Control';
 	test.beforeAll(() => {
@@ -308,7 +308,7 @@ test.describe('with the Rich Text Editor on', () => {
 		await page.goto(permalink(id));
 		await page.locator('#acomment-comment-' + id).click();
 		const form = page.locator('#ac-form-' + id);
-		const surface = form.locator('.buddy-extras-rt-surface');
+		const surface = form.locator('.communitykit-rt-surface');
 		await expect(surface).toBeFocused();
 		await page.keyboard.type('Nice ' + tag + ' ');
 		await page.keyboard.press(MOD + '+b');
@@ -335,8 +335,8 @@ test.describe('with the Rich Text Editor on', () => {
 		await page.goto(permalink(id));
 		const item = page.locator('#activity-' + id);
 		await item.getByRole('button', { name: 'Edit', exact: true }).click();
-		const form = item.locator('form.buddy-extras-edit-form');
-		const surface = form.locator('.buddy-extras-rt-surface');
+		const form = item.locator('form.communitykit-edit-form');
+		const surface = form.locator('.communitykit-rt-surface');
 		await expect(surface.locator('strong')).toHaveText('rich');
 		// The caret inside the bold word, after "ri".
 		await surface.evaluate((el) => {
@@ -368,7 +368,7 @@ test.describe('with the Rich Text Editor on', () => {
 	test('an emoji in the middle of bold text, at the caret; the caret stays after it', async ({ as }) => {
 		const page = await as(A);
 		await page.goto(directory());
-		const surface = page.locator('#whats-new-form .buddy-extras-rt-surface');
+		const surface = page.locator('#whats-new-form .communitykit-rt-surface');
 		await expect(surface).toBeVisible();
 		await surface.click();
 		await page.keyboard.type('Rich ' + tag + ' ');
@@ -408,7 +408,7 @@ test.describe('with the Rich Text Editor on', () => {
 
 test('the tools of the post form and the emoji button of reply and edit forms look like the pack\'s buttons beside them', { tag: '@phone' }, async ({ as }) => {
 	// Buddy Classic styles the tools itself (its own suite has the pictures).
-	const flavour = php('return buddy_extras_ui_flavour();');
+	const flavour = php('return communitykit_ui_flavour();');
 	setExtrasModules({ ...ON, polls: true, gifs: true, gifs_api_key: 'E2eTestKey' });
 	try {
 		const look = (locator) => locator.evaluate((el) => {
@@ -419,8 +419,8 @@ test('the tools of the post form and the emoji button of reply and edit forms lo
 		await page.goto(directory());
 		await openPostForm(page);
 		const form = page.locator('#whats-new-form');
-		const tools = form.locator('#whats-new-pic, .buddy-extras-composer-tool');
-		// Emoji, with Buddy Extras Pro GIF and poll, and the photo button of the plugin that runs Photos.
+		const tools = form.locator('#whats-new-pic, .communitykit-composer-tool');
+		// Emoji, with CommunityKit Pro GIF and poll, and the photo button of the plugin that runs Photos.
 		const photos = photosRun();
 		const count = 1 + (proRuns() ? 2 : 0) + (photos ? 1 : 0);
 		await expect(tools).toHaveCount(count);
@@ -460,8 +460,8 @@ test('the tools of the post form and the emoji button of reply and edit forms lo
 		const reply = page.locator('#ac-form-' + post);
 		const submit = reply.locator('[name="ac_form_submit"]');
 		await expect(submit).toBeVisible();
-		await item.locator('.buddy-extras-edit-button').first().click();
-		const edit = item.locator('.buddy-extras-edit-form');
+		await item.locator('.communitykit-edit-button').first().click();
+		const edit = item.locator('.communitykit-edit-form');
 		await expect(edit).toBeVisible();
 		for (const [where, box] of [['reply form', reply], ['edit box', edit]]) {
 			const button = box.getByRole('button', { name: 'Add an emoji' });
@@ -489,7 +489,7 @@ test('with the Rich Text Editor\'s tidy tools layout the tools stay the buttons 
 	try {
 		const page = await as(A);
 		await page.goto(directory());
-		const tags = await page.locator('#whats-new-form').locator('#whats-new-pic, .buddy-extras-composer-tool').evaluateAll((els) => els.map((el) => el.tagName));
+		const tags = await page.locator('#whats-new-form').locator('#whats-new-pic, .communitykit-composer-tool').evaluateAll((els) => els.map((el) => el.tagName));
 		expect(tags).toEqual(Array(photosRun() ? 2 : 1).fill('BUTTON'));
 	} finally {
 		restoreState();

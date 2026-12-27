@@ -25,13 +25,13 @@
  * ..." in stderr. Commands it does not know (see $command) are answered
  * `unsupported`, and lib/wp.js runs them with WP-CLI instead.
  *
- * The file is the same in Buddy Classic and Buddy Extras (but for
+ * The file is the same in Buddy Classic and CommunityKit (but for
  * the package tag); keep the two copies in step.
  *
  * Bridge token SHA-256: none (written in when installed)
  * Bridge expires: 0
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 defined( 'ABSPATH' ) || exit;

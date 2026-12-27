@@ -3,7 +3,7 @@
  * Post Audience: the level of what is being saved (docs/features/audience.md,
  * "Saving"). One place reads a member's choice, for every way a post is made.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.6.0
  */
 
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The activity meta of a post written on another member's profile: that
  * member. BuddyPress only has the mention in the text.
  */
-const BUDDY_EXTRAS_AUDIENCE_WALL_META = 'buddy_extras_audience_wall';
+const COMMUNITYKIT_AUDIENCE_WALL_META = 'communitykit_audience_wall';
 
 /**
  * The member whose profile a new post is written on (their Wall), or 0.
@@ -26,7 +26,7 @@ const BUDDY_EXTRAS_AUDIENCE_WALL_META = 'buddy_extras_audience_wall';
  * @param BP_Activity_Activity $activity Post about to be saved.
  * @return int
  */
-function buddy_extras_audience_wall_of( $activity ) {
+function communitykit_audience_wall_of( $activity ) {
 	$displayed = 'groups' === $activity->component ? 0 : (int) bp_displayed_user_id();
 
 	return (int) $activity->user_id === $displayed ? 0 : $displayed;
@@ -43,7 +43,7 @@ function buddy_extras_audience_wall_of( $activity ) {
  * @param string|null|false $set New value, null for none; false to read.
  * @return string|null
  */
-function buddy_extras_audience_rest_choice( $set = false ) {
+function communitykit_audience_rest_choice( $set = false ) {
 	static $choice = null;
 	if ( false !== $set ) {
 		$choice = $set;
@@ -54,7 +54,7 @@ function buddy_extras_audience_rest_choice( $set = false ) {
 
 /**
  * The level asked for by whoever makes a new post: the field
- * `buddy_extras_audience` of a member's posting form, or the site's default
+ * `communitykit_audience` of a member's posting form, or the site's default
  * for a form without it. Null for anything that is not a member posting an
  * update of their own (imports, WP-CLI, other plugins' code, shares, blog
  * posts, forum posts): that stays for everyone.
@@ -68,27 +68,27 @@ function buddy_extras_audience_rest_choice( $set = false ) {
  * @param BP_Activity_Activity $activity Post about to be saved.
  * @return string|null
  */
-function buddy_extras_audience_requested( $activity ) {
+function communitykit_audience_requested( $activity ) {
 	if ( 'activity_update' !== $activity->type || ! in_array( $activity->component, array( 'activity', 'groups' ), true ) ) {
 		return null;
 	}
 	if ( ! is_user_logged_in() || get_current_user_id() !== (int) $activity->user_id ) {
 		return null;
 	}
-	if ( null !== buddy_extras_audience_rest_choice() ) {
-		return buddy_extras_audience_rest_choice();
+	if ( null !== communitykit_audience_rest_choice() ) {
+		return communitykit_audience_rest_choice();
 	}
 	if ( ! isset( $_POST['_wpnonce_post_update'] ) || ! is_string( $_POST['_wpnonce_post_update'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce_post_update'] ) ), 'post_update' ) ) {
 		return null;
 	}
 
-	if ( isset( $_POST['buddy_extras_audience'] ) ) {
+	if ( isset( $_POST['communitykit_audience'] ) ) {
 		// Also with the module off (a form that was still open): what the
 		// member chose is never made wider.
-		return is_string( $_POST['buddy_extras_audience'] ) ? sanitize_key( wp_unslash( $_POST['buddy_extras_audience'] ) ) : 'onlyme';
+		return is_string( $_POST['communitykit_audience'] ) ? sanitize_key( wp_unslash( $_POST['communitykit_audience'] ) ) : 'onlyme';
 	}
 
-	return buddy_extras_is_module_active( 'audience' ) ? (string) buddy_extras_get_settings()['audience_default'] : null;
+	return communitykit_is_module_active( 'audience' ) ? (string) communitykit_get_settings()['audience_default'] : null;
 }
 
 /**
@@ -102,7 +102,7 @@ function buddy_extras_audience_requested( $activity ) {
  * @param array<string, mixed>|null|false $set      New value, null to forget; false to read.
  * @return array<string, mixed>|null
  */
-function buddy_extras_audience_pending( $activity, $set = false ) {
+function communitykit_audience_pending( $activity, $set = false ) {
 	static $pending = array();
 
 	$key = spl_object_hash( $activity );
@@ -124,28 +124,28 @@ function buddy_extras_audience_pending( $activity, $set = false ) {
  *
  * @param BP_Activity_Activity $activity Activity about to be saved.
  */
-function buddy_extras_audience_before_save( $activity ) {
+function communitykit_audience_before_save( $activity ) {
 	// An object saved before, or another one that got its place in memory.
-	buddy_extras_audience_pending( $activity, null );
+	communitykit_audience_pending( $activity, null );
 
 	if ( 'activity_comment' === $activity->type ) {
-		buddy_extras_audience_before_save_reply( $activity );
+		communitykit_audience_before_save_reply( $activity );
 		return;
 	}
 	if ( ! empty( $activity->id ) ) {
-		buddy_extras_audience_before_save_existing( $activity );
+		communitykit_audience_before_save_existing( $activity );
 		return;
 	}
 
-	$asked = buddy_extras_audience_requested( $activity );
+	$asked = communitykit_audience_requested( $activity );
 	if ( null === $asked ) {
 		return;
 	}
 
-	$wall  = buddy_extras_audience_wall_of( $activity );
-	$level = buddy_extras_activity_audience_fit(
+	$wall  = communitykit_audience_wall_of( $activity );
+	$level = communitykit_activity_audience_fit(
 		$asked,
-		buddy_extras_activity_audience_levels(
+		communitykit_activity_audience_levels(
 			array(
 				'user_id'      => (int) $activity->user_id,
 				'group_id'     => 'groups' === $activity->component ? (int) $activity->item_id : 0,
@@ -154,7 +154,7 @@ function buddy_extras_audience_before_save( $activity ) {
 		)
 	);
 
-	buddy_extras_audience_hold( $activity, $level, array( 'wall' => $wall ) );
+	communitykit_audience_hold( $activity, $level, array( 'wall' => $wall ) );
 }
 
 /**
@@ -168,14 +168,14 @@ function buddy_extras_audience_before_save( $activity ) {
  * @param string               $level    Level.
  * @param array<string, mixed> $more     Optional. wall, old (the level before), written (for a reply).
  */
-function buddy_extras_audience_hold( $activity, $level, $more = array() ) {
+function communitykit_audience_hold( $activity, $level, $more = array() ) {
 	$limited = 'public' !== $level;
 	if ( $limited ) {
 		// Before the row exists, so no request can load it without the checks.
-		buddy_extras_activity_audience_update_state( array( 'limited' => true ) );
+		communitykit_activity_audience_update_state( array( 'limited' => true ) );
 	}
 
-	buddy_extras_audience_pending(
+	communitykit_audience_pending(
 		$activity,
 		array_merge(
 			array(
@@ -207,15 +207,15 @@ function buddy_extras_audience_hold( $activity, $level, $more = array() ) {
  *
  * @param BP_Activity_Activity $activity Reply about to be saved.
  */
-function buddy_extras_audience_before_save_reply( $activity ) {
-	$post = Buddy_Extras_Activity_Audience_Column::row( (int) $activity->item_id );
+function communitykit_audience_before_save_reply( $activity ) {
+	$post = CommunityKit_Activity_Audience_Column::row( (int) $activity->item_id );
 	if ( ! $post ) {
 		return;
 	}
 
-	if ( empty( $activity->id ) && ! buddy_extras_user_can_see_activity( $post, (int) $activity->user_id ) ) {
+	if ( empty( $activity->id ) && ! communitykit_user_can_see_activity( $post, (int) $activity->user_id ) ) {
 		if ( 'wp_error' === $activity->error_type ) {
-			$activity->errors->add( 'buddy_extras_audience_reply', __( 'Your reply could not be posted.', 'buddy-extras' ) );
+			$activity->errors->add( 'communitykit_audience_reply', __( 'Your reply could not be posted.', 'communitykit-for-buddypress' ) );
 		} else {
 			// The way to stop BuddyPress's save() without an error object.
 			$activity->component = '';
@@ -224,15 +224,15 @@ function buddy_extras_audience_before_save_reply( $activity ) {
 		return;
 	}
 
-	if ( ! empty( $activity->id ) && buddy_extras_activity_is_waiting( (int) $activity->id ) ) {
+	if ( ! empty( $activity->id ) && communitykit_activity_is_waiting( (int) $activity->id ) ) {
 		// It waits for a moderator: saving it again never gives it its post's level.
 		$activity->hide_sitewide = 1;
 		return;
 	}
 
-	$level = Buddy_Extras_Activity_Audience_Column::level( $post );
+	$level = CommunityKit_Activity_Audience_Column::level( $post );
 	if ( 'public' !== $level ) {
-		buddy_extras_audience_hold( $activity, $level, array( 'written' => empty( $activity->id ) ? $level : '' ) );
+		communitykit_audience_hold( $activity, $level, array( 'written' => empty( $activity->id ) ? $level : '' ) );
 	}
 }
 
@@ -246,23 +246,23 @@ function buddy_extras_audience_before_save_reply( $activity ) {
  *
  * @param BP_Activity_Activity $activity Post about to be saved.
  */
-function buddy_extras_audience_before_save_existing( $activity ) {
-	$row = Buddy_Extras_Activity_Audience_Column::row( (int) $activity->id );
+function communitykit_audience_before_save_existing( $activity ) {
+	$row = CommunityKit_Activity_Audience_Column::row( (int) $activity->id );
 	if ( ! $row ) {
 		return;
 	}
 
-	$old   = Buddy_Extras_Activity_Audience_Column::level( $row );
+	$old   = CommunityKit_Activity_Audience_Column::level( $row );
 	$level = $old;
 	$moved = 'activity_update' === $row->type && ( $row->component !== $activity->component || ( 'groups' === $row->component && (int) $row->item_id !== (int) $activity->item_id ) );
-	if ( $moved && ( 'grouponly' === $old || buddy_extras_activity_audience_in_closed_group( $row ) ) ) {
+	if ( $moved && ( 'grouponly' === $old || communitykit_activity_audience_in_closed_group( $row ) ) ) {
 		// It was for members of the group it leaves, and nobody in the new
 		// place is one of them for certain: only its author is left.
 		$level = 'onlyme';
 	}
 
 	if ( 'public' !== $level ) {
-		buddy_extras_audience_hold(
+		communitykit_audience_hold(
 			$activity,
 			$level,
 			array(
@@ -282,9 +282,9 @@ function buddy_extras_audience_before_save_existing( $activity ) {
  *
  * @param BP_Activity_Activity $activity Saved activity.
  */
-function buddy_extras_audience_after_save( $activity ) {
-	$pending = buddy_extras_audience_pending( $activity );
-	buddy_extras_audience_pending( $activity, null );
+function communitykit_audience_after_save( $activity ) {
+	$pending = communitykit_audience_pending( $activity );
+	communitykit_audience_pending( $activity, null );
 	if ( null === $pending || empty( $activity->id ) ) {
 		return;
 	}
@@ -292,39 +292,39 @@ function buddy_extras_audience_after_save( $activity ) {
 	$id      = (int) $activity->id;
 	$limited = 'public' !== $pending['level'];
 	if ( $pending['wall'] > 0 ) {
-		bp_activity_update_meta( $id, BUDDY_EXTRAS_AUDIENCE_WALL_META, (int) $pending['wall'] );
+		bp_activity_update_meta( $id, COMMUNITYKIT_AUDIENCE_WALL_META, (int) $pending['wall'] );
 	}
 	if ( ! $limited ) {
 		return;
 	}
 
 	if ( ! empty( $pending['existing'] ) ) {
-		$row = Buddy_Extras_Activity_Audience_Column::row( $id );
+		$row = CommunityKit_Activity_Audience_Column::row( $id );
 		if ( $row && $pending['old'] !== $pending['level'] ) {
 			// Moved: a change like any other, with its replies and copies.
 			if ( 'public' === $pending['old'] ) {
 				$row->hide_sitewide = 0;
 			}
-			buddy_extras_activity_audience_write( $row, $pending['level'] );
+			communitykit_activity_audience_write( $row, $pending['level'] );
 		}
 		return;
 	}
 
 	// When this fails the row stays hidden (hide_sitewide = 1) and nobody but
 	// its author meets it in a stream.
-	buddy_extras_activity_audience_storage()->set( $id, $pending['level'] );
+	communitykit_activity_audience_storage()->set( $id, $pending['level'] );
 
 	if ( 'activity_comment' === $activity->type ) {
 		if ( ! empty( $pending['written'] ) ) {
-			bp_activity_update_meta( $id, BUDDY_EXTRAS_AUDIENCE_WRITTEN_META, $pending['written'] );
+			bp_activity_update_meta( $id, COMMUNITYKIT_AUDIENCE_WRITTEN_META, $pending['written'] );
 		}
 		return;
 	}
 
 	if ( $pending['hidden'] ) {
-		bp_activity_update_meta( $id, BUDDY_EXTRAS_AUDIENCE_HIDDEN_META, '1' );
+		bp_activity_update_meta( $id, COMMUNITYKIT_AUDIENCE_HIDDEN_META, '1' );
 	}
 
 	/** This action is documented in includes/audience/audience-change.php */
-	do_action( 'buddy_extras_activity_audience_changed', $id, $pending['level'], 'public' );
+	do_action( 'communitykit_activity_audience_changed', $id, $pending['level'], 'public' );
 }

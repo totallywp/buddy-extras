@@ -9,7 +9,7 @@
  * Override it as members/single/closed-profile.php in a theme's buddypress
  * folder.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.6.0
  */
 
@@ -18,18 +18,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$buddy_extras_classic = buddy_extras_buddy_classic_theme_active();
+$communitykit_classic = communitykit_buddy_classic_theme_active();
 // Buddy Classic's own header shows no cover image, whatever BuddyPress says.
-$buddy_extras_cover   = ! $buddy_extras_classic && bp_displayed_user_use_cover_image_header();
-$buddy_extras_nouveau = buddy_extras_is_nouveau();
+$communitykit_cover   = ! $communitykit_classic && bp_displayed_user_use_cover_image_header();
+$communitykit_nouveau = communitykit_is_nouveau();
 ?>
-<?php if ( ! $buddy_extras_nouveau ) : // Nouveau puts its own box around the page. ?>
+<?php if ( ! $communitykit_nouveau ) : // Nouveau puts its own box around the page. ?>
 <div id="buddypress">
 <?php endif; ?>
 
-	<div id="item-header" role="complementary" class="buddy-extras-closed-header users-header single-headers" data-bp-item-id="<?php echo esc_attr( (string) bp_displayed_user_id() ); ?>" data-bp-item-component="members">
+	<div id="item-header" role="complementary" class="communitykit-closed-header users-header single-headers" data-bp-item-id="<?php echo esc_attr( (string) bp_displayed_user_id() ); ?>" data-bp-item-component="members">
 
-		<?php if ( $buddy_extras_cover ) : ?>
+		<?php if ( $communitykit_cover ) : ?>
 		<div id="cover-image-container">
 			<div id="header-cover-image"></div>
 			<div id="item-header-cover-image">
@@ -44,20 +44,20 @@ $buddy_extras_nouveau = buddy_extras_is_nouveau();
 						<h2 class="user-nicename">@<?php bp_displayed_user_mentionname(); ?></h2>
 					<?php endif; ?>
 
-					<p class="buddy-extras-closed-text"><?php echo esc_html( buddy_extras_member_privacy_closed_text( (int) bp_displayed_user_id() ) ); ?></p>
+					<p class="communitykit-closed-text"><?php echo esc_html( communitykit_member_privacy_closed_text( (int) bp_displayed_user_id() ) ); ?></p>
 
-					<?php if ( $buddy_extras_nouveau ) : ?>
-						<?php buddy_extras_member_privacy_closed_buttons(); ?>
-					<?php elseif ( ! $buddy_extras_classic ) : ?>
-						<div id="item-buttons"><?php buddy_extras_member_privacy_closed_buttons(); ?></div><!-- #item-buttons -->
+					<?php if ( $communitykit_nouveau ) : ?>
+						<?php communitykit_member_privacy_closed_buttons(); ?>
+					<?php elseif ( ! $communitykit_classic ) : ?>
+						<div id="item-buttons"><?php communitykit_member_privacy_closed_buttons(); ?></div><!-- #item-buttons -->
 					<?php endif; ?>
 				</div><!-- #item-header-content -->
 
-				<?php if ( $buddy_extras_classic ) : // Where this theme has them. ?>
-					<div id="item-buttons" class="profile"><?php buddy_extras_member_privacy_closed_buttons(); ?></div><!-- #item-buttons -->
+				<?php if ( $communitykit_classic ) : // Where this theme has them. ?>
+					<div id="item-buttons" class="profile"><?php communitykit_member_privacy_closed_buttons(); ?></div><!-- #item-buttons -->
 				<?php endif; ?>
 
-		<?php if ( $buddy_extras_cover ) : ?>
+		<?php if ( $communitykit_cover ) : ?>
 			</div><!-- #item-header-cover-image -->
 		</div><!-- #cover-image-container -->
 		<?php endif; ?>
@@ -65,7 +65,7 @@ $buddy_extras_nouveau = buddy_extras_is_nouveau();
 	</div><!-- #item-header -->
 
 	<?php
-	if ( $buddy_extras_nouveau ) {
+	if ( $communitykit_nouveau ) {
 		bp_nouveau_template_notices();
 	} else {
 		?>
@@ -79,6 +79,6 @@ $buddy_extras_nouveau = buddy_extras_is_nouveau();
 	}
 	?>
 
-<?php if ( ! $buddy_extras_nouveau ) : ?>
+<?php if ( ! $communitykit_nouveau ) : ?>
 </div><!-- #buddypress -->
 <?php endif; ?>

@@ -15,7 +15,7 @@
 //   same message, so the run reaches maxFailures within seconds instead of
 //   timing out page by page.
 //
-// The file is the same in Buddy Classic and Buddy Extras; keep the
+// The file is the same in Buddy Classic and CommunityKit; keep the
 // two copies in step.
 
 import fs from 'node:fs';

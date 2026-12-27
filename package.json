@@ -1,7 +1,7 @@
 {
-  "name": "buddy-extras-dev",
+  "name": "communitykit-dev",
   "private": true,
-  "description": "Development tooling for Buddy Extras (not shipped).",
+  "description": "Development tooling for CommunityKit (not shipped).",
   "license": "GPL-2.0-or-later",
   "type": "module",
   "scripts": {

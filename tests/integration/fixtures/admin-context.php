@@ -10,7 +10,7 @@
  * `init` is moved to where WP-CLI 3 has it. With WP-CLI 3 there is nothing on
  * `init` to move, and this file does nothing.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 if ( ! class_exists( 'WP_CLI' ) ) {

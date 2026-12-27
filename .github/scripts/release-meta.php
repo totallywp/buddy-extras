@@ -23,17 +23,17 @@ if ( PHP_SAPI !== 'cli' ) {
  */
 
 // Folder name and zip name. Part of the updater contract (AGENTS.md).
-const RELEASE_SLUG = 'buddy-extras';
+const RELEASE_SLUG = 'communitykit-for-buddypress';
 
 // Every place the version is written: label => [file, regex whose group 1 is the version].
 const RELEASE_VERSIONS = array(
-	'Version in buddy-extras.php'           => array( 'buddy-extras.php', '/^[ \t\/*#@]*Version:\s*(\S+)/m' ),
-	'BUDDY_EXTRAS_VERSION in buddy-extras.php' => array( 'buddy-extras.php', "/define\(\s*'BUDDY_EXTRAS_VERSION',\s*'([^']+)'/" ),
+	'Version in communitykit-for-buddypress.php'           => array( 'communitykit-for-buddypress.php', '/^[ \t\/*#@]*Version:\s*(\S+)/m' ),
+	'COMMUNITYKIT_VERSION in communitykit-for-buddypress.php' => array( 'communitykit-for-buddypress.php', "/define\(\s*'COMMUNITYKIT_VERSION',\s*'([^']+)'/" ),
 	'Stable tag in readme.txt'                      => array( 'readme.txt', '/^Stable tag:\s*(\S+)/mi' ),
 );
 
 // The file whose "Requires at least" and "Requires PHP" readme.txt must repeat.
-const RELEASE_HEADER_FILE = 'buddy-extras.php';
+const RELEASE_HEADER_FILE = 'communitykit-for-buddypress.php';
 
 /*
  * End of settings.

@@ -1,5 +1,5 @@
 /**
- * Buddy Extras: Following. The button keeps BuddyPress's and the theme's
+ * CommunityKit: Following. The button keeps BuddyPress's and the theme's
  * button look (div.generic-button > a); this only keeps its width steady
  * while the label changes (Follow, Following, Unfollow) and lays out the
  * counts of the profile header.
@@ -7,19 +7,19 @@
  * @since 1.5.0
  */
 
-.buddy-extras-follow-button {
+.communitykit-follow-button {
 	display: inline-block;
 	min-width: 7.5em;
 	text-align: center;
 	box-sizing: border-box;
 }
 
-.buddy-extras-follow-button[aria-busy="true"] {
+.communitykit-follow-button[aria-busy="true"] {
 	cursor: progress;
 	opacity: 0.7;
 }
 
-.buddy-extras-follow-button:focus-visible {
+.communitykit-follow-button:focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: 2px;
 }
@@ -29,27 +29,27 @@
  * padding overflows the line; as an inline-block this one stood 3px taller
  * and lower than its neighbours. There it is an inline link like them.
  */
-body[class*="buddy-classic-style-"] #buddypress #item-header .buddy-extras-follow-button {
+body[class*="buddy-classic-style-"] #buddypress #item-header .communitykit-follow-button {
 	display: inline;
 }
 
 /* A followed member's button: marked by more than colour (the label says so). */
-.buddy-extras-follow-button.is-following {
+.communitykit-follow-button.is-following {
 	font-weight: 600;
 }
 
-.buddy-extras-following-counts {
+.communitykit-following-counts {
 	margin: 0.5em 0;
 	font-size: 0.95em;
 }
 
-.buddy-extras-following-counts a {
+.communitykit-following-counts a {
 	text-decoration: underline;
 	text-underline-offset: 0.15em;
 }
 
 /* Each count stays whole: "1 following", never "1" over "following". */
-.buddy-extras-following-counts a {
+.communitykit-following-counts a {
 	white-space: nowrap;
 }
 
@@ -61,13 +61,13 @@ body[class*="buddy-classic-style-"] #buddypress #item-header .buddy-extras-follo
  * buttons and has the header's whole width.
  */
 @media screen and (min-width: 721px) {
-	body[class*="buddy-classic-style-"] #buddypress #item-header #item-meta:has(.buddy-extras-following-counts) {
+	body[class*="buddy-classic-style-"] #buddypress #item-header #item-meta:has(.communitykit-following-counts) {
 		clear: right;
 	}
 }
 
 /* Nouveau lays the member header's meta out in a flex column on phones. */
-.buddypress-wrap .buddy-extras-following-counts {
+.buddypress-wrap .communitykit-following-counts {
 	flex-basis: 100%;
 }
 
@@ -76,6 +76,6 @@ body[class*="buddy-classic-style-"] #buddypress #item-header .buddy-extras-follo
  * like Add Friend, Mute and Block beside it (the steady width made Follow
  * wider than it needs).
  */
-.buddypress-wrap .members-list .buddy-extras-follow-button {
+.buddypress-wrap .members-list .communitykit-follow-button {
 	min-width: 0;
 }

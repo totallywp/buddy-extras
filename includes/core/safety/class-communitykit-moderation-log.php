@@ -2,12 +2,12 @@
 /**
  * Safety: every query on the table of the moderation log.
  *
- * Other code writes with buddy_extras_moderation_log(), which knows whether
+ * Other code writes with communitykit_moderation_log(), which knows whether
  * the log is on. The log is history: no screen reads a state from it.
- * Reading it, and its cleanup, are Buddy Extras Pro's
- * (Buddy_Extras_Moderation_Records); erasing a member is here.
+ * Reading it, and its cleanup, are CommunityKit Pro's
+ * (CommunityKit_Moderation_Records); erasing a member is here.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.7.0
  */
 
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.7.0
  */
-final class Buddy_Extras_Moderation_Log {
+final class CommunityKit_Moderation_Log {
 
 	/**
 	 * Writes a line. Creates the tables when this is the first.
@@ -32,13 +32,13 @@ final class Buddy_Extras_Moderation_Log {
 	public static function add( array $line ) {
 		global $wpdb;
 
-		if ( ! Buddy_Extras_Safety_Schema::maybe_install() ) {
+		if ( ! CommunityKit_Safety_Schema::maybe_install() ) {
 			return 0;
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Own table.
 		$ok = $wpdb->insert(
-			Buddy_Extras_Safety_Schema::log_table(),
+			CommunityKit_Safety_Schema::log_table(),
 			array(
 				'actor_id'      => (int) $line['actor_id'],
 				'event'         => (string) $line['event'],
@@ -66,11 +66,11 @@ final class Buddy_Extras_Moderation_Log {
 	public static function erase( $user_id, array $keep = array() ) {
 		global $wpdb;
 
-		if ( ! Buddy_Extras_Safety_Schema::ready() ) {
+		if ( ! CommunityKit_Safety_Schema::ready() ) {
 			return 0;
 		}
 		$user_id = (int) $user_id;
-		$table   = Buddy_Extras_Safety_Schema::log_table();
+		$table   = CommunityKit_Safety_Schema::log_table();
 		$not     = $keep ? " AND NOT ( event = 'suspended' AND related_id IN ( " . implode( ', ', wp_parse_id_list( $keep ) ) . ' ) )' : '';
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table; $not holds numbers only.

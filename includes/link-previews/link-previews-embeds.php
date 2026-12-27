@@ -7,7 +7,7 @@
  * (500 by 281 for YouTube), which overflows a phone and leaves a fixed
  * height on a wide column. See docs/features/link-previews.md.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -21,8 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_link_previews_embeds_setup() {
-	add_filter( 'bp_embed_oembed_html', 'buddy_extras_link_previews_responsive_embed', 20, 2 );
+function communitykit_link_previews_embeds_setup() {
+	add_filter( 'bp_embed_oembed_html', 'communitykit_link_previews_responsive_embed', 20, 2 );
 }
 
 /**
@@ -36,9 +36,9 @@ function buddy_extras_link_previews_embeds_setup() {
  * @param string $url  URL.
  * @return string
  */
-function buddy_extras_link_previews_responsive_embed( $html, $url = '' ) {
+function communitykit_link_previews_responsive_embed( $html, $url = '' ) {
 	$html = (string) $html;
-	if ( false === stripos( $html, '<iframe' ) || false !== strpos( $html, 'wp-embedded-content' ) || false !== strpos( $html, 'buddy-extras-embed' ) ) {
+	if ( false === stripos( $html, '<iframe' ) || false !== strpos( $html, 'wp-embedded-content' ) || false !== strpos( $html, 'communitykit-embed' ) ) {
 		return $html;
 	}
 
@@ -61,10 +61,10 @@ function buddy_extras_link_previews_responsive_embed( $html, $url = '' ) {
 	 * @param string $html Embed.
 	 * @param string $url  URL.
 	 */
-	if ( ! apply_filters( 'buddy_extras_link_previews_responsive_embed', true, $html, (string) $url ) ) {
+	if ( ! apply_filters( 'communitykit_link_previews_responsive_embed', true, $html, (string) $url ) ) {
 		return $html;
 	}
 
-	wp_enqueue_style( 'buddy_extras_link_previews' );
-	return '<div class="buddy-extras-embed" style="aspect-ratio: ' . esc_attr( $width . ' / ' . $height ) . '">' . $html . '</div>';
+	wp_enqueue_style( 'communitykit_link_previews' );
+	return '<div class="communitykit-embed" style="aspect-ratio: ' . esc_attr( $width . ' / ' . $height ) . '">' . $html . '</div>';
 }
