@@ -674,7 +674,7 @@ $refused_posts = $pro ? array( 'communitykit_approve', 'communitykit_refuse', 'c
 // Tools of the site's administrators, who are never suspended.
 $site_tools = array(
 	'bp_dismiss_notice', 'bp_group_admin_member_autocomplete', 'xprofile_remove_signup_field', 'xprofile_reorder_fields', 'xprofile_reorder_groups', 'bbp_converter_process', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
-	'communitykit_activity_types_save', 'communitykit_copy_old_plugin', 'communitykit_hashtags_backfill', 'communitykit_posting_rules_preview', 'communitykit_reactions_save', 'communitykit_run_migration', 'communitykit_publish_waiting', 'communitykit_lift_suspension', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
+	'communitykit_activity_types_save', 'communitykit_copy_old_plugin', 'communitykit_hashtags_backfill', 'communitykit_posting_rules_preview', 'communitykit_reactions_save', 'communitykit_run_migration', 'communitykit_publish_waiting', 'communitykit_photos_moved_dismissed', 'communitykit_lift_suspension', 'communitykit_points_page', 'communitykit_points_recount', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
 );
 
 tg_as( $sue );
@@ -1021,7 +1021,7 @@ $page_callbacks = array(
 	// Posting Rules' three are refusals themselves, on pages the gate has refused before them.
 	'refused' => array( 'communitykit_posting_rules_action_request', 'communitykit_posting_rules_action_message', 'communitykit_posting_rules_action_create_group', 'bp_activity_action_mark_favorite', 'bp_activity_action_post_comment', 'bp_activity_action_post_update', 'bp_activity_action_remove_favorite', 'bp_activity_action_spam_activity', 'bp_blogs_screen_create_a_blog', 'bp_members_action_delete_avatar', 'bp_members_invitations_action_bulk_manage', 'bp_messages_action_create_message', 'bp_messages_action_edit_notice', 'messages_action_conversation', 'messages_screen_conversation', 'friends_action_add_friend', 'groups_action_create_group', 'groups_action_join_group', 'groups_remove_group_invite', 'groups_screen_group_admin_avatar', 'groups_screen_group_admin_cover_image', 'groups_screen_group_admin_delete_group', 'groups_screen_group_admin_edit_details', 'groups_screen_group_admin_manage_members', 'groups_screen_group_admin_requests', 'groups_screen_group_admin_settings', 'communitykit_bookmarks_link_action', 'communitykit_following_nojs_action', 'communitykit_pinned_posts_link_action', 'BBP_BuddyPress_Members::engagements_handler' ),
 	// Checked by the tab they are on (communitykit_gate_is_foreign_screen()).
-	'screens' => array( 'BBP_Forums_Group_Extension::_register' ),
+	'screens' => array( 'BBP_Forums_Group_Extension::_register', 'CommunityKit_Points_Group_Tab::_register' ),
 );
 $known_pages = array_merge( ...array_values( $page_callbacks ) );
 $callbacks   = array_merge(

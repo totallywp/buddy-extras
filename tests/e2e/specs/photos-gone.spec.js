@@ -115,13 +115,20 @@ test('the Dashboard and the Plugins screen say the photos are safe but not shown
 		if (installed) {
 			await expect(button, screen).toHaveAttribute('href', /plugins\.php\?action=activate&plugin=mediakit-for-buddypress%2Fmediakit-for-buddypress\.php&_wpnonce=/);
 		}
-		// It stays until the photos are shown.
-		await expect(notice.locator('.notice-dismiss'), screen).toHaveCount(0);
 	}
 	if (process.env.SHOTS) {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await page.screenshot({ path: path.join(process.env.SHOTS, 'photos-not-shown-notice.png'), clip: { x: 0, y: 0, width: 1280, height: 420 } });
 	}
+
+	// It goes from these screens for who dismisses it, and stays on the settings page.
+	await notice.getByRole('link', { name: 'Dismiss this notice' }).click();
+	await expect(page).toHaveURL(/\/plugins\.php/);
+	await expect(notice).toHaveCount(0);
+	await page.goto('/wp-admin/options-general.php?page=communitykit');
+	await expect(notice).toHaveCount(1);
+	await expect(notice.getByRole('link', { name: 'Dismiss this notice' })).toHaveCount(0);
+	php('return delete_user_meta( 1, "communitykit_photos_moved_dismissed" );');
 
 	// Only for who can do something about it.
 	const other = await as(B);

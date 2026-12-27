@@ -200,7 +200,9 @@ class CommunityKit_Migration {
 		if ( ! $this->dry_run ) {
 			// Every step may be skipped, but the tables have to be there: the
 			// data version says so to CommunityKit_Relations_Schema::ready().
-			$this->complete = $this->complete && CommunityKit_Relations_Schema::tables_exist();
+			if ( ! CommunityKit_Relations_Schema::tables_exist() ) {
+				$this->complete = false;
+			}
 			if ( $this->is_complete() ) {
 				update_option( self::VERSION_OPTION, self::DB_VERSION );
 			}

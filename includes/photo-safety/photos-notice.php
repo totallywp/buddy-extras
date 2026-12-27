@@ -5,8 +5,9 @@
  * Photos is the plugin MediaKit since 2.0.0. A site that had photos and
  * updates sees them disappear: this says that they are still there and what
  * brings them back, on the Dashboard, the Plugins screen and this plugin's
- * settings page. It cannot be dismissed; it goes away when a plugin runs
- * Photos, or when the site has no photos and Photos was off.
+ * settings page. Each user can dismiss it on the first two; on the settings
+ * page it stays. It goes away when a plugin runs Photos, or when the site has
+ * no photos.
  *
  * Loaded by CommunityKit_Plugin::load_photo_safety(), so never while another
  * plugin runs Photos.
@@ -20,7 +21,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Action of admin-post.php that dismisses the notice, and the user meta that
+ * remembers it.
+ */
+const COMMUNITYKIT_PHOTOS_MOVED_DISMISS = 'communitykit_photos_moved_dismissed';
+
 add_action( 'admin_notices', 'communitykit_photos_moved_notice' );
+add_action( 'admin_post_' . COMMUNITYKIT_PHOTOS_MOVED_DISMISS, 'communitykit_photos_moved_dismiss' );
 
 /**
  * Whether the site has photos that are not shown.
@@ -74,7 +82,7 @@ function communitykit_photos_moved_plugin_file() {
  * Plugins screen and this plugin's settings page.
  *
  * @since 2.0.0
- * @since 4.0.0 Only on those three screens.
+ * @since 4.0.0 Only on those three screens; can be dismissed on the first two.
  * @access private
  */
 function communitykit_photos_moved_notice() {
@@ -82,7 +90,8 @@ function communitykit_photos_moved_notice() {
 	if ( null !== $screen && ! in_array( $screen->id, array( 'dashboard', 'dashboard-network', 'plugins', 'plugins-network', 'settings_page_' . CommunityKit_Settings::PAGE ), true ) ) {
 		return;
 	}
-	if ( ! current_user_can( 'activate_plugins' ) || ! communitykit_photos_moved_concerns_site() ) {
+	$stays = null !== $screen && 'settings_page_' . CommunityKit_Settings::PAGE === $screen->id;
+	if ( ! current_user_can( 'activate_plugins' ) || ( ! $stays && get_user_meta( get_current_user_id(), COMMUNITYKIT_PHOTOS_MOVED_DISMISS, true ) ) || ! communitykit_photos_moved_concerns_site() ) {
 		return;
 	}
 
@@ -111,9 +120,32 @@ function communitykit_photos_moved_notice() {
 		$link = '<a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $file ) ), 'activate-plugin_' . $file ) ) . '">' . esc_html__( 'Activate MediaKit', 'communitykit-for-buddypress' ) . '</a>';
 	}
 
+	if ( ! $stays ) {
+		$link .= ( '' !== $link ? ' ' : '' ) . '<a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . COMMUNITYKIT_PHOTOS_MOVED_DISMISS ), COMMUNITYKIT_PHOTOS_MOVED_DISMISS ) ) . '">' . esc_html__( 'Dismiss this notice', 'communitykit-for-buddypress' ) . '</a>';
+	}
+
 	printf(
 		'<div class="notice notice-warning communitykit-photos-moved"><p>%1$s</p>%2$s</div>',
 		esc_html( $text ),
 		wp_kses_post( '' !== $link ? '<p>' . $link . '</p>' : '' )
 	);
+}
+
+/**
+ * Remembers that this user has dismissed the notice, and goes back.
+ *
+ * @since 4.0.0
+ * @access private
+ */
+function communitykit_photos_moved_dismiss() {
+	if ( ! current_user_can( 'activate_plugins' ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'communitykit-for-buddypress' ), 403 );
+	}
+	check_admin_referer( COMMUNITYKIT_PHOTOS_MOVED_DISMISS );
+
+	update_user_meta( get_current_user_id(), COMMUNITYKIT_PHOTOS_MOVED_DISMISS, '1' );
+
+	$back = wp_get_referer();
+	wp_safe_redirect( $back ? $back : admin_url() );
+	exit;
 }

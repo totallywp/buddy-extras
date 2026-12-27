@@ -60,7 +60,7 @@ function bx_loaded_lines() {
 	}
 	foreach ( _get_cron_array() as $events ) {
 		foreach ( array_keys( $events ) as $name ) {
-			if ( preg_match( '/^(communitykit|mediakit_bp)/', $name ) ) {
+			if ( preg_match( '/^communitykit/', $name ) ) {
 				$lines[] = 'cron ' . $name;
 			}
 		}

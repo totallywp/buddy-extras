@@ -489,8 +489,9 @@ final class CommunityKit_Settings {
 	 */
 	public static function features_saved( $old, $value ) {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- options.php checked it before it saved.
-		$posted = isset( $_POST[ COMMUNITYKIT_SETTINGS_OPTION ] ) && is_array( $_POST[ COMMUNITYKIT_SETTINGS_OPTION ] ) ? $_POST[ COMMUNITYKIT_SETTINGS_OPTION ] : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Only compared.
-		$form   = isset( $_POST['option_page'] ) && self::GROUP === $_POST['option_page'] && 'general' === ( $posted[ self::TAB_FIELD ] ?? '' );
+		$group = isset( $_POST['option_page'] ) && is_string( $_POST['option_page'] ) ? sanitize_key( wp_unslash( $_POST['option_page'] ) ) : '';
+		$tab   = isset( $_POST[ COMMUNITYKIT_SETTINGS_OPTION ][ self::TAB_FIELD ] ) && is_string( $_POST[ COMMUNITYKIT_SETTINGS_OPTION ][ self::TAB_FIELD ] ) ? sanitize_key( wp_unslash( $_POST[ COMMUNITYKIT_SETTINGS_OPTION ][ self::TAB_FIELD ] ) ) : '';
+		$form  = self::GROUP === $group && 'general' === $tab;
 		// phpcs:enable
 		if ( ! $form || ! function_exists( 'add_settings_error' ) ) {
 			return;

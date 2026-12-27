@@ -528,7 +528,14 @@ try {
 	wp_set_current_user( $viewers['admin'] );
 	pg_assert( false !== has_action( 'admin_notices', 'communitykit_photos_moved_notice' ), 'on every screen of wp-admin' );
 	$html = $notice( false );
-	pg_assert( false !== strpos( $html, $says ) && false === strpos( $html, '<a' ) && false === strpos( $html, 'is-dismissible' ), 'not installed: the sentence, no link, not to be dismissed' );
+	pg_assert( false !== strpos( $html, $says ) && 1 === substr_count( $html, '<a ' ) && false !== strpos( $html, 'action=communitykit_photos_moved_dismissed' ), 'not installed: the sentence, and only the link that dismisses it' );
+	update_user_meta( $viewers['admin'], COMMUNITYKIT_PHOTOS_MOVED_DISMISS, '1' );
+	pg_equals( '', $notice( false ), 'dismissed: gone from the Dashboard' );
+	set_current_screen( 'settings_page_communitykit' );
+	$html = $notice( false );
+	pg_assert( false !== strpos( $html, $says ) && false === strpos( $html, '<a' ), 'dismissed: it stays on the settings page, where it cannot be' );
+	set_current_screen( 'dashboard' );
+	delete_user_meta( $viewers['admin'], COMMUNITYKIT_PHOTOS_MOVED_DISMISS );
 	$url = function () {
 		return 'https://example.org/get?a=1&b="><script>';
 	};
@@ -539,10 +546,10 @@ try {
 	pg_assert( false !== strpos( $html, $says ) && false === strpos( $html, 'example.org' ), 'installed: the sentence, and no address to get it' );
 	remove_filter( 'communitykit_photos_moved_url', $url );
 	$nonce = wp_create_nonce( 'activate-plugin_other-folder/media.php' );
-	pg_assert( 1 === substr_count( $html, '<a ' ) && false !== strpos( html_entity_decode( $html ), admin_url( 'plugins.php?action=activate&plugin=other-folder%2Fmedia.php&_wpnonce=' . $nonce ) ), 'installed and not active: a button that activates it, whatever its folder is called' );
+	pg_assert( 2 === substr_count( $html, '<a ' ) && false !== strpos( html_entity_decode( $html ), admin_url( 'plugins.php?action=activate&plugin=other-folder%2Fmedia.php&_wpnonce=' . $nonce ) ), 'installed and not active: a button that activates it, whatever its folder is called' );
 	$photos['active'] = array( 'other-folder/media.php' );
 	$html             = $notice( true );
-	pg_assert( false !== strpos( $html, 'MediaKit is active, but' ) && false === strpos( $html, '<a' ), 'active without showing photos: no button' );
+	pg_assert( false !== strpos( $html, 'MediaKit is active, but' ) && false === strpos( $html, 'button' ), 'active without showing photos: no button' );
 	$photos['active'] = array();
 
 	foreach ( array( 'option', 'rows' ) as $why ) {
