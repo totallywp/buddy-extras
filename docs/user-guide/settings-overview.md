@@ -62,7 +62,7 @@ These three features have been in CommunityKit the longest:
 
 Their guide pages are [Setting up the Wall](wall-settings.md), [Edit Activity settings](edit-activity-settings.md) and [Ordering profile and group tabs](profile-and-group-tabs.md).
 
-The group **Site**, at the end of **Features**, has two rows without a switch. The row **Photos** is one. Photos is a plugin of its own, MediaKit, and the row says so. While MediaKit shows your photos, the row links to its settings. See [Photos and the plugin MediaKit](photos.md). The other is **Slides**: the slideshow is now part of the Buddy Classic theme. See [Slides and the homepage slideshow](slides.md).
+The group **Site**, at the end of **Features**, has one row without a switch, **Photos**. Photos is a plugin of its own, MediaKit, and the row says so. While MediaKit shows your photos, the row links to its settings. See [Photos and the plugin MediaKit](photos.md).
 
 > **Note:** Only the Buddy Classic theme turns "Favorite" into "Like". With any other theme, members keep BuddyPress's own **Favorite** button, and the Wall adds the line that says who likes a post. See [Setting up the Wall](wall-settings.md).
 
@@ -99,7 +99,7 @@ In the group **Safety**:
 
 - [Block and Mute](block-and-mute.md)
 
-![The end of the Features page: the group Safety with everything off, the group Site with a row for Photos and one for Slides, the card In CommunityKit Pro, then the Uninstall card and the Save changes button](images/settings-general-modules-more.png)
+![The end of the Features page: the group Safety with everything off, the group Site with a row for Photos, the card In CommunityKit Pro, then the Uninstall card and the Save changes button](images/settings-general-modules-more.png)
 
 ## The features of CommunityKit Pro
 

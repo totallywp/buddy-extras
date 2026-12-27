@@ -11,9 +11,13 @@ WordPress checks for new versions twice a day. A new version appears:
 
 You update it there with the usual **Update now** link, or in bulk. To let WordPress install new versions by itself, choose **Enable auto-updates** in the plugin's row on the Plugins screen.
 
-## Sites that ran an earlier build
+## Sites that used Buddy Extras
 
-Before its release on WordPress.org, CommunityKit was installed from private builds that had their own updater, with an **Updates** page under **Settings > CommunityKit** and **Check for updates** and **Releases on GitHub** links on the Plugins screen. Such a site installs 1.0.0 once by hand: download the zip from the plugin's page on WordPress.org, go to **Plugins > Add Plugin > Upload Plugin**, upload it, and choose **Replace current with uploaded**. WordPress may say that the uploaded version is older; replace it anyway. From then on its updates come from WordPress.org, and the Updates page and those links are gone. Nothing else changes: your settings and content stay as they are.
+CommunityKit was called Buddy Extras before version 1.1.0. WordPress sees CommunityKit as another plugin, so it does not come as an update, and it does not read the settings and records Buddy Extras stored. Only sites of the maker had them.
+
+A developer moves such a site by hand, with the list of every stored name, old and new, in [the plugin's repository](https://github.com/totallywp/communitykit-for-buddypress/blob/main/docs/stored-names.md). To start afresh instead, deactivate Buddy Extras, install CommunityKit and choose your features. Posts, replies and likes are BuddyPress's own and are there either way.
+
+> **Important:** Without that move, posts that members limited to some people are no longer protected, and suspended members can take part again.
 
 ## A copy installed with git
 

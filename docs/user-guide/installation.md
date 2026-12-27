@@ -1,6 +1,6 @@
 # Installing CommunityKit
 
-This page shows you how to install and activate CommunityKit, and what to do if your site ran the plugin under its old name, Buddy Classic Extras.
+This page shows you how to install and activate CommunityKit and what happens then.
 
 ## Before you start
 
@@ -28,19 +28,9 @@ If a BuddyBoss 3.x or 4.x theme is active, the copy waits. It runs once you swit
 
 While CommunityKit is active, its row in the plugin list has a **Settings** link, which opens **Settings > CommunityKit**, next to WordPress's own links. See [Updating CommunityKit](updates.md) for updates.
 
-## If your site used Buddy Classic Extras
+## If your site used Buddy Extras
 
-CommunityKit is the new name of Buddy Classic Extras. They are two separate plugin folders, so WordPress does not update the old one into the new one. You install CommunityKit from its zip, as above.
-
-1. Install and activate CommunityKit.
-2. While Buddy Classic Extras is still active, CommunityKit does nothing and a notice at the top of wp-admin says so. Deactivate Buddy Classic Extras on the Plugins screen. CommunityKit then takes over.
-3. Delete Buddy Classic Extras.
-
-Nothing needs copying. Your settings, slides, Wall posts, likes and edited posts carry over, and links keep working. Photos, albums and tags are kept too. The plugin MediaKit shows them; see [Photos and the plugin MediaKit](photos.md). The settings page is now at **Settings > CommunityKit**.
-
-While CommunityKit is active, deleting the old copy removes none of your data, even with its "Delete the slides and these settings when the plugin is deleted" box ticked. Delete the old copy while CommunityKit is still active.
-
-If you use the Buddy Classic theme, update it first, to version 1.4.0 or later. The slideshow on your homepage is part of the theme from that version. See [Slides and the homepage slideshow](slides.md).
+CommunityKit is the new name of Buddy Extras, and does not take over what Buddy Extras stored by itself. See [Updating CommunityKit](updates.md#sites-that-used-buddy-extras).
 
 ## Related
 

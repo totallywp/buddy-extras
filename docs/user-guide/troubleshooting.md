@@ -63,15 +63,14 @@ If MediaKit is active and photos are still not shown, open its settings page. It
 
 ## The slideshow does not show
 
-- The slideshow is part of the Buddy Classic theme, from its version 1.4.0. Update the theme, and the slideshow is back with the slides you had. See [Slides and the homepage slideshow](slides.md).
-- With any other theme the slideshow does not show. A page with the shortcode `[communitykit_slides]` shows nothing in its place.
-- Your slides are kept. While nothing shows them, administrators see this notice on the Dashboard, the Plugins screen and **Settings > CommunityKit**: "Slides are no longer part of CommunityKit. Your slides are kept. The Buddy Classic theme, version 1.4.0 or newer, shows them." Each administrator can dismiss it.
+- The slideshow is part of the Buddy Classic theme. See [Slides and the homepage slideshow](slides.md).
+- With any other theme the slideshow does not show. Your slides are kept.
 
 ## Updates are not offered
 
 - Updates come from WordPress.org. Choose **Check again** under **Dashboard > Updates** to ask at once.
 - A version that needs a newer WordPress or PHP than the site has is not offered.
-- A site that ran a build from before the release on WordPress.org installs 1.0.0 once by hand, see [Updating CommunityKit](updates.md).
+- A site that used Buddy Extras, the plugin's name before 1.1.0, does not get CommunityKit as an update, see [Updating CommunityKit](updates.md).
 
 ## Related
 

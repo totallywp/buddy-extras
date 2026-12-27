@@ -5,7 +5,7 @@ Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: buddypress
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -30,7 +30,7 @@ CommunityKit works with any theme, and with both of BuddyPress's template packs:
 
 A separate add-on, CommunityKit Pro, adds moderation tools, posting rules, hashtags, polls and more.
 
-For photos and albums, add the plugin MediaKit. The two work together: who may see a post, blocked members and the other features keep to the photos too.
+For photos and albums, add the plugin MediaKit for BuddyPress. The two work together: who may see a post, blocked members and the other features keep to the photos too.
 
 = External services =
 
@@ -42,12 +42,12 @@ CommunityKit talks to other sites in one feature only, **Link Previews**, which 
 * **To whom:** the site the member linked to, whichever that is. Its own terms of use and privacy policy apply.
 * **In the browser:** with the setting "Show the picture from the other site", visitors' browsers load a preview's picture from the other site directly (without telling it which page they are on). With "Keep a copy on this site" they never contact the other site.
 
-Videos and other embeds in posts (YouTube, Vimeo and so on) are WordPress's and BuddyPress's own embeds, not a service of this plugin. Everything else CommunityKit does stays on your site. The links to the documentation (https://totallywp.com/docs/product/communitykit/) and to the issue tracker on GitHub in wp-admin are plain links.
+Videos and other embeds in posts (YouTube, Vimeo and so on) are WordPress's and BuddyPress's own embeds, not a service of this plugin. Everything else CommunityKit does stays on your site. The links to the documentation (https://totallywp.com/docs/product/communitykit/) and to the plugin's support forum in wp-admin are plain links.
 
 == Installation ==
 
 1. Install and activate BuddyPress. For the Wall, switch on Friend Connections under Settings > BuddyPress > Components.
-2. Under Plugins > Add New, search for "CommunityKit", then install and activate it.
+2. Under Plugins > Add New, search for "CommunityKit for BuddyPress", then install and activate it.
 3. Choose the features under Settings > CommunityKit. All of them start switched off.
 
 == Frequently Asked Questions ==
@@ -70,7 +70,11 @@ Yes, with Post Audience: everyone, logged-in members, their friends, the members
 
 = If I switch Post Audience off, or remove the plugin, do limited posts become public? =
 
-No. With Post Audience switched off, members can no longer choose, but posts they limited stay limited, for the same people. Without the plugin, those posts stay out of every activity stream and list; only someone who already has the address of such a post can open it. The plugin never removes who can see a post, also not when you delete it with "Delete these settings when the plugin is deleted" ticked.
+With Post Audience switched off and CommunityKit active: no. Members can no longer choose, but posts they limited stay limited, for the same people.
+
+Without CommunityKit, deactivated or deleted, **nothing enforces the choice any more**. BuddyPress does not know it. Those posts stay marked as hidden, so BuddyPress keeps them out of the activity streams, but anyone who has the address of such a post can open it, and other plugins may show it. If they have to stay private, keep CommunityKit active, or delete those posts before you remove it.
+
+The choice itself stays stored, also when you delete the plugin with "Delete these settings when the plugin is deleted" ticked, so it holds again once CommunityKit is back.
 
 = What do Block and Mute do? =
 
@@ -82,7 +86,7 @@ Only Link Previews does, and it is switched off until you switch it on. The sect
 
 = I used the Wall of the Buddy Classic theme. Do I keep my posts? =
 
-Yes. On activation the plugin copies the Wall switch and the Wall data of existing activity posts to its own names. It never deletes or overwrites anything, so you can switch back. With WP-CLI, `wp communitykit migrate --dry-run` shows what would be copied. Photos and albums are the plugin MediaKit's, and the slideshow is part of the Buddy Classic theme from its version 1.4.0.
+Yes. On activation the plugin copies the Wall switch and the Wall data of existing activity posts to its own names. It never deletes or overwrites anything, so you can switch back. With WP-CLI, `wp communitykit migrate --dry-run` shows what would be copied. Photos and albums are copied by the plugin MediaKit for BuddyPress, and the slideshow is part of the Buddy Classic theme.
 
 = I use BuddyPress Edit Activity or BuddyPress Reorder Tabs. How do I switch? =
 
@@ -90,7 +94,7 @@ On Settings > CommunityKit > Tools, click "Copy the settings of …" for the plu
 
 = What happens to my data when I delete the plugin? =
 
-Nothing, unless you tick "Delete these settings when the plugin is deleted" in its settings. Even then, activity posts, likes, uploaded photos and slides are kept, and posts with a limited audience stay limited.
+Nothing, unless you tick "Delete these settings when the plugin is deleted" in its settings. Even then, activity posts, likes and uploaded photos are kept. Without the plugin nothing enforces who can see a limited post; see the question about Post Audience above.
 
 = Where do I report a problem? =
 
@@ -99,12 +103,17 @@ In the plugin's support forum on WordPress.org: https://wordpress.org/support/pl
 == Changelog ==
 
 = 1.1.0 =
+* Changed: the plugin is now called CommunityKit for BuddyPress. It was Buddy Extras. Its folder, its settings and everything it stores have new names, and it does not read the old ones: a site that used Buddy Extras has to be moved by hand.
+* Changed: the notice that a site's photos are safe but not shown shows only on the Dashboard, the Plugins screen and the settings page, and can be dismissed on the first two.
+* Fix: when the database did not create the plugin's tables and BuddyPress's Activity Streams were off, the plugin took them for created. It now tries again.
+* Security: the text of a post is cleaned as soon as it arrives, not only when it is saved.
+* Removed: what was kept for older versions and for features that moved to other plugins: the notice about slides, and the commands to copy photos and slides.
 * New: exporting and erasing a member's personal data, and deleting an account, also covers what two new features of CommunityKit Pro store: the points of Points and Levels, and access to paid groups (Paid Groups).
 
 = 1.0.0 =
-* New: the first release on WordPress.org. The Wall with likes, Edit Activity, Profile & Group Tabs, Following, Block and Mute, Bookmarks, Pinned Posts, the Emoji Picker, Mentions, Reactions, Link Previews, the Activity Feed, Notification Preferences, Activity Announcements, Post Audience and Member Privacy, each switched on or off under Settings > CommunityKit.
+* New: the first public release, as Buddy Extras. The Wall with likes, Edit Activity, Profile & Group Tabs, Following, Block and Mute, Bookmarks, Pinned Posts, the Emoji Picker, Mentions, Reactions, Link Previews, the Activity Feed, Notification Preferences, Activity Announcements, Post Audience and Member Privacy, each switched on or off under Settings > CommunityKit.
 
 == Upgrade Notice ==
 
-= 1.0.0 =
-The first release on WordPress.org.
+= 1.1.0 =
+The new name of Buddy Extras. A site that used Buddy Extras has to be moved by hand.

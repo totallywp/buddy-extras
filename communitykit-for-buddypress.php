@@ -3,7 +3,7 @@
  * Plugin Name:       CommunityKit for BuddyPress
  * Plugin URI:        https://totallywp.com/docs/product/communitykit/
  * Description:       Social features for BuddyPress communities: member Walls with likes, reactions, post editing, following, mentions and privacy tools. Each one can be switched on or off.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  buddypress
@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Plugin version. Keep equal to "Version" above; also used to bust the browser
  * cache of the plugin's own scripts and styles.
  */
-define( 'COMMUNITYKIT_VERSION', '1.0.0' );
+define( 'COMMUNITYKIT_VERSION', '1.1.0' );
 define( 'COMMUNITYKIT_FILE', __FILE__ );
 define( 'COMMUNITYKIT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'COMMUNITYKIT_URL', plugin_dir_url( __FILE__ ) );

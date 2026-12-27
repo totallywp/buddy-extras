@@ -9,7 +9,7 @@ nine that were in this plugin until 2.0.0, and two made for Pro: Points and Leve
 | --- | --- | --- |
 | Repository | `totallywp/communitykit-for-buddypress` | `totallywp/communitykit-pro`, private |
 | Folder | `wp-content/plugins/communitykit-for-buddypress` | `wp-content/plugins/communitykit-pro`, next to it |
-| Modules | Wall, Edit Activity, Profile & Group Tabs, Reactions, Following, Mentions, Emoji Picker, Link Previews, Bookmarks, Pinned Posts, Activity Feed, Activity Announcements, Notification Preferences, Block and Mute, Member Privacy, Post Audience | Reporting and Moderation, Posting Rules, Who Can Use What, Hashtags, Polls, GIF Picker, Rich Text Editor, Sharing, Trending Posts |
+| Modules | Wall, Edit Activity, Profile & Group Tabs, Reactions, Following, Mentions, Emoji Picker, Link Previews, Bookmarks, Pinned Posts, Activity Feed, Activity Announcements, Notification Preferences, Block and Mute, Member Privacy, Post Audience | Reporting and Moderation, Posting Rules, Who Can Use What, Hashtags, Polls, GIF Picker, Rich Text Editor, Sharing, Trending Posts, Points and Levels, Paid Groups |
 | Text domain | `communitykit-for-buddypress` | `communitykit-pro` |
 | Needs | BuddyPress | BuddyPress and CommunityKit |
 
@@ -33,10 +33,9 @@ nine that were in this plugin until 2.0.0, and two made for Pro: Points and Leve
    no exporter, eraser or cleanup after a deleted account of its own.
 5. **Pro's settings survive.** They are in `communitykit_settings` with everything else.
    `CommunityKit_Settings::sanitize()` keeps every stored key that no module registered.
-6. **Stored names, module ids, functions and hooks kept the names they had** when the
-   nine modules were in this plugin, so a site from 2.0.0 and other plugins go on working.
-   New code of Pro keeps the prefix `communitykit_`; its own constants are
-   `COMMUNITYKIT_PRO_*`.
+6. **Pro's code uses the prefix of this plugin** (`communitykit_`) for functions, hooks and
+   stored names, module ids included; its own constants are `COMMUNITYKIT_PRO_*`. Every
+   stored name of both is in [`stored-names.md`](stored-names.md).
 7. **The settings page says what is free and what is Pro** (below). The front end never does.
 
 ## How they meet
@@ -72,7 +71,7 @@ nine that were in this plugin until 2.0.0, and two made for Pro: Points and Leve
 
 | What Pro left | What happens |
 | --- | --- |
-| Posts and replies that wait, or were refused | Stay hidden; their author still sees the mark and can delete them. The settings page says how many wait. Nobody can approve them until Pro is back. |
+| Posts and replies that wait, or were refused | Stay hidden; their author still sees the mark and can delete them. The settings page says how many wait. An administrator can publish them on Tools, "Publish all". |
 | Suspensions | Hold, and end by themselves. An administrator lifts one under Users. The member still reads why; a warning or suspension about a post says "About your post" without its text. |
 | Limited posts (Post Audience is free) | Nothing changes. |
 | Shares, polls, GIFs, hashtags | The post stays, with its text. The card of the shared post, the poll and the GIF are not shown; a `#tag` is plain text. The number of shares stays right. |
@@ -94,5 +93,5 @@ modules off or on. Pro's `test-pro.php` tests that everything is as it was when 
   is missing until then.
 - The tests of this plugin pass with Pro active and without it; run what a change touches
   in both states. Pro's tests need this plugin active and use its test helpers.
-- The history of the nine modules up to the split is in this repository. **It must not
-  become public with its history**: publish a copy of the files, or a new repository.
+- The history of the nine modules up to the split is in the private repository
+  `totallywp/buddy-extras-history`. **None of it may reach the public one.**

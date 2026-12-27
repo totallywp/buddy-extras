@@ -14,7 +14,7 @@ The **Tools** page shows the **BuddyBoss 3.x** card, and the cards of the old pl
 
 Photos are not part of this. If your site has photos from a BuddyBoss 3.x theme or from the BuddyBoss Media plugin, the plugin MediaKit copies and shows them. See [Photos and the plugin MediaKit](photos.md).
 
-Slides are not part of this either. The Buddy Classic theme, version 1.4.0 or later, takes over the slides of BuddyBoss 3.x and shows them on the homepage. See [Slides and the homepage slideshow](slides.md).
+Slides are not part of this either. The Buddy Classic theme takes over the slides of BuddyBoss 3.x and shows them on the homepage. See [Slides and the homepage slideshow](slides.md).
 
 ![The Tools page of the CommunityKit settings, with its cards for the migration and the old plugins](images/settings-tools.png)
 

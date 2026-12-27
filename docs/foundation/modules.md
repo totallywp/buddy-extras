@@ -192,9 +192,8 @@ keys ordered by the version that added them (`since`), then by registration
 `communitykit_settings` grew (1.0.0: `wall`, `photos`, `slides`, `delete_data`;
 1.1.0: `photos_*`; 1.2.0: `edit_activity`, `edit_activity_*`, `tabs`), so the
 1.4.0 order is kept exactly without a hard-coded list, and a new module's
-keys come after. The keys of Photos and the switch `slides` are no module's
-since 2.0.0: `communitykit_kept_setting_keys()` names them, every save and the
-uninstall keep them as stored, and no module can take one.
+keys come after. The keys of Photos (MediaKit's) and the switch `slides` are not here any more.
+A save keeps every stored key that no module registered (`sanitize()`).
 `CommunityKit_Settings::sanitize()` iterates this order, so
 the stored option's order stays too. The defaults are cached until the next
 registration or unregistration.
@@ -206,20 +205,13 @@ result for the built-ins, and a new module's settings need no prefix rule.
 Features (id `general`) saves every module switch (registration order) and the settings of
 no module.
 
-**Loading.** `CommunityKit_Plugin::load_buddypress_modules()` keeps, before the
-modules, the Photos data layer (`photos-common.php`, the photo and album
-classes, `photos-data.php`, `photos-files.php`, `photos-personal-data.php`,
-`photos-privacy.php`, `photos-uploads.php`): it is loaded whether or not
-Photos is on, and must be in place before any module hooks in, as before.
-Then each module's `load` in `load_order` (Profile & Group Tabs, Edit Activity,
-the Wall, Photos), then `nouveau.php`, then `former-names.php`. Profile & Group
+**Loading.** `CommunityKit_Plugin::load_buddypress_modules()` runs each
+module's `load` in `load_order` (Profile & Group Tabs, Edit Activity, the
+Wall, then the others), then `nouveau.php`. Profile & Group
 Tabs and Edit Activity now require their function files inside their own
 `load`, just before their setup; those files hook nothing when they load,
-so the hooks are added in the same order as before. What Photos needs
-without BuddyPress (the photos page's rewrite rules, its rules for WordPress's
-own lists) was `load_always` too until 1.6.0; now
-`CommunityKit_Plugin::load_photos_base()` loads it on `plugins_loaded`
-priority 1, once it is known that no other plugin runs Photos
+so the hooks are added in the same order as before. What keeps photos
+private while no plugin runs Photos is loaded on `plugins_loaded` priority 1
 ([photos-elsewhere.md](../features/photos-elsewhere.md)).
 
 **Requirements.** `communitykit_module_missing_requirements()` answers
@@ -243,10 +235,9 @@ Group Tabs), and said "Switch it on" plainly otherwise (the Wall). The Wall's de
 **Uninstall.** `uninstall.php` requires `registry.php` and deletes
 `communitykit_uninstall_options()`: the core options (`communitykit_settings`,
 `communitykit_db_version`, `communitykit_migration_log`,
-`communitykit_old_plugins_copied`, `communitykit_last_release`), then each
+`communitykit_old_plugins_copied`), then each
 module's (Profile & Group Tabs: `communitykit_tabs`, `communitykit_tabs_seen`). The
-options of Photos and `communitykit_migrated_slide_ids` are not on it since
-2.0.0: they are never deleted. The plugin is not loaded there, so only the
+options of Photos are not on it: they are MediaKit's and never deleted here. The plugin is not loaded there, so only the
 built-ins (and whatever registered in that request) count: another plugin's module
 should clean up after itself in its own uninstall.
 

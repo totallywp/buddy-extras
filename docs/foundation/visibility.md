@@ -238,7 +238,7 @@ only. It is no level: `get()` answers `onlyme`, sanitizing never returns it.
   levels, the visibility check and its SQL, the member gates, the activity
   audience storage; notes in `docs/foundation/visibility.md`"), and in
   "Checks"/`composer test` the two core tests. The Photos privacy rule in
-  `AGENTS.md` and `docs/media-parity.md` ("Privacy") stays true; mention
+  `AGENTS.md` stays true; mention
   that the generic part lives in the layer.
 - `docs/foundation.md`, section 3: add `group_invite` to the contexts, and the
   `$args` of `hidden_member_ids()` / `hidden_members_sql()` (`mutes`).

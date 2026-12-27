@@ -1,6 +1,6 @@
 # Photos and the plugin MediaKit
 
-Photos and albums were part of earlier builds of CommunityKit. They are now a plugin of their own, **MediaKit**. This page explains what happens on your site until MediaKit is installed, who can still see a photo in the meantime, and what to do.
+Photos and albums are a plugin of their own, **MediaKit for BuddyPress**, called MediaKit on this page. This page explains what happens when a site has photos and MediaKit is not active, who can still see a photo in the meantime, and what to do.
 
 > **Note:** If your site never used Photos, you have nothing to do. You see no notice, and nothing changes.
 
@@ -18,13 +18,13 @@ Your photos, albums and tags are then shown again, at the same addresses and wit
 
 ### If your photos are from BuddyBoss Media
 
-MediaKit copies the photos, albums and friend tags of the old BuddyBoss Media plugin. CommunityKit no longer does. Keep BuddyBoss Media installed until MediaKit has copied everything.
+MediaKit copies the photos, albums and friend tags of the old BuddyBoss Media plugin. Keep BuddyBoss Media installed until MediaKit has copied everything.
 
 ## What you see until then
 
 ### In wp-admin
 
-Everyone who may activate plugins sees this notice on every screen: "Your photos are safe, but not shown. Install MediaKit to show them." It cannot be dismissed. It goes away by itself when MediaKit shows your photos.
+Everyone who may activate plugins sees this notice on the Dashboard, the Plugins screen and **Settings > CommunityKit**: "Your photos are safe, but not shown. Install MediaKit to show them." Each of them can dismiss it on the first two. It goes away by itself when MediaKit shows your photos.
 
 ![The Plugins screen with the notice that your photos are safe but not shown, and its button Activate MediaKit](images/photos-not-shown-notice.png)
 

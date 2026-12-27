@@ -25,12 +25,10 @@ The `%d` marks are numbers.
 | Flag | What it does |
 | --- | --- |
 | `--dry-run` | Reports what would be copied without changing anything. |
-| `--media` | Copies nothing any more. It says that MediaKit copies photos now. |
 | `--edit-activity` | Copies the settings of BuddyPress Edit Activity instead. |
 | `--reorder-tabs` | Copies the settings of BuddyPress Reorder Tabs instead. |
 | `--switch-on` | With `--edit-activity` or `--reorder-tabs`, also switches the feature on. It still stays off while the old plugin is active. |
 | `--verbose` | Lists every report row. |
-| `--revert-slides` | Changes nothing any more. It names the command that does this now: `wp buddy-classic migrate --revert-slides`, of the Buddy Classic theme. |
 | `--all` | Also lists keys that were missing or already set. Skipped items are always listed. |
 | `--batch-size=<number>` | How many members one pass of the likes copy reads. The default is `500`. |
 | `--format=<format>` | The output format: `table` (the default), `json`, `csv` or `yaml`. |
