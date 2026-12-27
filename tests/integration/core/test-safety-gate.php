@@ -673,7 +673,7 @@ $refused_ajax = array(
 $refused_posts = $pro ? array( 'communitykit_approve', 'communitykit_refuse', 'communitykit_share', 'communitykit_poll_vote', 'communitykit_poll_close' ) : array();
 // Tools of the site's administrators, who are never suspended.
 $site_tools = array(
-	'bp_dismiss_notice', 'bp_group_admin_member_autocomplete', 'xprofile_remove_signup_field', 'xprofile_reorder_fields', 'xprofile_reorder_groups', 'bbp_converter_process', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
+	'bp_dismiss_notice', 'bp_group_admin_member_autocomplete', 'xprofile_remove_signup_field', 'xprofile_reorder_fields', 'xprofile_reorder_groups', 'bbp_converter_process', 'bbp_test_delivery', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
 	'communitykit_activity_types_save', 'communitykit_copy_old_plugin', 'communitykit_hashtags_backfill', 'communitykit_posting_rules_preview', 'communitykit_reactions_save', 'communitykit_run_migration', 'communitykit_publish_waiting', 'communitykit_photos_moved_dismissed', 'communitykit_lift_suspension', 'communitykit_points_page', 'communitykit_points_recount', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
 );
 

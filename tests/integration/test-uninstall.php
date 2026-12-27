@@ -126,7 +126,7 @@ function tn_photo_options() {
 /**
  * The options the feature modules declare (Reporting and Moderation,
  * Hashtags, Emoji Picker, Reactions, Activity Announcements, Who Can Use
- * What, Posting Rules, Trending Posts).
+ * What, Posting Rules, Trending Posts, Points and Levels, Paid Groups).
  *
  * @return string[]
  */
@@ -143,6 +143,10 @@ function tn_feature_options() {
 		'communitykit_waiting_told',
 		'_transient_communitykit_trending',
 		'_transient_timeout_communitykit_trending',
+		'communitykit_points_schema',
+		'communitykit_points_page',
+		'communitykit_paid_groups_schema',
+		'communitykit_paid_groups_last_check',
 	);
 }
 
@@ -158,12 +162,12 @@ function tn_feature_user_meta() {
 
 /**
  * The tables the feature modules declare: Reporting and Moderation (with the
- * safety layer's two) and Hashtags, with BuddyPress's prefix.
+ * safety layer's two), Hashtags, Points and Levels, and Paid Groups, with BuddyPress's prefix.
  *
  * @return string[]
  */
 function tn_feature_tables() {
-	return array( bp_core_get_table_prefix() . 'communitykit_reports', bp_core_get_table_prefix() . 'communitykit_member_actions', bp_core_get_table_prefix() . 'communitykit_moderation_log', bp_core_get_table_prefix() . 'communitykit_hashtags' );
+	return array( bp_core_get_table_prefix() . 'communitykit_reports', bp_core_get_table_prefix() . 'communitykit_member_actions', bp_core_get_table_prefix() . 'communitykit_moderation_log', bp_core_get_table_prefix() . 'communitykit_hashtags', bp_core_get_table_prefix() . 'communitykit_points', bp_core_get_table_prefix() . 'communitykit_paid_members' );
 }
 
 /**
