@@ -679,8 +679,8 @@ $site_tools = array(
 
 tg_as( $sue );
 foreach ( $refused_ajax as $action ) {
-	if ( ! has_action( 'wp_ajax_' . $action ) ) {
-		continue; // The other template pack's, or Pro's without Pro.
+	if ( ! communitykit_gate_is_community_hook( 'wp_ajax_' . $action ) ) {
+		continue; // The other template pack's (Nouveau adds its own in an AJAX request only; what is left is MediaKit's), or Pro's without Pro.
 	}
 	$answer = tg_ajax( $action, $n );
 	tg_assert( $answer['ended'], 'AJAX refused: ' . $action );
