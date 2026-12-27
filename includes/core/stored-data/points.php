@@ -141,7 +141,7 @@ function communitykit_stored_points_export( $email, $page = 1 ) {
 	}
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Pro's table, read once for an export.
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, points, action, note, date_recorded FROM {$table} WHERE user_id = %d ORDER BY id ASC LIMIT %d OFFSET %d", (int) $user->ID, $per, ( $page - 1 ) * $per ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table's name.
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, points, action, note, date_recorded FROM %i WHERE user_id = %d ORDER BY id ASC LIMIT %d OFFSET %d', $table, (int) $user->ID, $per, ( $page - 1 ) * $per ) );
 
 	foreach ( $rows as $row ) {
 		$item = array(
@@ -231,9 +231,9 @@ function communitykit_stored_points_forget( $user_id ) {
 		return $removed;
 	}
 
-	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Pro's table; nothing is cached.
-	$rows = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE user_id = %d", $user_id ) );
-	$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET item_id = 0 WHERE item_id = %d AND action IN ( 'like', 'manual' )", $user_id ) );
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Pro's table; nothing is cached.
+	$rows = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', $table, $user_id ) );
+	$wpdb->query( $wpdb->prepare( "UPDATE %i SET item_id = 0 WHERE item_id = %d AND action IN ( 'like', 'manual' )", $table, $user_id ) );
 	// phpcs:enable
 
 	delete_transient( 'communitykit_points_levels_share' );

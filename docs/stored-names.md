@@ -18,8 +18,7 @@ written from the code of CommunityKit 1.1.0 and Pro 4.0.0.
 
 1. Back up the database and `wp-content/uploads`.
 2. Deactivate the old plugins, Pro first. **Do not activate CommunityKit yet**: its first
-   request writes `communitykit_settings`, creates empty tables and schedules its cleanup,
-   and a rename then finds the new name taken.
+   request creates empty tables and options, and a rename then finds the new name taken.
 3. Rename what is listed below, on the database, and delete what is marked so.
 4. Flush the object cache (`wp cache flush`), or a persistent cache serves the old options.
 5. Put the folders `communitykit-for-buddypress` (and `communitykit-pro`) in place and activate
@@ -275,18 +274,23 @@ UPDATE wp_communitykit_reports SET object_type = 'mediakit_bp_file' WHERE object
 UPDATE wp_communitykit_moderation_log SET object_type = 'mediakit_bp_file' WHERE object_type = 'buddy_media_file';
 UPDATE wp_communitykit_member_actions SET object_type = 'mediakit_bp_file' WHERE object_type = 'buddy_media_file';
 UPDATE wp_terms SET slug = REPLACE( slug, 'buddy-extras-', 'communitykit-' ), name = REPLACE( name, 'buddy-extras-', 'communitykit-' ) WHERE slug LIKE 'buddy-extras-%';
+
+-- Shortcodes in posts (this column is plain text).
+UPDATE wp_posts SET post_content = REPLACE( post_content, '[buddy_extras_leaderboard', '[communitykit_leaderboard' ) WHERE post_content LIKE '%[buddy\_extras\_leaderboard%';
+UPDATE wp_posts SET post_content = REPLACE( post_content, '[buddy_extras_paid_group', '[communitykit_paid_group' ) WHERE post_content LIKE '%[buddy\_extras\_paid\_group%';
 ```
 
-Then with WP-CLI, for what is inside texts and serialized values:
+Then with WP-CLI, with `--skip-plugins --skip-themes`, for what is inside texts and serialized
+values. On SQLite `wp search-replace` finds nothing with an underscore in it:
 
 ```
-wp search-replace 'buddy-extras/link-previews' 'communitykit/link-previews' wp_bp_activity_meta
+wp search-replace 'buddy-extras/link-previews' 'communitykit/link-previews' wp_bp_activity_meta --all-tables-with-prefix
 wp search-replace 'wp:buddy-extras/' 'wp:communitykit/' wp_posts wp_options
-wp search-replace '[buddy_extras_leaderboard' '[communitykit_leaderboard' wp_posts wp_options
-wp search-replace '[buddy_extras_paid_group' '[communitykit_paid_group' wp_posts wp_options
+wp search-replace '[buddy_extras_leaderboard' '[communitykit_leaderboard' wp_options
+wp search-replace '[buddy_extras_paid_group' '[communitykit_paid_group' wp_options
 wp option patch delete communitykit_settings photos        (and slides, and each photos_… key)
 wp cron event delete buddy_extras_log_cleanup              (and the others above)
-mv wp-content/uploads/buddy-extras wp-content/uploads/communitykit
+mv wp-content/uploads/buddy-extras wp-content/uploads/communitykit   (merge the folders when the new one exists)
 wp cache flush
 ```
 
@@ -323,7 +327,7 @@ And the activity meta `bc_extras_edited` and `bc_extras_edited_by`, if there is 
 3. Activate CommunityKit for BuddyPress. On activation, and until it is done on the next page
    loads, it creates the two tables of relations, copies the likes into them, adds the column
    `privacy` to BuddyPress's activity table and raises `communitykit_db_version` to 7. The two
-   tables of the safety tools are made when BuddyPress loads next.
+   tables of the safety tools are made when the first of them is needed.
 4. Check **Settings > CommunityKit > Tools**: the card BuddyBoss 3.x says "Up to date".
 5. Activate MediaKit for BuddyPress, then delete the folder `buddy-extras`.
 
