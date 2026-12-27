@@ -62,9 +62,7 @@ function buddy_extras_modules() {
  * Default settings: every module off, keep all data on uninstall.
  *
  * Switches are booleans; the other settings have the type of their default
- * (see buddy_extras_sanitize_setting()). The settings Photos had here until
- * 1.6.0, and the switch of Slides, are still stored, but are no settings of
- * this plugin any more (buddy_extras_kept_setting_keys()).
+ * (see buddy_extras_sanitize_setting()).
  *
  * Edit Activity (edit_activity) and Profile & Group Tabs (tabs) are off, so
  * a site that updates gets nothing new until it switches them on. Edit
@@ -584,16 +582,13 @@ function buddy_extras_photos() {
  * Buddy Classic declares add_theme_support( 'buddy-extras' ): its
  * templates show the Like buttons in their own places, and its JavaScript reads the Wall's JSON like responses.
  * With other themes the plugin adds its own markup through BuddyPress hooks.
- * Buddy Classic before 1.3.0 declares the plugin's former name,
- * 'buddy-classic-extras', which counts too.
  *
  * @since 1.0.0
- * @since 1.3.0 Also the former name's theme support.
  *
  * @return bool
  */
 function buddy_extras_theme_integration() {
-	return current_theme_supports( 'buddy-extras' ) || current_theme_supports( 'buddy-classic-extras' );
+	return current_theme_supports( 'buddy-extras' );
 }
 
 /**

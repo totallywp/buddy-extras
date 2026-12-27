@@ -226,7 +226,7 @@ try {
 		twp_equals( false, strpos( $twp_html, 'name="bc_extras_settings[' . $twp_id . ']"' ), $twp_id . ': no switch' );
 	}
 	twp_equals( count( $twp_pro ), preg_match_all( '#data-pro-module="[a-z_]+">\s*<div>\s*<h4>[^<]+ <span class="buddy-extras-admin-badge buddy-extras-admin-badge-pro">Pro</span></h4>#', $twp_html ), 'each with "Pro" after its name' );
-	twp_equals( array( count( $twp_pro ), 18 ), array( substr_count( $twp_html, 'buddy-extras-admin-badge-pro"' ), substr_count( $twp_html, 'buddy-extras-admin-badge-free"' ) ), 'and nowhere else, also not in the menu; the eighteen say "Free"' );
+	twp_equals( array( count( $twp_pro ), 16 ), array( substr_count( $twp_html, 'buddy-extras-admin-badge-pro"' ), substr_count( $twp_html, 'buddy-extras-admin-badge-free"' ) ), 'and nowhere else, also not in the menu; the sixteen say "Free"' );
 	twp_equals( 1, substr_count( $twp_html, 'id="buddy-extras-admin-pro-stopped"' ), 'and says which of them were on' );
 	twp_equals( count( $twp_pro ), substr_count( $twp_html, 'Was switched on here. Its settings and data are kept.' ), 'at each of them too' );
 	twp_equals( 1, substr_count( twp_page( 'polls' ), 'id="buddy-extras-admin-pro-stopped"' ), 'the old address of the page of Polls opens Features, which says it' );

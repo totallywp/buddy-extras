@@ -197,7 +197,8 @@ function buddy_extras_register_module( $id, $args = array() ) {
 
 	$args    = is_array( $args ) ? $args : array();
 	$builtin = in_array( $id, buddy_extras_builtin_module_ids(), true );
-	$taken   = array_merge( array_keys( buddy_extras_modules_default_settings() ), buddy_extras_kept_setting_keys() );
+	$taken   = array_keys( buddy_extras_modules_default_settings() );
+	$taken[] = 'photos'; // Asked of the plugin that runs Photos (buddy_extras_is_module_active).
 
 	if ( in_array( $id, $taken, true ) ) {
 		buddy_extras_modules_doing_it_wrong( sprintf( 'The module id "%s" is already a setting key.', $id ) );
@@ -348,36 +349,6 @@ function buddy_extras_registered_modules() {
 	buddy_extras_modules_boot();
 
 	return Buddy_Extras_Module_Registry::$modules;
-}
-
-/**
- * The keys of the Photos settings in this plugin's settings: the switch, then
- * the settings. They stay stored as they are for the plugin that runs Photos,
- * which copies them when it starts, and for going back to 1.6.0.
- *
- * @since 1.6.0
- * @since 2.0.0 A fixed list.
- *
- * @return string[]
- */
-function buddy_extras_photos_setting_keys() {
-	return array( 'photos', 'photos_max_files', 'photos_delete_files', 'photos_slug', 'photos_layout', 'photos_albums', 'photos_groups', 'photos_group_albums', 'photos_page', 'photos_tagging', 'photos_forums' );
-}
-
-/**
- * The keys in this plugin's settings that belong to somebody else now: those
- * of Photos (buddy_extras_photos_setting_keys()) and the switch of Slides,
- * which the Buddy Classic theme copies when it takes the slideshow over. Every
- * save, and the uninstall, leaves them exactly as they are stored. No module
- * or setting may take one of these names: buddy_extras_register_module()
- * refuses them.
- *
- * @since 2.0.0
- *
- * @return string[]
- */
-function buddy_extras_kept_setting_keys() {
-	return array_merge( buddy_extras_photos_setting_keys(), array( 'slides' ) );
 }
 
 /**
@@ -695,7 +666,6 @@ function buddy_extras_core_options() {
 		'bc_extras_db_version',
 		'bc_extras_migration_log',
 		'bc_extras_old_plugins_copied',
-		'buddy_extras_last_release',
 	);
 }
 
@@ -703,12 +673,7 @@ function buddy_extras_core_options() {
  * Every option the plugin's uninstall removes when the site ticked "Delete
  * these settings": the core options, then each registered
  * module's. Nothing of Photos is listed, ever: its options belong to the
- * plugin that runs Photos (uninstall.php also keeps the settings that are
- * stored in bc_extras_settings for somebody else,
- * buddy_extras_kept_setting_keys()). Nor are the records of the slides that
- * came from BuddyBoss 3.x (bc_extras_migrated_slide_ids and
- * buddy_classic_migrated_slide_ids): the Buddy Classic theme reads them to
- * give those slides back.
+ * plugin that runs Photos.
  *
  * What the modules of Buddy Extras Pro store is on the list without Pro too:
  * they were part of this plugin until 2.0.0, and nobody else would remove it.

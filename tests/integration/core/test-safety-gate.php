@@ -674,7 +674,7 @@ $refused_posts = $pro ? array( 'buddy_extras_approve', 'buddy_extras_refuse', 'b
 // Tools of the site's administrators, who are never suspended.
 $site_tools = array(
 	'bp_dismiss_notice', 'bp_group_admin_member_autocomplete', 'xprofile_remove_signup_field', 'xprofile_reorder_fields', 'xprofile_reorder_groups', 'bbp_converter_process', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
-	'buddy_extras_activity_types_save', 'buddy_extras_copy_old_plugin', 'buddy_extras_hashtags_backfill', 'buddy_extras_posting_rules_preview', 'buddy_extras_reactions_save', 'buddy_extras_run_migration', 'buddy_extras_publish_waiting', 'buddy_extras_slides_moved_dismissed', 'buddy_extras_lift_suspension', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
+	'buddy_extras_activity_types_save', 'buddy_extras_copy_old_plugin', 'buddy_extras_hashtags_backfill', 'buddy_extras_posting_rules_preview', 'buddy_extras_reactions_save', 'buddy_extras_run_migration', 'buddy_extras_publish_waiting', 'buddy_extras_lift_suspension', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
 );
 
 tg_as( $sue );

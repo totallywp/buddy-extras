@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action( 'admin_notices', 'buddy_extras_photos_moved_notice' );
 
 /**
- * Whether the site has photos that are not shown, or had Photos switched on.
+ * Whether the site has photos that are not shown.
  *
  * Not with a BuddyBoss 3.x theme, which shows its photos itself.
  *
@@ -39,8 +39,7 @@ function buddy_extras_photos_moved_concerns_site() {
 		return false;
 	}
 
-	$settings = get_option( BUDDY_EXTRAS_SETTINGS_OPTION );
-	if ( ( is_array( $settings ) && ! empty( $settings['photos'] ) ) || buddy_extras_photos_library_active() ) {
+	if ( buddy_extras_photos_library_active() ) {
 		return true;
 	}
 

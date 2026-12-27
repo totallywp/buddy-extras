@@ -1030,8 +1030,8 @@ function buddy_extras_tabs_admin_lists() {
 			);
 		}
 		// Of the plugin that runs Photos. Whether groups have it there is known
-		// on a group's page only, so here as it was set in this plugin.
-		if ( buddy_extras_is_module_active( 'photos' ) && ! empty( buddy_extras_photos_stored_settings()['photos_groups'] ?? true ) ) {
+		// on a group's page only.
+		if ( buddy_extras_is_module_active( 'photos' ) ) {
 			$known['photos'] = array(
 				'label'    => _x( 'Photos', 'Group tab', 'buddy-extras' ),
 				'position' => 80,

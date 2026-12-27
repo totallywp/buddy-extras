@@ -80,11 +80,6 @@ if want test-photos-library-admin; then
 	"$WP" eval-file "$DIR/test-photos-library-admin.php"
 fi
 
-if want test-slides-gone; then
-	echo "== Without Slides (nothing loaded, the stored switch, the shortcodes, the notice)"
-	"$WP" eval-file "$DIR/test-slides-gone.php"
-fi
-
 if want test-settings-tabs; then
 	echo "== Settings tabs, Profile & Group Tabs order, copies from the old BuddyBoss plugins (CPC fixture)"
 	"$WP" eval-file "$DIR/test-settings-tabs.php"

@@ -7,9 +7,8 @@
  * the old constants, globals or template helpers). It only reads:
  *
  * - whether a BuddyBoss theme is active, so the plugin stands down for it;
- * - a Wall switch or a Photos slug that a site defined itself as a constant
- *   in wp-config.php under its old name, which still switches the Wall on or
- *   off and names the Photos tab.
+ * - a Wall switch that a site defined itself as a constant in wp-config.php
+ *   under its old name, which still switches the Wall on or off.
  *
  * Loaded first, before the plugin defines anything.
  *
@@ -72,33 +71,5 @@ function buddy_extras_legacy_module_override( $module ) {
 	return array_key_exists( $module, $overrides ) ? $overrides[ $module ] : null;
 }
 
-/**
- * The Photos tab slug a site defined itself with BUDDY_CLASSIC_PICS_SLUG or
- * BUDDYBOSS_PICS_SLUG (in wp-config.php, say), or ''. The first call, at
- * the end of this file, is remembered, so a plugin that defines these names
- * later is not taken for the site.
- *
- * @since 1.1.0
- *
- * @return string
- */
-function buddy_extras_legacy_defined_photos_slug() {
-	static $defined = null;
-
-	if ( null === $defined ) {
-		$defined = '';
-		foreach ( array( 'BUDDY_CLASSIC_PICS_SLUG', 'BUDDYBOSS_PICS_SLUG' ) as $constant ) {
-			$slug = defined( $constant ) ? constant( $constant ) : null;
-			if ( is_string( $slug ) && '' !== sanitize_title( $slug ) ) {
-				$defined = sanitize_title( $slug );
-				break;
-			}
-		}
-	}
-
-	return $defined;
-}
-
 // Record what the site defined before anything else can define these names.
 buddy_extras_legacy_module_override( 'wall' );
-buddy_extras_legacy_defined_photos_slug();

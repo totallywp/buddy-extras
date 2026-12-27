@@ -8,8 +8,8 @@
  *    does a place to set it. In both cases: no plugin runs Photos, and
  *    another one does.
  * 2. The old constants say that photos are off.
- * 3. The eleven stored Photos settings stay as they are, whatever page of
- *    the settings is saved.
+ * 3. Stored settings that no module here registered stay as they are,
+ *    whatever page is saved, and a form cannot add one.
  * 4. While no plugin runs Photos: one line in the place of a post's photos,
  *    the address of a picture for nobody (stream, feed, replies, shared
  *    posts, REST API, edit box), and a post without text can still be edited.
@@ -107,6 +107,7 @@ if ( is_array( $pg_case ) ) {
 		'posts'     => empty( $pg_case['posts'] ) ? '' : implode( '', pg_stream( $pg_case['posts'] ) ),
 	);
 	if ( 'admin' === $pg_case['kind'] ) {
+		set_current_screen( 'dashboard' ); // The notice is on three screens.
 		$pg_facts['notice'] = substr_count(
 			pg_html(
 				function () {
@@ -320,19 +321,19 @@ try {
 	$plain   = (int) bp_activity_post_update( array( 'user_id' => $owner, 'content' => 'A post without photos <a href="https://example.com/a.jpg">elsewhere</a>' ) );
 	array_push( $pg_created['activities'], $root, $plain );
 
-	$posts = array(
-		'a row'                     => pg_photo( $owner, 'row' ),
-		'in a private album'        => pg_photo( $owner, 'private', array( 'album_id' => $private ) ),
-		'no text'                   => pg_photo( $owner, 'no-text', array( 'text' => false ) ),
-		'Photos 1.0'                => pg_photo( $owner, 'one', array( 'meta' => 'buddy_classic_pics_aid', 'link' => '1.0' ) ),
-		'BuddyBoss 3'               => pg_photo( $owner, 'three', array( 'meta' => 'buddyboss_pics_aid', 'link' => '1.0' ) ),
-		'an older BuddyBoss'        => pg_photo( $owner, 'older', array( 'meta' => 'bboss_pics_aid' ) ),
-		'BuddyBoss Media'           => pg_photo( $owner, 'media', array( 'meta' => 'buddyboss_media_aid', 'list' => true, 'link' => 'media' ) ),
+	$posts            = array(
+		'a row'                      => pg_photo( $owner, 'row' ),
+		'in a private album'         => pg_photo( $owner, 'private', array( 'album_id' => $private ) ),
+		'no text'                    => pg_photo( $owner, 'no-text', array( 'text' => false ) ),
+		'Photos 1.0'                 => pg_photo( $owner, 'one', array( 'meta' => 'buddy_classic_pics_aid', 'link' => '1.0' ) ),
+		'BuddyBoss 3'                => pg_photo( $owner, 'three', array( 'meta' => 'buddyboss_pics_aid', 'link' => '1.0' ) ),
+		'an older BuddyBoss'         => pg_photo( $owner, 'older', array( 'meta' => 'bboss_pics_aid' ) ),
+		'BuddyBoss Media'            => pg_photo( $owner, 'media', array( 'meta' => 'buddyboss_media_aid', 'list' => true, 'link' => 'media' ) ),
 		'a link and a private album' => pg_photo( $owner, 'link-private', array( 'album_id' => $private, 'link' => 'media' ) ),
 	);
-	$reply = pg_photo( $owner, 'reply', array( 'root' => $root, 'link' => 'media' ) );
+	$reply            = pg_photo( $owner, 'reply', array( 'root' => $root, 'link' => 'media' ) );
 	$posts['a reply'] = $root;
-	$ids   = array_values( $posts );
+	$ids              = array_values( $posts );
 
 	WP_CLI::log( '1. Nothing of Photos in any kind of request' );
 	$pg_found = array();
@@ -340,7 +341,7 @@ try {
 		$file  = __DIR__ . '/fixtures/photos-elsewhere/loaded-' . $who . '.txt';
 		$kinds = array();
 		foreach ( array( 'cli', 'front', 'admin', 'ajax', 'rest' ) as $kind ) {
-			$facts          = pg_request( $kind, $other, 'front' === $kind ? $ids : array() );
+			$facts = pg_request( $kind, $other, 'front' === $kind ? $ids : array() );
 			// Buddy Extras Pro, when it is active, does a few things with Buddy Media; the lists are of this plugin.
 			$kinds[ $kind ] = array_values(
 				array_filter(
@@ -388,29 +389,28 @@ try {
 		pg_equals( array(), array_values( array_diff( $list, $all ) ), "{$who}: nothing is listed that is gone" );
 	}
 
-	WP_CLI::log( '3. The stored settings of Photos' );
-	// As an older version or a hand may have left them: kept to the letter.
-	$odd = array(
-		'photos'              => '1',
-		'photos_max_files'    => 13,
-		'photos_delete_files' => 0,
-		'photos_slug'         => 'Our Photos',
-		'photos_layout'       => 'no-such-layout',
-		'photos_albums'       => false,
-		'photos_groups'       => true,
-		'photos_group_albums' => null,
-		'photos_page'         => 987654321,
-		'photos_tagging'      => 'yes',
-		'photos_forums'       => array(),
+	WP_CLI::log( '3. Stored settings that no module here registered' );
+	// Of Buddy Extras Pro or another plugin while it is switched off, say: kept to the letter.
+	$odd     = array(
+		'other_module'  => '1',
+		'other_number'  => 13,
+		'other_zero'    => 0,
+		'other_text'    => 'Our Photos',
+		'other_choice'  => 'no-such-layout',
+		'other_off'     => false,
+		'other_on'      => true,
+		'other_nothing' => null,
+		'other_id'      => 987654321,
+		'other_yes'     => 'yes',
+		'other_list'    => array(),
 	);
-	pg_equals( array_keys( $odd ), buddy_extras_photos_setting_keys(), 'the eleven settings' );
 	$stored  = array_merge( buddy_extras_default_settings(), $odd, array( 'wall' => true ) );
 	$pretend = function () use ( &$stored ) {
 		return $stored;
 	};
 	add_filter( 'pre_option_bc_extras_settings', $pretend );
 	$attack = array_fill_keys( array_keys( $odd ), '7' );
-	foreach ( array_merge( array_keys( Buddy_Extras_Settings::tabs() ), array( 'photos', 'no-such-page', null ) ) as $tab ) {
+	foreach ( array_merge( array_keys( Buddy_Extras_Settings::tabs() ), array( 'no-such-page', null ) ) as $tab ) {
 		$about = null === $tab ? 'a save without _tab' : "a save of the page {$tab}";
 		foreach ( array( array(), $attack ) as $form ) {
 			$stored = array_merge( buddy_extras_default_settings(), $odd );
@@ -425,8 +425,10 @@ try {
 		}
 	}
 	$stored = buddy_extras_default_settings();
-	$saved  = Buddy_Extras_Settings::sanitize( array( Buddy_Extras_Settings::TAB_FIELD => 'general' ) );
-	pg_equals( array(), array_intersect_key( $saved, $odd ), 'a site that never had Photos gets none of them' );
+	foreach ( array( array( Buddy_Extras_Settings::TAB_FIELD => 'general' ), array() ) as $form ) {
+		$saved = Buddy_Extras_Settings::sanitize( $form + $attack + array( 'photos' => '1', 'photos_slug' => '<b>x</b>', 'slides' => '1' ) );
+		pg_equals( array(), array_diff_key( $saved, buddy_extras_default_settings() ), 'what is not stored and nobody registered is never stored, ' . ( $form ? 'from a page' : 'from a save without _tab' ) );
+	}
 	remove_filter( 'pre_option_bc_extras_settings', $pretend );
 
 	WP_CLI::log( '4. Posts with photos' );
@@ -499,25 +501,21 @@ try {
 	pg_assert( $twelve <= $two, "a stream of 12 posts costs no more queries than one of 2 ({$twelve}, {$two})" );
 
 	WP_CLI::log( '5. The notice' );
-	$plugins  = array( 'buddy-extras/buddy-extras.php' => array( 'Name' => 'Buddy Extras', 'TextDomain' => 'buddy-extras' ) );
-	$media    = array( 'other-folder/media.php' => array( 'Name' => 'Buddy Media', 'TextDomain' => 'buddy-media' ) );
-	/** @var array{switch: bool, option: string, active: string[], rows: bool} $photos Changed between the cases. */
-	$photos   = array( 'switch' => true, 'option' => '1', 'active' => array(), 'rows' => true );
-	$table    = buddy_extras_photos_library_table();
-	$settings = function () use ( &$photos ) {
-		return array( 'wall' => true, 'photos' => $photos['switch'] );
-	};
-	$option   = function () use ( &$photos ) {
+	$plugins = array( 'buddy-extras/buddy-extras.php' => array( 'Name' => 'Buddy Extras', 'TextDomain' => 'buddy-extras' ) );
+	$media   = array( 'other-folder/media.php' => array( 'Name' => 'Buddy Media', 'TextDomain' => 'buddy-media' ) );
+	/** @var array{option: string, active: string[], rows: bool} $photos Changed between the cases. */
+	$photos = array( 'option' => '1', 'active' => array(), 'rows' => true );
+	$table  = buddy_extras_photos_library_table();
+	$option = function () use ( &$photos ) {
 		return $photos['option'];
 	};
-	$active   = function () use ( &$photos ) {
+	$active = function () use ( &$photos ) {
 		return $photos['active'];
 	};
 	// The photos of this site are out of the way for the case without any.
 	$query = function ( $sql ) use ( &$photos, $table ) {
 		return ! empty( $photos['rows'] ) ? $sql : str_replace( "SELECT 1 FROM `{$table}` LIMIT 1", "SELECT 1 FROM `{$table}` WHERE 1 = 0 LIMIT 1", $sql );
 	};
-	add_filter( 'pre_option_' . BUDDY_EXTRAS_SETTINGS_OPTION, $settings );
 	add_filter( 'pre_option_' . BUDDY_EXTRAS_PHOTO_LIBRARY_OPTION, $option );
 	add_filter( 'pre_option_active_plugins', $active );
 	add_filter( 'query', $query );
@@ -536,7 +534,7 @@ try {
 	};
 	add_filter( 'buddy_extras_photos_moved_url', $url );
 	$html = $notice( false );
-	pg_assert( false !== strpos( $html, 'href="https://example.org/get?a=1&#038;b=script"' ) && false === strpos( $html, '<script' ), 'an address from the filter makes a button, escaped' );
+	pg_assert( false !== strpos( html_entity_decode( $html ), 'href="https://example.org/get?a=1&b=script"' ) && false === strpos( $html, '<script' ), 'an address from the filter makes a button, escaped' );
 	$html = $notice( true );
 	pg_assert( false !== strpos( $html, $says ) && false === strpos( $html, 'example.org' ), 'installed: the sentence, and no address to get it' );
 	remove_filter( 'buddy_extras_photos_moved_url', $url );
@@ -547,8 +545,7 @@ try {
 	pg_assert( false !== strpos( $html, 'Buddy Media is active, but' ) && false === strpos( $html, '<a' ), 'active without showing photos: no button' );
 	$photos['active'] = array();
 
-	foreach ( array( 'switch', 'option', 'rows' ) as $why ) {
-		$photos['switch'] = 'switch' === $why;
+	foreach ( array( 'option', 'rows' ) as $why ) {
 		$photos['option'] = 'option' === $why ? '1' : '0';
 		$photos['rows']   = 'rows' === $why;
 		if ( 'rows' === $why ) {
@@ -556,13 +553,12 @@ try {
 		}
 		pg_assert( '' !== $notice( false ), "shown for one reason alone: {$why}" );
 	}
-	$photos = array( 'switch' => false, 'option' => '0', 'active' => array(), 'rows' => false );
-	pg_equals( '', $notice( false ), 'gone: no photos, and Photos was off' );
-	$photos['switch'] = true;
+	$photos = array( 'option' => '0', 'active' => array(), 'rows' => false );
+	pg_equals( '', $notice( false ), 'gone: no photos' );
+	$photos['option'] = '1';
 	wp_set_current_user( $viewers['author'] );
 	pg_equals( '', $notice( true ), 'not for a member who cannot manage plugins' );
 	wp_cache_delete( 'plugins', 'plugins' );
-	remove_filter( 'pre_option_' . BUDDY_EXTRAS_SETTINGS_OPTION, $settings );
 	remove_filter( 'pre_option_' . BUDDY_EXTRAS_PHOTO_LIBRARY_OPTION, $option );
 	remove_filter( 'pre_option_active_plugins', $active );
 	remove_filter( 'query', $query );

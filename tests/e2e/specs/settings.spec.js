@@ -3,8 +3,8 @@
 // page has its own form, and saving one keeps the settings of the others;
 // each module is switched off and on again through Features, and the front
 // end follows; the address of a module that is off opens Features at its
-// row; what became of Photos and Slides is said there, and the settings of both
-// that an older version stored stay as they are. Only administrators may open it.
+// row; what became of Photos is said there, and settings that
+// nobody here registered stay as they are. Only administrators may open it.
 
 import { test, expect } from '../lib/fixtures.js';
 import { REPO_DIR, cookiesFor, createMembers, deleteUsers, getOption, php, setExtrasModules, setOptions, wp } from '../lib/wp.js';
@@ -93,14 +93,13 @@ test('only administrators can open the settings page', async ({ as }) => {
 	await expect(page.locator('body')).toContainText('Sorry, you are not allowed');
 });
 
-// Photos is the plugin Buddy Media since 2.0.0. The stored photo settings are
-// what an older version left; Buddy Media reads them, so nothing here may
-// change them.
-const PHOTO_KEYS = 'return array_intersect_key( (array) get_option( "bc_extras_settings", array() ), array_flip( buddy_extras_kept_setting_keys() ) );';
+// Photos is the plugin Buddy Media. What is stored and no module here
+// registered (Buddy Extras Pro while it is off, say) stays as it is.
+const OTHER_KEYS = 'return array_diff_key( (array) get_option( "bc_extras_settings", array() ), buddy_extras_default_settings() );';
 
-test('Photos: a sentence in place of a switch, no page, and saving keeps what an older version stored', async ({ context, page }) => {
+test('Photos: a sentence in place of a switch, no page, and saving keeps what nobody here registered', async ({ context, page }) => {
 	await context.addCookies(cookiesFor(1));
-	const stored = php(PHOTO_KEYS);
+	const stored = php(OTHER_KEYS);
 	await page.goto(URL);
 	const row = page.locator('#buddy-extras-photos-elsewhere');
 	await expect(row).toContainText('Photos is now a plugin of its own, Buddy Media');
@@ -108,7 +107,7 @@ test('Photos: a sentence in place of a switch, no page, and saving keeps what an
 	await expect(page.locator('#buddy-extras-photos, [name^="bc_extras_settings[photos"]')).toHaveCount(0);
 	await page.locator('#submit').click();
 	await expect(page.locator('#setting-error-settings_updated')).toBeVisible();
-	expect(php(PHOTO_KEYS)).toEqual(stored);
+	expect(php(OTHER_KEYS)).toEqual(stored);
 
 	// The address of its old settings page opens Features.
 	const res = await page.goto(URL + '&tab=photos');
@@ -340,7 +339,7 @@ test('saving one page keeps the settings of the other pages', async ({ context, 
 	await context.addCookies(cookiesFor(1));
 	setExtrasModules({ wall: true, tabs: true, edit_activity: true, delete_data: false, edit_activity_timeout: 30, edit_activity_comments: false });
 
-	const stored = php(PHOTO_KEYS);
+	const stored = php(OTHER_KEYS);
 
 	// Features: switch the Wall off.
 	await page.goto(URL);
@@ -349,7 +348,7 @@ test('saving one page keeps the settings of the other pages', async ({ context, 
 	await expect(page.locator('#setting-error-settings_updated')).toBeVisible();
 	expect(settings()).toMatchObject({ wall: false, tabs: true, edit_activity: true, edit_activity_timeout: 30, edit_activity_comments: false });
 
-	// Edit Activity: change its settings; the modules stay, and so do the photo settings an older version stored.
+	// Edit Activity: change its settings; the modules stay, and so does what nobody here registered.
 	await page.goto(URL + '&tab=edit-activity');
 	const form = page.locator('#buddy-extras-edit-activity-settings');
 	await form.getByRole('radio', { name: 'Only admins' }).check();
@@ -360,7 +359,7 @@ test('saving one page keeps the settings of the other pages', async ({ context, 
 	await expect(page).toHaveURL(/tab=edit-activity/);
 	await expect(page.locator('#setting-error-settings_updated')).toBeVisible();
 	expect(settings()).toMatchObject({ edit_activity_access: 'admin', edit_activity_comments: true, edit_activity_timeout: 45, edit_activity_admins_unlimited: false, wall: false, tabs: true, edit_activity: true });
-	expect(php(PHOTO_KEYS)).toEqual(stored);
+	expect(php(OTHER_KEYS)).toEqual(stored);
 	await expect(form.getByRole('spinbutton', { name: 'Time limit', exact: true })).toHaveValue('45');
 	await expect(form.getByRole('spinbutton', { name: 'Time limit', exact: true })).toHaveAccessibleDescription(/0: no limit/);
 

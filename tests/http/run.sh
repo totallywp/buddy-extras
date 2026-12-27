@@ -37,8 +37,8 @@ settings_14() { ev '$k = array( "wall", "delete_data", "edit_activity", "edit_ac
 # The switches of the modules added since 1.4.0 that are on (none expected after a save without them).
 later_modules_on() { ev '$s = (array) get_option( "bc_extras_settings" ); foreach ( array_keys( buddy_extras_modules() ) as $m ) { if ( ! in_array( $m, array( "wall", "edit_activity", "tabs" ), true ) && ! empty( $s[ $m ] ) ) { echo $m, " "; } }'; }
 
-# The stored settings of Photos and the switch of Slides: whatever is saved, they stay as they are.
-photo_settings() { ev '$s = array_intersect_key( (array) get_option( "bc_extras_settings" ), array_flip( buddy_extras_kept_setting_keys() ) ); ksort( $s ); echo wp_json_encode( $s );'; }
+# Stored settings that no module here registered: whatever is saved, they stay as they are.
+other_settings() { ev '$s = array_diff_key( (array) get_option( "bc_extras_settings" ), buddy_extras_default_settings() ); ksort( $s ); echo wp_json_encode( $s );'; }
 
 SETTINGS=$("$WP" option get bc_extras_settings --format=json 2>/dev/null)
 restore_settings() {
@@ -105,8 +105,8 @@ echo "== Setup"
 wpq plugin is-active buddy-extras || { echo "Buddy Extras must be active."; exit 1; }
 cleanup 2> /dev/null
 TMP=$(mktemp -d)
-PHOTO_SETTINGS='{"photos":"1","photos_max_files":77,"photos_slug":"Our Snaps","slides":true}'
-printf '{"wall":true,"slides":true,"delete_data":false,"photos":"1","photos_max_files":77,"photos_slug":"Our Snaps"}' | wpq option update bc_extras_settings --format=json > /dev/null
+OTHER_SETTINGS='{"other_module":"1","other_number":77,"other_switch":true,"other_text":"Our Snaps"}'
+printf '{"wall":true,"other_switch":true,"delete_data":false,"other_module":"1","other_number":77,"other_text":"Our Snaps"}' | wpq option update bc_extras_settings --format=json > /dev/null
 [ "$PACK" = legacy ] || wpq option update _bp_theme_package_id legacy > /dev/null
 A=$(wpq user create bc-sec-a bc-sec-a@example.invalid --role=subscriber --display_name='<script>alert(1)</script>Alice' --porcelain)
 B=$(wpq user create bc-sec-b bc-sec-b@example.invalid --role=subscriber --display_name='Bob' --porcelain)
@@ -276,13 +276,13 @@ NONCE=$(has "$S" | field _wpnonce)
 BEFORE=$(wpq option get bc_extras_settings --format=json)
 curl -s -m 30 -o /dev/null -b "$CK" -e "$SP" -d option_page=buddy_extras -d action=update -d 'bc_extras_settings[tabs]=1' "$URL/wp-admin/options.php"
 [ "$(wpq option get bc_extras_settings --format=json)" = "$BEFORE" ]; check $? "settings are not changed without a nonce"
-curl -s -m 30 -o /dev/null -b "$CK" -e "$SP" -d option_page=buddy_extras -d action=update -d "_wpnonce=$NONCE" -d "_wp_http_referer=/wp-admin/options-general.php?page=buddy-extras" -d 'bc_extras_settings[photos]=0' -d 'bc_extras_settings[slides]=0' -d 'bc_extras_settings[photos_slug]=x' -d 'bc_extras_settings[bogus]=1' "$URL/wp-admin/options.php"
+curl -s -m 30 -o /dev/null -b "$CK" -e "$SP" -d option_page=buddy_extras -d action=update -d "_wpnonce=$NONCE" -d "_wp_http_referer=/wp-admin/options-general.php?page=buddy-extras" -d 'bc_extras_settings[other_module]=0' -d 'bc_extras_settings[other_switch]=0' -d 'bc_extras_settings[photos_slug]=x' -d 'bc_extras_settings[slides]=1' -d 'bc_extras_settings[bogus]=1' "$URL/wp-admin/options.php"
 SAVED_14='{"wall":false,"delete_data":false,"edit_activity":false,"edit_activity_access":"author","edit_activity_updates":false,"edit_activity_comments":false,"edit_activity_timeout":0,"edit_activity_admins_unlimited":false,"tabs":false}'
 [ "$(settings_14)" = "$SAVED_14" ] && [ "$(later_modules_on)" = "" ]; check $? "settings are saved with the nonce, unknown keys dropped ($(wpq option get bc_extras_settings --format=json))"
-[ "$(photo_settings)" = "$PHOTO_SETTINGS" ]; check $? "the stored settings of Photos and the switch of Slides stay as they were ($(photo_settings))"
+[ "$(other_settings)" = "$OTHER_SETTINGS" ]; check $? "stored settings nobody registered stay as they were, and none is added ($(other_settings))"
 # A tab's form (1.2.0) posts its tab: only that tab's settings change.
 curl -s -m 30 -o /dev/null -b "$CK" -e "$SP&tab=wall" -d option_page=buddy_extras -d action=update -d "_wpnonce=$NONCE" -d "_wp_http_referer=/wp-admin/options-general.php?page=buddy-extras&tab=wall" -d 'bc_extras_settings[_tab]=wall' "$URL/wp-admin/options.php"
-[ "$(settings_14)" = "$SAVED_14" ] && [ "$(photo_settings)" = "$PHOTO_SETTINGS" ]; check $? "a tab's form changes only that tab's settings"
+[ "$(settings_14)" = "$SAVED_14" ] && [ "$(other_settings)" = "$OTHER_SETTINGS" ]; check $? "a tab's form changes only that tab's settings"
 CS=$(cookie "$A")
 get "$CS" "$SP" | grep -q 'bc_extras_settings\[wall\]'; [ $? = 1 ]; check $? "a subscriber cannot open the settings page"
 CSN=$(get "$CK" "$SP" | field _wpnonce)

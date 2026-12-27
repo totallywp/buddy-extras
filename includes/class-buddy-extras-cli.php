@@ -46,9 +46,6 @@ class Buddy_Extras_CLI {
 	 * [--dry-run]
 	 * : Report what would be migrated without changing anything.
 	 *
-	 * [--media]
-	 * : Does nothing any more. BuddyBoss Media's data is copied by Buddy Media.
-	 *
 	 * [--edit-activity]
 	 * : Copy BuddyPress Edit Activity's settings (b_e_a_plugin_options).
 	 *
@@ -61,10 +58,6 @@ class Buddy_Extras_CLI {
 	 *
 	 * [--verbose]
 	 * : List every report row.
-	 *
-	 * [--revert-slides]
-	 * : Does nothing any more. Use wp buddy-classic migrate --revert-slides, a
-	 * command of the Buddy Classic theme.
 	 *
 	 * [--all]
 	 * : Also list keys that were missing or already set. Skipped items are
@@ -109,19 +102,7 @@ class Buddy_Extras_CLI {
 		$verbose  = (bool) \WP_CLI\Utils\get_flag_value( $assoc_args, 'verbose', false );
 		$show_all = $verbose || (bool) \WP_CLI\Utils\get_flag_value( $assoc_args, 'all', false );
 		$format   = \WP_CLI\Utils\get_flag_value( $assoc_args, 'format', 'table' );
-		$media    = (bool) \WP_CLI\Utils\get_flag_value( $assoc_args, 'media', false );
-		$revert   = (bool) \WP_CLI\Utils\get_flag_value( $assoc_args, 'revert-slides', false );
 		$batch    = (int) \WP_CLI\Utils\get_flag_value( $assoc_args, 'batch-size', Buddy_Extras_Likes_Backfill::BATCH );
-
-		if ( $media ) {
-			WP_CLI::log( 'Nothing was copied: photos are copied by the plugin Buddy Media now, with wp buddy-media migrate.' );
-			return;
-		}
-
-		if ( $revert ) {
-			WP_CLI::log( 'Nothing was changed: use wp buddy-classic migrate --revert-slides, the slides are part of the Buddy Classic theme now.' );
-			return;
-		}
 
 		$old_plugins = array_values(
 			array_filter(

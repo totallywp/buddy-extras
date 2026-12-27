@@ -5,22 +5,16 @@
  *
  * BuddyBoss 3.x stored these under buddyboss_* keys; Buddy Classic 1.0.0
  * renamed them, and its theme copied them until the modules moved into this
- * plugin. Now this plugin copies the Wall's; the theme copies theme settings and
- * the slides, which are its own since 2.0.0.
+ * plugin. Now this plugin copies the Wall's; the theme copies theme settings
+ * and the slides, which are its own.
  *
  * Rules (the same as the theme's migration):
  * - Copy, never delete. Old keys stay, so switching back still works.
  * - Never overwrite a value that already exists under the new key.
  * - Idempotent: running it again only copies what is still missing.
  *
- * The slides, the switch Slides had and the records of the slides this
- * migration renamed until 1.6.0 (the option bc_extras_migrated_slide_ids) are
- * never touched: the Buddy Classic theme reads them.
- *
  * Photos, their tables and what is stored with them are left as they are: the
- * plugin that runs Photos copies them (Buddy Media). Only two settings are
- * kept for it (remember_photos_settings()), because the data version this
- * migration stores would tell it that there is nothing left to find out.
+ * plugin that runs Photos copies them (Buddy Media).
  *
  * Runs on plugin activation, after a theme switch, and, through a stored
  * version number, once after an update. `wp buddy-extras migrate
@@ -194,7 +188,6 @@ class Buddy_Extras_Migration {
 
 		$this->migrate_settings();
 		$this->migrate_activity_meta();
-		$this->remember_photos_settings();
 		$this->install_relations_tables();
 		$this->backfill_likes();
 		$this->install_audience_column();
@@ -254,23 +247,16 @@ class Buddy_Extras_Migration {
 	 */
 
 	/**
-	 * Where the module switches were stored, newest first: the first option
+	 * Where the switch of the Wall was stored, newest first: the first option
 	 * that exists wins.
 	 *
-	 * @return array<string, array{on: string[], theme_options: string[], mod: string}> Module => sources.
+	 * @return array{on: string[], theme_options: string[], mod: string}
 	 */
 	public static function settings_sources() {
 		return array(
-			'wall'   => array(
-				'on'            => array( 'buddy_classic_wall_on', 'buddyboss_wall_on' ),
-				'theme_options' => array( 'buddy_classic_theme_options', 'buddyboss_theme_options' ),
-				'mod'           => 'mod_wall',
-			),
-			'photos' => array(
-				'on'            => array( 'buddy_classic_pics_on', 'buddyboss_pics_on' ),
-				'theme_options' => array( 'buddy_classic_theme_options', 'buddyboss_theme_options' ),
-				'mod'           => 'mod_pics',
-			),
+			'on'            => array( 'buddy_classic_wall_on', 'buddyboss_wall_on' ),
+			'theme_options' => array( 'buddy_classic_theme_options', 'buddyboss_theme_options' ),
+			'mod'           => 'mod_wall',
 		);
 	}
 
@@ -286,16 +272,6 @@ class Buddy_Extras_Migration {
 		return array(
 			array( 'buddyboss_wall_action', 'buddy_classic_wall_action' ),
 		);
-	}
-
-	/**
-	 * Activity meta keys that hold a Photos 1.0 photo (an attachment id), in
-	 * order: the first one an item has wins.
-	 *
-	 * @return string[]
-	 */
-	public static function photos_1_keys() {
-		return array( 'buddy_classic_pics_aid', 'buddyboss_pics_aid', 'bboss_pics_aid' );
 	}
 
 	/*
@@ -415,9 +391,9 @@ class Buddy_Extras_Migration {
 	}
 
 	/**
-	 * Builds the plugin settings from the theme's old module switches.
+	 * Builds the plugin settings from the theme's old switch of the Wall.
 	 *
-	 * Like the theme did, a module is on when its "_on" option is set or the
+	 * Like the theme did, the Wall is on when its "_on" option is set or the
 	 * theme options have its mod_ flag. Nothing is written when the plugin
 	 * settings already exist (they were saved, or migrated before), or when no
 	 * old switch exists (the defaults apply).
@@ -431,34 +407,23 @@ class Buddy_Extras_Migration {
 		}
 
 		$settings = buddy_extras_default_settings();
-		$modules  = self::settings_sources();
+		$sources  = self::settings_sources();
 		$from     = array();
-		if ( buddy_extras_photos_run_elsewhere() ) {
-			unset( $modules['photos'] );
+		$on       = false;
+
+		$option = $this->first_existing_option( $sources['on'] );
+		if ( null !== $option ) {
+			$on     = 1 === (int) $option[1];
+			$from[] = $option[0];
 		}
 
-		foreach ( $modules as $module => $sources ) {
-			$found = false;
-			$on    = false;
-
-			$option = $this->first_existing_option( $sources['on'] );
-			if ( null !== $option ) {
-				$found  = true;
-				$on     = 1 === (int) $option[1];
-				$from[] = $option[0];
-			}
-
-			$options = $this->first_existing_option( $sources['theme_options'] );
-			if ( null !== $options && is_array( $options[1] ) && isset( $options[1][ $sources['mod'] ] ) ) {
-				$found  = true;
-				$on     = $on || (bool) $options[1][ $sources['mod'] ];
-				$from[] = $options[0] . '[' . $sources['mod'] . ']';
-			}
-
-			if ( $found ) {
-				$settings[ $module ] = $on;
-			}
+		$options = $this->first_existing_option( $sources['theme_options'] );
+		if ( null !== $options && is_array( $options[1] ) && isset( $options[1][ $sources['mod'] ] ) ) {
+			$on     = $on || (bool) $options[1][ $sources['mod'] ];
+			$from[] = $options[0] . '[' . $sources['mod'] . ']';
 		}
+
+		$settings['wall'] = $on;
 
 		if ( empty( $from ) ) {
 			$this->add_log( 'settings', 'module switches', $target, 'missing' );
@@ -525,87 +490,6 @@ class Buddy_Extras_Migration {
 		if ( $copied_any ) {
 			$this->flush_cache_group( 'activity_meta' );
 		}
-	}
-
-	/**
-	 * Keeps two things about Photos for the plugin that runs it next, which
-	 * reads them from the stored settings: whether Photos was on (from the
-	 * old switches, see migrate_settings()), and the slug of its tab,
-	 * `pictures`, on a site that had the tab of Photos 1.0, whose links and
-	 * search results point to /members/{name}/pictures/. No photo and nothing
-	 * stored with one is touched.
-	 *
-	 * The slug is decided once, on the run that takes the site to schema
-	 * version 4 or later, as it was before 2.0.0: the photo posts of Photos
-	 * 2.0 carry the same activity meta as those of Photos 1.0, so a later run
-	 * would take them for a Photos 1.0 tab. A slug that is stored stays.
-	 * Nothing is done while another plugin runs Photos: it has settings of
-	 * its own.
-	 *
-	 * @since 2.0.0 (the slug since 1.1.0, in migrate_photos_slug())
-	 */
-	protected function remember_photos_settings() {
-		$target = BUDDY_EXTRAS_SETTINGS_OPTION . '[photos_slug]';
-		$saved  = $this->get_existing_option( BUDDY_EXTRAS_SETTINGS_OPTION );
-		$saved  = is_array( $saved ) ? $saved : array();
-
-		if ( buddy_extras_photos_run_elsewhere() || (int) get_option( self::VERSION_OPTION, 0 ) >= 4 ) {
-			return;
-		}
-		if ( array_key_exists( 'photos_slug', $saved ) ) {
-			$this->add_log( 'photos_slug', 'detected', $target, 'exists' );
-			return;
-		}
-
-		$reason = $this->photos_1_tab_reason();
-		if ( '' === $reason ) {
-			$this->add_log( 'photos_slug', 'no Photos 1.0 tab', $target, 'default (photos)' );
-			return;
-		}
-
-		if ( ! $this->dry_run ) {
-			// The whole set, so the settings sanitizer (registered in the
-			// admin) keeps every other value as it is.
-			update_option( BUDDY_EXTRAS_SETTINGS_OPTION, array_merge( buddy_extras_get_settings(), $saved, array( 'photos_slug' => 'pictures' ) ) );
-		}
-		$this->add_log( 'photos_slug', 'pictures (' . $reason . ')', $target, $this->dry_run ? 'would copy' : 'copied' );
-	}
-
-	/**
-	 * Why the site had the Photos tab of Photos 1.0 at /pictures/, or ''
-	 * (see remember_photos_settings()).
-	 *
-	 * @return string
-	 */
-	protected function photos_1_tab_reason() {
-		global $wpdb;
-
-		$version = (int) get_option( self::VERSION_OPTION, 0 );
-		if ( $version > 0 && $version < 4 && ! empty( buddy_extras_photos_stored_settings()['photos'] ) ) {
-			return 'Photos on in an earlier version';
-		}
-
-		$meta_table = $this->activity_meta_table();
-		if ( '' !== $meta_table ) {
-			$keys = self::photos_1_keys();
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off check whether any photo post exists.
-			$found = $wpdb->get_var( $wpdb->prepare( 'SELECT activity_id FROM %i WHERE meta_key IN ( ' . implode( ', ', array_fill( 0, count( $keys ), '%s' ) ) . ' ) LIMIT 1', array_merge( array( $meta_table ), $keys ) ) );
-			if ( null !== $found ) {
-				return 'Photos 1.0 posts';
-			}
-		}
-
-		$sources = self::settings_sources()['photos'];
-		$option  = $this->first_existing_option( $sources['on'] );
-		if ( null !== $option && 1 === (int) $option[1] ) {
-			return $option[0];
-		}
-		$options = $this->first_existing_option( $sources['theme_options'] );
-		if ( null !== $options && is_array( $options[1] ) && ! empty( $options[1][ $sources['mod'] ] ) ) {
-			return $options[0] . '[' . $sources['mod'] . ']';
-		}
-
-		return '';
 	}
 
 	/*

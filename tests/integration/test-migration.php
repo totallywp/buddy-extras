@@ -25,7 +25,7 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 	exit( 1 );
 }
 
-// While a plugin runs Photos, the settings of Photos are left to it.
+// As on a site where no plugin runs Photos.
 $bxp_test = __FILE__;
 require __DIR__ . '/without-photos.php';
 
@@ -128,7 +128,6 @@ $touched = array(
 	Buddy_Extras_Migration::VERSION_OPTION,
 	Buddy_Extras_Migration::LOG_OPTION,
 	// Of the slides: which were renamed, and that the theme runs them.
-	'bc_extras_migrated_slide_ids',
 	'buddy_classic_migrated_slide_ids',
 );
 if ( class_exists( 'Buddy_Classic_Migration' ) ) {
@@ -256,15 +255,6 @@ $t_created['posts'][] = $theme_slide;
 update_option( 'buddy_classic_migrated_slide_ids', array( $theme_slide ), false );
 
 // And one this plugin renamed until 1.6.0.
-$plugin_slide         = wp_insert_post(
-	array(
-		'post_type'   => 'buddy_classic_slides',
-		'post_status' => 'publish',
-		'post_title'  => 'Renamed by the plugin',
-	)
-);
-$t_created['posts'][] = $plugin_slide;
-update_option( 'bc_extras_migrated_slide_ids', array( $plugin_slide ), false );
 
 // A photo attachment with BuddyBoss image sizes in its metadata.
 $attachment           = wp_insert_post(
@@ -412,17 +402,9 @@ try {
 		array_intersect_key( $t_stored_settings, $t_builtin_settings ),
 		'settings built from the BuddyBoss 3.x switches'
 	);
-	t_equals(
-		array(
-			'photos'      => true,
-			'photos_slug' => 'pictures',
-		),
-		buddy_extras_photos_stored_settings(),
-		'for the plugin that runs Photos: its switch, and the address its tab had'
-	);
 	t_equals( array_keys( $t_builtin_settings ), array_slice( array_keys( $t_stored_settings ), 0, count( $t_builtin_settings ) ), 'the built-in modules\' settings first, in their order' );
 	// Modules added after 1.4.0 (includes/*/module.php): their settings at their defaults.
-	$t_later_settings = array_diff_key( $t_stored_settings, $t_builtin_settings, buddy_extras_photos_stored_settings() );
+	$t_later_settings = array_diff_key( $t_stored_settings, $t_builtin_settings );
 	t_equals( array_intersect_key( buddy_extras_default_settings(), $t_later_settings ), $t_later_settings, 'later modules\' settings at their defaults' );
 	t_equals( '1', t_option( 'buddyboss_pics_on' ), 'old switch kept' );
 	t_equals( null, t_option( 'buddy_classic_pics_on' ), 'no theme-era switch created' );
@@ -441,7 +423,7 @@ try {
 	// Slides are the theme's: nothing of them changes, nor the records.
 	t_equals( array( 'buddyboss_slides', 'buddyboss_slides' ), array_map( 'get_post_type', $slides ), 'slides keep their old post type: the theme renames them' );
 	t_equals( 'First slide subtitle', get_post_meta( $slides[0], '_subtitle', true ), 'slide meta untouched' );
-	t_equals( array( array( $plugin_slide ), array( $theme_slide ) ), array( t_option( 'bc_extras_migrated_slide_ids' ), t_option( 'buddy_classic_migrated_slide_ids' ) ), 'both records of renamed slides stay as they are' );
+	t_equals( array( $theme_slide ), t_option( 'buddy_classic_migrated_slide_ids' ), 'the theme\'s record of renamed slides stays as it is' );
 
 	// Image sizes of photos and slides.
 	$meta = get_post_meta( $attachment, '_wp_attachment_metadata', true );
@@ -471,8 +453,6 @@ try {
 	WP_CLI::log( '4. No overwrite after user changes' );
 	$saved = array(
 		'wall'        => false,
-		'photos'      => false,
-		'slides'      => false,
 		'delete_data' => true,
 	);
 	update_option( BUDDY_EXTRAS_SETTINGS_OPTION, $saved );
@@ -482,7 +462,6 @@ try {
 	wp_cache_flush();
 	$after = t_option( BUDDY_EXTRAS_SETTINGS_OPTION );
 	t_equals( $saved, array_intersect_key( (array) $after, $saved ), 'saved settings kept' );
-	t_equals( null, $after['photos_slug'] ?? null, 'a migrated site that uses the default slug is not given the Photos 1.0 slug by a later run' );
 	t_equals( 'edited', t_ameta( $act['wall'], 'buddy_classic_wall_action' ), 'changed activity meta kept' );
 
 	/*
@@ -499,18 +478,14 @@ try {
 	wp_cache_flush();
 	$settings = t_option( BUDDY_EXTRAS_SETTINGS_OPTION );
 	t_equals( false, $settings['wall'] ?? null, 'theme-era wall switch wins over BuddyBoss 3.x' );
-	t_equals( false, $settings['photos'] ?? null, 'theme-era photos switch wins over BuddyBoss 3.x' );
 
 	delete_option( BUDDY_EXTRAS_SETTINGS_OPTION );
 	foreach ( array( 'buddyboss_wall_on', 'buddyboss_pics_on', 'buddyboss_theme_options', 'buddy_classic_wall_on', 'buddy_classic_pics_on', 'buddy_classic_theme_options' ) as $name ) {
 		delete_option( $name );
 	}
-	// A first run again (the slug is only decided then).
 	update_option( Buddy_Extras_Migration::VERSION_OPTION, 0 );
 	( new Buddy_Extras_Migration() )->run();
-	t_equals( array_merge( buddy_extras_default_settings(), array( 'photos_slug' => 'pictures' ) ), t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'only the Photos 1.0 slug written when no switch was found' );
-	t_equals( buddy_extras_default_settings(), buddy_extras_get_settings(), 'then the defaults apply' );
-	delete_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+	t_equals( null, t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'nothing written when no switch was found' );
 
 	/*
 	 * -----------------------------------------------------------------------
@@ -518,12 +493,12 @@ try {
 	 * -----------------------------------------------------------------------
 	 */
 	WP_CLI::log( '6. Version check' );
-	update_option( 'buddyboss_pics_on', '1' );
+	update_option( 'buddyboss_wall_on', '1' );
 	Buddy_Extras_Migration::maybe_run();
 	t_equals( null, t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'maybe_run() does nothing when the version is current' );
 	update_option( Buddy_Extras_Migration::VERSION_OPTION, 0 );
 	Buddy_Extras_Migration::maybe_run();
-	t_equals( true, t_option( BUDDY_EXTRAS_SETTINGS_OPTION )['photos'] ?? null, 'maybe_run() migrates when the version is old' );
+	t_equals( true, t_option( BUDDY_EXTRAS_SETTINGS_OPTION )['wall'] ?? null, 'maybe_run() migrates when the version is old' );
 	t_equals( Buddy_Extras_Migration::DB_VERSION, (int) t_option( Buddy_Extras_Migration::VERSION_OPTION ), 'maybe_run() records the version' );
 
 	// Version 6: a site on 1.4.0 (data version 5) gets the relation tables.
@@ -564,25 +539,6 @@ try {
 	} else {
 		WP_CLI::log( '   (Buddy Classic is not active: skipped)' );
 	}
-
-	/*
-	 * -----------------------------------------------------------------------
-	 * 8. --revert-slides is the theme's command now.
-	 * -----------------------------------------------------------------------
-	 */
-	WP_CLI::log( '8. --revert-slides' );
-	$types   = array_map( 'get_post_type', array_merge( $slides, array( $theme_slide, $plugin_slide ) ) );
-	$records = array( t_option( 'bc_extras_migrated_slide_ids' ), t_option( 'buddy_classic_migrated_slide_ids' ) );
-	$version = t_option( Buddy_Extras_Migration::LOG_OPTION );
-	$cli     = WP_CLI::runcommand( 'buddy-extras migrate --revert-slides', $t_cli_options );
-	t_equals( 0, (int) $cli->return_code, '--revert-slides does not fail' );
-	t_assert( 1 === count( explode( "\n", trim( (string) $cli->stdout ) ) ) && false !== strpos( (string) $cli->stdout, 'wp buddy-classic migrate --revert-slides' ), '--revert-slides says in one line which command does it' );
-	foreach ( array_merge( $slides, array( $theme_slide, $plugin_slide ) ) as $t_id ) {
-		clean_post_cache( $t_id );
-	}
-	t_equals( $types, array_map( 'get_post_type', array_merge( $slides, array( $theme_slide, $plugin_slide ) ) ), '--revert-slides changes no slide' );
-	t_equals( $records, array( t_option( 'bc_extras_migrated_slide_ids' ), t_option( 'buddy_classic_migrated_slide_ids' ) ), '--revert-slides keeps the records' );
-	t_equals( $version, t_option( Buddy_Extras_Migration::LOG_OPTION ), '--revert-slides does not run the migration' );
 } catch ( Throwable $e ) {
 	t_assert( false, 'exception: ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine() );
 }

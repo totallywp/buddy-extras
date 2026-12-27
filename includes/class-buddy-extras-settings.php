@@ -408,35 +408,28 @@ final class Buddy_Extras_Settings {
 			}
 		}
 
-		return self::keep_stored_settings( $clean, null === $keys ? $input : array() );
+		return self::keep_stored_settings( $clean );
 	}
 
 	/**
 	 * Puts back, exactly as it is stored, every setting that no module here
 	 * has registered: the switches and settings of Buddy Extras Pro's modules
 	 * while Pro is switched off, and of another plugin's module while that
-	 * plugin is; the settings Photos had in this plugin, which Buddy Media
-	 * copies when it is activated; and the switch of Slides, which the Buddy
-	 * Classic theme copies when it takes the slideshow over. A site must never
-	 * lose them by saving a page.
+	 * plugin is. A site must never lose them by saving a page. Only what is
+	 * stored already is kept: nothing of the submitted values comes through
+	 * here.
 	 *
 	 * @since 1.6.0
-	 * @since 2.0.0 Also the switch of Slides.
 	 * @since 3.0.0 Every setting nobody registered, not a list.
 	 *
 	 * @param array<string, mixed> $settings Settings to save.
-	 * @param array<string, mixed> $whole    The whole set saved from code, which may add settings of Photos and Slides that are not stored yet (the migration); else empty.
 	 * @return array<string, mixed>
 	 */
-	private static function keep_stored_settings( $settings, $whole ) {
+	private static function keep_stored_settings( $settings ) {
 		$stored = get_option( BUDDY_EXTRAS_SETTINGS_OPTION, array() );
 		$stored = is_array( $stored ) ? $stored : array();
 
-		return array_merge(
-			$settings,
-			array_intersect_key( $whole, array_flip( buddy_extras_kept_setting_keys() ) ),
-			array_diff_key( $stored, buddy_extras_default_settings() )
-		);
+		return array_merge( $settings, array_diff_key( $stored, buddy_extras_default_settings() ) );
 	}
 
 	/**
@@ -1335,7 +1328,6 @@ final class Buddy_Extras_Settings {
 					}
 					if ( 'site' === $group ) {
 						self::render_photos_elsewhere_row();
-						self::render_slides_moved_row();
 					}
 					?>
 				</section>
@@ -1351,7 +1343,7 @@ final class Buddy_Extras_Settings {
 						<span><?php esc_html_e( 'Delete these settings when the plugin is deleted', 'buddy-extras' ); ?></span>
 					</label>
 				</p>
-				<p class="buddy-extras-admin-muted" id="buddy-extras-delete-data-description"><?php esc_html_e( 'Off by default: deleting the plugin keeps everything, so it can be installed again without losing anything. Ticked, it also removes the plugin\'s own records, such as members\' notification choices. It never deletes Wall posts, likes, photos or slides, even with this ticked.', 'buddy-extras' ); ?></p>
+				<p class="buddy-extras-admin-muted" id="buddy-extras-delete-data-description"><?php esc_html_e( 'Off by default: deleting the plugin keeps everything, so it can be installed again without losing anything. Ticked, it also removes the plugin\'s own records, such as members\' notification choices. It never deletes Wall posts, likes or photos, even with this ticked.', 'buddy-extras' ); ?></p>
 			</section>
 
 			<?php self::print_savebar( __( 'Saves the features and the uninstall choice.', 'buddy-extras' ), $unsaved ); ?>
@@ -1518,22 +1510,6 @@ final class Buddy_Extras_Settings {
 			<div>
 				<h4><?php esc_html_e( 'Photos', 'buddy-extras' ); ?></h4>
 				<?php self::note_html( self::photos_elsewhere_html() ); ?>
-			</div>
-		</div>
-		<?php
-	}
-
-	/**
-	 * The row on Features where Slides had its switch: where it is now.
-	 *
-	 * @since 2.0.0
-	 */
-	private static function render_slides_moved_row() {
-		?>
-		<div class="buddy-extras-admin-feature" id="buddy-extras-slides-moved">
-			<div>
-				<h4><?php esc_html_e( 'Slides', 'buddy-extras' ); ?></h4>
-				<?php self::note( __( 'The slideshow is now part of the Buddy Classic theme.', 'buddy-extras' ) ); ?>
 			</div>
 		</div>
 		<?php

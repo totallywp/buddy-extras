@@ -266,7 +266,7 @@ final class Buddy_Extras_Old_Plugins {
 	 * @return string[]
 	 */
 	public static function photos_slugs() {
-		$slugs = array( 'photos', 'pictures', buddy_extras_photos_stored_slug(), buddy_extras_photos_tab_slug() );
+		$slugs = array( 'photos', 'pictures', buddy_extras_photos_tab_slug() );
 		$media = self::to_array( get_option( 'buddyboss_media_plugin_options', array() ) );
 		if ( is_array( $media ) && ! empty( $media['component-slug'] ) && is_string( $media['component-slug'] ) ) {
 			$slugs[] = sanitize_title( $media['component-slug'] );

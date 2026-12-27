@@ -4,10 +4,9 @@
  * plugin is deleted" it removes nothing; with it, it removes every
  * option and network option of the plugin's own, the members' notification
  * preferences, the two relation tables and the tables modules declare, and
- * keeps every slide (published, drafts and those in the Trash), the switch
- * Slides had and the records of renamed slides (they are the Buddy Classic
- * theme's), activity posts, likes (BuddyPress favorites), photos, Photos' tables,
- * options and stored settings (whether or not a plugin runs Photos now),
+ * keeps every slide (published, drafts and those in the Trash; they are the
+ * Buddy Classic theme's), activity posts, likes (BuddyPress favorites), photos,
+ * Photos' tables and options (whether or not a plugin runs Photos now),
  * any table a module declares without buddy_extras_ in its name, and the map
  * of copied BuddyBoss Media albums.
  *
@@ -109,10 +108,9 @@ function tn_options() {
 		'bc_extras_tabs',
 		'bc_extras_tabs_seen',
 		'bc_extras_old_plugins_copied',
-		'buddy_extras_last_release',
 	);
 	// And every option a module declares (its registration's `options`).
-	return array_merge( array_values( array_unique( array_merge( $core, buddy_extras_uninstall_options() ) ) ), tn_photo_options(), tn_slides_options() );
+	return array_merge( array_values( array_unique( array_merge( $core, buddy_extras_uninstall_options() ) ) ), tn_photo_options() );
 }
 
 /**
@@ -122,17 +120,7 @@ function tn_options() {
  * @return string[]
  */
 function tn_photo_options() {
-	return array( 'bc_extras_photos_1_cursor', 'bc_extras_media_copy_state', 'bc_extras_media_copied', 'bc_extras_media_settings_copied', 'bc_extras_media_album_map', 'buddy_extras_photos_library', 'buddy_extras_photos_library_step', 'buddy_extras_photos_elsewhere', 'buddy_extras_photos_settings_return' );
-}
-
-/**
- * The records of the slides that came from BuddyBoss 3.x, written by this
- * plugin until 1.6.0 and by the theme, which reads both.
- *
- * @return string[]
- */
-function tn_slides_options() {
-	return array( 'bc_extras_migrated_slide_ids', 'buddy_classic_migrated_slide_ids' );
+	return array( 'bc_extras_photos_1_cursor', 'bc_extras_media_copy_state', 'bc_extras_media_copied', 'bc_extras_media_settings_copied', 'bc_extras_media_album_map', 'buddy_extras_photos_library', 'buddy_extras_photos_library_step', 'buddy_extras_photos_settings_return' );
 }
 
 /**
@@ -395,9 +383,6 @@ function tn_restore() {
 	} elseif ( isset( $tn_backup['cleanup'] ) && ! $tn_backup['cleanup'] ) {
 		wp_clear_scheduled_hook( 'buddy_extras_log_cleanup' );
 	}
-	if ( isset( $tn_backup['github'] ) && false !== $tn_backup['github'] ) {
-		set_site_transient( 'buddy_extras_github_release', $tn_backup['github'], HOUR_IN_SECONDS );
-	}
 	wp_cache_flush();
 }
 
@@ -411,7 +396,6 @@ foreach ( tn_options() as $tn_name ) {
 	$tn_backup['options'][ $tn_name ]  = t_option( $tn_name );
 	$tn_backup['autoload'][ $tn_name ] = (string) $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", $tn_name ) );
 }
-$tn_backup['github'] = get_site_transient( 'buddy_extras_github_release' );
 foreach ( tn_network_options() as $tn_name ) {
 	$tn_backup['network'][ $tn_name ] = tn_site_option( $tn_name );
 }
@@ -605,10 +589,6 @@ try {
 			update_option( $tn_name, array( 'uninstall-test' => 1 ), false );
 		}
 	}
-	$tn_records = array();
-	foreach ( tn_slides_options() as $tn_name ) {
-		$tn_records[ $tn_name ] = t_option( $tn_name );
-	}
 	set_transient( 'bc_extras_migration_lock', 1, MINUTE_IN_SECONDS );
 	set_transient( 'bc_extras_media_copy_lock', 1, MINUTE_IN_SECONDS );
 
@@ -639,10 +619,18 @@ try {
 	}
 
 	WP_CLI::log( '2. Ticked: options go, slides and members\' data stay' );
-	// Not what this plugin would have stored: kept to the letter.
-	$tn_odd    = array_fill_keys( buddy_extras_kept_setting_keys(), 'uninstall-test' );
 	$tn_before = tn_slides();
-	update_option( 'bc_extras_settings', array_merge( (array) $tn_backup['options']['bc_extras_settings'], $tn_odd, array( 'delete_data' => true ) ) );
+	update_option(
+		'bc_extras_settings',
+		array_merge(
+			(array) $tn_backup['options']['bc_extras_settings'],
+			array(
+				'photos' => '1',
+				'slides' => true,
+			),
+			array( 'delete_data' => true )
+		)
+	);
 	tn_uninstall();
 	t_equals( count( $tn_created['posts'] ), count( $tn_before ), 'seed: the slides of the test are all there' );
 	t_equals( $tn_before, tn_slides(), 'ticked: every slide stays, also the draft and the one in the Trash' );
@@ -651,20 +639,12 @@ try {
 	foreach ( tn_options() as $tn_name ) {
 		if ( in_array( $tn_name, tn_photo_options(), true ) ) {
 			t_assert( null !== t_option( $tn_name ), 'ticked: ' . $tn_name . ' stays with the photos' );
-		} elseif ( in_array( $tn_name, tn_slides_options(), true ) ) {
-			t_equals( $tn_records[ $tn_name ], t_option( $tn_name ), 'ticked: ' . $tn_name . ' stays with the slides' );
-		} elseif ( 'bc_extras_settings' === $tn_name ) {
-			$tn_left = (array) t_option( $tn_name );
-			ksort( $tn_odd );
-			ksort( $tn_left );
-			t_equals( $tn_odd, $tn_left, 'ticked: of the settings only those of Photos and the switch of Slides stay, as they were stored' );
 		} else {
 			t_equals( null, t_option( $tn_name ), 'ticked: ' . $tn_name . ' goes' );
 		}
 	}
 	t_equals( false, wp_next_scheduled( 'buddy_extras_log_cleanup' ), 'ticked: the daily cleanup is no longer scheduled' );
 	t_equals( false, get_transient( 'bc_extras_migration_lock' ), 'ticked: the migration lock goes' );
-	t_equals( false, get_site_transient( 'buddy_extras_github_release' ), 'ticked: the cached release goes' );
 	foreach ( tn_network_options() as $tn_name ) {
 		t_equals( null, tn_site_option( $tn_name ), 'ticked: network option ' . $tn_name . ' goes' );
 	}
@@ -699,23 +679,6 @@ try {
 		t_equals( $tn_photos, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bc_extras_photos" ), 'ticked: the photos stay' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		t_equals( $tn_albums, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bc_extras_albums" ), 'ticked: the albums stay' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
-
-	WP_CLI::log( '3. Ticked, on a site that never had Photos or Slides' );
-	update_option( 'bc_extras_settings', array( 'delete_data' => true ) );
-	tn_uninstall();
-	t_equals( null, t_option( 'bc_extras_settings' ), 'nothing of Photos or Slides in it: the option goes' );
-
-	WP_CLI::log( '4. Ticked, with Slides switched off' );
-	update_option(
-		'bc_extras_settings',
-		array(
-			'slides'      => false,
-			'wall'        => true,
-			'delete_data' => true,
-		)
-	);
-	tn_uninstall();
-	t_equals( array( 'slides' => false ), t_option( 'bc_extras_settings' ), 'the theme can still read that the slideshow was off' );
 } catch ( Throwable $e ) {
 	t_assert( false, 'exception: ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine() );
 }

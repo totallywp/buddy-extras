@@ -14,8 +14,7 @@
 //            differs on a phone (the post form's tools, the menus, the
 //            tabs) (390 px, touch);
 //   site     the site-wide states, once, at desktop width: with a BuddyBoss
-//            theme, without BuddyPress, without a plugin that runs Photos,
-//            without a theme that has Slides.
+//            theme, without BuddyPress, without a plugin that runs Photos.
 // npm run test:quick runs desktop and site without the tests tagged @slow;
 // npm run test:release runs everything.
 
@@ -55,6 +54,6 @@ export default defineConfig({
 		// Pages with another theme: everything at desktop width, @phone also on a phone.
 		...WIDTHS.map((w) => ({ name: w, testMatch: /(other-theme|edit-activity|editing|tabs|core-[a-z0-9-]+|feature-[a-z0-9-]+)\.spec\.js$/, use: SIZES[w], ...(w === 'phone' ? { grep: /@phone|@layout/ } : {}) })),
 		// Site-wide states, once.
-		{ name: 'site', testMatch: /(buddyboss-theme|no-buddypress|settings|settings-badges|photos-gone|slides-gone)\.spec\.js$/, use: SIZES.desktop },
+		{ name: 'site', testMatch: /(buddyboss-theme|no-buddypress|settings|settings-badges|photos-gone)\.spec\.js$/, use: SIZES.desktop },
 	],
 });

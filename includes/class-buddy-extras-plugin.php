@@ -29,8 +29,6 @@ final class Buddy_Extras_Plugin {
 		require_once BUDDY_EXTRAS_DIR . 'includes/class-buddy-extras-settings.php';
 		require_once BUDDY_EXTRAS_DIR . 'includes/class-buddy-extras-migration.php';
 		require_once BUDDY_EXTRAS_DIR . 'includes/class-buddy-extras-old-plugins.php';
-		// Where the slideshow of older versions is now.
-		require_once BUDDY_EXTRAS_DIR . 'includes/slides-moved.php';
 		// What the modules load with or without BuddyPress (Polls, say); a
 		// module registered later, on buddy_extras_register_modules, right
 		// after that action.
@@ -66,7 +64,6 @@ final class Buddy_Extras_Plugin {
 	 */
 	public static function load_photo_safety() {
 		buddy_extras_photos_ask_elsewhere();
-		buddy_extras_photos_step_aside();
 
 		if ( buddy_extras_photos_run_elsewhere() ) {
 			return;
@@ -82,8 +79,7 @@ final class Buddy_Extras_Plugin {
 	 * in load order (Profile & Group Tabs, Edit Activity, the Wall, then other
 	 * modules), told whether the module is active. Before them what a post
 	 * shows in the place of its photos while no plugin runs Photos, after them
-	 * the Nouveau differences and the former names, which are loaded whether
-	 * or not a module is on.
+	 * the Nouveau differences, which are loaded whether or not a module is on.
 	 *
 	 * Runs on bp_include, so only when BuddyPress is active.
 	 *

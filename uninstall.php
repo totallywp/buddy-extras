@@ -18,13 +18,8 @@
  * were not approved), their meta (polls, GIFs, link previews),
  * likes (BuddyPress favorites), uploaded photos and copied preview pictures
  * are never removed: they belong to the members, and the theme and BuddyPress still
- * show them. Nothing of Photos is removed: not its tables, not its options,
- * and not the Photos settings, which stay in this plugin's settings option.
- * They belong to the plugin that runs Photos, Buddy Media, and to whoever
- * installs it later.
- * Nothing of Slides is removed either: not a slide, not the switch Slides had
- * here (stored with the settings) and not the records of which slides came
- * from BuddyBoss 3.x. They belong to the Buddy Classic theme, which reads them.
+ * show them. Nothing of Photos is removed: not its tables, not its options.
+ * They belong to the plugin that runs Photos, Buddy Media.
  *
  * @package Buddy_Extras
  * @since 1.0.0
@@ -41,7 +36,7 @@ if ( ! is_array( $buddy_extras_settings ) || empty( $buddy_extras_settings['dele
 	return;
 }
 
-// Every option the plugin writes, but those of Photos and Slides (see above):
+// Every option the plugin writes, but those of Photos (see above):
 // the core options and those of each module, from the module registry. The
 // plugin is not loaded here, so its registry file is loaded directly (it
 // registers the built-in modules from their folders).
@@ -63,19 +58,7 @@ foreach ( $buddy_extras_options as $buddy_extras_option ) {
 	delete_option( $buddy_extras_option );
 }
 
-// Without the plugin's own settings, but with those of Photos and the switch
-// of Slides exactly as they were stored: the plugin that runs Photos, and the
-// theme that runs Slides, may not have copied them yet.
-$buddy_extras_kept_settings = array_intersect_key(
-	$buddy_extras_settings,
-	array_flip( buddy_extras_kept_setting_keys() )
-);
-if ( $buddy_extras_kept_settings ) {
-	add_option( 'bc_extras_settings', $buddy_extras_kept_settings );
-}
-
 delete_transient( 'bc_extras_migration_lock' );
-delete_site_transient( 'buddy_extras_github_release' );
 
 // Deactivating stops the log's daily cleanup; a plugin that WordPress switched
 // off by itself (its file was missing, an error) never ran that.

@@ -5,8 +5,8 @@
  * names (4.0.0).
  *
  * Run through tests/integration/run.sh, which loads legacy-constants-stub.php
- * with `wp --require`, so BUDDYBOSS_WALL_ENABLED (true) and BUDDYBOSS_PICS_SLUG
- * are defined before the plugin loads, like in a BuddyBoss 3.x wp-config.php.
+ * with `wp --require`, so BUDDYBOSS_WALL_ENABLED (true) is defined before the
+ * plugin loads, like in a BuddyBoss 3.x wp-config.php.
  *
  * @package Buddy_Extras
  */
@@ -42,7 +42,6 @@ function d_assert( $condition, $message ) {
 // What the site defined is read.
 d_assert( true === buddy_extras_legacy_module_override( 'wall' ), 'the Wall constant the site defined is read' );
 d_assert( buddy_extras_is_module_enabled( 'wall' ), 'and it switches the Wall on' );
-d_assert( 'old-pictures' === buddy_extras_legacy_defined_photos_slug(), 'the Photos slug the site defined is read, as a slug' );
 
 // None of the old names is declared.
 foreach ( array( 'BUDDY_CLASSIC_WALL_ENABLED', 'BUDDYBOSS_PICS_ENABLED', 'BUDDY_CLASSIC_PICS_ENABLED', 'BUDDY_CLASSIC_PICS_SLUG' ) as $d_constant ) {
@@ -55,7 +54,7 @@ foreach ( array( 'wall_add_likes_comments', 'bc_extras_wall', 'bc_extras_photos'
 	d_assert( ! function_exists( $d_function ), "{$d_function}() is not declared" );
 }
 d_assert( ! shortcode_exists( 'bc_extras_slides' ), '[bc_extras_slides] is not registered' );
-d_assert( shortcode_exists( 'buddy_extras_slides' ) || ! did_action( 'init' ), '[buddy_extras_slides] still prints nothing where nobody shows slides' );
+d_assert( ! shortcode_exists( 'buddy_extras_slides' ), 'nor [buddy_extras_slides]' );
 
 // @phpstan-ignore if.alwaysFalse ($d_failures is filled by d_assert() through a global.)
 if ( $d_failures ) {

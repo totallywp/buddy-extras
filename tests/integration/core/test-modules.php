@@ -160,7 +160,6 @@ $tm_uninstall_140 = array(
 	'bc_extras_tabs',
 	'bc_extras_tabs_seen',
 	'bc_extras_old_plugins_copied',
-	'buddy_extras_last_release',
 );
 $tm_tabs_140      = array(
 	'general'       => 'Features',
@@ -256,7 +255,7 @@ try {
 	);
 	t_equals( false, $tm_result, 'double: a built-in id is refused' );
 	t_equals( 1, count( $tm_messages ), 'double: and reported to developers' );
-	foreach ( array( 'Bad-Id', '1st', '', 'delete_data', 'edit_activity_access', 'photos', 'photos_slug' ) as $tm_bad ) {
+	foreach ( array( 'Bad-Id', '1st', '', 'delete_data', 'edit_activity_access', 'photos' ) as $tm_bad ) {
 		list( $tm_result, $tm_messages ) = tm_catch(
 			function () use ( $tm_bad ) {
 				return buddy_extras_register_module( $tm_bad, array() );
@@ -273,10 +272,10 @@ try {
 	t_equals( false, $tm_result, 'bad: a setting key of another module is refused' );
 	list( $tm_result ) = tm_catch(
 		function () {
-			return buddy_extras_register_module( 'bx_test_eager', array( 'settings' => array( 'photos_layout' => array( 'default' => 'grid' ) ) ) );
+			return buddy_extras_register_module( 'bx_test_eager', array( 'settings' => array( 'tabs' => array( 'default' => 'grid' ) ) ) );
 		}
 	);
-	t_equals( false, $tm_result, 'bad: a setting key Photos had is refused' );
+	t_equals( false, $tm_result, 'bad: the setting key of another module is refused' );
 	list( $tm_result ) = tm_catch(
 		function () {
 			return buddy_extras_register_module(

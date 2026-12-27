@@ -151,23 +151,22 @@ try {
 	WP_CLI::log( '1. Saving one tab' );
 	$start = array(
 		'wall'                           => true,
-		'photos'                         => true,
-		'slides'                         => false,
+		'other_module'                         => true,
+		'other_switch'                         => false,
 		'edit_activity'                  => true,
 		'tabs'                           => true,
 		'delete_data'                    => true,
-		'photos_albums'                  => false,
-		'photos_max_files'               => 7,
-		'photos_slug'                    => 'snaps',
+		'other_list'                  => false,
+		'other_number'               => 7,
+		'other_text'                    => 'snaps',
 		'edit_activity_access'           => 'admin',
 		'edit_activity_comments'         => false,
 		'edit_activity_timeout'          => 30,
 		'edit_activity_admins_unlimited' => false,
 	);
 	ts_settings( $start );
-	// The settings of Photos and the switch of Slides are stored only
-	// (test-photos-gone.php and test-slides-gone.php have them all).
-	$before = buddy_extras_get_settings() + array_intersect_key( $start, array_flip( buddy_extras_kept_setting_keys() ) );
+	// Those that no module here registered are stored only (test-photos-gone.php).
+	$before = buddy_extras_get_settings() + $start;
 
 	// General: only the switches of the modules and the uninstall choice.
 	$clean = Buddy_Extras_Settings::sanitize(
@@ -176,17 +175,17 @@ try {
 			'wall'                  => '1',
 			// No settings of this plugin any more, and settings of other tabs, sent
 			// anyway (a forged form): ignored.
-			'slides'                => '1',
-			'photos_slug'           => 'other',
+			'other_switch'                => '1',
+			'other_text'           => 'other',
 			'edit_activity_timeout' => '5',
 		)
 	);
 	t_equals( true, $clean['wall'], 'general: a ticked switch is on' );
-	t_equals( false, $clean['slides'], 'general: the stored switch of Slides keeps its value' );
+	t_equals( false, $clean['other_switch'], 'general: a stored switch of nobody here keeps its value' );
 	t_equals( false, $clean['edit_activity'], 'general: an unticked Edit Activity switch is off' );
 	t_equals( false, $clean['tabs'], 'general: an unticked Profile & Group Tabs switch is off' );
 	t_equals( false, $clean['delete_data'], 'general: an unticked uninstall choice is off' );
-	foreach ( array( 'photos_albums', 'photos_max_files', 'photos_slug', 'edit_activity_access', 'edit_activity_comments', 'edit_activity_timeout', 'edit_activity_admins_unlimited', 'photos' ) as $key ) {
+	foreach ( array( 'other_list', 'other_number', 'other_text', 'edit_activity_access', 'edit_activity_comments', 'edit_activity_timeout', 'edit_activity_admins_unlimited', 'other_module' ) as $key ) {
 		t_equals( $before[ $key ], $clean[ $key ], 'general: ' . $key . ' keeps its value' );
 	}
 	t_assert( ! array_key_exists( '_tab', $clean ), 'general: _tab is not stored' );
@@ -198,7 +197,7 @@ try {
 			'edit_activity_access'  => 'author',
 			'edit_activity_updates' => '1',
 			'edit_activity_timeout' => '90',
-			'photos_max_files'      => '3',
+			'other_number'      => '3',
 			'tabs'                  => '',
 		)
 	);
@@ -207,7 +206,7 @@ try {
 	t_equals( false, $clean['edit_activity_comments'], 'edit activity: unticked switch off' );
 	t_equals( false, $clean['edit_activity_admins_unlimited'], 'edit activity: unticked admins switch off' );
 	t_equals( 90, $clean['edit_activity_timeout'], 'edit activity: time limit saved' );
-	foreach ( array( 'wall', 'photos', 'edit_activity', 'tabs', 'delete_data', 'photos_max_files', 'photos_slug', 'photos_albums' ) as $key ) {
+	foreach ( array( 'wall', 'other_module', 'edit_activity', 'tabs', 'delete_data', 'other_number', 'other_text', 'other_list' ) as $key ) {
 		t_equals( $before[ $key ], $clean[ $key ], 'edit activity: ' . $key . ' keeps its value' );
 	}
 
@@ -219,7 +218,7 @@ try {
 				array(
 					'_tab'             => $t_tab,
 					'wall'             => '',
-					'photos_max_files' => '2',
+					'other_number' => '2',
 				)
 			),
 			'tab ' . $t_tab . ': nothing changes'
@@ -230,7 +229,7 @@ try {
 	$clean = Buddy_Extras_Settings::sanitize( array( 'edit_activity' => '1' ) );
 	t_equals( true, $clean['edit_activity'], 'no tab: sent switch on' );
 	t_equals( false, $clean['wall'], 'no tab: missing switch off' );
-	t_equals( 7, $clean['photos_max_files'], 'no tab: missing value kept' );
+	t_equals( 7, $clean['other_number'], 'no tab: missing value kept' );
 	t_equals( 'admin', $clean['edit_activity_access'], 'no tab: missing access kept' );
 
 	// Values the page refuses keep the current one.
@@ -287,7 +286,7 @@ try {
 	);
 	$saved = t_option( BUDDY_EXTRAS_SETTINGS_OPTION );
 	t_equals( 15, $saved['edit_activity_timeout'], 'settings API: time limit saved' );
-	t_equals( 'snaps', $saved['photos_slug'], 'settings API: Photos slug kept' );
+	t_equals( 'snaps', $saved['other_text'], 'settings API: Photos slug kept' );
 	t_equals( true, $saved['wall'], 'settings API: Wall kept' );
 	t_equals( true, $saved['tabs'], 'settings API: Profile & Group Tabs kept' );
 	// The rest of the test stores settings as they are.
@@ -428,7 +427,7 @@ try {
 	t_equals( true, $settings['edit_activity_comments'], 'edit activity defaults: replies' );
 	t_equals( 0, $settings['edit_activity_timeout'], 'edit activity defaults: no time limit' );
 	t_equals( true, $settings['edit_activity_admins_unlimited'], 'edit activity defaults: admins without limit' );
-	t_equals( 4, buddy_extras_photos_stored_settings()['photos_max_files'] ?? null, 'edit activity copy: other settings kept' );
+	t_equals( 4, get_option( BUDDY_EXTRAS_SETTINGS_OPTION )['photos_max_files'] ?? null, 'edit activity copy: other settings kept' );
 	t_assert( Buddy_Extras_Old_Plugins::copied_time( 'edit-activity' ) > 0, 'edit activity copy: recorded' );
 	foreach ( array( 'edit_activity_access', 'edit_activity_updates', 'edit_activity_comments', 'edit_activity_timeout', 'edit_activity_admins_unlimited' ) as $key ) {
 		t_equals( buddy_extras_default_settings()[ $key ], $settings[ $key ], 'Extras default ' . $key . ' matches the plugin\'s default' );
