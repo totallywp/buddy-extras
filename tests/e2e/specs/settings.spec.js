@@ -281,7 +281,7 @@ test('a narrow screen: one button opens the menu, also with the keyboard, and no
 		await page.setViewportSize({ width: 360, height: 780 });
 		const button = menuOf(page).getByRole('button');
 		const list = page.locator('#communitykit-admin-menu');
-		for (const [tab, label] of [['general', 'Features'], ['audience', 'Post Audience'], ['tabs', 'Profile & Group Tabs'], ['edit-activity', 'Edit Activity'], ['activity-types', 'Activity Announcements'], ['tools', 'Tools']]) {
+		for (const [tab, label] of [['general', 'Features'], ['audience', 'Post Audience'], ['tabs', 'Profile & Group Tabs'], ['edit-activity', 'Edit Activity'], ['activity-types', 'Activity Announcements'], ['reactions', 'Reactions'], ['tools', 'Tools']]) {
 			await page.goto(URL + '&tab=' + tab);
 			await expect(button, tab).toHaveText(new RegExp('Menu:\\s+' + label));
 			await expect(list, tab).toBeHidden();

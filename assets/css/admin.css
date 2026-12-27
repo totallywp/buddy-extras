@@ -626,6 +626,20 @@ fieldset.communitykit-admin-feature:last-of-type {
 	}
 }
 
+/* Reactions: the four columns fit a phone, the label takes what is left */
+
+@media screen and (max-width: 600px) {
+
+	.communitykit-reactions-types :is(th, td) {
+		padding-inline: 6px;
+	}
+
+	.communitykit-reactions-types .regular-text {
+		width: 100%;
+		min-width: 0;
+	}
+}
+
 /* "BuddyBoss Media is active": above the grid, with a warning accent */
 
 .communitykit-admin-card.is-warning {

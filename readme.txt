@@ -106,6 +106,8 @@ In the plugin's support forum on WordPress.org: https://wordpress.org/support/pl
 * Changed: the plugin is now called CommunityKit for BuddyPress. It was Buddy Extras. Its folder, its settings and everything it stores have new names, and it does not read the old ones: a site that used Buddy Extras has to be moved by hand.
 * Changed: the notice that a site's photos are safe but not shown shows only on the Dashboard, the Plugins screen and the settings page, and can be dismissed on the first two.
 * Fix: when the database did not create the plugin's tables and BuddyPress's Activity Streams were off, the plugin took them for created. It now tries again.
+* Fix: Block and Mute: the feed of a forum topic by a member you blocked or muted, and what other sites embed of it, still gave its title.
+* Fix: the settings page of Reactions fits a phone.
 * Security: the text of a post is cleaned as soon as it arrives, not only when it is saved.
 * Removed: what was kept for older versions and for features that moved to other plugins: the notice about slides, and the commands to copy photos and slides.
 * New: exporting and erasing a member's personal data, and deleting an account, also covers what two new features of CommunityKit Pro store: the points of Points and Levels, and access to paid groups (Paid Groups).
