@@ -272,7 +272,8 @@ function communitykit_link_previews_ajax_preview() {
 		wp_send_json_error( array( 'message' => __( 'You can\'t do that.', 'communitykit-for-buddypress' ) ), 403 );
 	}
 
-	$text = isset( $_POST['text'] ) && is_string( $_POST['text'] ) ? wp_unslash( $_POST['text'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only searched for URLs, which are checked before any use.
+	// Only searched for URLs, which are checked before any use.
+	$text = isset( $_POST['text'] ) && is_string( $_POST['text'] ) ? wp_kses_post( wp_unslash( $_POST['text'] ) ) : '';
 	$text = substr( $text, 0, 10000 );
 	$url  = communitykit_link_previews_first_url( $text );
 	if ( '' === $url ) {

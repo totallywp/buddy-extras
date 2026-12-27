@@ -64,9 +64,9 @@ function communitykit_nouveau_wall_mention() {
 		return;
 	}
 
-	// Left as posted (slashed): BuddyPress's handler reads it next and
-	// filters it with kses before saving, as it does without the mention.
-	$_POST['content'] = '@' . bp_get_displayed_user_username() . ' ' . $_POST['content']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Passed on to bp_nouveau_ajax_post_update(), which sanitises it (bp_activity_filter_kses).
+	// The HTML a post may hold, slashed again as BuddyPress's handler expects
+	// it: that one reads it next and allows fewer tags still before it saves.
+	$_POST['content'] = wp_slash( '@' . bp_get_displayed_user_username() . ' ' . wp_kses_post( wp_unslash( $_POST['content'] ) ) );
 }
 
 /**

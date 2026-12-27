@@ -505,9 +505,10 @@ function communitykit_wall_post_update() {
 		exit( '-1<div id="message" class="error"><p>' . esc_html__( 'Please enter some content to post.', 'communitykit-for-buddypress' ) . '</p></div>' );
 	}
 
-	// Passed on as BuddyPress's own handler does: BuddyPress filters activity
-	// content with kses before saving it and strips the slashes on output.
-	$content     = $_POST['content']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitised by BuddyPress (bp_activity_filter_kses), like bp_legacy_theme_post_update().
+	// The HTML a post may hold, slashed again: BuddyPress's save functions
+	// expect it so, allow fewer tags still (bp_activity_filter_kses) and take
+	// the slashes off on output.
+	$content     = wp_slash( wp_kses_post( wp_unslash( $_POST['content'] ) ) );
 	$object      = isset( $_POST['object'] ) ? sanitize_key( wp_unslash( $_POST['object'] ) ) : '';
 	$item_id     = isset( $_POST['item_id'] ) ? absint( $_POST['item_id'] ) : 0;
 	$activity_id = false;

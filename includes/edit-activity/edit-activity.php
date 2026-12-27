@@ -845,7 +845,8 @@ function communitykit_edit_activity_ajax_save() {
 	$activity = communitykit_edit_activity_check_request();
 
 	// phpcs:disable WordPress.Security.NonceVerification.Missing -- The nonce and the member's right to edit this post were checked in communitykit_edit_activity_check_request(), above.
-	$text = isset( $_POST['content'] ) && is_string( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- A post's text, which may hold HTML: BuddyPress's own save filters clean it (bp_activity_filter_kses), as when it was posted.
+	// A post's text may hold HTML; BuddyPress's save filters allow fewer tags still (bp_activity_filter_kses), as when it was posted.
+	$text = isset( $_POST['content'] ) && is_string( $_POST['content'] ) ? wp_kses_post( wp_unslash( $_POST['content'] ) ) : '';
 
 	// Other plugins' fields of the form, by name only: plain text, each checked again by its plugin.
 	$fields = array();
