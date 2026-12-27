@@ -551,7 +551,7 @@ try {
 		t_equals( $plugin_settings, t_option( COMMUNITYKIT_SETTINGS_OPTION ), 'theme migration leaves the plugin settings alone' );
 		t_equals( $plugin_meta, t_meta_rows(), 'theme migration adds no activity meta' );
 		clean_post_cache( $slides[0] );
-		if ( function_exists( 'buddy_classic_slides_owner' ) ) {
+		if ( function_exists( 'buddy_classic_slides_enabled' ) ) {
 			t_equals( 'buddy_classic_slides', get_post_type( $slides[0] ), 'theme migration (1.4.0 or newer) takes the slides over' );
 			t_assert( in_array( $slides[0], array_map( 'intval', (array) t_option( 'buddy_classic_migrated_slide_ids' ) ), true ), 'and records them' );
 		} else {

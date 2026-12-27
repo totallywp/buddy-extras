@@ -51,7 +51,7 @@ test('the Privacy page: choose, save, the notice, and the answers are still ther
 	answers({});
 	const alice = await as(A);
 	await alice.goto(screen(A));
-	await expect(alice.getByRole('heading', { name: 'Privacy', exact: true })).toBeVisible();
+	await expect(alice.locator('#buddypress').getByRole('heading', { name: 'Privacy', exact: true })).toBeVisible();
 	await expect(field(alice, 'profile')).toHaveValue('all');
 	await expect(field(alice, 'listed')).toBeChecked();
 

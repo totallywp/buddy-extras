@@ -43,12 +43,16 @@ function d_assert( $condition, $message ) {
 d_assert( true === communitykit_legacy_module_override( 'wall' ), 'the Wall constant the site defined is read' );
 d_assert( communitykit_is_module_enabled( 'wall' ), 'and it switches the Wall on' );
 
-// None of the old names is declared.
-foreach ( array( 'BUDDY_CLASSIC_WALL_ENABLED', 'BUDDYBOSS_PICS_ENABLED', 'BUDDY_CLASSIC_PICS_ENABLED', 'BUDDY_CLASSIC_PICS_SLUG' ) as $d_constant ) {
-	d_assert( ! defined( $d_constant ), "{$d_constant} is not defined" );
-}
-foreach ( array( 'buddyboss_wall', 'buddy_classic_wall' ) as $d_global ) {
-	d_assert( ! isset( $GLOBALS[ $d_global ] ), '$' . $d_global . ' is not set' );
+// None of the old names is declared. Buddy Classic declares constants and globals of its own for child themes.
+if ( 'buddy-classic' === get_template() ) {
+	WP_CLI::log( '   (Buddy Classic is active: it declares the old constants and globals itself, not checked)' );
+} else {
+	foreach ( array( 'BUDDY_CLASSIC_WALL_ENABLED', 'BUDDYBOSS_PICS_ENABLED', 'BUDDY_CLASSIC_PICS_ENABLED', 'BUDDY_CLASSIC_PICS_SLUG' ) as $d_constant ) {
+		d_assert( ! defined( $d_constant ), "{$d_constant} is not defined" );
+	}
+	foreach ( array( 'buddyboss_wall', 'buddy_classic_wall' ) as $d_global ) {
+		d_assert( ! isset( $GLOBALS[ $d_global ] ), '$' . $d_global . ' is not set' );
+	}
 }
 foreach ( array( 'wall_add_likes_comments', 'bc_extras_wall', 'bc_extras_photos', 'bc_extras_modules', 'bc_extras_is_module_active', 'bc_extras_wall_likes', 'bc_extras_wall_has_likes', 'bc_extras_wall_is_friend' ) as $d_function ) {
 	d_assert( ! function_exists( $d_function ), "{$d_function}() is not declared" );
