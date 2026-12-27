@@ -17,13 +17,13 @@ const PRO = { color: 'rgb(255, 255, 255)', background: 'rgb(56, 88, 233)', borde
 const FREE = { color: 'rgb(0, 92, 18)', background: 'rgb(237, 250, 239)', border: 'rgb(184, 230, 191)' };
 
 let modules; // Registered: id => { label, edition, experimental, tab }.
-let nine; // Labels of Pro's, whether it is there or not.
+let ofPro; // Labels of Pro's, whether it is there or not.
 let pro;
 
 test.beforeAll(() => {
 	pro = proRuns();
 	modules = php('return array_map( function ( $m ) { return array( "label" => communitykit_module_label( $m["id"] ), "edition" => $m["edition"], "experimental" => $m["experimental"], "tab" => $m["tab"] ? $m["tab"]["id"] : "" ); }, communitykit_registered_modules() );');
-	nine = php('return array_values( wp_list_pluck( communitykit_pro_module_texts(), "label" ) );');
+	ofPro = php('return array_values( wp_list_pluck( communitykit_pro_module_texts(), "label" ) );');
 	setExtrasModules(Object.fromEntries(Object.keys(modules).map((id) => [id, true])));
 });
 
@@ -40,7 +40,7 @@ test('Features: every module says Free or Pro after its name, then Experimental'
 	await context.addCookies(cookiesFor(1));
 	await page.goto(URL);
 	expect(Object.values(modules).filter((m) => 'free' === m.edition)).toHaveLength(16);
-	expect(nine).toHaveLength(9);
+	expect(ofPro).toHaveLength(11);
 	for (const [id, m] of Object.entries(modules)) {
 		const heading = page.locator('.communitykit-admin-feature h4', { has: page.locator(`label[for="communitykit-${id}"]`) });
 		const mark = 'pro' === m.edition ? 'Pro' : 'Free';
@@ -51,8 +51,8 @@ test('Features: every module says Free or Pro after its name, then Experimental'
 		await expect(page.getByRole('checkbox', { name: m.label, exact: true }), id).toHaveCount(1);
 	}
 	const card = page.locator('.communitykit-admin-feature[data-pro-module] h4');
-	await expect(card).toHaveText(pro ? [] : nine.map((label) => label + ' Pro'));
-	await expect(page.locator('.communitykit-admin-feature .communitykit-admin-badge-pro')).toHaveCount(9);
+	await expect(card).toHaveText(pro ? [] : ofPro.map((label) => label + ' Pro'));
+	await expect(page.locator('.communitykit-admin-feature .communitykit-admin-badge-pro')).toHaveCount(11);
 	expect(await look(page.locator('.communitykit-admin-feature .communitykit-admin-badge-pro').first())).toEqual(PRO);
 });
 

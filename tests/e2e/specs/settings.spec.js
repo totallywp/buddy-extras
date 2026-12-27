@@ -473,7 +473,8 @@ test('while BuddyPress Reorder Tabs is active, Profile & Group Tabs stands down 
 // there. The saved GIPHY key is never printed in the page.
 test('module pages: cards, fields inside them, aligned headings, Save changes, saving keeps the values', async ({ context, page }) => {
 	await context.addCookies(cookiesFor(1));
-	const tabs = php('$t = array(); foreach ( communitykit_modules_with_tabs() as $id => $m ) { if ( ! in_array( $id, communitykit_builtin_module_ids(), true ) ) { $t[] = $m["tab"]["id"]; } } return $t;');
+	// Not Paid Groups: its page is an overview without settings.
+	const tabs = php('$t = array(); foreach ( communitykit_modules_with_tabs() as $id => $m ) { if ( "paid_groups" !== $id && ! in_array( $id, communitykit_builtin_module_ids(), true ) ) { $t[] = $m["tab"]["id"]; } } return $t;');
 	expect(tabs).toEqual(expect.arrayContaining(['link-previews', 'pinned-posts', 'reactions', 'activity-types', 'mentions', ...(proRuns() ? ['moderation', 'gifs', 'trending'] : [])]));
 	const before = settings();
 	const allOn = Object.fromEntries(php('return array_keys( communitykit_registered_modules() );').map((id) => [id, true]));
