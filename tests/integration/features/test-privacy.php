@@ -993,6 +993,29 @@ if ( ! $tp_has_forums ) {
 	tp_assert( ! $tp_reply_page( $bob, 'alice' ) && ! $tp_reply_page( $alice, 'bob' ) && ! $tp_reply_page( $carol, 'dave' ), '6.1 the same for a single reply' );
 	tp_assert( $tp_reply_page( $bob, 'uma' ) && $tp_reply_page( $dave, 'carol' ) && $tp_reply_page( $mod, 'alice' ), '6.1 others\' replies open' );
 
+	// The topic's feed (bbPress prints it when it is not refused) and oEmbed.
+	$tp_feed = static function ( $user_id, $vars ) {
+		tp_as( $user_id );
+
+		return array( 'error' => '404' ) !== communitykit_privacy_forum_feed( array_merge( array( 'feed' => 'feed' ), $vars ) );
+	};
+	$tp_type = bbp_get_topic_post_type();
+	$tp_slug = static function ( $name ) use ( $tp_topics ) {
+		return get_post_field( 'post_name', $tp_topics[ $name ] );
+	};
+	tp_assert( 9 === has_filter( 'bbp_request', 'communitykit_privacy_forum_feed' ) && 10 === has_filter( 'bbp_request', 'bbp_request_feed_trap' ), '6.1 the feed is asked about before bbPress prints it' );
+	tp_assert( ! $tp_feed( $bob, array( 'post_type' => $tp_type, $tp_type => $tp_slug( 'alice' ), 'name' => $tp_slug( 'alice' ) ) ) && ! $tp_feed( $carol, array( 'post_type' => $tp_type, $tp_type => $tp_slug( 'dave' ) ) ) && ! $tp_feed( $bob, array( 'post_type' => $tp_type, 'p' => $tp_topics['alice'] ) ), '6.1 the feed of a blocked or muted member\'s topic is not found' );
+	tp_assert( $tp_feed( $bob, array( 'post_type' => $tp_type, 'name' => $tp_slug( 'uma' ) ) ) && $tp_feed( $mod, array( 'post_type' => $tp_type, 'name' => $tp_slug( 'alice' ) ) ) && $tp_feed( 0, array( 'post_type' => $tp_type, 'name' => $tp_slug( 'alice' ) ) ) && $tp_feed( $bob, array( 'post_type' => $tp_type ) ), '6.1 other feeds open' );
+	$tp_oembed = static function ( $user_id, $post_id ) {
+		tp_as( $user_id );
+		$request = new WP_REST_Request( 'GET', '/oembed/1.0/embed' );
+		$request->set_param( 'url', get_permalink( $post_id ) );
+
+		return rest_do_request( $request )->get_status();
+	};
+	tp_assert( 404 === $tp_oembed( $bob, $tp_topics['alice'] ) && 404 === $tp_oembed( $carol, $tp_topics['dave'] ) && 404 === $tp_oembed( $bob, $tp_replies['alice'] ), '6.1 nor does oEmbed give its title' );
+	tp_assert( 200 === $tp_oembed( $bob, $tp_topics['uma'] ) && 200 === $tp_oembed( $mod, $tp_topics['alice'] ) && 200 === $tp_oembed( 0, $tp_topics['alice'] ), '6.1 oEmbed answers for other topics' );
+
 	// Posting a reply, as bbPress's own form does.
 	$tp_post_reply = static function ( $user_id, $topic, $reply_to = 0 ) use ( $tp_topics, $tp_replies, $tp_forum ) {
 		tp_as( $user_id );

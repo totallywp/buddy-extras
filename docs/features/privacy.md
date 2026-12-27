@@ -146,7 +146,7 @@ nothing. Action `communitykit_privacy_blocked` ( `$user_id`, `$target_id` ).
 | 4.6 Group invitations | `bp_after_add_invitation_parse_args` | integration "4.6 …" |
 | 5.1–5.5 REST | as 1.x, 3.1, 4.5 (`bp_rest_activity_get_items_query_args` / `bp_rest_activity_get_items` for the flag); profile fields, avatar, cover, friends and groups of one member: `bp_rest_<route>_permissions_check`, answered 404; friends lists: `bp_rest_friends_get_items` | integration "5. …" |
 | 6.1 bbPress loops | `bbp_after_has_topics_parse_args`, `bbp_after_has_replies_parse_args`, `bbp_after_has_search_results_parse_args`, `bbp_after_add_sticky_topics_parse_args`, `bbp_has_replies` (threads), the Recent Topics and Recent Replies widgets | integration "6. …" |
-| 6.1 bbPress pages | `bbp_template_redirect` (1): a hidden member's topic or reply, and a blocked member's forum profile, are "not found" | integration "6. …"; e2e |
+| 6.1 bbPress pages | `bbp_template_redirect` (1): a hidden member's topic or reply, and a blocked member's forum profile, are "not found"; so are the topic's or reply's feed (`bbp_request` 9, before bbPress prints it) and its oEmbed answer (`oembed_request_post_id`), which would still give the title | integration "6. …"; e2e |
 | 6.1 bbPress emails | `bbp_topic_subscription_user_ids`, `bbp_forum_subscription_user_ids` | integration "6. …" |
 | 6.1 bbPress reply | `bbp_new_reply_pre_extras` + `bbp_add_error()`: in a blocked member's topic, or as an answer to their reply | integration "6. …" |
 

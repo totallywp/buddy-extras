@@ -83,6 +83,8 @@ function communitykit_privacy_enforce_setup() {
 	add_filter( 'bbp_topic_widget_title', 'communitykit_privacy_forum_widget' );
 	add_filter( 'bbp_replies_widget_title', 'communitykit_privacy_forum_widget' );
 	add_action( 'bbp_template_redirect', 'communitykit_privacy_forum_page', 1 );
+	add_filter( 'bbp_request', 'communitykit_privacy_forum_feed', 9 );
+	add_filter( 'oembed_request_post_id', 'communitykit_privacy_forum_oembed' );
 	add_action( 'bbp_new_reply_pre_extras', 'communitykit_privacy_forum_reply_check' );
 	add_filter( 'bbp_topic_subscription_user_ids', 'communitykit_privacy_forum_subscribers', 10, 2 );
 	add_filter( 'bbp_forum_subscription_user_ids', 'communitykit_privacy_forum_subscribers', 10, 2 );
@@ -1228,16 +1230,90 @@ function communitykit_privacy_forum_page() {
 		$hidden    = communitykit_hidden_member_ids( communitykit_privacy_filtered_viewer(), array( 'mutes' => false ) );
 		$authors[] = (int) bbp_get_displayed_user_id();
 	} elseif ( bbp_is_single_topic() || bbp_is_single_reply() ) {
-		$post_id   = (int) get_queried_object_id();
-		$authors[] = (int) get_post_field( 'post_author', $post_id );
-		if ( bbp_get_reply_post_type() === get_post_type( $post_id ) ) {
-			$authors[] = (int) get_post_field( 'post_author', bbp_get_reply_topic_id( $post_id ) );
-		}
+		$authors = communitykit_privacy_forum_authors( (int) get_queried_object_id() );
 	}
 
 	if ( array_intersect( $authors, $hidden ) ) {
 		bbp_set_404();
 	}
+}
+
+/**
+ * The authors a topic or reply is hidden with: its own and, of a reply, the
+ * topic's.
+ *
+ * @since 1.1.0
+ * @access private
+ *
+ * @param int $post_id Post.
+ * @return int[] Empty for any other post.
+ */
+function communitykit_privacy_forum_authors( $post_id ) {
+	$type = get_post_type( $post_id );
+	if ( ! in_array( $type, array( bbp_get_topic_post_type(), bbp_get_reply_post_type() ), true ) ) {
+		return array();
+	}
+
+	$authors = array( (int) get_post_field( 'post_author', $post_id ) );
+	if ( bbp_get_reply_post_type() === $type ) {
+		$authors[] = (int) get_post_field( 'post_author', bbp_get_reply_topic_id( $post_id ) );
+	}
+
+	return $authors;
+}
+
+/**
+ * 6.1: nor is the feed of such a topic or reply, which would still name it.
+ * bbPress prints its feeds on this filter (10), before there is a page.
+ *
+ * @since 1.1.0
+ *
+ * @param array<string, mixed> $query_vars Of the request.
+ * @return array<string, mixed>
+ */
+function communitykit_privacy_forum_feed( $query_vars ) {
+	if ( ! isset( $query_vars['feed'] ) || empty( $query_vars['post_type'] ) ) {
+		return $query_vars;
+	}
+
+	$hidden = communitykit_privacy_forum_hidden();
+	$types  = array_intersect( array( bbp_get_topic_post_type(), bbp_get_reply_post_type() ), (array) $query_vars['post_type'] );
+	if ( ! $hidden || ! $types ) {
+		return $query_vars;
+	}
+
+	$post_id = absint( $query_vars['p'] ?? 0 );
+	foreach ( $post_id ? array() : $types as $type ) {
+		$name = $query_vars['name'] ?? ( $query_vars[ $type ] ?? '' );
+		if ( is_string( $name ) && '' !== $name ) {
+			$found   = get_posts(
+				array(
+					'name'        => $name,
+					'post_type'   => $type,
+					'post_status' => 'any',
+					'numberposts' => 1,
+					'fields'      => 'ids',
+				)
+			);
+			$post_id = $found ? (int) $found[0] : $post_id;
+		}
+	}
+
+	return $post_id && array_intersect( communitykit_privacy_forum_authors( $post_id ), $hidden ) ? array( 'error' => '404' ) : $query_vars;
+}
+
+/**
+ * 6.1: nor what other pages embed of it (WordPress's oEmbed answer has its
+ * title).
+ *
+ * @since 1.1.0
+ *
+ * @param int $post_id Post found for the address.
+ * @return int -1 for a hidden topic or reply: no post has it, while WordPress
+ *             takes 0 for the current post, if there is one.
+ */
+function communitykit_privacy_forum_oembed( $post_id ) {
+	return array_intersect( communitykit_privacy_forum_authors( (int) $post_id ), communitykit_privacy_forum_hidden() ) ? -1 : $post_id;
 }
 
 /**
