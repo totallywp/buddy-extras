@@ -1,7 +1,8 @@
 <?php
 /**
- * The nine modules that are in the add-on Buddy Extras Pro (docs/pro.md). They
- * were part of this plugin until 2.0.0.
+ * The modules that are in the add-on Buddy Extras Pro (docs/pro.md). The first
+ * nine were part of this plugin until 2.0.0; Points and Levels and Paid Groups
+ * were made for Pro.
  *
  * No code of them is here: only their names, for the settings page, which says
  * where they are (Features), and the names of what they stored, for
@@ -76,6 +77,16 @@ function buddy_extras_pro_modules() {
 			'options' => array( '_transient_buddy_extras_trending', '_transient_timeout_buddy_extras_trending' ),
 			'tables'  => array(),
 		),
+		'points'        => array(
+			'tab'     => 'points',
+			'options' => array( 'buddy_extras_points_schema', 'buddy_extras_points_page', '_transient_buddy_extras_points_levels_share', '_transient_timeout_buddy_extras_points_levels_share' ),
+			'tables'  => array( 'buddy_extras_points' ),
+		),
+		'paid_groups'   => array(
+			'tab'     => 'paid-groups',
+			'options' => array( 'buddy_extras_paid_groups_schema', 'buddy_extras_paid_groups_last_check' ),
+			'tables'  => array( 'buddy_extras_paid_members' ),
+		),
 	);
 }
 
@@ -124,6 +135,14 @@ function buddy_extras_pro_module_texts() {
 		'trending'      => array(
 			'label'   => __( 'Trending Posts', 'buddy-extras' ),
 			'summary' => __( 'A Trending tab and block with the public posts that got the most likes, reactions and comments.', 'buddy-extras' ),
+		),
+		'points'        => array(
+			'label'   => __( 'Points and Levels', 'buddy-extras' ),
+			'summary' => __( 'Likes earn points, points give levels, and a leaderboard ranks the members.', 'buddy-extras' ),
+		),
+		'paid_groups'   => array(
+			'label'   => __( 'Paid Groups', 'buddy-extras' ),
+			'summary' => __( 'Sell access to groups with WooCommerce products: buyers join, and leave when their access ends.', 'buddy-extras' ),
 		),
 	);
 }

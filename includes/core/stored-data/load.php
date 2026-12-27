@@ -12,6 +12,8 @@
  * | --- | --- |
  * | reports.php | Reports members sent (table buddy_extras_reports) |
  * | posts.php | What is kept with a post: that it waits or was refused, the post it shares, its poll and votes, its GIF, its hashtags |
+ * | points.php | The points members earned (table buddy_extras_points, since 3.1.0) |
+ * | paid-groups.php | Who has access to a paid group (table buddy_extras_paid_members) |
  *
  * Warnings, suspensions and the moderation log are the safety layer's
  * (includes/core/safety/personal-data.php); votes are removed with the other
@@ -37,6 +39,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 function buddy_extras_stored_data_load() {
 	require_once BUDDY_EXTRAS_DIR . 'includes/core/stored-data/reports.php';
 	require_once BUDDY_EXTRAS_DIR . 'includes/core/stored-data/posts.php';
+	require_once BUDDY_EXTRAS_DIR . 'includes/core/stored-data/points.php';
+	require_once BUDDY_EXTRAS_DIR . 'includes/core/stored-data/paid-groups.php';
 }
 add_action( 'bp_include', 'buddy_extras_stored_data_load', 6 );
 

@@ -35,7 +35,7 @@ Switch each one on or off under **Settings > Buddy Extras**.
 
 The Wall, Edit Activity and Profile & Group Tabs are ready for every site; the others are marked Experimental. The [user guide](docs/user-guide/README.md) has a page for each.
 
-Nine more features are in the separate add-on Buddy Extras Pro: reporting and moderation, posting rules, features per role, hashtags, polls, GIFs, a rich text editor, sharing and trending posts. Nothing in this plugin needs it ([docs/pro.md](docs/pro.md) says how the two fit together).
+Eleven more features are in the separate add-on Buddy Extras Pro: reporting and moderation, posting rules, features per role, hashtags, polls, GIFs, a rich text editor, sharing, trending posts, points and levels, and paid groups. Nothing in this plugin needs it ([docs/pro.md](docs/pro.md) says how the two fit together).
 
 For photos and albums, add the plugin Buddy Media; the two work together. While a site has photos and no plugin shows them, Buddy Extras keeps them private and says so in wp-admin. The homepage slideshow is part of the Buddy Classic theme, from its 1.4.0.
 

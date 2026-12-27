@@ -22,6 +22,8 @@ see nothing of it. `composer no-pro` guards that Pro's own code stays out.
 | Hashtags | In the text of the post | Go with a removed share | The index rows go with the posts |
 | Warnings, suspensions | Warnings and suspensions | Name and message go; one that still runs stays until it ends ([`safety.md`](safety.md)) | Name and message go |
 | The log | Not exported: it is the moderators' record | The member's name leaves it | The member's name leaves it |
+| Points (3.1.0) | Points: each change (points, what for, note, date) and the total | The member's rows and totals go; their id leaves the rows of others (a like they gave) | The same |
+| Access to paid groups | Paid groups: the group, how they joined, whether they still have access, until when, since when | The lines go; the group membership is BuddyPress's and stays | Their lines go; a deleted group takes its lines too |
 
 - Votes are removed and listed by the relations layer ([`relations.md`](relations.md)); this
   layer only puts the words of the option in the place of its id
@@ -36,11 +38,16 @@ see nothing of it. `composer no-pro` guards that Pro's own code stays out.
 
 `reports.php` works on the table `{bp prefix}buddy_extras_reports`, and does nothing on a
 site without the option `buddy_extras_moderation_schema`; the hashtag rows in `posts.php` ask
-`buddy_extras_hashtags_schema` in the same way. So a site that never had Pro gets no query.
+`buddy_extras_hashtags_schema` in the same way, and `paid-groups.php` (table
+`{bp prefix}buddy_extras_paid_members`) asks `buddy_extras_paid_groups_schema`. So a site that
+never had Pro gets no query.
 
-- Exporter: `buddy-extras-moderation`. The rest is added to BuddyPress's own activity export
+- Exporters: `buddy-extras-moderation`, `buddy-extras-points` (`points.php`, the ledger
+  `{bp prefix}buddy_extras_points`, only with the option `buddy_extras_points_schema`) and
+  `buddy-extras-paid-groups`. The rest is added to BuddyPress's own activity export
   (`bp_activity_personal_data_export_item_data`, 20).
-- Erasers: `buddy-extras-moderation`, `buddy-extras-approval`, `buddy-extras-sharing`. The
+- Erasers: `buddy-extras-moderation`, `buddy-extras-approval`, `buddy-extras-sharing`,
+  `buddy-extras-points`, `buddy-extras-paid-groups`. The
   keys are those these modules had, so a Pro of the same names would replace them, never
   double them.
 - Notifications of events that only Pro registers are deleted with

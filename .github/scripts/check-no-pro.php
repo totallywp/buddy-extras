@@ -4,7 +4,7 @@
  *
  *   php check-no-pro.php [<folder>]    The folder to check; by default the repository.
  *
- * Run by `composer check`, `composer ci` and build.sh, which runs it on what it zipped. The nine Pro modules are in
+ * Run by `composer check`, `composer ci` and build.sh, which runs it on what it zipped. The Pro modules are in
  * their own private repository, totallywp/buddy-extras-pro (docs/pro.md): nothing of them may come back here, not in a
  * release and not in a commit.
  *
@@ -20,8 +20,8 @@ if ( PHP_SAPI !== 'cli' ) {
 	exit( 1 );
 }
 
-// The same nine as buddy_extras_pro_modules() in includes/pro-modules.php.
-const PRO_MODULES = array( 'moderation', 'posting_rules', 'feature_roles', 'hashtags', 'polls', 'gifs', 'rich_text', 'sharing', 'trending' );
+// The same as buddy_extras_pro_modules() in includes/pro-modules.php.
+const PRO_MODULES = array( 'moderation', 'posting_rules', 'feature_roles', 'hashtags', 'polls', 'gifs', 'rich_text', 'sharing', 'trending', 'points', 'paid_groups' );
 
 $repo   = dirname( __DIR__, 2 );
 $folder = rtrim( (string) realpath( $argv[1] ?? $repo ), '/' );
@@ -96,7 +96,7 @@ foreach ( no_pro_files( $folder ) as $path => $file ) {
 	foreach ( no_pro_names( $code ) as $name ) {
 		$defined[ strtolower( $name ) ] = $path;
 		// Moderation is left out: what the safety layer does without Pro has that name too.
-		if ( preg_match( '/^buddy_extras_(posting_rules|feature_roles|hashtags|polls|gifs?|rich_text|sharing|trending|reportable)_/i', $name ) ) {
+		if ( preg_match( '/^buddy_extras_(posting_rules|feature_roles|hashtags|polls|gifs?|rich_text|sharing|trending|points|reportable|paid_groups|paid_members)_/i', $name ) ) {
 			$found[] = "$path: defines $name, a name of a Pro module";
 		}
 	}

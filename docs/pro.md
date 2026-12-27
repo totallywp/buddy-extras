@@ -1,7 +1,9 @@
 # Buddy Extras and Buddy Extras Pro
 
 Since 20 December 2026 (the owner's decision) Buddy Extras is open core: this plugin
-is free, and **Buddy Extras Pro** is a separate, paid add-on with nine more modules.
+is free, and **Buddy Extras Pro** is a separate, paid add-on with eleven more modules: the
+nine that were in this plugin until 2.0.0, and two made for Pro: Points and Levels
+(`points`) and Paid Groups (`paid_groups`).
 
 | | Buddy Extras (free) | Buddy Extras Pro |
 | --- | --- | --- |
@@ -53,7 +55,7 @@ is free, and **Buddy Extras Pro** is a separate, paid add-on with nine more modu
   any plugin can (`foundation/modules.md`). They get their usual groups and pages.
   `buddy-extras-pro/` loads before `buddy-extras/`, so Pro uses nothing of this plugin
   while its files load.
-- `includes/pro-modules.php` has the names of the nine, their texts for the settings page,
+- `includes/pro-modules.php` has the names of Pro's modules, their texts for the settings page,
   and the options and tables `uninstall.php` removes when the site chose that. A new module
   of Pro needs its line there. Pro's `test-pro.php` compares both sides.
 - **The marks "Free" and "Pro"** follow the name of every module on Features and the heading

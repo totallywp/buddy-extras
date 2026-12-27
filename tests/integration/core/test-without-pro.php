@@ -6,7 +6,7 @@
  * stays hidden, cannot be answered, liked, saved or edited, and a save does not
  * publish it; a suspension holds, nobody is newly suspended, and an
  * administrator lifts it; a limited post stays limited; no unread notification
- * of a Pro module shows; and the settings page, and only that, names the nine.
+ * of a Pro module shows; and the settings page, and only that, names them.
  *
  * Run through tests/integration/run.sh (wp eval-file). Runs itself in a new
  * process without Buddy Extras Pro, so it may be active. Creates its own
@@ -29,7 +29,7 @@ require_once __DIR__ . '/../fixtures/member-actions.php';
 if ( ! getenv( 'BX_WITHOUT_PRO' ) ) {
 	bx_note_site();
 	$twp_settings = get_option( 'bc_extras_settings', null );
-	// What a site with all nine on has stored, in the values its owner chose.
+	// What a site with all of them on has stored, in the values its owner chose.
 	$twp_stored = array(
 		'moderation'              => true,
 		'moderation_reasons'      => "spam | Spam\nrude | Rude words",
@@ -53,6 +53,9 @@ if ( ! getenv( 'BX_WITHOUT_PRO' ) ) {
 		'sharing'                 => true,
 		'trending'                => true,
 		'trending_window'         => '30d',
+		'points'                  => true,
+		'points_like'             => 2,
+		'paid_groups'             => true,
 	);
 	update_option( 'bc_extras_settings', array_merge( (array) $twp_settings, array( 'audience' => true, 'bookmarks' => true, 'pinned_posts' => true, 'edit_activity' => true, 'delete_data' => false ), $twp_stored ) );
 	putenv( 'BX_WITHOUT_PRO=' . wp_json_encode( $twp_stored ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_putenv -- Only for the child process below.
@@ -202,15 +205,15 @@ add_filter( 'buddy_extras_audience_list_exempt', '__return_false' );
 
 try {
 	$twp_stored = json_decode( (string) getenv( 'BX_WITHOUT_PRO' ), true );
-	$twp_nine   = array_keys( buddy_extras_pro_modules() );
+	$twp_pro   = array_keys( buddy_extras_pro_modules() );
 
 	WP_CLI::log( '1. Nothing of Pro runs' );
 	twp_equals( false, class_exists( 'Buddy_Extras_Pro' ), 'Pro is not loaded' );
-	twp_equals( 9, count( $twp_nine ), 'nine modules are in Pro' );
-	twp_equals( $twp_nine, buddy_extras_pro_modules_missing(), 'all nine are missing' );
-	twp_equals( $twp_nine, buddy_extras_pro_modules_stopped(), 'all nine were on' );
-	twp_equals( $twp_nine, array_keys( buddy_extras_pro_module_texts() ), 'each has a name and a sentence' );
-	foreach ( $twp_nine as $twp_id ) {
+	twp_equals( 11, count( $twp_pro ), 'eleven modules are in Pro' );
+	twp_equals( $twp_pro, buddy_extras_pro_modules_missing(), 'all of them are missing' );
+	twp_equals( $twp_pro, buddy_extras_pro_modules_stopped(), 'all of them were on' );
+	twp_equals( $twp_pro, array_keys( buddy_extras_pro_module_texts() ), 'each has a name and a sentence' );
+	foreach ( $twp_pro as $twp_id ) {
 		twp_equals( false, buddy_extras_is_module_active( $twp_id ), $twp_id . ' is not active' );
 	}
 
@@ -218,14 +221,14 @@ try {
 	$boss = twp_user( 'boss', 'administrator' );
 	twp_as( $boss );
 	$twp_html = twp_page();
-	twp_equals( $twp_nine, preg_match_all( '/data-pro-module="([a-z_]+)"/', $twp_html, $twp_found ) ? $twp_found[1] : array(), 'Features names the nine' );
-	foreach ( $twp_nine as $twp_id ) {
+	twp_equals( $twp_pro, preg_match_all( '/data-pro-module="([a-z_]+)"/', $twp_html, $twp_found ) ? $twp_found[1] : array(), 'Features names each of them' );
+	foreach ( $twp_pro as $twp_id ) {
 		twp_equals( false, strpos( $twp_html, 'name="bc_extras_settings[' . $twp_id . ']"' ), $twp_id . ': no switch' );
 	}
-	twp_equals( 9, preg_match_all( '#data-pro-module="[a-z_]+">\s*<div>\s*<h4>[^<]+ <span class="buddy-extras-admin-badge buddy-extras-admin-badge-pro">Pro</span></h4>#', $twp_html ), 'each with "Pro" after its name' );
-	twp_equals( array( 9, 16 ), array( substr_count( $twp_html, 'buddy-extras-admin-badge-pro"' ), substr_count( $twp_html, 'buddy-extras-admin-badge-free"' ) ), 'and nowhere else, also not in the menu; the sixteen say "Free"' );
+	twp_equals( count( $twp_pro ), preg_match_all( '#data-pro-module="[a-z_]+">\s*<div>\s*<h4>[^<]+ <span class="buddy-extras-admin-badge buddy-extras-admin-badge-pro">Pro</span></h4>#', $twp_html ), 'each with "Pro" after its name' );
+	twp_equals( array( count( $twp_pro ), 18 ), array( substr_count( $twp_html, 'buddy-extras-admin-badge-pro"' ), substr_count( $twp_html, 'buddy-extras-admin-badge-free"' ) ), 'and nowhere else, also not in the menu; the eighteen say "Free"' );
 	twp_equals( 1, substr_count( $twp_html, 'id="buddy-extras-admin-pro-stopped"' ), 'and says which of them were on' );
-	twp_equals( 9, substr_count( $twp_html, 'Was switched on here. Its settings and data are kept.' ), 'at each of them too' );
+	twp_equals( count( $twp_pro ), substr_count( $twp_html, 'Was switched on here. Its settings and data are kept.' ), 'at each of them too' );
 	twp_equals( 1, substr_count( twp_page( 'polls' ), 'id="buddy-extras-admin-pro-stopped"' ), 'the old address of the page of Polls opens Features, which says it' );
 	// The address of a module that is off opens Features: only those that are on have their page.
 	foreach ( array_merge( array_keys( array_merge( ...array_values( Buddy_Extras_Settings::menu() ) ) ), array( 'tools' ) ) as $twp_tab ) {

@@ -98,6 +98,9 @@ In the plugin's support forum on WordPress.org: https://wordpress.org/support/pl
 
 == Changelog ==
 
+= 1.1.0 =
+* New: exporting and erasing a member's personal data, and deleting an account, also covers what two new features of Buddy Extras Pro store: the points of Points and Levels, and access to paid groups (Paid Groups).
+
 = 1.0.0 =
 * New: the first release on WordPress.org. The Wall with likes, Edit Activity, Profile & Group Tabs, Following, Block and Mute, Bookmarks, Pinned Posts, the Emoji Picker, Mentions, Reactions, Link Previews, the Activity Feed, Notification Preferences, Activity Announcements, Post Audience and Member Privacy, each switched on or off under Settings > Buddy Extras.
 

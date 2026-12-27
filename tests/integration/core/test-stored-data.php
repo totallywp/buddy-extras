@@ -36,13 +36,15 @@ if ( ! getenv( 'BX_STORED_DATA' ) ) {
 	$tsd_pro     = class_exists( 'Buddy_Extras_Pro' );
 	$tsd_prefix  = bp_core_get_table_prefix();
 	$tsd_options = array();
-	foreach ( array( 'bc_extras_settings', 'buddy_extras_moderation_schema', 'buddy_extras_hashtags_schema', 'buddy_extras_hashtags_backfill', 'buddy_extras_posting_rules_since', 'buddy_extras_waiting_told' ) as $tsd_name ) {
+	foreach ( array( 'bc_extras_settings', 'buddy_extras_moderation_schema', 'buddy_extras_hashtags_schema', 'buddy_extras_points_schema', 'buddy_extras_hashtags_backfill', 'buddy_extras_posting_rules_since', 'buddy_extras_waiting_told', 'buddy_extras_paid_groups_schema' ) as $tsd_name ) {
 		$tsd_options[ $tsd_name ] = get_option( $tsd_name, null );
 	}
 	// As Pro makes them.
 	$tsd_tables = array(
 		'buddy_extras_reports'  => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, reporter_id bigint(20) unsigned NOT NULL DEFAULT 0, object_type varchar(20) NOT NULL DEFAULT '', object_id bigint(20) unsigned NOT NULL DEFAULT 0, object_author bigint(20) unsigned NOT NULL DEFAULT 0, reason varchar(40) NOT NULL DEFAULT '', note text NOT NULL, status varchar(20) NOT NULL DEFAULT 'open', handled_by bigint(20) unsigned NOT NULL DEFAULT 0, handled_action varchar(40) NOT NULL DEFAULT '', handled_note text NOT NULL, date_recorded datetime NOT NULL DEFAULT '0000-00-00 00:00:00', date_updated datetime NOT NULL DEFAULT '0000-00-00 00:00:00', date_handled datetime NOT NULL DEFAULT '0000-00-00 00:00:00', PRIMARY KEY  (id)",
 		'buddy_extras_hashtags' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, activity_id bigint(20) unsigned NOT NULL, tag_key varchar(100) NOT NULL, tag varchar(100) NOT NULL, date_recorded datetime NOT NULL DEFAULT '0000-00-00 00:00:00', PRIMARY KEY  (id)",
+		'buddy_extras_points'   => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, user_id bigint(20) unsigned NOT NULL, points int(11) NOT NULL, action varchar(30) NOT NULL, object_type varchar(20) NOT NULL DEFAULT '', object_id bigint(20) unsigned NOT NULL DEFAULT 0, item_id bigint(20) unsigned NOT NULL DEFAULT 0, note varchar(255) NOT NULL DEFAULT '', date_recorded datetime NOT NULL DEFAULT '0000-00-00 00:00:00', PRIMARY KEY  (id)",
+		'buddy_extras_paid_members' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, group_id bigint(20) unsigned NOT NULL DEFAULT 0, user_id bigint(20) unsigned NOT NULL DEFAULT 0, state varchar(10) NOT NULL DEFAULT 'active', source varchar(20) NOT NULL DEFAULT '', product_id bigint(20) unsigned NOT NULL DEFAULT 0, access_until bigint(20) unsigned NOT NULL DEFAULT 0, granted varchar(20) NOT NULL DEFAULT '', granted_until bigint(20) unsigned NOT NULL DEFAULT 0, date_joined datetime NOT NULL DEFAULT '0000-00-00 00:00:00', date_changed datetime NOT NULL DEFAULT '0000-00-00 00:00:00', PRIMARY KEY  (id), UNIQUE KEY group_user (group_id,user_id)",
 	);
 	$tsd_made = array();
 	foreach ( $tsd_tables as $tsd_table => $tsd_columns ) {
@@ -53,6 +55,8 @@ if ( ! getenv( 'BX_STORED_DATA' ) ) {
 	}
 	update_option( 'buddy_extras_moderation_schema', 1 );
 	update_option( 'buddy_extras_hashtags_schema', 1 );
+	update_option( 'buddy_extras_points_schema', 1 );
+	update_option( 'buddy_extras_paid_groups_schema', 1 );
 
 	$tsd_put_back = static function () use ( &$tsd_options, $tsd_made ) {
 		global $wpdb;
@@ -241,6 +245,16 @@ function tsd_seed( $who, $me, $other, $boss, $open ) {
 	// A warning, and its line in the log.
 	$ids['warning'] = bx_add_member_action( array( 'user_id' => $me, 'kind' => 'warning', 'reason' => 'spam', 'message' => "Please stop $who", 'note' => "Moderators only $who", 'created_by' => $boss ) );
 	$wpdb->insert( Buddy_Extras_Safety_Schema::log_table(), array( 'actor_id' => $boss, 'event' => 'warned', 'user_id' => $me, 'note' => "Log $who", 'date_recorded' => gmdate( 'Y-m-d H:i:s' ) ) );
+	// Points: a like by the other member, one by hand with a note, and one the member gave the other.
+	foreach ( array( array( $me, 1, 'like', $other, '' ), array( $me, 4, 'manual', $boss, "Points note $who" ), array( $other, 1, 'like', $me, '' ) ) as $row ) {
+		$wpdb->insert( $bp . 'buddy_extras_points', array( 'user_id' => $row[0], 'points' => $row[1], 'action' => $row[2], 'object_type' => 'like' === $row[2] ? 'activity' : '', 'object_id' => 'like' === $row[2] ? $open : 0, 'item_id' => $row[3], 'note' => $row[4], 'date_recorded' => gmdate( 'Y-m-d H:i:s' ) ) );
+	}
+	update_user_meta( $me, 'buddy_extras_points_total', 5 );
+	update_user_meta( $me, 'buddy_extras_points_level', 2 );
+	// Paid groups: access to one group, and one that ended in a group that is gone.
+	foreach ( array( array( TSD_PAID_GROUP, 'active', 'subscription', 1893456000 ), array( TSD_PAID_GROUP + 1, 'reader', 'purchase', 0 ) ) as $paid ) {
+		$wpdb->insert( $bp . 'buddy_extras_paid_members', array( 'group_id' => $paid[0], 'user_id' => $me, 'state' => $paid[1], 'source' => $paid[2], 'access_until' => $paid[3], 'date_joined' => '2026-01-02 03:04:05', 'date_changed' => '2026-01-02 03:04:05' ) );
+	}
 	// The vote.
 	$wpdb->insert( $bp . 'buddy_extras_content_relations', array( 'user_id' => $me, 'object_type' => 'activity', 'object_id' => $open, 'type' => 'vote', 'value' => 'oat', 'date_recorded' => gmdate( 'Y-m-d H:i:s' ) ) );
 	// Notifications.
@@ -294,6 +308,10 @@ function tsd_clean() {
 		$wpdb->delete( $bp . 'buddy_extras_reports', array( 'object_type' => 'activity', 'object_id' => $id ) );
 		$wpdb->delete( $bp . 'buddy_extras_hashtags', array( 'activity_id' => $id ) );
 	}
+	foreach ( $tsd_users as $id ) {
+		$wpdb->delete( $bp . 'buddy_extras_points', array( 'user_id' => $id ) );
+	}
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE group_id IN ( %d, %d )', $bp . 'buddy_extras_paid_members', TSD_PAID_GROUP, TSD_PAID_GROUP + 1 ) );
 	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE message = %s AND user_id = 0 AND date_created >= %s', Buddy_Extras_Safety_Schema::actions_table(), '', $GLOBALS['tsd_start'] ) );
 	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = 0 AND actor_id IN ( 0, %d ) AND date_recorded >= %s', Buddy_Extras_Safety_Schema::log_table(), $tsd_users[0], $GLOBALS['tsd_start'] ) );
 	$ids = $tsd_users;
@@ -305,6 +323,9 @@ function tsd_clean() {
 	bx_put_site_back( $ids );
 	Buddy_Extras_Activity_Audience_Column::refresh_limited();
 }
+
+// Paid groups of the test: ids no group has, so they read as deleted groups.
+const TSD_PAID_GROUP = 987650;
 
 bx_note_site();
 $GLOBALS['tsd_start'] = gmdate( 'Y-m-d H:i:s' );
@@ -352,7 +373,7 @@ try {
 	}
 	tsd_equals( array(), array_values( array_diff_assoc( $tsd_keys, array_unique( $tsd_keys ) ) ), 'no item is there twice' );
 	$tsd_all = implode( "\n", $tsd_words );
-	foreach ( array( 'My words ann', 'My poll ann', 'Rye ann, Spelt ann', 'https://example.invalid/ann.gif', 'My waiting ann', 'My refused ann', 'Not here ann', 'My report ann', 'Please stop ann', 'Oat drink' ) as $tsd_text ) {
+	foreach ( array( 'My words ann', 'My poll ann', 'Rye ann, Spelt ann', 'https://example.invalid/ann.gif', 'My waiting ann', 'My refused ann', 'Not here ann', 'My report ann', 'Please stop ann', 'Oat drink', 'Points note ann' ) as $tsd_text ) {
 		tsd_equals( 1, substr_count( $tsd_all, $tsd_text ), 'exported once: ' . $tsd_text );
 	}
 	foreach ( array( 'zed', 'Their report', 'Their old report', 'Moderators only', 'Log ann', 'Stored boss' ) as $tsd_text ) {
@@ -367,8 +388,13 @@ try {
 	tsd_equals( array( 'State' => 'Not approved', 'Reason' => 'Spam', 'Message' => 'Not here ann' ), $tsd_of( $of_ann['refused'], array( 'State', 'Reason', 'Message', 'Who can see it' ) ), 'a refused post says why' );
 	$tsd_report = $tsd_lines[ 'buddy-extras-report-' . $of_ann['sent'] ] ?? array();
 	tsd_equals( array( 'Post (' . $tsd_link . ')', 'Spam', 'My report ann', 'Reports' ), array( $tsd_report['Reported'] ?? '', $tsd_report['Reason'] ?? '', $tsd_report['Note'] ?? '', $tsd_report['group'] ?? '' ), 'the report: what, why, the note' );
+	$tsd_paid = array_values( array_filter( $tsd_lines, function ( $item ) { return 'Paid groups' === $item['group']; } ) ); // phpcs:ignore Squiz.Functions.MultiLineFunctionDeclaration, Generic.Functions.OpeningFunctionBraceKernighanRitchie, Generic.Formatting.DisallowMultipleStatements -- Short.
+	tsd_equals( array( 2, 'Subscription', 'Has access', 'Purchase', 'Access ended; can still read', 'No end date' ), array( count( $tsd_paid ), $tsd_paid[0]['How they joined'] ?? '', $tsd_paid[0]['Access'] ?? '', $tsd_paid[1]['How they joined'] ?? '', $tsd_paid[1]['Access'] ?? '', $tsd_paid[1]['Access until'] ?? '' ), 'paid groups: how they joined and whether they still have access' );
 	$tsd_vote = array_values( array_filter( $tsd_lines, function ( $item ) { return 'Poll votes' === $item['group']; } ) ); // phpcs:ignore Squiz.Functions.MultiLineFunctionDeclaration, Generic.Functions.OpeningFunctionBraceKernighanRitchie, Generic.Formatting.DisallowMultipleStatements -- Short.
 	tsd_equals( array( 1, 'Oat drink', $tsd_link ), array( count( $tsd_vote ), $tsd_vote[0]['Value'] ?? '', $tsd_vote[0]['Item'] ?? '' ), 'the vote: its poll and what was chosen' );
+
+	$tsd_points = array_values( array_filter( $tsd_lines, function ( $item ) { return 'Points' === $item['group']; } ) ); // phpcs:ignore Squiz.Functions.MultiLineFunctionDeclaration, Generic.Functions.OpeningFunctionBraceKernighanRitchie, Generic.Formatting.DisallowMultipleStatements -- Short.
+	tsd_equals( array( 3, '5' ), array( count( $tsd_points ), $tsd_points[0]['Points of all time'] ?? '' ), 'points: the total and the member\'s own two rows, not the one they gave' );
 
 	WP_CLI::log( '2. Erasure' );
 	$tsd_done = tsd_run( 'erasers', $ann );
@@ -383,18 +409,25 @@ try {
 	tsd_equals( array( 1, 1 ), array( tsd_count( 'bp_activity', array( 'id' => $of_ann['refused'], 'privacy' => 'waiting' ) ), tsd_count( 'bp_activity', array( 'id' => $of_ann['waiting'], 'privacy' => 'waiting' ) ) ), 'both posts stay hidden' );
 	tsd_equals( 0, tsd_count( 'buddy_extras_content_relations', array( 'user_id' => $ann ) ), 'the vote is gone' );
 	tsd_equals( array( 0, 0 ), array( tsd_count( 'buddy_extras_member_actions', array( 'user_id' => $ann ) ), tsd_count( 'buddy_extras_moderation_log', array( 'user_id' => $ann ) ) ), 'the warning and the log do not name the member' );
+	tsd_equals( array( true, 0, 0, '' ), array( $tsd_done['buddy-extras-points'][0]['items_removed'], tsd_count( 'buddy_extras_points', array( 'user_id' => $ann ) ), tsd_count( 'buddy_extras_points', array( 'item_id' => $ann ) ), (string) get_user_meta( $ann, 'buddy_extras_points_total', true ) ), 'points: the rows and total are gone, and the member is no longer named in the like they gave' );
+	tsd_equals( 1, tsd_count( 'buddy_extras_points', array( 'user_id' => $bob, 'item_id' => 0, 'action' => 'like' ) ), 'the other member keeps the point' );
+	tsd_equals( array( true, 0, 2 ), array( $tsd_done['buddy-extras-paid-groups'][0]['items_removed'], tsd_count( 'buddy_extras_paid_members', array( 'user_id' => $ann ) ), tsd_count( 'buddy_extras_paid_members', array( 'user_id' => $zed ) ) ), 'paid groups: the member\'s lines are gone, another\'s are not' );
 	$tsd_again = tsd_run( 'erasers', $ann );
-	foreach ( array( 'buddy-extras-moderation', 'buddy-extras-sharing', 'buddy-extras-approval', 'buddy-extras-safety' ) as $tsd_key ) {
+	foreach ( array( 'buddy-extras-moderation', 'buddy-extras-sharing', 'buddy-extras-approval', 'buddy-extras-safety', 'buddy-extras-paid-groups' ) as $tsd_key ) {
 		tsd_equals( array( 1, false ), array( count( $tsd_again[ $tsd_key ] ), $tsd_again[ $tsd_key ][0]['items_removed'] ), 'a second time there is nothing: ' . $tsd_key );
 	}
 	$tsd_left = wp_json_encode( tsd_run( 'exporters', $ann ) );
-	foreach ( array( 'My report ann', 'My words ann', 'Not here ann', 'Please stop ann', 'Oat drink' ) as $tsd_text ) {
+	foreach ( array( 'My report ann', 'My words ann', 'Not here ann', 'Please stop ann', 'Oat drink', 'Points note ann' ) as $tsd_text ) {
 		tsd_equals( false, strpos( (string) $tsd_left, $tsd_text ), 'not in an export any more: ' . $tsd_text );
 	}
 
 	WP_CLI::log( '3. A deleted account' );
 	tsd_equals( array( 1, 1, 1, 1 ), array( tsd_count( 'buddy_extras_reports', array( 'reporter_id' => $zed ) ), tsd_count( 'buddy_extras_content_relations', array( 'user_id' => $zed ) ), tsd_count( 'buddy_extras_member_actions', array( 'user_id' => $zed ) ), tsd_count( 'bp_notifications', array( 'component_action' => 'share', 'item_id' => $of_zed['share'] ) ) ), 'setup: erasing one member touched no other' );
+	$wpdb->insert( $tsd_bp . 'buddy_extras_paid_members', array( 'group_id' => TSD_PAID_GROUP + 1, 'user_id' => $bob, 'state' => 'active', 'source' => 'manual' ) );
+	buddy_extras_stored_paid_group_deleted( TSD_PAID_GROUP + 1 );
+	tsd_equals( array( 0, 1 ), array( tsd_count( 'buddy_extras_paid_members', array( 'group_id' => TSD_PAID_GROUP + 1 ) ), tsd_count( 'buddy_extras_paid_members', array( 'group_id' => TSD_PAID_GROUP, 'user_id' => $zed ) ) ), 'a deleted group: its paid lines go, another group\'s stay' );
 	wp_delete_user( $zed );
+	tsd_equals( 0, tsd_count( 'buddy_extras_paid_members', array( 'user_id' => $zed ) ), 'paid groups: gone with the account' );
 	tsd_equals( 0, tsd_count( 'bp_activity', array( 'user_id' => $zed ) ), 'posts: gone, also what waited and was refused' );
 	tsd_equals( '', (string) bp_activity_get_meta( $open, 'buddy_extras_share_count', true ), 'the shared post has no shares' );
 	tsd_equals( array( 0, 0 ), array( tsd_count( 'buddy_extras_hashtags', array( 'activity_id' => $of_zed['poll'] ) ), tsd_count( 'buddy_extras_hashtags', array( 'activity_id' => $of_zed['share'] ) ) ), 'hashtags: gone' );
@@ -406,6 +439,7 @@ try {
 	tsd_equals( array( 0, 0 ), array( tsd_count( 'bp_notifications', array( 'secondary_item_id' => $zed, 'component_name' => 'buddy_extras' ) ), tsd_count( 'bp_notifications', array( 'component_action' => 'moderation_report', 'item_id' => $of_zed['about'] ) ) ), 'notifications about them: gone' );
 	tsd_equals( 1, tsd_count( 'bp_notifications', array( 'component_action' => 'moderation_report', 'item_id' => $of_ann['about'] ) ), 'those about another member\'s post: not' );
 	tsd_equals( array( 0, 0 ), array( tsd_count( 'buddy_extras_member_actions', array( 'user_id' => $zed ) ), tsd_count( 'buddy_extras_moderation_log', array( 'user_id' => $zed ) ) ), 'the warning and the log do not name them' );
+	tsd_equals( array( 0, 0 ), array( tsd_count( 'buddy_extras_points', array( 'user_id' => $zed ) ), tsd_count( 'buddy_extras_points', array( 'item_id' => $zed ) ) ), 'points: gone, and not named in others\' rows' );
 	tsd_equals( array(), $wpdb->get_col( $wpdb->prepare( 'SELECT meta_key FROM %i WHERE user_id = %d', $wpdb->usermeta, $zed ) ), 'nothing is left of the account' );
 
 	// A thing of another plugin (Buddy Media's files), which says itself that it is gone.
@@ -418,12 +452,14 @@ try {
 	$wpdb->delete( $tsd_table, array( 'object_type' => 'tsd_file' ) );
 
 	WP_CLI::log( '4. A site that never had Pro' );
-	$tsd_schemas = array( get_option( 'buddy_extras_moderation_schema' ), get_option( 'buddy_extras_hashtags_schema' ) );
+	$tsd_schemas = array( get_option( 'buddy_extras_moderation_schema' ), get_option( 'buddy_extras_hashtags_schema' ), get_option( 'buddy_extras_points_schema' ), get_option( 'buddy_extras_paid_groups_schema' ) );
 	delete_option( 'buddy_extras_moderation_schema' );
 	delete_option( 'buddy_extras_hashtags_schema' );
+	delete_option( 'buddy_extras_points_schema' );
+	delete_option( 'buddy_extras_paid_groups_schema' );
 	$tsd_asked = array();
 	$tsd_watch = function ( $sql ) use ( &$tsd_asked ) {
-		if ( preg_match( '/buddy_extras_(reports|hashtags)\b/', $sql ) ) {
+		if ( preg_match( '/buddy_extras_(reports|hashtags|points|paid_members)\b/', $sql ) ) {
 			$tsd_asked[] = $sql;
 		}
 		return $sql;
@@ -433,10 +469,18 @@ try {
 	buddy_extras_stored_reports_user_deleted( $bob );
 	buddy_extras_stored_reports_activities_deleted( array( $open ) );
 	buddy_extras_stored_posts_ids_deleted( array( 0 ) );
+	$tsd_none[] = buddy_extras_stored_points_export( get_userdata( $bob )->user_email );
+	buddy_extras_stored_points_user_deleted( $bob );
+	$tsd_none[] = buddy_extras_stored_paid_export( get_userdata( $bob )->user_email );
+	$tsd_none[] = buddy_extras_stored_paid_erase( get_userdata( $bob )->user_email )['items_removed'];
+	buddy_extras_stored_paid_user_deleted( $bob );
+	buddy_extras_stored_paid_group_deleted( TSD_PAID_GROUP );
 	remove_filter( 'query', $tsd_watch );
 	update_option( 'buddy_extras_moderation_schema', $tsd_schemas[0] );
 	update_option( 'buddy_extras_hashtags_schema', $tsd_schemas[1] );
-	tsd_equals( array( array( array( 'data' => array(), 'done' => true ), true ), array() ), array( $tsd_none, $tsd_asked ), 'nothing asks for the tables of Pro' );
+	update_option( 'buddy_extras_points_schema', $tsd_schemas[2] );
+	update_option( 'buddy_extras_paid_groups_schema', $tsd_schemas[3] );
+	tsd_equals( array( array( array( 'data' => array(), 'done' => true ), true, array( 'data' => array(), 'done' => true ), array( 'data' => array(), 'done' => true ), false ), array() ), array( $tsd_none, $tsd_asked ), 'nothing asks for the tables of Pro' );
 } catch ( Throwable $e ) {
 	$tsd_failures[] = 'exception';
 	WP_CLI::line( 'FAIL: ' . get_class( $e ) . ': ' . $e->getMessage() . ' in ' . basename( $e->getFile() ) . ':' . $e->getLine() );
