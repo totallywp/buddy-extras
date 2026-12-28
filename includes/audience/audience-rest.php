@@ -1,10 +1,10 @@
 <?php
 /**
- * Post Audience: the field `buddy_extras_audience` of BuddyPress's REST
+ * Post Audience: the field `communitykit_audience` of BuddyPress's REST
  * activity endpoint, and the column of wp-admin's Activity screen
  * (docs/features/audience.md, "REST").
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.6.0
  */
 
@@ -19,18 +19,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.6.0
  */
-function buddy_extras_audience_rest_field() {
+function communitykit_audience_rest_field() {
 	bp_rest_register_field(
 		'activity',
-		'buddy_extras_audience',
+		'communitykit_audience',
 		array(
-			'get_callback'    => 'buddy_extras_audience_rest_get',
-			'update_callback' => 'buddy_extras_audience_rest_update',
+			'get_callback'    => 'communitykit_audience_rest_get',
+			'update_callback' => 'communitykit_audience_rest_update',
 			'schema'          => array(
 				'context'     => array( 'view', 'edit' ),
-				'description' => __( 'Who can see the post. A reply has the audience of its post.', 'buddy-extras' ),
+				'description' => __( 'Who can see the post. A reply has the audience of its post.', 'communitykit-for-buddypress' ),
 				'type'        => 'string',
-				'enum'        => buddy_extras_visibility_levels( 'activity' ),
+				'enum'        => communitykit_visibility_levels( 'activity' ),
 			),
 		)
 	);
@@ -46,13 +46,13 @@ function buddy_extras_audience_rest_field() {
  * @param array<string, mixed> $item Response data.
  * @return string
  */
-function buddy_extras_audience_rest_get( $item ) {
-	$row = Buddy_Extras_Activity_Audience_Column::row( isset( $item['id'] ) ? (int) $item['id'] : 0 );
-	if ( $row && 'activity_comment' !== $row->type && Buddy_Extras_Activity_Audience_Column::is_waiting( $row ) ) {
-		return buddy_extras_activity_audience_chosen( $row );
+function communitykit_audience_rest_get( $item ) {
+	$row = CommunityKit_Activity_Audience_Column::row( isset( $item['id'] ) ? (int) $item['id'] : 0 );
+	if ( $row && 'activity_comment' !== $row->type && CommunityKit_Activity_Audience_Column::is_waiting( $row ) ) {
+		return communitykit_activity_audience_chosen( $row );
 	}
 
-	return buddy_extras_get_activity_audience( isset( $item['id'] ) ? (int) $item['id'] : 0 );
+	return communitykit_get_activity_audience( isset( $item['id'] ) ? (int) $item['id'] : 0 );
 }
 
 /**
@@ -67,13 +67,13 @@ function buddy_extras_audience_rest_get( $item ) {
  * @param WP_REST_Request $request  Request.
  * @return true|WP_Error
  */
-function buddy_extras_audience_rest_update( $value, $activity, $field, $request ) {
+function communitykit_audience_rest_update( $value, $activity, $field, $request ) {
 	unset( $field );
 	if ( ! $request->get_param( 'id' ) ) {
 		return true;
 	}
 
-	return buddy_extras_change_activity_audience( (int) $activity->id, $value );
+	return communitykit_change_activity_audience( (int) $activity->id, $value );
 }
 
 /**
@@ -89,11 +89,11 @@ function buddy_extras_audience_rest_update( $value, $activity, $field, $request 
  * @param WP_REST_Request $request  Request.
  * @return mixed
  */
-function buddy_extras_audience_rest_before( $response, $handler, $request ) {
+function communitykit_audience_rest_before( $response, $handler, $request ) {
 	unset( $handler );
-	buddy_extras_audience_rest_choice( null );
+	communitykit_audience_rest_choice( null );
 
-	$level = $request->get_param( 'buddy_extras_audience' );
+	$level = $request->get_param( 'communitykit_audience' );
 	if ( is_wp_error( $response ) || null === $level || ! in_array( $request->get_method(), array( 'POST', 'PUT', 'PATCH' ), true ) ) {
 		return $response;
 	}
@@ -102,14 +102,14 @@ function buddy_extras_audience_rest_before( $response, $handler, $request ) {
 	}
 
 	if ( empty( $match[1] ) ) {
-		if ( ! buddy_extras_is_module_active( 'audience' ) ) {
-			return new WP_Error( 'buddy_extras_audience_off', __( 'You cannot change who can see a post on this site.', 'buddy-extras' ), array( 'status' => 403 ) );
+		if ( ! communitykit_is_module_active( 'audience' ) ) {
+			return new WP_Error( 'communitykit_audience_off', __( 'You cannot change who can see a post on this site.', 'communitykit-for-buddypress' ), array( 'status' => 403 ) );
 		}
 		$type = $request->get_param( 'type' );
 		if ( $type && 'activity_update' !== $type ) {
-			return new WP_Error( 'buddy_extras_audience_not_here', __( 'This choice does not exist for this post.', 'buddy-extras' ), array( 'status' => 400 ) );
+			return new WP_Error( 'communitykit_audience_not_here', __( 'This choice does not exist for this post.', 'communitykit-for-buddypress' ), array( 'status' => 400 ) );
 		}
-		buddy_extras_audience_rest_choice( is_string( $level ) ? $level : 'onlyme' );
+		communitykit_audience_rest_choice( is_string( $level ) ? $level : 'onlyme' );
 
 		return $response;
 	}
@@ -119,7 +119,7 @@ function buddy_extras_audience_rest_before( $response, $handler, $request ) {
 	if ( empty( $activity->id ) || ! is_user_logged_in() || ! bp_activity_user_can_delete( $activity ) ) {
 		return $response;
 	}
-	$checked = buddy_extras_activity_audience_check_change( (int) $activity->id, $level, (int) get_current_user_id() );
+	$checked = communitykit_activity_audience_check_change( (int) $activity->id, $level, (int) get_current_user_id() );
 
 	return is_wp_error( $checked ) ? $checked : $response;
 }
@@ -132,8 +132,8 @@ function buddy_extras_audience_rest_before( $response, $handler, $request ) {
  * @param mixed $response Response.
  * @return mixed
  */
-function buddy_extras_audience_rest_after( $response ) {
-	buddy_extras_audience_rest_choice( null );
+function communitykit_audience_rest_after( $response ) {
+	communitykit_audience_rest_choice( null );
 
 	return $response;
 }
@@ -148,12 +148,12 @@ function buddy_extras_audience_rest_after( $response ) {
  * @param WP_REST_Request $request Request.
  * @return true|WP_Error
  */
-function buddy_extras_audience_rest_can_create( $retval, $request ) {
-	if ( is_wp_error( $retval ) || 'activity_comment' !== $request->get_param( 'type' ) || buddy_extras_user_can_see_activity( (int) $request->get_param( 'primary_item_id' ) ) ) {
+function communitykit_audience_rest_can_create( $retval, $request ) {
+	if ( is_wp_error( $retval ) || 'activity_comment' !== $request->get_param( 'type' ) || communitykit_user_can_see_activity( (int) $request->get_param( 'primary_item_id' ) ) ) {
 		return $retval;
 	}
 
-	return new WP_Error( 'bp_rest_authorization_required', __( 'Sorry, you are not allowed to create activities.', 'buddy-extras' ), array( 'status' => rest_authorization_required_code() ) );
+	return new WP_Error( 'bp_rest_authorization_required', __( 'Sorry, you are not allowed to create activities.', 'communitykit-for-buddypress' ), array( 'status' => rest_authorization_required_code() ) );
 }
 
 /**
@@ -164,8 +164,8 @@ function buddy_extras_audience_rest_can_create( $retval, $request ) {
  * @param array<string, string> $columns Columns.
  * @return array<string, string>
  */
-function buddy_extras_audience_admin_columns( $columns ) {
-	$columns['buddy_extras_audience'] = __( 'Who can see it', 'buddy-extras' );
+function communitykit_audience_admin_columns( $columns ) {
+	$columns['communitykit_audience'] = __( 'Who can see it', 'communitykit-for-buddypress' );
 
 	return $columns;
 }
@@ -181,20 +181,20 @@ function buddy_extras_audience_admin_columns( $columns ) {
  * @param array<string, mixed> $item   Activity.
  * @return string
  */
-function buddy_extras_audience_admin_column( $value, $column, $item ) {
-	if ( 'buddy_extras_audience' !== $column ) {
+function communitykit_audience_admin_column( $value, $column, $item ) {
+	if ( 'communitykit_audience' !== $column ) {
 		return $value;
 	}
 
-	$level = buddy_extras_get_activity_audience( (int) $item['id'] );
+	$level = communitykit_get_activity_audience( (int) $item['id'] );
 	if ( 'friends' === $level ) {
 		// Not "My friends": they are the author's.
-		return esc_html__( 'Friends', 'buddy-extras' );
+		return esc_html__( 'Friends', 'communitykit-for-buddypress' );
 	}
 	if ( 'onlyme' === $level ) {
-		return esc_html__( 'Only the author', 'buddy-extras' );
+		return esc_html__( 'Only the author', 'communitykit-for-buddypress' );
 	}
-	$words = buddy_extras_activity_audience_words();
+	$words = communitykit_activity_audience_words();
 
 	return esc_html( isset( $words[ $level ] ) ? $words[ $level ]['name'] : $level );
 }

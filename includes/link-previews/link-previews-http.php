@@ -10,7 +10,7 @@
  * DNS answer (DNS rebinding) cannot send it elsewhere. Short timeout, a size
  * cap, the expected content type only.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -22,22 +22,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Seconds a request may take.
  */
-const BUDDY_EXTRAS_LINK_PREVIEWS_TIMEOUT = 5;
+const COMMUNITYKIT_LINK_PREVIEWS_TIMEOUT = 5;
 
 /**
  * Bytes read of a page.
  */
-const BUDDY_EXTRAS_LINK_PREVIEWS_PAGE_MAX = 524288;
+const COMMUNITYKIT_LINK_PREVIEWS_PAGE_MAX = 524288;
 
 /**
  * Bytes read of a picture.
  */
-const BUDDY_EXTRAS_LINK_PREVIEWS_IMAGE_MAX = 2097152;
+const COMMUNITYKIT_LINK_PREVIEWS_IMAGE_MAX = 2097152;
 
 /**
  * Redirects followed (each one checked again).
  */
-const BUDDY_EXTRAS_LINK_PREVIEWS_MAX_REDIRECTS = 3;
+const COMMUNITYKIT_LINK_PREVIEWS_MAX_REDIRECTS = 3;
 
 /**
  * Whether an IP address (v4 or v6) is a public one: not private, loopback,
@@ -49,7 +49,7 @@ const BUDDY_EXTRAS_LINK_PREVIEWS_MAX_REDIRECTS = 3;
  * @param string $ip Address.
  * @return bool
  */
-function buddy_extras_link_previews_ip_is_public( $ip ) {
+function communitykit_link_previews_ip_is_public( $ip ) {
 	$ip = trim( (string) $ip, '[] ' );
 	if ( false === filter_var( $ip, FILTER_VALIDATE_IP ) ) {
 		return false;
@@ -64,10 +64,10 @@ function buddy_extras_link_previews_ip_is_public( $ip ) {
 		// IPv4-mapped (::ffff:a.b.c.d) and NAT64 (64:ff9b::a.b.c.d): judge the v4 address.
 		$head = substr( $bin, 0, 12 );
 		if ( in_array( $head, array( $zero10 . "\xff\xff", "\x00\x64\xff\x9b" . str_repeat( "\0", 8 ) ), true ) ) {
-			return buddy_extras_link_previews_ip_is_public( (string) inet_ntop( substr( $bin, 12 ) ) );
+			return communitykit_link_previews_ip_is_public( (string) inet_ntop( substr( $bin, 12 ) ) );
 		}
 		// 6to4 (2002:aabb:ccdd::): the v4 address it tunnels to.
-		if ( "\x20\x02" === substr( $bin, 0, 2 ) && ! buddy_extras_link_previews_ip_is_public( (string) inet_ntop( substr( $bin, 2, 4 ) ) ) ) {
+		if ( "\x20\x02" === substr( $bin, 0, 2 ) && ! communitykit_link_previews_ip_is_public( (string) inet_ntop( substr( $bin, 2, 4 ) ) ) ) {
 			return false;
 		}
 		$blocked = array(
@@ -132,7 +132,7 @@ function buddy_extras_link_previews_ip_is_public( $ip ) {
  * @param string $host Host name.
  * @return string[]
  */
-function buddy_extras_link_previews_resolve( $host ) {
+function communitykit_link_previews_resolve( $host ) {
 	/**
 	 * Short-circuits DNS: return an array of addresses to use them instead
 	 * (tests; a site with its own resolver). Every address is still checked.
@@ -142,7 +142,7 @@ function buddy_extras_link_previews_resolve( $host ) {
 	 * @param string[]|null $addresses Null to ask DNS.
 	 * @param string        $host      Host name.
 	 */
-	$addresses = apply_filters( 'buddy_extras_link_previews_resolve', null, $host );
+	$addresses = apply_filters( 'communitykit_link_previews_resolve', null, $host );
 	if ( is_array( $addresses ) ) {
 		return array_values( array_filter( array_map( 'strval', $addresses ) ) );
 	}
@@ -170,8 +170,8 @@ function buddy_extras_link_previews_resolve( $host ) {
  *
  * @return string[]
  */
-function buddy_extras_link_previews_denied_hosts() {
-	$list = function_exists( 'buddy_extras_get_setting' ) ? (string) buddy_extras_get_setting( 'link_previews_deny' ) : '';
+function communitykit_link_previews_denied_hosts() {
+	$list = function_exists( 'communitykit_get_setting' ) ? (string) communitykit_get_setting( 'link_previews_deny' ) : '';
 	return array_values( array_filter( array_map( 'trim', explode( "\n", $list ) ) ) );
 }
 
@@ -183,68 +183,68 @@ function buddy_extras_link_previews_denied_hosts() {
  * @param string $url URL.
  * @return array|WP_Error `url`, `host`, `port`, `ip` (the address to connect to).
  */
-function buddy_extras_link_previews_validate_url( $url ) {
+function communitykit_link_previews_validate_url( $url ) {
 	$url = trim( (string) $url );
 	if ( '' === $url || strlen( $url ) > 2048 || preg_match( '/[\x00-\x20\x7f]/', $url ) ) {
-		return new WP_Error( 'buddy_extras_url_invalid', 'Not a URL.' );
+		return new WP_Error( 'communitykit_url_invalid', 'Not a URL.' );
 	}
 	if ( preg_match( '#^([a-z][a-z0-9+.-]*):#i', $url, $scheme ) && ! in_array( strtolower( $scheme[1] ), array( 'http', 'https' ), true ) ) {
-		return new WP_Error( 'buddy_extras_url_scheme', 'Only http and https.' );
+		return new WP_Error( 'communitykit_url_scheme', 'Only http and https.' );
 	}
 	$parts = wp_parse_url( $url );
 	if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
-		return new WP_Error( 'buddy_extras_url_invalid', 'Not a URL.' );
+		return new WP_Error( 'communitykit_url_invalid', 'Not a URL.' );
 	}
 	$scheme = strtolower( $parts['scheme'] );
 	if ( ! in_array( $scheme, array( 'http', 'https' ), true ) ) {
-		return new WP_Error( 'buddy_extras_url_scheme', 'Only http and https.' );
+		return new WP_Error( 'communitykit_url_scheme', 'Only http and https.' );
 	}
 	if ( isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
-		return new WP_Error( 'buddy_extras_url_credentials', 'No credentials in URLs.' );
+		return new WP_Error( 'communitykit_url_credentials', 'No credentials in URLs.' );
 	}
 
 	$port = isset( $parts['port'] ) ? (int) $parts['port'] : ( 'https' === $scheme ? 443 : 80 );
 	/** This filter is documented in wp-includes/http.php (wp_http_validate_url()). */
 	$ports = (array) apply_filters( 'http_allowed_safe_ports', array( 80, 443, 8080 ), $parts['host'], $url ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter, applied as wp_http_validate_url() does.
 	if ( ! in_array( $port, array_map( 'intval', $ports ), true ) ) {
-		return new WP_Error( 'buddy_extras_url_port', 'Not a standard port.' );
+		return new WP_Error( 'communitykit_url_port', 'Not a standard port.' );
 	}
 
 	$host = strtolower( rtrim( $parts['host'], '.' ) );
 	$ip   = trim( $host, '[]' );
 	if ( false !== filter_var( $ip, FILTER_VALIDATE_IP ) ) {
 		// An address written as the host: checked as it is, nothing to resolve.
-		if ( ! buddy_extras_link_previews_ip_is_public( $ip ) ) {
-			return new WP_Error( 'buddy_extras_url_private', 'Not a public address.' );
+		if ( ! communitykit_link_previews_ip_is_public( $ip ) ) {
+			return new WP_Error( 'communitykit_url_private', 'Not a public address.' );
 		}
 		$addresses = array( $ip );
 	} else {
 		if ( ! preg_match( '/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/', $host ) ) {
-			return new WP_Error( 'buddy_extras_url_host', 'Not a host name.' );
+			return new WP_Error( 'communitykit_url_host', 'Not a host name.' );
 		}
 		// 2130706433, 0177.0.0.1, 0x7f.1 ...: numbers that resolvers read as addresses.
 		$labels = explode( '.', $host );
 		if ( preg_match( '/^(?:0x[0-9a-f]*|[0-9]+)$/', (string) end( $labels ) ) ) {
-			return new WP_Error( 'buddy_extras_url_numeric', 'An address in disguise.' );
+			return new WP_Error( 'communitykit_url_numeric', 'An address in disguise.' );
 		}
 		if ( preg_match( '/(?:^|\.)(?:localhost|local|localdomain|internal|intranet|home\.arpa|arpa)$/', $host ) ) {
-			return new WP_Error( 'buddy_extras_url_private', 'Not a public host.' );
+			return new WP_Error( 'communitykit_url_private', 'Not a public host.' );
 		}
-		$addresses = buddy_extras_link_previews_resolve( $host );
+		$addresses = communitykit_link_previews_resolve( $host );
 		if ( ! $addresses ) {
-			return new WP_Error( 'buddy_extras_url_dns', 'The host does not resolve.' );
+			return new WP_Error( 'communitykit_url_dns', 'The host does not resolve.' );
 		}
 		foreach ( $addresses as $address ) {
-			if ( ! buddy_extras_link_previews_ip_is_public( $address ) ) {
-				return new WP_Error( 'buddy_extras_url_private', 'The host resolves to a private address.' );
+			if ( ! communitykit_link_previews_ip_is_public( $address ) ) {
+				return new WP_Error( 'communitykit_url_private', 'The host resolves to a private address.' );
 			}
 		}
 	}
 
-	foreach ( buddy_extras_link_previews_denied_hosts() as $denied ) {
+	foreach ( communitykit_link_previews_denied_hosts() as $denied ) {
 		$suffix = '.' . $denied;
 		if ( $denied === $host || substr( $host, -strlen( $suffix ) ) === $suffix ) {
-			return new WP_Error( 'buddy_extras_url_denied', 'The site does not fetch this domain.' );
+			return new WP_Error( 'communitykit_url_denied', 'The site does not fetch this domain.' );
 		}
 	}
 
@@ -257,8 +257,8 @@ function buddy_extras_link_previews_validate_url( $url ) {
 	 * @param string $url     URL.
 	 * @param string $host    Host.
 	 */
-	if ( ! apply_filters( 'buddy_extras_link_previews_url_allowed', true, $url, $host ) ) {
-		return new WP_Error( 'buddy_extras_url_denied', 'The site does not fetch this URL.' );
+	if ( ! apply_filters( 'communitykit_link_previews_url_allowed', true, $url, $host ) ) {
+		return new WP_Error( 'communitykit_url_denied', 'The site does not fetch this URL.' );
 	}
 
 	return array(
@@ -277,7 +277,7 @@ function buddy_extras_link_previews_validate_url( $url ) {
  * @param array|null|false $set Array or null to set it, false to read.
  * @return array|null
  */
-function buddy_extras_link_previews_pin( $set = false ) {
+function communitykit_link_previews_pin( $set = false ) {
 	static $pin = null;
 	if ( false !== $set ) {
 		$pin = $set;
@@ -289,7 +289,7 @@ function buddy_extras_link_previews_pin( $set = false ) {
  * cURL: connect to the checked address, not to a new DNS answer.
  *
  * A security measure against DNS rebinding (server-side request forgery).
- * buddy_extras_link_previews_validate_url() resolves the host of a link a
+ * communitykit_link_previews_validate_url() resolves the host of a link a
  * member posted and refuses private, reserved and local addresses. Without
  * pinning, cURL would resolve the host a second time when it connects, and
  * a hostile DNS server could then answer with an internal address (the
@@ -306,8 +306,8 @@ function buddy_extras_link_previews_pin( $set = false ) {
  *
  * @param resource|object $handle cURL handle, from the http_api_curl action.
  */
-function buddy_extras_link_previews_pin_curl( $handle ) {
-	$pin = buddy_extras_link_previews_pin();
+function communitykit_link_previews_pin_curl( $handle ) {
+	$pin = communitykit_link_previews_pin();
 	if ( ! $pin || ! defined( 'CURLOPT_RESOLVE' ) ) {
 		return;
 	}
@@ -330,8 +330,8 @@ function buddy_extras_link_previews_pin_curl( $handle ) {
  *
  * @param string $remote_socket Socket address, by reference.
  */
-function buddy_extras_link_previews_pin_socket( &$remote_socket ) {
-	$pin = buddy_extras_link_previews_pin();
+function communitykit_link_previews_pin_socket( &$remote_socket ) {
+	$pin = communitykit_link_previews_pin();
 	if ( ! $pin ) {
 		return;
 	}
@@ -341,8 +341,8 @@ function buddy_extras_link_previews_pin_socket( &$remote_socket ) {
 		return;
 	}
 	if ( false === filter_var( $pin['host'], FILTER_VALIDATE_IP ) ) {
-		foreach ( buddy_extras_link_previews_resolve( $pin['host'] ) as $address ) {
-			if ( ! buddy_extras_link_previews_ip_is_public( $address ) ) {
+		foreach ( communitykit_link_previews_resolve( $pin['host'] ) as $address ) {
+			if ( ! communitykit_link_previews_ip_is_public( $address ) ) {
 				$remote_socket = 'tcp://0.0.0.0:0';
 				return;
 			}
@@ -361,35 +361,35 @@ function buddy_extras_link_previews_pin_socket( &$remote_socket ) {
  * @param int      $max   Bytes read at most.
  * @return array|WP_Error `url` (after redirects), `type`, `body`.
  */
-function buddy_extras_link_previews_request( $url, array $types, $max ) {
+function communitykit_link_previews_request( $url, array $types, $max ) {
 	$hops = 0;
 
 	while ( true ) {
-		$target = buddy_extras_link_previews_validate_url( $url );
+		$target = communitykit_link_previews_validate_url( $url );
 		if ( is_wp_error( $target ) ) {
 			return $target;
 		}
 
-		buddy_extras_link_previews_pin( $target );
-		add_action( 'http_api_curl', 'buddy_extras_link_previews_pin_curl', 99 );
-		add_action( 'requests-fsockopen.remote_socket', 'buddy_extras_link_previews_pin_socket', 99 );
+		communitykit_link_previews_pin( $target );
+		add_action( 'http_api_curl', 'communitykit_link_previews_pin_curl', 99 );
+		add_action( 'requests-fsockopen.remote_socket', 'communitykit_link_previews_pin_socket', 99 );
 		$response = wp_safe_remote_get(
 			$target['url'],
 			array(
-				'timeout'             => BUDDY_EXTRAS_LINK_PREVIEWS_TIMEOUT,
+				'timeout'             => COMMUNITYKIT_LINK_PREVIEWS_TIMEOUT,
 				'redirection'         => 0,
 				'reject_unsafe_urls'  => true,
 				'limit_response_size' => (int) $max,
-				'user-agent'          => 'Mozilla/5.0 (compatible; BuddyExtrasLinkPreview/1.0; +' . home_url( '/' ) . ')',
+				'user-agent'          => 'Mozilla/5.0 (compatible; CommunityKitLinkPreview/1.0; +' . home_url( '/' ) . ')',
 				'headers'             => array( 'Accept' => implode( ', ', $types ) . ';q=0.9, */*;q=0.1' ),
 			)
 		);
-		remove_action( 'http_api_curl', 'buddy_extras_link_previews_pin_curl', 99 );
-		remove_action( 'requests-fsockopen.remote_socket', 'buddy_extras_link_previews_pin_socket', 99 );
-		buddy_extras_link_previews_pin( null );
+		remove_action( 'http_api_curl', 'communitykit_link_previews_pin_curl', 99 );
+		remove_action( 'requests-fsockopen.remote_socket', 'communitykit_link_previews_pin_socket', 99 );
+		communitykit_link_previews_pin( null );
 
 		if ( is_wp_error( $response ) ) {
-			return new WP_Error( 'buddy_extras_fetch_failed', $response->get_error_message() );
+			return new WP_Error( 'communitykit_fetch_failed', $response->get_error_message() );
 		}
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
@@ -397,21 +397,21 @@ function buddy_extras_link_previews_request( $url, array $types, $max ) {
 			$location = wp_remote_retrieve_header( $response, 'location' );
 			$location = is_array( $location ) ? (string) end( $location ) : (string) $location;
 			if ( '' === $location ) {
-				return new WP_Error( 'buddy_extras_fetch_status', 'A redirect without a target.' );
+				return new WP_Error( 'communitykit_fetch_status', 'A redirect without a target.' );
 			}
-			if ( ++$hops > BUDDY_EXTRAS_LINK_PREVIEWS_MAX_REDIRECTS ) {
-				return new WP_Error( 'buddy_extras_fetch_redirects', 'Too many redirects.' );
+			if ( ++$hops > COMMUNITYKIT_LINK_PREVIEWS_MAX_REDIRECTS ) {
+				return new WP_Error( 'communitykit_fetch_redirects', 'Too many redirects.' );
 			}
 			$url = WP_Http::make_absolute_url( $location, $target['url'] );
 			continue;
 		}
 		if ( 200 !== $code ) {
-			return new WP_Error( 'buddy_extras_fetch_status', 'HTTP ' . $code );
+			return new WP_Error( 'communitykit_fetch_status', 'HTTP ' . $code );
 		}
 
 		$type = strtolower( trim( explode( ';', (string) wp_remote_retrieve_header( $response, 'content-type' ) )[0] ) );
 		if ( ! in_array( $type, $types, true ) ) {
-			return new WP_Error( 'buddy_extras_fetch_type', 'Unexpected content type.' );
+			return new WP_Error( 'communitykit_fetch_type', 'Unexpected content type.' );
 		}
 
 		$body = (string) wp_remote_retrieve_body( $response );

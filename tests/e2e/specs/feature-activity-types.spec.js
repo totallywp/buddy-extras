@@ -10,7 +10,7 @@ import { test, expect } from '../lib/fixtures.js';
 import { createMembers, deleteUsers, getOption, php, setExtrasModules } from '../lib/wp.js';
 import { restoreState } from '../lib/state.js';
 
-const URL = '/wp-admin/options-general.php?page=buddy-extras&tab=activity-types';
+const URL = '/wp-admin/options-general.php?page=communitykit&tab=activity-types';
 const ADMIN = 1;
 let A;
 let B;
@@ -28,8 +28,8 @@ const row = (page, type) => page.locator('tr[data-type="' + type + '"] input[typ
 
 test.beforeAll(() => {
 	[A, B, C, D] = createMembers(4, 'e2eatype');
-	saved = getOption('buddy_extras_activity_types_off');
-	php('delete_option( "buddy_extras_activity_types_off" ); return true;');
+	saved = getOption('communitykit_activity_types_off');
+	php('delete_option( "communitykit_activity_types_off" ); return true;');
 	setExtrasModules({ activity_types: true });
 	// A friendship recorded before anything is switched off.
 	befriend(A, D);
@@ -37,7 +37,7 @@ test.beforeAll(() => {
 });
 
 test.afterAll(() => {
-	php('if ( null === $args ) { delete_option( "buddy_extras_activity_types_off" ); } else { update_option( "buddy_extras_activity_types_off", $args ); } return true;', saved);
+	php('if ( null === $args ) { delete_option( "communitykit_activity_types_off" ); } else { update_option( "communitykit_activity_types_off", $args ); } return true;', saved);
 	restoreState();
 	deleteUsers([A && A.id, B && B.id, C && C.id, D && D.id]);
 });
@@ -56,10 +56,10 @@ test('switching off "became friends": a new friendship is not announced, older o
 	if (await row(admin, 'friendship_accepted').count()) {
 		await row(admin, 'friendship_accepted').uncheck();
 	}
-	await admin.locator('.buddy-extras-activity-types-admin [type="submit"]').click();
+	await admin.locator('.communitykit-activity-types-admin [type="submit"]').click();
 	await expect(admin.locator('.notice-success')).toContainText('Activity announcements saved.');
 	await expect(row(admin, 'friendship_created')).not.toBeChecked();
-	expect(php('return buddy_extras_activity_types_off();')).toContain('friendship_created');
+	expect(php('return communitykit_activity_types_off();')).toContain('friendship_created');
 
 	befriend(A, B);
 	expect(friendshipEntries(B)).toEqual([]);
@@ -82,7 +82,7 @@ test('switching off "became friends": a new friendship is not announced, older o
 	if (await row(admin, 'friendship_accepted').count()) {
 		await row(admin, 'friendship_accepted').check();
 	}
-	await admin.locator('.buddy-extras-activity-types-admin [type="submit"]').click();
+	await admin.locator('.communitykit-activity-types-admin [type="submit"]').click();
 	await expect(row(admin, 'friendship_created')).toBeChecked();
 
 	befriend(A, C);
@@ -100,16 +100,16 @@ test('a crafted request cannot switch a protected type off', async ({ as }) => {
 	// missing type means "off", so post the form without it and with an
 	// extra unknown value.
 	await admin.evaluate(() => {
-		const form = document.querySelector('.buddy-extras-activity-types-admin');
+		const form = document.querySelector('.communitykit-activity-types-admin');
 		const extra = document.createElement('input');
 		extra.type = 'hidden';
-		extra.name = 'buddy_extras_activity_types[]';
+		extra.name = 'communitykit_activity_types[]';
 		extra.value = 'not_a_type';
 		form.appendChild(extra);
 	});
-	await admin.locator('.buddy-extras-activity-types-admin [type="submit"]').click();
+	await admin.locator('.communitykit-activity-types-admin [type="submit"]').click();
 	await expect(admin.locator('.notice-success')).toHaveCount(1);
-	const off = php('return array( buddy_extras_activity_types_off(), get_option( "buddy_extras_activity_types_off" ) );');
+	const off = php('return array( communitykit_activity_types_off(), get_option( "communitykit_activity_types_off" ) );');
 	expect(off[0]).not.toContain('activity_update');
 	expect(off[1]).not.toContain('activity_update');
 	expect(off[1]).not.toContain('activity_comment');
@@ -119,7 +119,7 @@ test('a crafted request cannot switch a protected type off', async ({ as }) => {
 });
 
 test('module off: a switched-off type is recorded and shown as before', async ({ as }) => {
-	php('update_option( "buddy_extras_activity_types_off", array( "friendship_created" ) ); return true;');
+	php('update_option( "communitykit_activity_types_off", array( "friendship_created" ) ); return true;');
 	setExtrasModules({ activity_types: false });
 	befriend(B, C);
 	const made = friendshipEntries(B);
@@ -130,10 +130,10 @@ test('module off: a switched-off type is recorded and shown as before', async ({
 	// Its page opens Features while it is off; on again, the choice is still there.
 	const admin = await as(ADMIN);
 	await admin.goto(URL);
-	await expect(admin.locator('.buddy-extras-activity-types')).toHaveCount(0);
-	await expect(admin.locator('.buddy-extras-admin-feature.is-asked #buddy-extras-activity_types')).not.toBeChecked();
+	await expect(admin.locator('.communitykit-activity-types')).toHaveCount(0);
+	await expect(admin.locator('.communitykit-admin-feature.is-asked #communitykit-activity_types')).not.toBeChecked();
 	setExtrasModules({ activity_types: true });
 	await admin.goto(URL);
-	await expect(admin.locator('.buddy-extras-activity-types')).toHaveCount(1);
-	expect(php('return get_option( "buddy_extras_activity_types_off" );')).toEqual(['friendship_created']);
+	await expect(admin.locator('.communitykit-activity-types')).toHaveCount(1);
+	expect(php('return get_option( "communitykit_activity_types_off" );')).toEqual(['friendship_created']);
 });

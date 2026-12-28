@@ -1,17 +1,17 @@
 /**
- * Settings > Buddy Extras > Profile & Group Tabs: reorders the tabs.
+ * Settings > CommunityKit > Profile & Group Tabs: reorders the tabs.
  *
  * Each tab has Move up and Move down buttons (keyboard) and a drag handle
  * (jQuery UI Sortable, from WordPress). The order is the order of the
  * hidden fields in the form, so moving a list item is all there is to do.
  * Each move is announced in the live region.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 ( function ( $ ) {
 	'use strict';
 
-	var strings = window.BuddyExtrasAdminTabs || {};
+	var strings = window.CommunityKitAdminTabs || {};
 
 	function format( text, label, position, total ) {
 		return String( text || '' )
@@ -21,11 +21,11 @@
 	}
 
 	function items( $list ) {
-		return $list.children( '.buddy-extras-tabs-item' );
+		return $list.children( '.communitykit-tabs-item' );
 	}
 
 	function label( $item ) {
-		return $.trim( $item.find( '> .buddy-extras-tabs-row .buddy-extras-tabs-label' ).text() );
+		return $.trim( $item.find( '> .communitykit-tabs-row .communitykit-tabs-label' ).text() );
 	}
 
 	// First item: no Move up; last: no Move down.
@@ -33,9 +33,9 @@
 		var $items = items( $list );
 
 		$items.each( function ( i ) {
-			var $row = $( this ).children( '.buddy-extras-tabs-row' );
-			$row.find( '.buddy-extras-tabs-up' ).prop( 'disabled', 0 === i );
-			$row.find( '.buddy-extras-tabs-down' ).prop( 'disabled', $items.length - 1 === i );
+			var $row = $( this ).children( '.communitykit-tabs-row' );
+			$row.find( '.communitykit-tabs-up' ).prop( 'disabled', 0 === i );
+			$row.find( '.communitykit-tabs-down' ).prop( 'disabled', $items.length - 1 === i );
 		} );
 	}
 
@@ -43,13 +43,13 @@
 		var $list  = $item.parent();
 		var $items = items( $list );
 
-		$( '#buddy-extras-tabs-live' ).text( format( strings.moved, label( $item ), $items.index( $item ) + 1, $items.length ) );
+		$( '#communitykit-tabs-live' ).text( format( strings.moved, label( $item ), $items.index( $item ) + 1, $items.length ) );
 	}
 
 	function move( $button, up ) {
-		var $item = $button.closest( '.buddy-extras-tabs-item' );
+		var $item = $button.closest( '.communitykit-tabs-item' );
 		var $list = $item.parent();
-		var $to   = up ? $item.prev( '.buddy-extras-tabs-item' ) : $item.next( '.buddy-extras-tabs-item' );
+		var $to   = up ? $item.prev( '.communitykit-tabs-item' ) : $item.next( '.communitykit-tabs-item' );
 
 		if ( ! $to.length ) {
 			return;
@@ -66,7 +66,7 @@
 		// Keep the focus on the button pressed; at the top or bottom it is
 		// disabled, so go to the other one.
 		if ( $button.prop( 'disabled' ) ) {
-			$button = $item.find( '> .buddy-extras-tabs-row ' + ( up ? '.buddy-extras-tabs-down' : '.buddy-extras-tabs-up' ) );
+			$button = $item.find( '> .communitykit-tabs-row ' + ( up ? '.communitykit-tabs-down' : '.communitykit-tabs-up' ) );
 		}
 		$button.trigger( 'focus' );
 
@@ -74,34 +74,34 @@
 	}
 
 	$( function () {
-		var $form = $( '.buddy-extras-tabs-form' );
+		var $form = $( '.communitykit-tabs-form' );
 
 		if ( ! $form.length ) {
 			return;
 		}
 
 		$form.addClass( 'has-js' );
-		$form.find( '.buddy-extras-tabs-buttons' ).prop( 'hidden', false );
+		$form.find( '.communitykit-tabs-buttons' ).prop( 'hidden', false );
 
-		$form.on( 'click', '.buddy-extras-tabs-up', function () {
+		$form.on( 'click', '.communitykit-tabs-up', function () {
 			move( $( this ), true );
 		} );
 
-		$form.on( 'click', '.buddy-extras-tabs-down', function () {
+		$form.on( 'click', '.communitykit-tabs-down', function () {
 			move( $( this ), false );
 		} );
 
 		if ( $.fn.sortable ) {
-			$form.find( '.buddy-extras-tabs-list' ).each( function () {
+			$form.find( '.communitykit-tabs-list' ).each( function () {
 				var $list = $( this );
 
 				$list.sortable( {
-					items: '> .buddy-extras-tabs-item',
-					handle: '> .buddy-extras-tabs-row .buddy-extras-tabs-handle',
+					items: '> .communitykit-tabs-item',
+					handle: '> .communitykit-tabs-row .communitykit-tabs-handle',
 					axis: 'y',
 					containment: 'parent',
 					tolerance: 'pointer',
-					placeholder: 'buddy-extras-tabs-placeholder',
+					placeholder: 'communitykit-tabs-placeholder',
 					forcePlaceholderSize: true,
 					update: function ( event, ui ) {
 						refresh( $list );

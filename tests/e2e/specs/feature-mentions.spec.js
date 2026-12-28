@@ -30,7 +30,7 @@ test.beforeAll(() => {
 	name(X, first + ' Blocked');
 	makeFriends(A.id, M.id);
 	setExtrasModules(ON);
-	php('return buddy_extras_privacy_add( (int) $args[0], (int) $args[1], "block" );', [A.id, X.id]);
+	php('return communitykit_privacy_add( (int) $args[0], (int) $args[1], "block" );', [A.id, X.id]);
 });
 
 test.afterAll(() => {
@@ -54,7 +54,7 @@ async function openList(page, field) {
 	await expect(field).toHaveAttribute('role', 'combobox');
 	await expect(field).toHaveAttribute('aria-expanded', 'true');
 	await expect(field).toHaveAttribute('aria-autocomplete', 'list');
-	await expect(field).toHaveAttribute('aria-controls', 'buddy-extras-mentions-list');
+	await expect(field).toHaveAttribute('aria-controls', 'communitykit-mentions-list');
 
 	const option = list.getByRole('option', { name: new RegExp(first + ' Mentioned') });
 	await expect(option).toBeVisible();
@@ -126,7 +126,7 @@ test('the edit box: Enter inserts and keeps the box open; the saved post links t
 	await page.goto(permalink(id));
 	const item = page.locator('#activity-' + id);
 	await item.getByRole('button', { name: 'Edit', exact: true }).click();
-	const form = item.locator('form.buddy-extras-edit-form');
+	const form = item.locator('form.communitykit-edit-form');
 	const box = form.locator('textarea');
 	await expect(box).toBeFocused();
 	await expect(box).toHaveValue('Edit me ' + tag);
@@ -150,13 +150,13 @@ test('the endpoint refuses a forged request and logged-out visitors', async ({ a
 	const page = await as(A);
 	await page.goto(directory());
 	const forged = await page.evaluate(async () => {
-		const r = await fetch(window.buddyExtrasMentions.ajaxUrl + '?action=buddy_extras_mentions&_wpnonce=nope&term=a', { credentials: 'same-origin' });
+		const r = await fetch(window.communityKitMentions.ajaxUrl + '?action=communitykit_mentions&_wpnonce=nope&term=a', { credentials: 'same-origin' });
 		return r.status;
 	});
 	expect(forged).toBe(403);
 	const fine = await page.evaluate(async (term) => {
-		const c = window.buddyExtrasMentions;
-		const r = await fetch(c.ajaxUrl + '?action=buddy_extras_mentions&_wpnonce=' + c.nonce + '&term=' + encodeURIComponent(term), { credentials: 'same-origin' });
+		const c = window.communityKitMentions;
+		const r = await fetch(c.ajaxUrl + '?action=communitykit_mentions&_wpnonce=' + c.nonce + '&term=' + encodeURIComponent(term), { credentials: 'same-origin' });
 		return r.json();
 	}, typed);
 	expect(fine.success).toBe(true);
@@ -164,8 +164,8 @@ test('the endpoint refuses a forged request and logged-out visitors', async ({ a
 	expect(Object.keys(fine.data[0]).sort()).toEqual(['avatar', 'group', 'mention', 'name']);
 	// Without the cookies (a visitor): WordPress has no handler for it at all.
 	const visitor = await page.evaluate(async (term) => {
-		const c = window.buddyExtrasMentions;
-		const r = await fetch(c.ajaxUrl + '?action=buddy_extras_mentions&_wpnonce=' + c.nonce + '&term=' + encodeURIComponent(term), { credentials: 'omit' });
+		const c = window.communityKitMentions;
+		const r = await fetch(c.ajaxUrl + '?action=communitykit_mentions&_wpnonce=' + c.nonce + '&term=' + encodeURIComponent(term), { credentials: 'omit' });
 		return [r.status, await r.text()];
 	}, typed);
 	expect(visitor).toEqual([400, '0']);
@@ -183,7 +183,7 @@ test('module off: the page is as before', async ({ as }) => {
 		await field.pressSequentially('@' + typed);
 		expect(await page.locator('script[src*="assets/js/mentions"]').count()).toBe(0);
 		expect(await page.locator('link[href*="assets/css/mentions"]').count()).toBe(0);
-		await expect(page.locator('#buddy-extras-mentions-list')).toHaveCount(0);
+		await expect(page.locator('#communitykit-mentions-list')).toHaveCount(0);
 		expect(await field.getAttribute('role')).toBeNull();
 	} finally {
 		setExtrasModules({ mentions: true });
@@ -191,7 +191,7 @@ test('module off: the page is as before', async ({ as }) => {
 });
 
 // With the Rich Text Editor on: the member types in the editor's surface,
-// Mentions read it through the text field (buddyExtras.composer.field()).
+// Mentions read it through the text field (communityKit.composer.field()).
 test.describe('with the Rich Text Editor on', () => {
 	test.beforeAll(() => {
 		test.skip(!proRuns(), NO_PRO);
@@ -200,7 +200,7 @@ test.describe('with the Rich Text Editor on', () => {
 	test.afterAll(() => {
 		setExtrasModules({ rich_text: false, mentions: true });
 	});
-	const surfaceOf = (page) => page.locator('#whats-new-form .buddy-extras-rt-surface');
+	const surfaceOf = (page) => page.locator('#whats-new-form .communitykit-rt-surface');
 
 	test('a reply form with the editor: Enter inserts the mention and does not send or fold the form', async ({ as }) => {
 		const id = postUpdate(M.id, 'Rich reply to me ' + tag);
@@ -208,7 +208,7 @@ test.describe('with the Rich Text Editor on', () => {
 		await page.goto(permalink(id));
 		await page.locator('#acomment-comment-' + id).click();
 		const form = page.locator('#ac-form-' + id);
-		const surface = form.locator('.buddy-extras-rt-surface');
+		const surface = form.locator('.communitykit-rt-surface');
 		await expect(surface).toBeFocused();
 		await page.keyboard.type('Thanks');
 
@@ -235,8 +235,8 @@ test.describe('with the Rich Text Editor on', () => {
 		await page.goto(permalink(id));
 		const item = page.locator('#activity-' + id);
 		await item.getByRole('button', { name: 'Edit', exact: true }).click();
-		const form = item.locator('form.buddy-extras-edit-form');
-		const surface = form.locator('.buddy-extras-rt-surface');
+		const form = item.locator('form.communitykit-edit-form');
+		const surface = form.locator('.communitykit-rt-surface');
 		await expect(surface.locator('em')).toHaveText('rich');
 		await surface.evaluate((el) => {
 			el.focus();
@@ -316,7 +316,7 @@ test.describe('with the Rich Text Editor on', () => {
 		await page.keyboard.type('Typed ' + tag + ' @' + M.slug.slice(0, 3));
 		await page.waitForTimeout(600);
 		await expect(page.locator('.atwho-view:visible')).toHaveCount(0);
-		await expect(page.locator('#buddy-extras-mentions-list')).toHaveCount(0);
+		await expect(page.locator('#communitykit-mentions-list')).toHaveCount(0);
 		await page.keyboard.type(M.slug.slice(3) + ' ');
 		await page.locator('#aw-whats-new-submit').click();
 		const entry = page.locator('#activity-stream li.activity-item', { hasText: tag }).first();

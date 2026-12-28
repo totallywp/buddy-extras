@@ -1,10 +1,10 @@
 /**
- * Buddy Extras: Edit Activity.
+ * CommunityKit: Edit Activity.
  *
  * The Edit button of a post or reply (includes/edit-activity/edit-activity.php)
  * opens an edit form in place of its text: the text, and the fields others
- * added (PHP filter buddy_extras_edit_activity_fields). Save sends the form,
- * every field with a name (admin-ajax buddy_extras_edit_activity_save), and
+ * added (PHP filter communitykit_edit_activity_fields). Save sends the form,
+ * every field with a name (admin-ajax communitykit_edit_activity_save), and
  * puts the entry as the stream shows it in place of the old one; Cancel (or
  * Escape) puts the old text back. One form at a time. The button says whether its form is open
  * (aria-expanded); after saving or cancelling the focus returns to it, and a
@@ -13,20 +13,20 @@
  * For the scripts of those fields, DOM events on the form element; they
  * bubble, so one listener on document is enough:
  *
- * - buddy-extras-edit-form:open: the form is in the page. Set your field up.
+ * - communitykit-edit-form:open: the form is in the page. Set your field up.
  *   detail: { id, comment } (the post's id, whether it is a reply).
- * - buddy-extras-edit-form:save: the member pressed Save, nothing is sent
+ * - communitykit-edit-form:save: the member pressed Save, nothing is sent
  *   yet. Not ready (an upload is running)? Call event.preventDefault() and
  *   set event.detail.message to what the member should read; they press Save
  *   again later. detail: { id, comment, message }.
- * - buddy-extras-edit-form:close: the form is about to go. Clean up.
+ * - communitykit-edit-form:close: the form is about to go. Clean up.
  *   detail: { id, comment, saved }: saved is true after a successful save,
  *   false when the changes are dropped.
- * - buddy-extras-edit-form:change: the other way round. Dispatch it, with
+ * - communitykit-edit-form:change: the other way round. Dispatch it, with
  *   bubbles, on your field or on the form when the member changed something,
  *   so closing the form asks "Discard your changes?" first.
  *
- *     document.addEventListener( 'buddy-extras-edit-form:save', function ( e ) {
+ *     document.addEventListener( 'communitykit-edit-form:save', function ( e ) {
  *         if ( e.target.querySelector( '.my-field.is-loading' ) ) {
  *             e.preventDefault();
  *             e.detail.message = 'Please wait until the map has loaded.';
@@ -34,15 +34,15 @@
  *     } );
  *
  * After a save, once the new entry is in the page, document gets the jQuery
- * event buddy-extras-activity-edited (post id, entry).
+ * event communitykit-activity-edited (post id, entry).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @license GPL-3.0-or-later
  */
 ( function ( $, window, document ) {
 	'use strict';
 
-	var settings = window.BuddyExtrasEditActivity || {},
+	var settings = window.CommunityKitEditActivity || {},
 		strings = settings.strings || {},
 		open = null,
 		$status = null,
@@ -56,7 +56,7 @@
 	 */
 	function speak( text ) {
 		if ( ! $status ) {
-			$status = $( '<div class="buddy-extras-screen-reader-text" role="status" aria-live="polite"></div>' ).appendTo( document.body );
+			$status = $( '<div class="communitykit-screen-reader-text" role="status" aria-live="polite"></div>' ).appendTo( document.body );
 		}
 		$status.text( '' );
 		window.setTimeout( function () {
@@ -72,8 +72,8 @@
 	 * @return {Object|null} { id, comment, $item, $target }
 	 */
 	function targetOf( $button ) {
-		var id = parseInt( $button.attr( 'data-buddy-extras-edit-activity' ), 10 ),
-			comment = '1' === $button.attr( 'data-buddy-extras-edit-comment' ),
+		var id = parseInt( $button.attr( 'data-communitykit-edit-activity' ), 10 ),
+			comment = '1' === $button.attr( 'data-communitykit-edit-comment' ),
 			$item,
 			$target;
 
@@ -86,7 +86,7 @@
 			if ( ! $target.length ) {
 				$target = $item.find( '.activity-content' ).first().children( '.activity-header' ).first();
 				$target = $target.length ? $target : $item.find( '.activity-content' ).first();
-				$target.data( 'buddyExtrasKeep', true );
+				$target.data( 'communityKitKeep', true );
 			}
 		}
 
@@ -102,7 +102,7 @@
 	 * @return {Event} The event, after its listeners ran.
 	 */
 	function tell( current, name, detail ) {
-		var event = new window.CustomEvent( 'buddy-extras-edit-form:' + name, {
+		var event = new window.CustomEvent( 'communitykit-edit-form:' + name, {
 			bubbles: true,
 			cancelable: 'save' === name,
 			detail: $.extend( { id: current.id, comment: current.comment }, detail )
@@ -125,7 +125,7 @@
 		open = null;
 		tell( current, 'close', { saved: false } );
 		current.$form.remove();
-		if ( ! current.$target.data( 'buddyExtrasKeep' ) ) {
+		if ( ! current.$target.data( 'communityKitKeep' ) ) {
 			current.$target.prop( 'hidden', false );
 		}
 		current.$button.attr( 'aria-expanded', 'false' ).prop( 'disabled', false );
@@ -199,7 +199,7 @@
 
 		$button.prop( 'disabled', true ).attr( 'aria-busy', 'true' );
 		speak( strings.loading );
-		request( { action: 'buddy_extras_edit_activity_form', nonce: settings.nonce, activity_id: target.id } )
+		request( { action: 'communitykit_edit_activity_form', nonce: settings.nonce, activity_id: target.id } )
 			.done( function ( response ) {
 				var $form,
 					$text;
@@ -209,7 +209,7 @@
 				}
 				$form = $( response.data.html );
 				$text = $form.find( 'textarea' ).first(); // the fields of others come after it
-				if ( target.$target.data( 'buddyExtrasKeep' ) ) {
+				if ( target.$target.data( 'communityKitKeep' ) ) {
 					target.$target.after( $form );
 				} else {
 					target.$target.prop( 'hidden', true ).after( $form );
@@ -219,7 +219,7 @@
 				open = $.extend( target, { $form: $form, form: $form.filter( 'form' ).add( $form.find( 'form' ) )[ 0 ], $text: $text, dirty: false, text: $text.val() } );
 				$button.attr( 'aria-expanded', 'true' );
 				tell( open, 'open' );
-				$form.on( 'buddy-extras-edit-form:change', function () {
+				$form.on( 'communitykit-edit-form:change', function () {
 					if ( open ) {
 						open.dirty = true;
 					}
@@ -251,7 +251,7 @@
 		if ( ! current ) {
 			return;
 		}
-		$message = current.$form.find( '.buddy-extras-edit-form__message' );
+		$message = current.$form.find( '.communitykit-edit-form__message' );
 		ready = tell( current, 'save', { message: '' } );
 		if ( ready.defaultPrevented ) {
 			$message.text( ready.detail.message || strings.wait );
@@ -260,7 +260,7 @@
 
 		// Every field with a name, then the four of this request.
 		data = new window.FormData( current.form );
-		data.set( 'action', 'buddy_extras_edit_activity_save' );
+		data.set( 'action', 'communitykit_edit_activity_save' );
 		data.set( 'nonce', settings.nonce );
 		data.set( 'activity_id', String( current.id ) );
 		data.set( 'content', current.$text.val() );
@@ -297,10 +297,10 @@
 				current.$target.prop( 'hidden', false );
 				// The fresh markup may hold a new Edit button (it sits in the
 				// part that was replaced): focus the one on the page.
-				$button = current.$item.find( '.buddy-extras-edit-button[data-buddy-extras-edit-activity="' + current.id + '"]' ).first();
+				$button = current.$item.find( '.communitykit-edit-button[data-communitykit-edit-activity="' + current.id + '"]' ).first();
 				( $button.length ? $button : current.$button ).attr( 'aria-expanded', 'false' ).trigger( 'focus' );
 				speak( strings.saved );
-				$( document ).trigger( 'buddy-extras-activity-edited', [ current.id, current.$item ] );
+				$( document ).trigger( 'communitykit-activity-edited', [ current.id, current.$item ] );
 			} )
 			.fail( function ( xhr ) {
 				$message.text( errorOf( xhr ) );
@@ -311,15 +311,15 @@
 	}
 
 	$( document )
-		.on( 'click', '.buddy-extras-edit-button', function ( e ) {
+		.on( 'click', '.communitykit-edit-button', function ( e ) {
 			e.preventDefault();
 			edit( $( this ) );
 		} )
-		.on( 'submit', '.buddy-extras-edit-form', function ( e ) {
+		.on( 'submit', '.communitykit-edit-form', function ( e ) {
 			e.preventDefault();
 			save();
 		} )
-		.on( 'click', '.buddy-extras-edit-form__cancel', function ( e ) {
+		.on( 'click', '.communitykit-edit-form__cancel', function ( e ) {
 			e.preventDefault();
 			if ( changed() && ! window.confirm( strings.confirm ) ) {
 				return;
@@ -330,13 +330,13 @@
 		// In bp-legacy and Nouveau, Edit (and bp-legacy's Cancel) are links
 		// with role="button", as the pack prints its own: Space presses them
 		// as it presses a button (Enter already follows the link's click).
-		.on( 'keydown', 'a.buddy-extras-edit-button[role="button"], a.buddy-extras-edit-form__cancel[role="button"]', function ( e ) {
+		.on( 'keydown', 'a.communitykit-edit-button[role="button"], a.communitykit-edit-form__cancel[role="button"]', function ( e ) {
 			if ( ' ' === e.key || 'Spacebar' === e.key ) {
 				e.preventDefault();
 				$( this ).trigger( 'click' );
 			}
 		} )
-		.on( 'keydown', '.buddy-extras-edit-form', function ( e ) {
+		.on( 'keydown', '.communitykit-edit-form', function ( e ) {
 			if ( 'Escape' === e.key && open && ! $( e.target ).closest( '.atwho-view' ).length ) {
 				e.preventDefault();
 				if ( changed() && ! window.confirm( strings.confirm ) ) {

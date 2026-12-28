@@ -5,28 +5,22 @@
  *
  * BuddyBoss 3.x stored these under buddyboss_* keys; Buddy Classic 1.0.0
  * renamed them, and its theme copied them until the modules moved into this
- * plugin. Now this plugin copies the Wall's; the theme copies theme settings and
- * the slides, which are its own since 2.0.0.
+ * plugin. Now this plugin copies the Wall's; the theme copies theme settings
+ * and the slides, which are its own.
  *
  * Rules (the same as the theme's migration):
  * - Copy, never delete. Old keys stay, so switching back still works.
  * - Never overwrite a value that already exists under the new key.
  * - Idempotent: running it again only copies what is still missing.
  *
- * The slides, the switch Slides had and the records of the slides this
- * migration renamed until 1.6.0 (the option bc_extras_migrated_slide_ids) are
- * never touched: the Buddy Classic theme reads them.
- *
  * Photos, their tables and what is stored with them are left as they are: the
- * plugin that runs Photos copies them (Buddy Media). Only two settings are
- * kept for it (remember_photos_settings()), because the data version this
- * migration stores would tell it that there is nothing left to find out.
+ * plugin that runs Photos copies them (MediaKit).
  *
  * Runs on plugin activation, after a theme switch, and, through a stored
- * version number, once after an update. `wp buddy-extras migrate
+ * version number, once after an update. `wp communitykit migrate
  * [--dry-run]` runs it by hand and reports.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.0.0
  */
 
@@ -38,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Copies the Wall's settings and data into the plugin's keys.
  */
-class Buddy_Extras_Migration {
+class CommunityKit_Migration {
 
 	/**
 	 * Version of the data layout. Raise it, and add the step, when a new
@@ -49,17 +43,17 @@ class Buddy_Extras_Migration {
 	/**
 	 * Option that stores the migrated data version (the done-flag).
 	 */
-	const VERSION_OPTION = 'bc_extras_db_version';
+	const VERSION_OPTION = 'communitykit_db_version';
 
 	/**
 	 * Option that stores the summary of the last run.
 	 */
-	const LOG_OPTION = 'bc_extras_migration_log';
+	const LOG_OPTION = 'communitykit_migration_log';
 
 	/**
 	 * Transient that keeps two requests from migrating at the same time.
 	 */
-	const LOCK = 'bc_extras_migration_lock';
+	const LOCK = 'communitykit_migration_lock';
 
 	/**
 	 * Whether to only report what would change.
@@ -80,7 +74,7 @@ class Buddy_Extras_Migration {
 	 *
 	 * @var int
 	 */
-	protected $likes_batch_size = Buddy_Extras_Likes_Backfill::BATCH;
+	protected $likes_batch_size = CommunityKit_Likes_Backfill::BATCH;
 
 	/**
 	 * Passes of the likes backfill per run; 0 = until it is finished.
@@ -91,7 +85,7 @@ class Buddy_Extras_Migration {
 
 	/**
 	 * Whether the likes backfill starts again from the first member, also
-	 * when it finished before (`wp buddy-extras migrate`).
+	 * when it finished before (`wp communitykit migrate`).
 	 *
 	 * @var bool
 	 */
@@ -132,7 +126,7 @@ class Buddy_Extras_Migration {
 	public static function run_locked() {
 		// BuddyBoss 3.x still uses the old data: wait until the site has
 		// switched to another theme.
-		if ( buddy_extras_buddyboss_theme_active() ) {
+		if ( communitykit_buddyboss_theme_active() ) {
 			return;
 		}
 
@@ -144,10 +138,14 @@ class Buddy_Extras_Migration {
 		// One pass of the likes backfill per request, so a big site never
 		// times out; the next request goes on where this one stopped.
 		$migration = new self();
-		$migration->set_likes_batches( Buddy_Extras_Likes_Backfill::BATCH, 1 );
+		$migration->set_likes_batches( CommunityKit_Likes_Backfill::BATCH, 1 );
 		$migration->run();
 
-		delete_transient( self::LOCK );
+		// A database that refuses to create the tables is asked again when the
+		// lock runs out, not on every request.
+		if ( $migration->is_complete() || CommunityKit_Relations_Schema::tables_exist() ) {
+			delete_transient( self::LOCK );
+		}
 	}
 
 	/**
@@ -174,8 +172,9 @@ class Buddy_Extras_Migration {
 
 	/**
 	 * Whether the last run() finished every step. When it did not (the
-	 * likes backfill stopped after its passes), the data version is not
-	 * raised, so the next run goes on.
+	 * likes backfill stopped after its passes, or the database did not
+	 * create the relation tables), the data version is not raised, so the
+	 * next run goes on.
 	 *
 	 * @return bool
 	 */
@@ -194,12 +193,16 @@ class Buddy_Extras_Migration {
 
 		$this->migrate_settings();
 		$this->migrate_activity_meta();
-		$this->remember_photos_settings();
 		$this->install_relations_tables();
 		$this->backfill_likes();
 		$this->install_audience_column();
 
 		if ( ! $this->dry_run ) {
+			// Every step may be skipped, but the tables have to be there: the
+			// data version says so to CommunityKit_Relations_Schema::ready().
+			if ( ! CommunityKit_Relations_Schema::tables_exist() ) {
+				$this->complete = false;
+			}
 			if ( $this->is_complete() ) {
 				update_option( self::VERSION_OPTION, self::DB_VERSION );
 			}
@@ -254,48 +257,29 @@ class Buddy_Extras_Migration {
 	 */
 
 	/**
-	 * Where the module switches were stored, newest first: the first option
+	 * Where the switch of the Wall was stored, newest first: the first option
 	 * that exists wins.
 	 *
-	 * @return array<string, array{on: string[], theme_options: string[], mod: string}> Module => sources.
+	 * @return array{on: string[], theme_options: string[], mod: string}
 	 */
 	public static function settings_sources() {
 		return array(
-			'wall'   => array(
-				'on'            => array( 'buddy_classic_wall_on', 'buddyboss_wall_on' ),
-				'theme_options' => array( 'buddy_classic_theme_options', 'buddyboss_theme_options' ),
-				'mod'           => 'mod_wall',
-			),
-			'photos' => array(
-				'on'            => array( 'buddy_classic_pics_on', 'buddyboss_pics_on' ),
-				'theme_options' => array( 'buddy_classic_theme_options', 'buddyboss_theme_options' ),
-				'mod'           => 'mod_pics',
-			),
+			'on'            => array( 'buddy_classic_wall_on', 'buddyboss_wall_on' ),
+			'theme_options' => array( 'buddy_classic_theme_options', 'buddyboss_theme_options' ),
+			'mod'           => 'mod_wall',
 		);
 	}
 
 	/**
 	 * Activity meta keys, copied per activity. Earlier entries win.
 	 *
-	 * The new keys keep the names Buddy Classic gave them: they are stored
-	 * data, and renaming them again would only add another copy.
-	 *
 	 * @return array<int, array{0: string, 1: string}> List of array( old key, new key ).
 	 */
 	public static function activity_meta_map() {
 		return array(
-			array( 'buddyboss_wall_action', 'buddy_classic_wall_action' ),
+			array( 'buddy_classic_wall_action', 'communitykit_wall_action' ),
+			array( 'buddyboss_wall_action', 'communitykit_wall_action' ),
 		);
-	}
-
-	/**
-	 * Activity meta keys that hold a Photos 1.0 photo (an attachment id), in
-	 * order: the first one an item has wins.
-	 *
-	 * @return string[]
-	 */
-	public static function photos_1_keys() {
-		return array( 'buddy_classic_pics_aid', 'buddyboss_pics_aid', 'bboss_pics_aid' );
 	}
 
 	/*
@@ -312,9 +296,9 @@ class Buddy_Extras_Migration {
 	 * run creates them and the others find them.
 	 */
 	protected function install_relations_tables() {
-		$tables  = Buddy_Extras_Relations_Schema::member_table() . ', ' . Buddy_Extras_Relations_Schema::content_table();
-		$existed = Buddy_Extras_Relations_Schema::tables_exist();
-		$changes = Buddy_Extras_Relations_Schema::install( ! $this->dry_run );
+		$tables  = CommunityKit_Relations_Schema::member_table() . ', ' . CommunityKit_Relations_Schema::content_table();
+		$existed = CommunityKit_Relations_Schema::tables_exist();
+		$changes = CommunityKit_Relations_Schema::install( ! $this->dry_run );
 
 		if ( empty( $changes ) ) {
 			$this->add_log( 'relations', 'schema', $tables, 'exists' );
@@ -340,9 +324,9 @@ class Buddy_Extras_Migration {
 	 * @since 1.6.0
 	 */
 	protected function install_audience_column() {
-		$to = Buddy_Extras_Activity_Audience_Column::table() . '.' . Buddy_Extras_Activity_Audience_Column::COLUMN;
+		$to = CommunityKit_Activity_Audience_Column::table() . '.' . CommunityKit_Activity_Audience_Column::COLUMN;
 
-		switch ( Buddy_Extras_Activity_Audience_Column::install( ! $this->dry_run ) ) {
+		switch ( CommunityKit_Activity_Audience_Column::install( ! $this->dry_run ) ) {
 			case 'exists':
 				$this->add_log( 'audience', 'schema', $to, 'exists' );
 				break;
@@ -364,34 +348,34 @@ class Buddy_Extras_Migration {
 	}
 
 	/**
-	 * Copies BuddyPress favorites into like rows (Buddy_Extras_Likes_Backfill):
+	 * Copies BuddyPress favorites into like rows (CommunityKit_Likes_Backfill):
 	 * once, in passes of 500 members (one per request in the automatic runs,
 	 * which go on from where the last one stopped), and again from the first
-	 * member with `wp buddy-extras migrate` (only what is missing is added).
+	 * member with `wp communitykit migrate` (only what is missing is added).
 	 * Until it is finished the data version is not raised. It needs
 	 * BuddyPress's activity component (the items' types); without it the
 	 * step is skipped and does not hold the version back:
-	 * `wp buddy-extras migrate` copies the likes later.
+	 * `wp communitykit migrate` copies the likes later.
 	 */
 	protected function backfill_likes() {
 		$from = 'bp_favorite_activities';
-		$to   = Buddy_Extras_Relations_Schema::content_table();
+		$to   = CommunityKit_Relations_Schema::content_table();
 
-		if ( '' === buddy_extras_relations_activity_table() ) {
+		if ( '' === communitykit_relations_activity_table() ) {
 			$this->add_log( 'likes', $from, $to, 'skipped (the activity component is off)', 0 );
 			return;
 		}
-		if ( ! $this->likes_restart && Buddy_Extras_Likes_Backfill::is_done() ) {
+		if ( ! $this->likes_restart && CommunityKit_Likes_Backfill::is_done() ) {
 			$this->add_log( 'likes', $from, $to, 'exists', 0 );
 			return;
 		}
-		if ( ! $this->dry_run && ! Buddy_Extras_Relations_Schema::tables_exist() ) {
+		if ( ! $this->dry_run && ! CommunityKit_Relations_Schema::tables_exist() ) {
 			$this->add_log( 'likes', $from, $to, 'skipped (the tables could not be created)', 0 );
 			$this->complete = false;
 			return;
 		}
 
-		$result = Buddy_Extras_Likes_Backfill::run(
+		$result = CommunityKit_Likes_Backfill::run(
 			array(
 				'batch_size'  => $this->likes_batch_size,
 				'max_batches' => $this->likes_max_batches,
@@ -415,50 +399,39 @@ class Buddy_Extras_Migration {
 	}
 
 	/**
-	 * Builds the plugin settings from the theme's old module switches.
+	 * Builds the plugin settings from the theme's old switch of the Wall.
 	 *
-	 * Like the theme did, a module is on when its "_on" option is set or the
+	 * Like the theme did, the Wall is on when its "_on" option is set or the
 	 * theme options have its mod_ flag. Nothing is written when the plugin
 	 * settings already exist (they were saved, or migrated before), or when no
 	 * old switch exists (the defaults apply).
 	 */
 	protected function migrate_settings() {
-		$target = BUDDY_EXTRAS_SETTINGS_OPTION;
+		$target = COMMUNITYKIT_SETTINGS_OPTION;
 
 		if ( null !== $this->get_existing_option( $target ) ) {
 			$this->add_log( 'settings', 'module switches', $target, 'exists' );
 			return;
 		}
 
-		$settings = buddy_extras_default_settings();
-		$modules  = self::settings_sources();
+		$settings = communitykit_default_settings();
+		$sources  = self::settings_sources();
 		$from     = array();
-		if ( buddy_extras_photos_run_elsewhere() ) {
-			unset( $modules['photos'] );
+		$on       = false;
+
+		$option = $this->first_existing_option( $sources['on'] );
+		if ( null !== $option ) {
+			$on     = 1 === (int) $option[1];
+			$from[] = $option[0];
 		}
 
-		foreach ( $modules as $module => $sources ) {
-			$found = false;
-			$on    = false;
-
-			$option = $this->first_existing_option( $sources['on'] );
-			if ( null !== $option ) {
-				$found  = true;
-				$on     = 1 === (int) $option[1];
-				$from[] = $option[0];
-			}
-
-			$options = $this->first_existing_option( $sources['theme_options'] );
-			if ( null !== $options && is_array( $options[1] ) && isset( $options[1][ $sources['mod'] ] ) ) {
-				$found  = true;
-				$on     = $on || (bool) $options[1][ $sources['mod'] ];
-				$from[] = $options[0] . '[' . $sources['mod'] . ']';
-			}
-
-			if ( $found ) {
-				$settings[ $module ] = $on;
-			}
+		$options = $this->first_existing_option( $sources['theme_options'] );
+		if ( null !== $options && is_array( $options[1] ) && isset( $options[1][ $sources['mod'] ] ) ) {
+			$on     = $on || (bool) $options[1][ $sources['mod'] ];
+			$from[] = $options[0] . '[' . $sources['mod'] . ']';
 		}
+
+		$settings['wall'] = $on;
 
 		if ( empty( $from ) ) {
 			$this->add_log( 'settings', 'module switches', $target, 'missing' );
@@ -525,87 +498,6 @@ class Buddy_Extras_Migration {
 		if ( $copied_any ) {
 			$this->flush_cache_group( 'activity_meta' );
 		}
-	}
-
-	/**
-	 * Keeps two things about Photos for the plugin that runs it next, which
-	 * reads them from the stored settings: whether Photos was on (from the
-	 * old switches, see migrate_settings()), and the slug of its tab,
-	 * `pictures`, on a site that had the tab of Photos 1.0, whose links and
-	 * search results point to /members/{name}/pictures/. No photo and nothing
-	 * stored with one is touched.
-	 *
-	 * The slug is decided once, on the run that takes the site to schema
-	 * version 4 or later, as it was before 2.0.0: the photo posts of Photos
-	 * 2.0 carry the same activity meta as those of Photos 1.0, so a later run
-	 * would take them for a Photos 1.0 tab. A slug that is stored stays.
-	 * Nothing is done while another plugin runs Photos: it has settings of
-	 * its own.
-	 *
-	 * @since 2.0.0 (the slug since 1.1.0, in migrate_photos_slug())
-	 */
-	protected function remember_photos_settings() {
-		$target = BUDDY_EXTRAS_SETTINGS_OPTION . '[photos_slug]';
-		$saved  = $this->get_existing_option( BUDDY_EXTRAS_SETTINGS_OPTION );
-		$saved  = is_array( $saved ) ? $saved : array();
-
-		if ( buddy_extras_photos_run_elsewhere() || (int) get_option( self::VERSION_OPTION, 0 ) >= 4 ) {
-			return;
-		}
-		if ( array_key_exists( 'photos_slug', $saved ) ) {
-			$this->add_log( 'photos_slug', 'detected', $target, 'exists' );
-			return;
-		}
-
-		$reason = $this->photos_1_tab_reason();
-		if ( '' === $reason ) {
-			$this->add_log( 'photos_slug', 'no Photos 1.0 tab', $target, 'default (photos)' );
-			return;
-		}
-
-		if ( ! $this->dry_run ) {
-			// The whole set, so the settings sanitizer (registered in the
-			// admin) keeps every other value as it is.
-			update_option( BUDDY_EXTRAS_SETTINGS_OPTION, array_merge( buddy_extras_get_settings(), $saved, array( 'photos_slug' => 'pictures' ) ) );
-		}
-		$this->add_log( 'photos_slug', 'pictures (' . $reason . ')', $target, $this->dry_run ? 'would copy' : 'copied' );
-	}
-
-	/**
-	 * Why the site had the Photos tab of Photos 1.0 at /pictures/, or ''
-	 * (see remember_photos_settings()).
-	 *
-	 * @return string
-	 */
-	protected function photos_1_tab_reason() {
-		global $wpdb;
-
-		$version = (int) get_option( self::VERSION_OPTION, 0 );
-		if ( $version > 0 && $version < 4 && ! empty( buddy_extras_photos_stored_settings()['photos'] ) ) {
-			return 'Photos on in an earlier version';
-		}
-
-		$meta_table = $this->activity_meta_table();
-		if ( '' !== $meta_table ) {
-			$keys = self::photos_1_keys();
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off check whether any photo post exists.
-			$found = $wpdb->get_var( $wpdb->prepare( 'SELECT activity_id FROM %i WHERE meta_key IN ( ' . implode( ', ', array_fill( 0, count( $keys ), '%s' ) ) . ' ) LIMIT 1', array_merge( array( $meta_table ), $keys ) ) );
-			if ( null !== $found ) {
-				return 'Photos 1.0 posts';
-			}
-		}
-
-		$sources = self::settings_sources()['photos'];
-		$option  = $this->first_existing_option( $sources['on'] );
-		if ( null !== $option && 1 === (int) $option[1] ) {
-			return $option[0];
-		}
-		$options = $this->first_existing_option( $sources['theme_options'] );
-		if ( null !== $options && is_array( $options[1] ) && ! empty( $options[1][ $sources['mod'] ] ) ) {
-			return $options[0] . '[' . $sources['mod'] . ']';
-		}
-
-		return '';
 	}
 
 	/*

@@ -18,11 +18,11 @@ Members see how this works on [Your Wall and News Feed](wall-and-news-feed.md) a
 
 ## Switch the Wall on
 
-1. Go to **Settings > Buddy Extras > Features**.
+1. Go to **Settings > CommunityKit > Features**.
 2. Find **Wall** in the group **Activity stream** and switch it on.
 3. Select **Save changes**.
 
-The Wall is off on a new install. Once it is on, **Settings > Buddy Extras > Wall** is in the menu. If that page says "Wall is switched on, but not running yet", the rest of the note says why (see below).
+The Wall is off on a new install. Once it is on, **Settings > CommunityKit > Wall** is in the menu. If that page says "Wall is switched on, but not running yet", the rest of the note says why (see below).
 
 ![The Wall page of the settings: what the Wall does, and the Good to know card](images/settings-wall.png)
 
@@ -36,7 +36,7 @@ The Wall runs only when all of these are true:
 - The site uses BuddyPress's Nouveau or Legacy template pack (**Settings > BuddyPress > Options**). With the Buddy Classic theme, only the Legacy pack counts.
 - No BuddyBoss 3.x or 4.x theme is active.
 
-If something is missing, the Wall's row on **Features** has a note that starts with "Needs", names what is missing, and ends with "Until then it stays off." See [Requirements for Buddy Extras](requirements.md) for the full list.
+If something is missing, the Wall's row on **Features** has a note that starts with "Needs", names what is missing, and ends with "Until then it stays off." See [Requirements for CommunityKit](requirements.md) for the full list.
 
 ## The Wall has no settings
 
@@ -51,7 +51,7 @@ When the Wall is off, its page is not in the menu. An old link to it opens **Fea
 What members see on a post depends on the theme.
 
 - With the **Buddy Classic theme**, the buttons read **Like** and **Unlike**.
-- With **any other theme**, in either template pack, Buddy Extras adds no Like buttons. Members keep BuddyPress's own **Favorite** and **Remove Favorite** buttons. The Wall still adds the line that says who likes a post.
+- With **any other theme**, in either template pack, CommunityKit adds no Like buttons. Members keep BuddyPress's own **Favorite** and **Remove Favorite** buttons. The Wall still adds the line that says who likes a post.
 
 The Wall's description on **Features** follows the theme: with Buddy Classic it says "Favorite" becomes "Like"; with other themes it says each update lists who likes it, with BuddyPress's **Favorite** button.
 
@@ -77,4 +77,4 @@ Wall posts are ordinary activity updates. They appear in the site-wide activity 
 - [The settings page and switching features on](settings-overview.md)
 - [Your Wall and News Feed](wall-and-news-feed.md)
 - [Liking posts](liking-posts.md)
-- [Requirements for Buddy Extras](requirements.md)
+- [Requirements for CommunityKit](requirements.md)

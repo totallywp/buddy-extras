@@ -4,11 +4,10 @@
  * plugin is deleted" it removes nothing; with it, it removes every
  * option and network option of the plugin's own, the members' notification
  * preferences, the two relation tables and the tables modules declare, and
- * keeps every slide (published, drafts and those in the Trash), the switch
- * Slides had and the records of renamed slides (they are the Buddy Classic
- * theme's), activity posts, likes (BuddyPress favorites), photos, Photos' tables,
- * options and stored settings (whether or not a plugin runs Photos now),
- * any table a module declares without buddy_extras_ in its name, and the map
+ * keeps every slide (published, drafts and those in the Trash; they are the
+ * Buddy Classic theme's), activity posts, likes (BuddyPress favorites), photos,
+ * Photos' tables and options (whether or not a plugin runs Photos now),
+ * any table a module declares without communitykit_ in its name, and the map
  * of copied BuddyBoss Media albums.
  *
  * Runs uninstall.php in this process (the plugin stays installed). The
@@ -19,7 +18,7 @@
  * and removes.
  * Run through tests/integration/run.sh (wp eval-file).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -42,9 +41,9 @@ $tn_created  = array(
 );
 $tn_restored = false;
 // The test module's tables: one the uninstall drops, one it must keep (no
-// buddy_extras_ in its name).
+// communitykit_ in its name).
 $tn_module_tables = array(
-	'drop' => $wpdb->prefix . 'buddy_extras_uninstall_test',
+	'drop' => $wpdb->prefix . 'communitykit_uninstall_test',
 	'keep' => $wpdb->prefix . 'bcx_uninstall_keep',
 );
 
@@ -103,16 +102,15 @@ function t_option( $name ) {
  */
 function tn_options() {
 	$core = array(
-		'bc_extras_settings',
-		'bc_extras_db_version',
-		'bc_extras_migration_log',
-		'bc_extras_tabs',
-		'bc_extras_tabs_seen',
-		'bc_extras_old_plugins_copied',
-		'buddy_extras_last_release',
+		'communitykit_settings',
+		'communitykit_db_version',
+		'communitykit_migration_log',
+		'communitykit_tabs',
+		'communitykit_tabs_seen',
+		'communitykit_old_plugins_copied',
 	);
 	// And every option a module declares (its registration's `options`).
-	return array_merge( array_values( array_unique( array_merge( $core, buddy_extras_uninstall_options() ) ) ), tn_photo_options(), tn_slides_options() );
+	return array_merge( array_values( array_unique( array_merge( $core, communitykit_uninstall_options() ) ) ), tn_photo_options() );
 }
 
 /**
@@ -122,39 +120,33 @@ function tn_options() {
  * @return string[]
  */
 function tn_photo_options() {
-	return array( 'bc_extras_photos_1_cursor', 'bc_extras_media_copy_state', 'bc_extras_media_copied', 'bc_extras_media_settings_copied', 'bc_extras_media_album_map', 'buddy_extras_photos_library', 'buddy_extras_photos_library_step', 'buddy_extras_photos_elsewhere', 'buddy_extras_photos_settings_return' );
-}
-
-/**
- * The records of the slides that came from BuddyBoss 3.x, written by this
- * plugin until 1.6.0 and by the theme, which reads both.
- *
- * @return string[]
- */
-function tn_slides_options() {
-	return array( 'bc_extras_migrated_slide_ids', 'buddy_classic_migrated_slide_ids' );
+	return array( 'mediakit_bp_photos_1_cursor', 'mediakit_bp_media_copy_state', 'mediakit_bp_media_copied', 'mediakit_bp_media_settings_copied', 'mediakit_bp_media_album_map', 'mediakit_bp_photos_library', 'mediakit_bp_photos_library_step', 'communitykit_photos_settings_return' );
 }
 
 /**
  * The options the feature modules declare (Reporting and Moderation,
  * Hashtags, Emoji Picker, Reactions, Activity Announcements, Who Can Use
- * What, Posting Rules, Trending Posts).
+ * What, Posting Rules, Trending Posts, Points and Levels, Paid Groups).
  *
  * @return string[]
  */
 function tn_feature_options() {
 	return array(
-		'buddy_extras_moderation_schema',
-		'buddy_extras_hashtags_schema',
-		'buddy_extras_emoji_storage',
-		'buddy_extras_reactions_types',
-		'buddy_extras_activity_types_off',
-		'buddy_extras_audience',
-		'buddy_extras_feature_roles',
-		'buddy_extras_posting_rules_since',
-		'buddy_extras_waiting_told',
-		'_transient_buddy_extras_trending',
-		'_transient_timeout_buddy_extras_trending',
+		'communitykit_moderation_schema',
+		'communitykit_hashtags_schema',
+		'communitykit_emoji_storage',
+		'communitykit_reactions_types',
+		'communitykit_activity_types_off',
+		'communitykit_audience',
+		'communitykit_feature_roles',
+		'communitykit_posting_rules_since',
+		'communitykit_waiting_told',
+		'_transient_communitykit_trending',
+		'_transient_timeout_communitykit_trending',
+		'communitykit_points_schema',
+		'communitykit_points_page',
+		'communitykit_paid_groups_schema',
+		'communitykit_paid_groups_last_check',
 	);
 }
 
@@ -165,17 +157,17 @@ function tn_feature_options() {
  * @return string[]
  */
 function tn_feature_user_meta() {
-	return array( 'buddy_extras_feed_autoload', 'buddy_extras_following_count', 'buddy_extras_followers_count', 'buddy_extras_member_privacy_profile', 'buddy_extras_member_privacy_listed', 'buddy_extras_suspended', 'buddy_extras_warning_open', 'buddy_extras_needs_approval', 'buddy_extras_trusted', 'buddy_extras_request_times' );
+	return array( 'communitykit_feed_autoload', 'communitykit_following_count', 'communitykit_followers_count', 'communitykit_member_privacy_profile', 'communitykit_member_privacy_listed', 'communitykit_suspended', 'communitykit_warning_open', 'communitykit_needs_approval', 'communitykit_trusted', 'communitykit_request_times' );
 }
 
 /**
  * The tables the feature modules declare: Reporting and Moderation (with the
- * safety layer's two) and Hashtags, with BuddyPress's prefix.
+ * safety layer's two), Hashtags, Points and Levels, and Paid Groups, with BuddyPress's prefix.
  *
  * @return string[]
  */
 function tn_feature_tables() {
-	return array( bp_core_get_table_prefix() . 'buddy_extras_reports', bp_core_get_table_prefix() . 'buddy_extras_member_actions', bp_core_get_table_prefix() . 'buddy_extras_moderation_log', bp_core_get_table_prefix() . 'buddy_extras_hashtags' );
+	return array( bp_core_get_table_prefix() . 'communitykit_reports', bp_core_get_table_prefix() . 'communitykit_member_actions', bp_core_get_table_prefix() . 'communitykit_moderation_log', bp_core_get_table_prefix() . 'communitykit_hashtags', bp_core_get_table_prefix() . 'communitykit_points', bp_core_get_table_prefix() . 'communitykit_paid_members' );
 }
 
 /**
@@ -184,7 +176,7 @@ function tn_feature_tables() {
  * @return string[]
  */
 function tn_network_options() {
-	return array( 'buddy_extras_relations_schema', 'buddy_extras_likes_backfill_cursor', 'buddy_extras_likes_backfill_done', 'buddy_extras_safety_schema' );
+	return array( 'communitykit_relations_schema', 'communitykit_likes_backfill_cursor', 'communitykit_likes_backfill_done', 'communitykit_safety_schema' );
 }
 
 /**
@@ -218,18 +210,18 @@ function tn_table_exists( $table ) {
  */
 function tn_notify_meta() {
 	global $wpdb;
-	return $wpdb->get_results( $wpdb->prepare( "SELECT user_id, meta_key, meta_value FROM {$wpdb->usermeta} WHERE meta_key LIKE %s ORDER BY umeta_id", $wpdb->esc_like( 'buddy_extras_notify_' ) . '%' ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	return $wpdb->get_results( $wpdb->prepare( "SELECT user_id, meta_key, meta_value FROM {$wpdb->usermeta} WHERE meta_key LIKE %s ORDER BY umeta_id", $wpdb->esc_like( 'communitykit_notify_' ) . '%' ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 }
 
 /**
- * Every buddy_extras_ user meta stored (preferences, the feed choice,
+ * Every communitykit_ user meta stored (preferences, the feed choice,
  * Following's totals), as rows.
  *
  * @return array<int, array<string, string>>
  */
 function tn_member_meta() {
 	global $wpdb;
-	return $wpdb->get_results( $wpdb->prepare( "SELECT user_id, meta_key, meta_value FROM {$wpdb->usermeta} WHERE meta_key LIKE %s ORDER BY umeta_id", $wpdb->esc_like( 'buddy_extras_' ) . '%' ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	return $wpdb->get_results( $wpdb->prepare( "SELECT user_id, meta_key, meta_value FROM {$wpdb->usermeta} WHERE meta_key LIKE %s ORDER BY umeta_id", $wpdb->esc_like( 'communitykit_' ) . '%' ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 }
 
 /**
@@ -256,20 +248,20 @@ PRIMARY KEY  (id)
 /**
  * The dbDelta SQL of every table but the relations': the safety layer's, the
  * modules', and those of the Pro modules, which are not registered without
- * Buddy Extras Pro: a site that had them has their tables all the same (one
+ * CommunityKit Pro: a site that had them has their tables all the same (one
  * column is enough here).
  *
  * @return array<int, string|string[]>
  */
 function tn_declared_sql() {
 	global $wpdb;
-	$sql = array( Buddy_Extras_Safety_Schema::sql() );
-	foreach ( buddy_extras_registered_modules() as $module ) {
+	$sql = array( CommunityKit_Safety_Schema::sql() );
+	foreach ( communitykit_registered_modules() as $module ) {
 		if ( ! empty( $module['tables'] ) && is_callable( $module['tables'] ) && 'tn_module_sql' !== $module['tables'] ) {
 			$sql[] = call_user_func( $module['tables'] );
 		}
 	}
-	$declared = array_merge( buddy_extras_tables_in_sql( $sql[0] ), buddy_extras_module_tables() );
+	$declared = array_merge( communitykit_tables_in_sql( $sql[0] ), communitykit_module_tables() );
 	foreach ( array_diff( tn_feature_tables(), $declared ) as $table ) {
 		if ( tn_table_exists( $table ) ) {
 			$sql[] = (string) $wpdb->get_var( $wpdb->prepare( 'SHOW CREATE TABLE %i', $table ), 1 ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -288,9 +280,9 @@ PRIMARY KEY  (id)
  */
 function tn_uninstall() {
 	if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-		define( 'WP_UNINSTALL_PLUGIN', 'buddy-extras/buddy-extras.php' );
+		define( 'WP_UNINSTALL_PLUGIN', 'communitykit-for-buddypress/communitykit-for-buddypress.php' );
 	}
-	include BUDDY_EXTRAS_DIR . 'uninstall.php';
+	include COMMUNITYKIT_DIR . 'uninstall.php';
 	wp_cache_flush();
 }
 
@@ -332,9 +324,9 @@ function tn_restore() {
 		}
 	}
 	// The relation tables and their rows, as they were.
-	Buddy_Extras_Relations_Schema::install();
+	CommunityKit_Relations_Schema::install();
 	foreach ( array( 'member', 'content' ) as $kind ) {
-		$table = 'member' === $kind ? Buddy_Extras_Relations_Schema::member_table() : Buddy_Extras_Relations_Schema::content_table();
+		$table = 'member' === $kind ? CommunityKit_Relations_Schema::member_table() : CommunityKit_Relations_Schema::content_table();
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		foreach ( $tn_backup['relations'][ $kind ] ?? array() as $row ) {
 			$wpdb->insert( $table, $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -357,7 +349,7 @@ function tn_restore() {
 			$wpdb->insert( $table, $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		}
 	}
-	buddy_extras_unregister_module( 'uninstall_test' );
+	communitykit_unregister_module( 'uninstall_test' );
 	foreach ( $GLOBALS['tn_module_tables'] as $table ) {
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
@@ -374,7 +366,7 @@ function tn_restore() {
 	// After the test's member is gone: it followed user 1, and deleting it
 	// clears that user's stored totals.
 	if ( isset( $tn_backup['member_meta'] ) ) {
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $wpdb->esc_like( 'buddy_extras_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $wpdb->esc_like( 'communitykit_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		foreach ( $tn_backup['member_meta'] as $row ) {
 			$wpdb->insert( $wpdb->usermeta, $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		}
@@ -390,19 +382,16 @@ function tn_restore() {
 			$wpdb->update( $wpdb->options, array( 'autoload' => $tn_backup['autoload'][ $name ] ), array( 'option_name' => $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		}
 	}
-	if ( ! empty( $tn_backup['cleanup'] ) && ! wp_next_scheduled( 'buddy_extras_log_cleanup' ) ) {
-		wp_schedule_event( $tn_backup['cleanup'], 'daily', 'buddy_extras_log_cleanup' );
+	if ( ! empty( $tn_backup['cleanup'] ) && ! wp_next_scheduled( 'communitykit_log_cleanup' ) ) {
+		wp_schedule_event( $tn_backup['cleanup'], 'daily', 'communitykit_log_cleanup' );
 	} elseif ( isset( $tn_backup['cleanup'] ) && ! $tn_backup['cleanup'] ) {
-		wp_clear_scheduled_hook( 'buddy_extras_log_cleanup' );
-	}
-	if ( isset( $tn_backup['github'] ) && false !== $tn_backup['github'] ) {
-		set_site_transient( 'buddy_extras_github_release', $tn_backup['github'], HOUR_IN_SECONDS );
+		wp_clear_scheduled_hook( 'communitykit_log_cleanup' );
 	}
 	wp_cache_flush();
 }
 
-if ( ! defined( 'BUDDY_EXTRAS_DIR' ) || ! function_exists( 'bp_activity_add' ) ) {
-	WP_CLI::error( 'Buddy Extras and BuddyPress with the activity component must be active.' );
+if ( ! defined( 'COMMUNITYKIT_DIR' ) || ! function_exists( 'bp_activity_add' ) ) {
+	WP_CLI::error( 'CommunityKit and BuddyPress with the activity component must be active.' );
 }
 
 register_shutdown_function( 'tn_restore' );
@@ -411,20 +400,19 @@ foreach ( tn_options() as $tn_name ) {
 	$tn_backup['options'][ $tn_name ]  = t_option( $tn_name );
 	$tn_backup['autoload'][ $tn_name ] = (string) $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", $tn_name ) );
 }
-$tn_backup['github'] = get_site_transient( 'buddy_extras_github_release' );
 foreach ( tn_network_options() as $tn_name ) {
 	$tn_backup['network'][ $tn_name ] = tn_site_option( $tn_name );
 }
 $tn_backup['notify']      = tn_notify_meta();
 $tn_backup['member_meta'] = tn_member_meta();
-if ( ! Buddy_Extras_Relations_Schema::tables_exist() ) {
-	WP_CLI::error( 'The relation tables do not exist: run wp buddy-extras migrate first.' );
+if ( ! CommunityKit_Relations_Schema::tables_exist() ) {
+	WP_CLI::error( 'The relation tables do not exist: run wp communitykit migrate first.' );
 }
 // The tables other modules declare (feature modules): their SQL and rows, so
 // the restore can create and fill them again.
 $tn_backup['module_tables'] = array();
 foreach ( tn_declared_sql() as $tn_sql ) {
-	foreach ( buddy_extras_tables_in_sql( $tn_sql ) as $tn_table ) {
+	foreach ( communitykit_tables_in_sql( $tn_sql ) as $tn_table ) {
 		if ( tn_table_exists( $tn_table ) ) {
 			$tn_backup['module_tables'][ $tn_table ] = array(
 				'sql'  => $tn_sql,
@@ -434,8 +422,8 @@ foreach ( tn_declared_sql() as $tn_sql ) {
 	}
 }
 $tn_backup['relations'] = array(
-	'member'  => $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id', Buddy_Extras_Relations_Schema::member_table() ), ARRAY_A ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	'content' => $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id', Buddy_Extras_Relations_Schema::content_table() ), ARRAY_A ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	'member'  => $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id', CommunityKit_Relations_Schema::member_table() ), ARRAY_A ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	'content' => $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id', CommunityKit_Relations_Schema::content_table() ), ARRAY_A ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 );
 
 // The site's own slides: set aside for the run.
@@ -488,7 +476,7 @@ try {
 
 	// A post for friends only, as Post Audience stores it: the column
 	// `privacy` of the activity table, hidden from streams, and its meta.
-	$tn_audience_table          = Buddy_Extras_Activity_Audience_Column::table();
+	$tn_audience_table          = CommunityKit_Activity_Audience_Column::table();
 	$tn_limited                 = bp_activity_add(
 		array(
 			'user_id'   => $tn_user,
@@ -507,13 +495,13 @@ try {
 		),
 		array( 'id' => $tn_limited )
 	);
-	bp_activity_update_meta( $tn_limited, BUDDY_EXTRAS_AUDIENCE_HIDDEN_META, '1' );
-	bp_activity_update_meta( $tn_limited, 'buddy_extras_audience_written', 'friends' );
+	bp_activity_update_meta( $tn_limited, COMMUNITYKIT_AUDIENCE_HIDDEN_META, '1' );
+	bp_activity_update_meta( $tn_limited, 'communitykit_audience_written', 'friends' );
 
 	// A post that waits for a moderator, and one that was not approved, as
 	// Posting Rules stores them.
 	$tn_held = array();
-	foreach ( array( 'buddy_extras_waiting', 'buddy_extras_refused' ) as $tn_key ) {
+	foreach ( array( 'communitykit_waiting', 'communitykit_refused' ) as $tn_key ) {
 		$tn_held[ $tn_key ]         = bp_activity_add(
 			array(
 				'user_id'   => $tn_user,
@@ -535,14 +523,14 @@ try {
 	}
 
 	// A notification preference, a member relation and a like's copy.
-	update_user_meta( $tn_user, 'buddy_extras_notify_uninstall_test_email', 'no' );
+	update_user_meta( $tn_user, 'communitykit_notify_uninstall_test_email', 'no' );
 	// The modules' own user meta, and another plugin's key that stays.
 	foreach ( tn_feature_user_meta() as $tn_key ) {
-		update_user_meta( $tn_user, $tn_key, 'buddy_extras_feed_autoload' === $tn_key ? 'no' : 3 );
+		update_user_meta( $tn_user, $tn_key, 'communitykit_feed_autoload' === $tn_key ? 'no' : 3 );
 	}
 	update_user_meta( $tn_user, 'bcx_uninstall_other_plugin', 'kept' );
 	$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		Buddy_Extras_Relations_Schema::member_table(),
+		CommunityKit_Relations_Schema::member_table(),
 		array(
 			'user_id'       => $tn_user,
 			'target_id'     => 1,
@@ -559,7 +547,7 @@ try {
 	// A module (from another plugin, say) declaring two tables.
 	t_equals(
 		true,
-		buddy_extras_register_module(
+		communitykit_register_module(
 			'uninstall_test',
 			array(
 				'tables' => 'tn_module_sql',
@@ -570,22 +558,22 @@ try {
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	dbDelta( tn_module_sql() );
 	t_assert( tn_table_exists( $tn_module_tables['drop'] ) && tn_table_exists( $tn_module_tables['keep'] ), 'seed: the test module\'s tables exist' );
-	t_assert( in_array( $tn_module_tables['drop'], buddy_extras_module_tables(), true ) && ! in_array( $tn_module_tables['keep'], buddy_extras_module_tables(), true ), 'the registry lists the module\'s buddy_extras_ table only' );
+	t_assert( in_array( $tn_module_tables['drop'], communitykit_module_tables(), true ) && ! in_array( $tn_module_tables['keep'], communitykit_module_tables(), true ), 'the registry lists the module\'s communitykit_ table only' );
 	t_equals(
-		array( 'wp_buddy_extras_a', 'wp_buddy_extras_b' ),
-		buddy_extras_tables_in_sql( "CREATE TABLE IF NOT EXISTS `wp_buddy_extras_a` (id int);\ncreate table wp_buddy_extras_b (id int); CREATE TABLE wp_bc_extras_photos (id int); CREATE TABLE wp_users (id int)" ),
-		'table names: several in one string, backticks, IF NOT EXISTS, lowercase; never bc_extras_photos or a WordPress table'
+		array( 'wp_communitykit_a', 'wp_communitykit_b' ),
+		communitykit_tables_in_sql( "CREATE TABLE IF NOT EXISTS `wp_communitykit_a` (id int);\ncreate table wp_communitykit_b (id int); CREATE TABLE wp_mediakit_bp_photos (id int); CREATE TABLE wp_users (id int)" ),
+		'table names: several in one string, backticks, IF NOT EXISTS, lowercase; never mediakit_bp_photos or a WordPress table'
 	);
-	t_equals( array(), buddy_extras_tables_in_sql( array( 42, null, 'SELECT 1' ) ), 'table names: nothing from what is not CREATE TABLE' );
+	t_equals( array(), communitykit_tables_in_sql( array( 42, null, 'SELECT 1' ) ), 'table names: nothing from what is not CREATE TABLE' );
 
-	$tn_tables = $wpdb->prefix . 'bc_extras_photos' === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'bc_extras_photos' ) ) );
-	$tn_photos = $tn_tables ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bc_extras_photos" ) : null; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$tn_albums = $tn_tables ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bc_extras_albums" ) : null; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$tn_tables = $wpdb->prefix . 'mediakit_bp_photos' === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'mediakit_bp_photos' ) ) );
+	$tn_photos = $tn_tables ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}mediakit_bp_photos" ) : null; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$tn_albums = $tn_tables ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}mediakit_bp_albums" ) : null; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
 	// The feature modules' tables exist (created from their own
 	// registration when a module was never switched on here) and are
 	// declared; so are the modules' options.
-	$tn_declared = buddy_extras_uninstall_tables();
+	$tn_declared = communitykit_uninstall_tables();
 	foreach ( tn_feature_tables() as $tn_table ) {
 		t_assert( in_array( $tn_table, $tn_declared, true ), 'declared: ' . $tn_table );
 	}
@@ -596,7 +584,7 @@ try {
 		t_assert( tn_table_exists( $tn_table ), 'seed: ' . $tn_table . ' exists' );
 	}
 	foreach ( tn_feature_options() as $tn_name ) {
-		t_assert( in_array( $tn_name, buddy_extras_uninstall_options(), true ), 'declared: option ' . $tn_name );
+		t_assert( in_array( $tn_name, communitykit_uninstall_options(), true ), 'declared: option ' . $tn_name );
 	}
 
 	// Every option has a value.
@@ -605,21 +593,17 @@ try {
 			update_option( $tn_name, array( 'uninstall-test' => 1 ), false );
 		}
 	}
-	$tn_records = array();
-	foreach ( tn_slides_options() as $tn_name ) {
-		$tn_records[ $tn_name ] = t_option( $tn_name );
-	}
-	set_transient( 'bc_extras_migration_lock', 1, MINUTE_IN_SECONDS );
-	set_transient( 'bc_extras_media_copy_lock', 1, MINUTE_IN_SECONDS );
+	set_transient( 'communitykit_migration_lock', 1, MINUTE_IN_SECONDS );
+	set_transient( 'mediakit_bp_media_copy_lock', 1, MINUTE_IN_SECONDS );
 
 	// The daily cleanup, as on a site whose plugin was never deactivated.
-	$tn_backup['cleanup'] = wp_next_scheduled( 'buddy_extras_log_cleanup' );
+	$tn_backup['cleanup'] = wp_next_scheduled( 'communitykit_log_cleanup' );
 	if ( ! $tn_backup['cleanup'] ) {
-		wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'buddy_extras_log_cleanup' );
+		wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'communitykit_log_cleanup' );
 	}
 
 	WP_CLI::log( '1. Not ticked: nothing goes' );
-	update_option( 'bc_extras_settings', array_merge( (array) $tn_backup['options']['bc_extras_settings'], array( 'delete_data' => false ) ) );
+	update_option( 'communitykit_settings', array_merge( (array) $tn_backup['options']['communitykit_settings'], array( 'delete_data' => false ) ) );
 	tn_uninstall();
 	t_equals( count( $tn_created['posts'] ), count( tn_slides() ), 'not ticked: every slide stays' );
 	foreach ( tn_options() as $tn_name ) {
@@ -628,9 +612,9 @@ try {
 	foreach ( tn_network_options() as $tn_name ) {
 		t_assert( null !== tn_site_option( $tn_name ), 'not ticked: network option ' . $tn_name . ' stays' );
 	}
-	t_assert( Buddy_Extras_Relations_Schema::tables_exist(), 'not ticked: the relation tables stay' );
+	t_assert( CommunityKit_Relations_Schema::tables_exist(), 'not ticked: the relation tables stay' );
 	t_assert( tn_table_exists( $tn_module_tables['drop'] ), 'not ticked: the module\'s table stays' );
-	t_equals( 'no', get_user_meta( $tn_user, 'buddy_extras_notify_uninstall_test_email', true ), 'not ticked: notification preferences stay' );
+	t_equals( 'no', get_user_meta( $tn_user, 'communitykit_notify_uninstall_test_email', true ), 'not ticked: notification preferences stay' );
 	foreach ( tn_feature_user_meta() as $tn_key ) {
 		t_assert( '' !== get_user_meta( $tn_user, $tn_key, true ), 'not ticked: user meta ' . $tn_key . ' stays' );
 	}
@@ -639,10 +623,18 @@ try {
 	}
 
 	WP_CLI::log( '2. Ticked: options go, slides and members\' data stay' );
-	// Not what this plugin would have stored: kept to the letter.
-	$tn_odd    = array_fill_keys( buddy_extras_kept_setting_keys(), 'uninstall-test' );
 	$tn_before = tn_slides();
-	update_option( 'bc_extras_settings', array_merge( (array) $tn_backup['options']['bc_extras_settings'], $tn_odd, array( 'delete_data' => true ) ) );
+	update_option(
+		'communitykit_settings',
+		array_merge(
+			(array) $tn_backup['options']['communitykit_settings'],
+			array(
+				'photos' => '1',
+				'slides' => true,
+			),
+			array( 'delete_data' => true )
+		)
+	);
 	tn_uninstall();
 	t_equals( count( $tn_created['posts'] ), count( $tn_before ), 'seed: the slides of the test are all there' );
 	t_equals( $tn_before, tn_slides(), 'ticked: every slide stays, also the draft and the one in the Trash' );
@@ -651,36 +643,28 @@ try {
 	foreach ( tn_options() as $tn_name ) {
 		if ( in_array( $tn_name, tn_photo_options(), true ) ) {
 			t_assert( null !== t_option( $tn_name ), 'ticked: ' . $tn_name . ' stays with the photos' );
-		} elseif ( in_array( $tn_name, tn_slides_options(), true ) ) {
-			t_equals( $tn_records[ $tn_name ], t_option( $tn_name ), 'ticked: ' . $tn_name . ' stays with the slides' );
-		} elseif ( 'bc_extras_settings' === $tn_name ) {
-			$tn_left = (array) t_option( $tn_name );
-			ksort( $tn_odd );
-			ksort( $tn_left );
-			t_equals( $tn_odd, $tn_left, 'ticked: of the settings only those of Photos and the switch of Slides stay, as they were stored' );
 		} else {
 			t_equals( null, t_option( $tn_name ), 'ticked: ' . $tn_name . ' goes' );
 		}
 	}
-	t_equals( false, wp_next_scheduled( 'buddy_extras_log_cleanup' ), 'ticked: the daily cleanup is no longer scheduled' );
-	t_equals( false, get_transient( 'bc_extras_migration_lock' ), 'ticked: the migration lock goes' );
-	t_equals( false, get_site_transient( 'buddy_extras_github_release' ), 'ticked: the cached release goes' );
+	t_equals( false, wp_next_scheduled( 'communitykit_log_cleanup' ), 'ticked: the daily cleanup is no longer scheduled' );
+	t_equals( false, get_transient( 'communitykit_migration_lock' ), 'ticked: the migration lock goes' );
 	foreach ( tn_network_options() as $tn_name ) {
 		t_equals( null, tn_site_option( $tn_name ), 'ticked: network option ' . $tn_name . ' goes' );
 	}
 	t_equals( array(), tn_notify_meta(), 'ticked: every notification preference goes' );
-	t_assert( ! tn_table_exists( Buddy_Extras_Relations_Schema::member_table() ), 'ticked: the member relations table goes' );
-	t_assert( ! tn_table_exists( Buddy_Extras_Relations_Schema::content_table() ), 'ticked: the content relations table goes' );
-	t_assert( ! tn_table_exists( $tn_module_tables['drop'] ), 'ticked: the module\'s buddy_extras_ table goes' );
+	t_assert( ! tn_table_exists( CommunityKit_Relations_Schema::member_table() ), 'ticked: the member relations table goes' );
+	t_assert( ! tn_table_exists( CommunityKit_Relations_Schema::content_table() ), 'ticked: the content relations table goes' );
+	t_assert( ! tn_table_exists( $tn_module_tables['drop'] ), 'ticked: the module\'s communitykit_ table goes' );
 	foreach ( tn_feature_tables() as $tn_table ) {
 		t_assert( ! tn_table_exists( $tn_table ), 'ticked: ' . $tn_table . ' goes' );
 	}
 	foreach ( tn_feature_user_meta() as $tn_key ) {
 		t_equals( '', get_user_meta( $tn_user, $tn_key, true ), 'ticked: user meta ' . $tn_key . ' goes' );
 	}
-	t_equals( array(), tn_member_meta(), 'ticked: no buddy_extras_ user meta is left' );
+	t_equals( array(), tn_member_meta(), 'ticked: no communitykit_ user meta is left' );
 	t_equals( 'kept', get_user_meta( $tn_user, 'bcx_uninstall_other_plugin', true ), 'ticked: another plugin\'s user meta stays' );
-	t_assert( tn_table_exists( $tn_module_tables['keep'] ), 'ticked: a declared table without buddy_extras_ in its name stays' );
+	t_assert( tn_table_exists( $tn_module_tables['keep'] ), 'ticked: a declared table without communitykit_ in its name stays' );
 	t_assert( tn_table_exists( $wpdb->usermeta ) && tn_table_exists( $wpdb->posts ), 'ticked: WordPress\'s tables stay' );
 	$tn_still = bp_activity_get_specific( array( 'activity_ids' => array( $tn_activity ) ) );
 	t_equals( 1, count( $tn_still['activities'] ?? array() ), 'ticked: the member\'s post stays' );
@@ -689,33 +673,16 @@ try {
 	// Post Audience: the column stays, and so does who may see the post.
 	t_assert( (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $tn_audience_table, 'privacy' ) ), 'ticked: the column privacy of the activity table stays' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	t_equals( array( 'friends', '1' ), array_values( (array) $wpdb->get_row( $wpdb->prepare( 'SELECT privacy, hide_sitewide FROM %i WHERE id = %d', $tn_audience_table, $tn_limited ), ARRAY_A ) ), 'ticked: a post for friends stays for friends, out of the streams' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	t_equals( array( '1', 'friends' ), array( (string) bp_activity_get_meta( $tn_limited, BUDDY_EXTRAS_AUDIENCE_HIDDEN_META ), (string) bp_activity_get_meta( $tn_limited, 'buddy_extras_audience_written' ) ), 'ticked: its audience meta stays' );
+	t_equals( array( '1', 'friends' ), array( (string) bp_activity_get_meta( $tn_limited, COMMUNITYKIT_AUDIENCE_HIDDEN_META ), (string) bp_activity_get_meta( $tn_limited, 'communitykit_audience_written' ) ), 'ticked: its audience meta stays' );
 	// What was never approved does not appear because the plugin went.
 	foreach ( $tn_held as $tn_key => $tn_id ) {
 		t_equals( array( 'waiting', '1' ), array_values( (array) $wpdb->get_row( $wpdb->prepare( 'SELECT privacy, hide_sitewide FROM %i WHERE id = %d', $tn_audience_table, $tn_id ), ARRAY_A ) ), 'ticked: a post with ' . $tn_key . ' goes on waiting, out of the streams' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		t_equals( array( 'reason' => 'spam' ), bp_activity_get_meta( $tn_id, $tn_key ), 'ticked: its meta ' . $tn_key . ' stays' );
 	}
 	if ( null !== $tn_photos ) {
-		t_equals( $tn_photos, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bc_extras_photos" ), 'ticked: the photos stay' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		t_equals( $tn_albums, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bc_extras_albums" ), 'ticked: the albums stay' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		t_equals( $tn_photos, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}mediakit_bp_photos" ), 'ticked: the photos stay' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		t_equals( $tn_albums, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}mediakit_bp_albums" ), 'ticked: the albums stay' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
-
-	WP_CLI::log( '3. Ticked, on a site that never had Photos or Slides' );
-	update_option( 'bc_extras_settings', array( 'delete_data' => true ) );
-	tn_uninstall();
-	t_equals( null, t_option( 'bc_extras_settings' ), 'nothing of Photos or Slides in it: the option goes' );
-
-	WP_CLI::log( '4. Ticked, with Slides switched off' );
-	update_option(
-		'bc_extras_settings',
-		array(
-			'slides'      => false,
-			'wall'        => true,
-			'delete_data' => true,
-		)
-	);
-	tn_uninstall();
-	t_equals( array( 'slides' => false ), t_option( 'bc_extras_settings' ), 'the theme can still read that the slideshow was off' );
 } catch ( Throwable $e ) {
 	t_assert( false, 'exception: ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine() );
 }
@@ -729,9 +696,9 @@ foreach ( tn_network_options() as $tn_name ) {
 	t_equals( $tn_backup['network'][ $tn_name ], tn_site_option( $tn_name ), 'cleanup: network option ' . $tn_name . ' restored' );
 }
 t_equals( $tn_backup['notify'], tn_notify_meta(), 'cleanup: notification preferences restored' );
-t_equals( count( $tn_backup['member_meta'] ), count( tn_member_meta() ), 'cleanup: the members\' buddy_extras_ user meta is back' );
-t_equals( (int) count( $tn_backup['relations']['member'] ), (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', Buddy_Extras_Relations_Schema::member_table() ) ), 'cleanup: the member relations are back' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-t_equals( (int) count( $tn_backup['relations']['content'] ), (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', Buddy_Extras_Relations_Schema::content_table() ) ), 'cleanup: the content relations are back' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+t_equals( count( $tn_backup['member_meta'] ), count( tn_member_meta() ), 'cleanup: the members\' communitykit_ user meta is back' );
+t_equals( (int) count( $tn_backup['relations']['member'] ), (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', CommunityKit_Relations_Schema::member_table() ) ), 'cleanup: the member relations are back' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+t_equals( (int) count( $tn_backup['relations']['content'] ), (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', CommunityKit_Relations_Schema::content_table() ) ), 'cleanup: the content relations are back' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 t_assert( ! tn_table_exists( $tn_module_tables['drop'] ) && ! tn_table_exists( $tn_module_tables['keep'] ), 'cleanup: the test module\'s tables are gone' );
 foreach ( $tn_backup['module_tables'] as $tn_table => $tn_saved ) {
 	t_equals( count( $tn_saved['rows'] ), (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $tn_table ) ), 'cleanup: ' . $tn_table . ' and its rows are back' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

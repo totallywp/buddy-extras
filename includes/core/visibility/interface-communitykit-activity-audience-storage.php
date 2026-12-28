@@ -6,11 +6,11 @@
  * targeted at 15.0). Until it exists nothing stores a per-post audience, and
  * the audience selector must not invent a storage BuddyPress will then
  * replace. Everything that reads or writes an activity's audience goes
- * through one object of this interface (buddy_extras_activity_audience_storage()),
+ * through one object of this interface (communitykit_activity_audience_storage()),
  * so moving to BuddyPress's storage is one new implementation, not a change
  * in every caller.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -21,11 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Reads and writes an activity's audience (a level of
- * buddy_extras_visibility_levels()).
+ * communitykit_visibility_levels()).
  *
  * @since 1.5.0
  */
-interface Buddy_Extras_Activity_Audience_Storage {
+interface CommunityKit_Activity_Audience_Storage {
 
 	/**
 	 * The audience of an activity.

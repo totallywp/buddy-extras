@@ -2,10 +2,10 @@
 /**
  * Safety: the reasons a warning, a suspension and a report name. The notice a
  * suspended member reads says the reason in the site's own words, also while
- * Reporting and Moderation (a module of Buddy Extras Pro), where the reasons
+ * Reporting and Moderation (a module of CommunityKit Pro), where the reasons
  * are written, is not there.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 3.0.0
  */
 
@@ -21,15 +21,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return array<string, string>
  */
-function buddy_extras_moderation_default_reasons() {
+function communitykit_moderation_default_reasons() {
 	return array(
-		'spam'           => __( 'Spam', 'buddy-extras' ),
-		'harassment'     => __( 'Harassment or bullying', 'buddy-extras' ),
-		'hate'           => __( 'Hate speech', 'buddy-extras' ),
-		'sexual'         => __( 'Nudity or sexual content', 'buddy-extras' ),
-		'violence'       => __( 'Violence or threats', 'buddy-extras' ),
-		'misinformation' => __( 'False information', 'buddy-extras' ),
-		'other'          => __( 'Something else', 'buddy-extras' ),
+		'spam'           => __( 'Spam', 'communitykit-for-buddypress' ),
+		'harassment'     => __( 'Harassment or bullying', 'communitykit-for-buddypress' ),
+		'hate'           => __( 'Hate speech', 'communitykit-for-buddypress' ),
+		'sexual'         => __( 'Nudity or sexual content', 'communitykit-for-buddypress' ),
+		'violence'       => __( 'Violence or threats', 'communitykit-for-buddypress' ),
+		'misinformation' => __( 'False information', 'communitykit-for-buddypress' ),
+		'other'          => __( 'Something else', 'communitykit-for-buddypress' ),
 	);
 }
 
@@ -42,9 +42,9 @@ function buddy_extras_moderation_default_reasons() {
  * @param string|null $stored The setting's value; null reads it.
  * @return array<string, string>
  */
-function buddy_extras_moderation_reasons( $stored = null ) {
-	$stored   = null === $stored ? (string) buddy_extras_stored_setting( 'moderation_reasons' ) : (string) $stored;
-	$defaults = buddy_extras_moderation_default_reasons();
+function communitykit_moderation_reasons( $stored = null ) {
+	$stored   = null === $stored ? (string) communitykit_stored_setting( 'moderation_reasons' ) : (string) $stored;
+	$defaults = communitykit_moderation_default_reasons();
 	$reasons  = array();
 
 	foreach ( preg_split( '/\R/', $stored ) as $line ) {
@@ -68,5 +68,5 @@ function buddy_extras_moderation_reasons( $stored = null ) {
 	 *
 	 * @param array<string, string> $reasons Key => label.
 	 */
-	return (array) apply_filters( 'buddy_extras_moderation_reasons', $reasons );
+	return (array) apply_filters( 'communitykit_moderation_reasons', $reasons );
 }

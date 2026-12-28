@@ -2,7 +2,7 @@
 
 A pinned post stays at the top of a stream. Moderators pin posts to the top of the site's activity, and members pin one of their own posts to the top of their profile.
 
-> **Note:** Pinned Posts is an experimental module and is off on a new site. A site owner switches it on under **Settings > Buddy Extras > Features**, with the **Pinned Posts** switch.
+> **Note:** Pinned Posts is an experimental module and is off on a new site. A site owner switches it on under **Settings > CommunityKit > Features**, with the **Pinned Posts** switch.
 
 ## Pinning a post to the site's activity
 
@@ -42,7 +42,7 @@ A post is unpinned on its own when it is deleted or marked as spam.
 
 ## Settings
 
-**Settings > Buddy Extras > Pinned Posts** has three settings:
+**Settings > CommunityKit > Pinned Posts** has three settings:
 
 | Setting | What it does | Default |
 | --- | --- | --- |

@@ -2,8 +2,8 @@
 
 Mentions makes the list of members that opens when you type **@** in a post
 easier to use. It is an experimental module: switch it on under
-**Settings > Buddy Extras > Features**, then choose its settings under
-**Settings > Buddy Extras > Mentions**.
+**Settings > CommunityKit > Features**, then choose its settings under
+**Settings > CommunityKit > Mentions**.
 
 ## What members see
 

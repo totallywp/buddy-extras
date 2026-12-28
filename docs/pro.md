@@ -1,15 +1,17 @@
-# Buddy Extras and Buddy Extras Pro
+# CommunityKit and CommunityKit Pro
 
-Since 20 December 2026 (the owner's decision) Buddy Extras is open core: this plugin
-is free, and **Buddy Extras Pro** is a separate, paid add-on with nine more modules.
+Since 20 December 2026 (the owner's decision) CommunityKit is open core: this plugin
+is free, and **CommunityKit Pro** is a separate, paid add-on with eleven more modules: the
+nine that were in this plugin until 2.0.0, and two made for Pro: Points and Levels
+(`points`) and Paid Groups (`paid_groups`).
 
-| | Buddy Extras (free) | Buddy Extras Pro |
+| | CommunityKit (free) | CommunityKit Pro |
 | --- | --- | --- |
-| Repository | `totallywp/buddy-extras` | `totallywp/buddy-extras-pro`, private |
-| Folder | `wp-content/plugins/buddy-extras` | `wp-content/plugins/buddy-extras-pro`, next to it |
-| Modules | Wall, Edit Activity, Profile & Group Tabs, Reactions, Following, Mentions, Emoji Picker, Link Previews, Bookmarks, Pinned Posts, Activity Feed, Activity Announcements, Notification Preferences, Block and Mute, Member Privacy, Post Audience | Reporting and Moderation, Posting Rules, Who Can Use What, Hashtags, Polls, GIF Picker, Rich Text Editor, Sharing, Trending Posts |
-| Text domain | `buddy-extras` | `buddy-extras-pro` |
-| Needs | BuddyPress | BuddyPress and Buddy Extras |
+| Repository | `totallywp/communitykit-for-buddypress` | `totallywp/communitykit-pro`, private |
+| Folder | `wp-content/plugins/communitykit-for-buddypress` | `wp-content/plugins/communitykit-pro`, next to it |
+| Modules | Wall, Edit Activity, Profile & Group Tabs, Reactions, Following, Mentions, Emoji Picker, Link Previews, Bookmarks, Pinned Posts, Activity Feed, Activity Announcements, Notification Preferences, Block and Mute, Member Privacy, Post Audience | Reporting and Moderation, Posting Rules, Who Can Use What, Hashtags, Polls, GIF Picker, Rich Text Editor, Sharing, Trending Posts, Points and Levels, Paid Groups |
+| Text domain | `communitykit-for-buddypress` | `communitykit-pro` |
+| Needs | BuddyPress | BuddyPress and CommunityKit |
 
 ## Rules
 
@@ -29,49 +31,47 @@ is free, and **Buddy Extras Pro** is a separate, paid add-on with nine more modu
    was written (`assets/css/activity-content.css`), and everything about the personal data
    Pro's modules stored ([`foundation/stored-data.md`](foundation/stored-data.md)): Pro has
    no exporter, eraser or cleanup after a deleted account of its own.
-5. **Pro's settings survive.** They are in `bc_extras_settings` with everything else.
-   `Buddy_Extras_Settings::sanitize()` keeps every stored key that no module registered.
-6. **Stored names, module ids, functions and hooks kept the names they had** when the
-   nine modules were in this plugin, so a site from 2.0.0 and other plugins go on working.
-   New code of Pro keeps the prefix `buddy_extras_`; its own constants are
-   `BUDDY_EXTRAS_PRO_*`.
+5. **Pro's settings survive.** They are in `communitykit_settings` with everything else.
+   `CommunityKit_Settings::sanitize()` keeps every stored key that no module registered.
+6. **Pro's code uses the prefix of this plugin** (`communitykit_`) for functions, hooks and
+   stored names, module ids included; its own constants are `COMMUNITYKIT_PRO_*`. Every
+   stored name of both is in [`stored-names.md`](stored-names.md).
 7. **The settings page says what is free and what is Pro** (below). The front end never does.
 
 ## How they meet
 
-- `BUDDY_EXTRAS_OPEN_CORE` (`buddy-extras.php`) says that this copy leaves the nine
+- `COMMUNITYKIT_OPEN_CORE` (`communitykit-for-buddypress.php`) says that this copy leaves the nine
   modules to Pro and has what they stand on. Pro asks for this number, never for a
   version, and does nothing but say so when it is missing or too low. Raise it when Pro
   needs something new from here, and never remove it. It is 2 since 4.0.0; a Pro whose
-  `BUDDY_EXTRAS_PRO_NEEDS` is below 2 (Pro 3.0.0) registers nothing here
-  (`buddy_extras_pro_hold_back()`), and the card "In Buddy Extras Pro" says to update it.
-- Pro answers three questions with filters: `buddy_extras_moderation_can_act` (the
-  switches for warning and suspending), `buddy_extras_moderation_log_enabled` and
-  `buddy_extras_approval_enabled`. Without Pro the answers are: only administrators lift,
+  `COMMUNITYKIT_PRO_NEEDS` is below 2 (Pro 3.0.0) registers nothing here
+  (`communitykit_pro_hold_back()`), and the card "In CommunityKit Pro" says to update it.
+- Pro answers three questions with filters: `communitykit_moderation_can_act` (the
+  switches for warning and suspending), `communitykit_moderation_log_enabled` and
+  `communitykit_approval_enabled`. Without Pro the answers are: only administrators lift,
   the log is written, nothing new waits.
-- Pro registers its modules on `buddy_extras_register_modules` (`plugins_loaded` 1), as
+- Pro registers its modules on `communitykit_register_modules` (`plugins_loaded` 1), as
   any plugin can (`foundation/modules.md`). They get their usual groups and pages.
-  `buddy-extras-pro/` loads before `buddy-extras/`, so Pro uses nothing of this plugin
-  while its files load.
-- `includes/pro-modules.php` has the names of the nine, their texts for the settings page,
+  Either plugin may load first, so Pro uses nothing of this plugin while its files load.
+- `includes/pro-modules.php` has the names of Pro's modules, their texts for the settings page,
   and the options and tables `uninstall.php` removes when the site chose that. A new module
   of Pro needs its line there. Pro's `test-pro.php` compares both sides.
 - **The marks "Free" and "Pro"** follow the name of every module on Features and the heading
   of its own page, before "Experimental"; in the menu only Pro's have one, smaller, at the
   end of the line. A module says which it is with `'edition' => 'free'` or `'pro'` in its
   registration; nothing is read from its name or text, and a module of another plugin has
-  no edition and no mark. With Pro off the card "In Buddy Extras Pro" says "Pro" at each.
-  Classes `buddy-extras-admin-badge-free` and `-pro`, with fixed colours so they can be read
-  in every admin colour scheme. Buddy Media has the same; keep the two alike.
-- The filters Pro uses besides those any plugin can: `buddy_extras_gate_community_dirs` (a
+  no edition and no mark. With Pro off the card "In CommunityKit Pro" says "Pro" at each.
+  Classes `communitykit-admin-badge-free` and `-pro`, with fixed colours so they can be read
+  in every admin colour scheme. MediaKit has the same; keep the two alike.
+- The filters Pro uses besides those any plugin can: `communitykit_gate_community_dirs` (a
   suspended member is kept from Pro's code as from ours),
-  `buddy_extras_suspended_allowed_actions` and `buddy_extras_stored_reports_thing`.
+  `communitykit_suspended_allowed_actions` and `communitykit_stored_reports_thing`.
 
 ## Without Pro
 
 | What Pro left | What happens |
 | --- | --- |
-| Posts and replies that wait, or were refused | Stay hidden; their author still sees the mark and can delete them. The settings page says how many wait. Nobody can approve them until Pro is back. |
+| Posts and replies that wait, or were refused | Stay hidden; their author still sees the mark and can delete them. The settings page says how many wait. An administrator can publish them on Tools, "Publish all". |
 | Suspensions | Hold, and end by themselves. An administrator lifts one under Users. The member still reads why; a warning or suspension about a post says "About your post" without its text. |
 | Limited posts (Post Audience is free) | Nothing changes. |
 | Shares, polls, GIFs, hashtags | The post stays, with its text. The card of the shared post, the poll and the GIF are not shown; a `#tag` is plain text. The number of shares stays right. |
@@ -93,5 +93,5 @@ modules off or on. Pro's `test-pro.php` tests that everything is as it was when 
   is missing until then.
 - The tests of this plugin pass with Pro active and without it; run what a change touches
   in both states. Pro's tests need this plugin active and use its test helpers.
-- The history of the nine modules up to the split is in this repository. **It must not
-  become public with its history**: publish a copy of the files, or a new repository.
+- The history of the nine modules up to the split is in the private repository
+  `totallywp/buddy-extras-history`. **None of it may reach the public one.**

@@ -17,7 +17,7 @@
  * They are sent by nobody (actor 0), so that blocking a moderator does not
  * drop them, and cannot be switched off (`required`).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.7.0
  */
 
@@ -26,12 +26,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_action( 'buddy_extras_member_warned', 'buddy_extras_safety_tell_warned', 10, 2 );
-add_action( 'buddy_extras_member_suspended', 'buddy_extras_safety_tell_suspended', 10, 3 );
-add_action( 'buddy_extras_suspension_lifted', 'buddy_extras_safety_tell_lifted', 10, 2 );
-add_action( 'buddy_extras_suspension_ended', 'buddy_extras_safety_tell_ended', 10, 3 );
+add_action( 'communitykit_member_warned', 'communitykit_safety_tell_warned', 10, 2 );
+add_action( 'communitykit_member_suspended', 'communitykit_safety_tell_suspended', 10, 3 );
+add_action( 'communitykit_suspension_lifted', 'communitykit_safety_tell_lifted', 10, 2 );
+add_action( 'communitykit_suspension_ended', 'communitykit_safety_tell_ended', 10, 3 );
 
-buddy_extras_safety_register_notifications();
+communitykit_safety_register_notifications();
 
 /**
  * Registers the four events.
@@ -39,46 +39,46 @@ buddy_extras_safety_register_notifications();
  * @since 1.7.0
  * @access private
  */
-function buddy_extras_safety_register_notifications() {
+function communitykit_safety_register_notifications() {
 	$events = array(
 		'member_warned'     => array(
 			'label' => function () {
-				return __( 'A moderator sends you a warning', 'buddy-extras' );
+				return __( 'A moderator sends you a warning', 'communitykit-for-buddypress' );
 			},
-			'email' => 'buddy-extras-member-warned',
+			'email' => 'communitykit-member-warned',
 		),
 		'member_suspended'  => array(
 			'label' => function () {
-				return __( 'A moderator suspends your account', 'buddy-extras' );
+				return __( 'A moderator suspends your account', 'communitykit-for-buddypress' );
 			},
-			'email' => 'buddy-extras-member-suspended',
+			'email' => 'communitykit-member-suspended',
 		),
 		'suspension_lifted' => array(
 			'label' => function () {
-				return __( 'A moderator lifts your suspension', 'buddy-extras' );
+				return __( 'A moderator lifts your suspension', 'communitykit-for-buddypress' );
 			},
-			'email' => 'buddy-extras-suspension-lifted',
+			'email' => 'communitykit-suspension-lifted',
 		),
 		'suspension_ended'  => array(
 			'label' => function () {
-				return __( 'Your suspension ends', 'buddy-extras' );
+				return __( 'Your suspension ends', 'communitykit-for-buddypress' );
 			},
 			'email' => null,
 		),
 	);
 
 	foreach ( $events as $event => $args ) {
-		buddy_extras_register_notification(
+		communitykit_register_notification(
 			$event,
 			array(
 				'label'        => $args['label'],
-				'format'       => 'buddy_extras_safety_notification_text',
+				'format'       => 'communitykit_safety_notification_text',
 				'required'     => true,
 				'email'        => $args['email'],
 				'email_schema' => function () use ( $event ) {
-					return buddy_extras_safety_email_schema( $event );
+					return communitykit_safety_email_schema( $event );
 				},
-				'email_tokens' => 'buddy_extras_safety_email_tokens',
+				'email_tokens' => 'communitykit_safety_email_tokens',
 			)
 		);
 	}
@@ -101,14 +101,14 @@ function buddy_extras_safety_register_notifications() {
  * @param int    $id      Row of the warning or suspension.
  * @param int    $date    When it happened, unix time; 0 = now.
  */
-function buddy_extras_safety_tell( $event, $user_id, $id, $date = 0 ) {
+function communitykit_safety_tell( $event, $user_id, $id, $date = 0 ) {
 	// A suspension ends at the first look at the member, which can be before
 	// BuddyPress knows its tables in this request.
 	if ( ! did_action( 'bp_setup_globals' ) ) {
 		add_action(
 			'bp_setup_globals',
 			function () use ( $event, $user_id, $id, $date ) {
-				buddy_extras_safety_tell( $event, $user_id, $id, $date );
+				communitykit_safety_tell( $event, $user_id, $id, $date );
 			},
 			100
 		);
@@ -117,14 +117,14 @@ function buddy_extras_safety_tell( $event, $user_id, $id, $date = 0 ) {
 
 	if ( 'suspension_lifted' === $event || 'suspension_ended' === $event ) {
 		// Over: that it began is no news any more.
-		buddy_extras_notification_mark_read( 'member_suspended', array( 'user_id' => $user_id ) );
+		communitykit_notification_mark_read( 'member_suspended', array( 'user_id' => $user_id ) );
 	}
 
 	// The email in the site's language, not in that of the moderator at work.
 	$locale   = get_locale();
 	$switched = determine_locale() !== $locale && switch_to_locale( $locale );
 
-	buddy_extras_notify(
+	communitykit_notify(
 		$event,
 		$user_id,
 		array(
@@ -147,8 +147,8 @@ function buddy_extras_safety_tell( $event, $user_id, $id, $date = 0 ) {
  * @param int $user_id Member.
  * @param int $id      Row of the warning.
  */
-function buddy_extras_safety_tell_warned( $user_id, $id ) {
-	buddy_extras_safety_tell( 'member_warned', $user_id, $id );
+function communitykit_safety_tell_warned( $user_id, $id ) {
+	communitykit_safety_tell( 'member_warned', $user_id, $id );
 }
 
 /**
@@ -159,11 +159,11 @@ function buddy_extras_safety_tell_warned( $user_id, $id ) {
  *
  * @param int   $user_id Member.
  * @param int   $id      Row of the suspension.
- * @param array $args    See buddy_extras_suspend_member(); `replaced` is the row it replaced.
+ * @param array $args    See communitykit_suspend_member(); `replaced` is the row it replaced.
  */
-function buddy_extras_safety_tell_suspended( $user_id, $id, $args = array() ) {
+function communitykit_safety_tell_suspended( $user_id, $id, $args = array() ) {
 	if ( ! empty( $args['replaced'] ) ) {
-		buddy_extras_notification_delete(
+		communitykit_notification_delete(
 			'member_suspended',
 			array(
 				'user_id' => $user_id,
@@ -172,10 +172,10 @@ function buddy_extras_safety_tell_suspended( $user_id, $id, $args = array() ) {
 		);
 	}
 	foreach ( array( 'suspension_lifted', 'suspension_ended' ) as $event ) {
-		buddy_extras_notification_delete( $event, array( 'user_id' => $user_id ) );
+		communitykit_notification_delete( $event, array( 'user_id' => $user_id ) );
 	}
 
-	buddy_extras_safety_tell( 'member_suspended', $user_id, $id );
+	communitykit_safety_tell( 'member_suspended', $user_id, $id );
 }
 
 /**
@@ -186,8 +186,8 @@ function buddy_extras_safety_tell_suspended( $user_id, $id, $args = array() ) {
  * @param int $user_id Member.
  * @param int $id      Row of the suspension.
  */
-function buddy_extras_safety_tell_lifted( $user_id, $id ) {
-	buddy_extras_safety_tell( 'suspension_lifted', $user_id, $id );
+function communitykit_safety_tell_lifted( $user_id, $id ) {
+	communitykit_safety_tell( 'suspension_lifted', $user_id, $id );
 }
 
 /**
@@ -199,8 +199,8 @@ function buddy_extras_safety_tell_lifted( $user_id, $id ) {
  * @param int $id      Row of the suspension.
  * @param int $ended   When it ended, unix time.
  */
-function buddy_extras_safety_tell_ended( $user_id, $id, $ended ) {
-	buddy_extras_safety_tell( 'suspension_ended', $user_id, $id, (int) $ended );
+function communitykit_safety_tell_ended( $user_id, $id, $ended ) {
+	communitykit_safety_tell( 'suspension_ended', $user_id, $id, (int) $ended );
 }
 
 /*
@@ -219,8 +219,8 @@ function buddy_extras_safety_tell_ended( $user_id, $id, $ended ) {
  * @param int $user_id Member.
  * @return object|null
  */
-function buddy_extras_safety_row_of( $id, $user_id ) {
-	$row = Buddy_Extras_Member_Actions::get( (int) $id );
+function communitykit_safety_row_of( $id, $user_id ) {
+	$row = CommunityKit_Member_Actions::get( (int) $id );
 
 	return null !== $row && $user_id > 0 && (int) $user_id === $row->user_id ? $row : null;
 }
@@ -234,8 +234,8 @@ function buddy_extras_safety_row_of( $id, $user_id ) {
  * @param object $row Row with an end.
  * @return string
  */
-function buddy_extras_safety_end_day( $row ) {
-	return buddy_extras_gate_ui_day( (int) strtotime( $row->date_end . ' UTC' ) );
+function communitykit_safety_end_day( $row ) {
+	return communitykit_gate_ui_day( (int) strtotime( $row->date_end . ' UTC' ) );
 }
 
 /**
@@ -243,39 +243,39 @@ function buddy_extras_safety_end_day( $row ) {
  *
  * @since 1.7.0
  *
- * @param array $n See buddy_extras_notification_format().
+ * @param array $n See communitykit_notification_format().
  * @return array{text: string, link: string}
  */
-function buddy_extras_safety_notification_text( array $n ) {
+function communitykit_safety_notification_text( array $n ) {
 	$user_id = (int) $n['recipient_id'];
-	$row     = buddy_extras_safety_row_of( (int) $n['item_id'], $user_id );
+	$row     = communitykit_safety_row_of( (int) $n['item_id'], $user_id );
 	$total   = max( 1, (int) $n['total'] );
-	$reason  = null !== $row && '' !== $row->reason ? buddy_extras_safety_reason_label( $row->reason ) : '';
-	$link    = null !== $row ? buddy_extras_safety_page_url( $user_id, $row->id ) : '';
+	$reason  = null !== $row && '' !== $row->reason ? communitykit_safety_reason_label( $row->reason ) : '';
+	$link    = null !== $row ? communitykit_safety_page_url( $user_id, $row->id ) : '';
 
 	if ( 'member_warned' === $n['event'] ) {
 		if ( $total > 1 ) {
 			return array(
 				/* translators: %s: number of warnings. */
-				'text' => sprintf( _n( 'The moderators sent you %s warning', 'The moderators sent you %s warnings', $total, 'buddy-extras' ), number_format_i18n( $total ) ),
+				'text' => sprintf( _n( 'The moderators sent you %s warning', 'The moderators sent you %s warnings', $total, 'communitykit-for-buddypress' ), number_format_i18n( $total ) ),
 				'link' => '',
 			);
 		}
 
 		/* translators: %s: the reason ("Spam"). */
-		$text = '' !== $reason ? sprintf( __( 'A moderator sent you a warning: %s', 'buddy-extras' ), $reason ) : __( 'A moderator sent you a warning', 'buddy-extras' );
+		$text = '' !== $reason ? sprintf( __( 'A moderator sent you a warning: %s', 'communitykit-for-buddypress' ), $reason ) : __( 'A moderator sent you a warning', 'communitykit-for-buddypress' );
 	} elseif ( 'member_suspended' === $n['event'] ) {
 		if ( null !== $row && '' !== $reason && null !== $row->date_end ) {
 			/* translators: 1: day and month ("24 December"), 2: the reason ("Spam"). */
-			$text = sprintf( __( 'A moderator suspended your account until %1$s: %2$s', 'buddy-extras' ), buddy_extras_safety_end_day( $row ), $reason );
+			$text = sprintf( __( 'A moderator suspended your account until %1$s: %2$s', 'communitykit-for-buddypress' ), communitykit_safety_end_day( $row ), $reason );
 		} elseif ( '' !== $reason ) {
 			/* translators: %s: the reason ("Spam"). */
-			$text = sprintf( __( 'A moderator suspended your account: %s', 'buddy-extras' ), $reason );
+			$text = sprintf( __( 'A moderator suspended your account: %s', 'communitykit-for-buddypress' ), $reason );
 		} else {
-			$text = __( 'A moderator suspended your account', 'buddy-extras' );
+			$text = __( 'A moderator suspended your account', 'communitykit-for-buddypress' );
 		}
 	} else {
-		$text = __( 'Your suspension has ended. Welcome back.', 'buddy-extras' );
+		$text = __( 'Your suspension has ended. Welcome back.', 'communitykit-for-buddypress' );
 	}
 
 	return array(
@@ -293,10 +293,10 @@ function buddy_extras_safety_notification_text( array $n ) {
  * @param int $user_id Member.
  * @return string Plain text.
  */
-function buddy_extras_safety_warning_meaning( $user_id ) {
-	$nobody = __( 'Nobody else sees this warning.', 'buddy-extras' );
+function communitykit_safety_warning_meaning( $user_id ) {
+	$nobody = __( 'Nobody else sees this warning.', 'communitykit-for-buddypress' );
 
-	return buddy_extras_is_suspended( $user_id ) ? $nobody : __( 'You can post as usual.', 'buddy-extras' ) . ' ' . $nobody;
+	return communitykit_is_suspended( $user_id ) ? $nobody : __( 'You can post as usual.', 'communitykit-for-buddypress' ) . ' ' . $nobody;
 }
 
 /**
@@ -309,38 +309,38 @@ function buddy_extras_safety_warning_meaning( $user_id ) {
  * @param string $event Event id.
  * @return array{post_title: string, post_content: string, post_excerpt: string, description: string}
  */
-function buddy_extras_safety_email_schema( $event ) {
+function communitykit_safety_email_schema( $event ) {
 	if ( 'member_suspended' === $event ) {
 		// Subject and first sentence are whole tokens: with or without an end.
 		$title       = '[{{{site.name}}}] {{{moderation.subject}}}';
 		$html        = "{{moderation.intro}}\n\n{{moderation.details}}";
 		$text        = "{{{moderation.intro}}}\n\n{{{moderation.details}}}";
-		$description = __( 'A moderator suspended the account of the recipient.', 'buddy-extras' );
+		$description = __( 'A moderator suspended the account of the recipient.', 'communitykit-for-buddypress' );
 	} elseif ( 'suspension_lifted' === $event ) {
 		/* translators: do not remove {{{site.name}}}. */
-		$title = __( '[{{{site.name}}}] Your suspension has ended', 'buddy-extras' );
+		$title = __( '[{{{site.name}}}] Your suspension has ended', 'communitykit-for-buddypress' );
 		/* translators: do not remove {{site.name}} and {{moderation.details}}. */
-		$html = __( "Your suspension has ended. Welcome back.\n\nA moderator of {{site.name}} lifted it. You can take part again.\n\n{{moderation.details}}", 'buddy-extras' );
+		$html = __( "Your suspension has ended. Welcome back.\n\nA moderator of {{site.name}} lifted it. You can take part again.\n\n{{moderation.details}}", 'communitykit-for-buddypress' );
 		/* translators: keep the words in curly brackets as they are. */
-		$text        = __( "Your suspension has ended. Welcome back.\n\nA moderator of {{{site.name}}} lifted it. You can take part again.\n\n{{{moderation.details}}}", 'buddy-extras' );
-		$description = __( 'A moderator lifted the suspension of the recipient.', 'buddy-extras' );
+		$text        = __( "Your suspension has ended. Welcome back.\n\nA moderator of {{{site.name}}} lifted it. You can take part again.\n\n{{{moderation.details}}}", 'communitykit-for-buddypress' );
+		$description = __( 'A moderator lifted the suspension of the recipient.', 'communitykit-for-buddypress' );
 	} else {
 		/* translators: do not remove {{{site.name}}}. */
-		$title = __( '[{{{site.name}}}] A moderator sent you a warning', 'buddy-extras' );
+		$title = __( '[{{{site.name}}}] A moderator sent you a warning', 'communitykit-for-buddypress' );
 		/* translators: do not remove {{site.name}} and {{moderation.details}}. */
-		$html = __( "A moderator of {{site.name}} sent you a warning.\n\n{{moderation.details}}", 'buddy-extras' );
+		$html = __( "A moderator of {{site.name}} sent you a warning.\n\n{{moderation.details}}", 'communitykit-for-buddypress' );
 		/* translators: keep the words in curly brackets as they are. */
-		$text        = __( "A moderator of {{{site.name}}} sent you a warning.\n\n{{{moderation.details}}}", 'buddy-extras' );
-		$description = __( 'A moderator sent the recipient a warning.', 'buddy-extras' );
+		$text        = __( "A moderator of {{{site.name}}} sent you a warning.\n\n{{{moderation.details}}}", 'communitykit-for-buddypress' );
+		$description = __( 'A moderator sent the recipient a warning.', 'communitykit-for-buddypress' );
 	}
 
 	return array(
 		'post_title'   => $title,
 		/* translators: do not remove the link around the words. */
-		'post_content' => $html . "\n\n" . __( '<a href="{{{moderation.url}}}">Read it on the site</a>', 'buddy-extras' ),
+		'post_content' => $html . "\n\n" . __( '<a href="{{{moderation.url}}}">Read it on the site</a>', 'communitykit-for-buddypress' ),
 		// The HTML template greets by itself.
 		/* translators: keep the words in curly brackets as they are. */
-		'post_excerpt' => __( 'Hi {{{recipient.name}}},', 'buddy-extras' ) . "\n\n" . $text . "\n\n" . __( 'Read it on the site: {{{moderation.url}}}', 'buddy-extras' ),
+		'post_excerpt' => __( 'Hi {{{recipient.name}}},', 'communitykit-for-buddypress' ) . "\n\n" . $text . "\n\n" . __( 'Read it on the site: {{{moderation.url}}}', 'communitykit-for-buddypress' ),
 		'description'  => $description,
 	);
 }
@@ -350,35 +350,35 @@ function buddy_extras_safety_email_schema( $event ) {
  *
  * @since 1.7.0
  *
- * @param array $delivery See buddy_extras_notification_deliver().
+ * @param array $delivery See communitykit_notification_deliver().
  * @return array<string, string>
  */
-function buddy_extras_safety_email_tokens( array $delivery ) {
+function communitykit_safety_email_tokens( array $delivery ) {
 	$user_id = (int) $delivery['recipient_id'];
-	$row     = buddy_extras_safety_row_of( (int) $delivery['item_id'], $user_id );
+	$row     = communitykit_safety_row_of( (int) $delivery['item_id'], $user_id );
 	if ( null === $row ) {
 		return array();
 	}
 
-	$lines   = buddy_extras_safety_notice_lines( $row );
+	$lines   = communitykit_safety_notice_lines( $row );
 	$contact = $lines['contact'] ?? '';
 	$site    = wp_specialchars_decode( (string) bp_get_option( 'blogname' ), ENT_QUOTES );
-	$tokens  = array( 'moderation.url' => buddy_extras_safety_page_url( $user_id, $row->id ) );
+	$tokens  = array( 'moderation.url' => communitykit_safety_page_url( $user_id, $row->id ) );
 	unset( $lines['title'], $lines['contact'] );
 
 	if ( 'suspension_lifted' === $delivery['event'] ) {
 		$lines = array();
 	} elseif ( 'member_warned' === $delivery['event'] ) {
-		$lines[] = buddy_extras_safety_warning_meaning( $user_id ) . ' ' . __( 'It stays at the top of the site until you press “I understand”.', 'buddy-extras' );
+		$lines[] = communitykit_safety_warning_meaning( $user_id ) . ' ' . __( 'It stays at the top of the site until you press “I understand”.', 'communitykit-for-buddypress' );
 	} elseif ( null !== $row->date_end ) {
 		/* translators: %s: day and month ("24 December"). */
-		$tokens['moderation.subject'] = sprintf( __( 'Your account is suspended until %s', 'buddy-extras' ), buddy_extras_safety_end_day( $row ) );
+		$tokens['moderation.subject'] = sprintf( __( 'Your account is suspended until %s', 'communitykit-for-buddypress' ), communitykit_safety_end_day( $row ) );
 		/* translators: 1: name of the site, 2: day of the week, date and time. */
-		$tokens['moderation.intro'] = sprintf( __( 'A moderator of %1$s suspended your account until %2$s.', 'buddy-extras' ), $site, buddy_extras_safety_date( $row->date_end, true ) );
+		$tokens['moderation.intro'] = sprintf( __( 'A moderator of %1$s suspended your account until %2$s.', 'communitykit-for-buddypress' ), $site, communitykit_safety_date( $row->date_end, true ) );
 	} else {
-		$tokens['moderation.subject'] = __( 'Your account is suspended', 'buddy-extras' );
+		$tokens['moderation.subject'] = __( 'Your account is suspended', 'communitykit-for-buddypress' );
 		/* translators: %s: name of the site. */
-		$tokens['moderation.intro'] = sprintf( __( 'A moderator of %s suspended your account until a moderator lifts the suspension.', 'buddy-extras' ), $site );
+		$tokens['moderation.intro'] = sprintf( __( 'A moderator of %s suspended your account until a moderator lifts the suspension.', 'communitykit-for-buddypress' ), $site );
 	}
 
 	if ( '' !== $contact ) {

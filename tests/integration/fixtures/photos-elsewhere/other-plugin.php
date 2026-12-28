@@ -10,7 +10,7 @@
  * photos are on), slug, name, url, early (bool: ask who runs Photos while
  * this file loads, which is too early).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test plugin, not shipped.
@@ -25,14 +25,14 @@ call_user_func(
 			return;
 		}
 
-		if ( ! empty( $answers['early'] ) && function_exists( 'buddy_extras_photos_run_elsewhere' ) ) {
+		if ( ! empty( $answers['early'] ) && function_exists( 'communitykit_photos_run_elsewhere' ) ) {
 			$wrong = function ( $name ) {
 				$GLOBALS['bx_photos_elsewhere_early'][] = $name;
 			};
 			add_action( 'doing_it_wrong_run', $wrong );
 			add_filter( 'doing_it_wrong_trigger_error', '__return_false' );
 			$GLOBALS['bx_photos_elsewhere_early']   = array();
-			$GLOBALS['bx_photos_elsewhere_early'][] = buddy_extras_photos_run_elsewhere();
+			$GLOBALS['bx_photos_elsewhere_early'][] = communitykit_photos_run_elsewhere();
 			remove_filter( 'doing_it_wrong_trigger_error', '__return_false' );
 			remove_action( 'doing_it_wrong_run', $wrong );
 		}
@@ -40,7 +40,7 @@ call_user_func(
 		// How often it was asked, and when.
 		$GLOBALS['bx_photos_elsewhere_asked'] = array();
 		add_filter(
-			'buddy_extras_photos_run_elsewhere',
+			'communitykit_photos_run_elsewhere',
 			function () use ( $answers ) {
 				$GLOBALS['bx_photos_elsewhere_asked'][] = current_action() . ' ' . (int) did_action( 'plugins_loaded' );
 				return $answers['answer'];
@@ -51,7 +51,7 @@ call_user_func(
 		}
 
 		add_filter(
-			'buddy_extras_is_module_active',
+			'communitykit_is_module_active',
 			function ( $active, $module ) use ( $answers ) {
 				return 'photos' === $module ? ! empty( $answers['active'] ) : $active;
 			},
@@ -60,7 +60,7 @@ call_user_func(
 		);
 		if ( ! empty( $answers['active'] ) ) {
 			add_filter(
-				'buddy_extras_photos_component',
+				'communitykit_photos_component',
 				function () {
 					return (object) array( 'name' => 'the other plugin' );
 				}
@@ -68,7 +68,7 @@ call_user_func(
 		}
 		if ( isset( $answers['slug'] ) ) {
 			add_filter(
-				'buddy_extras_photos_tab_slug',
+				'communitykit_photos_tab_slug',
 				function () use ( $answers ) {
 					return $answers['slug'];
 				}
@@ -92,7 +92,7 @@ call_user_func(
 		}
 		if ( isset( $answers['name'] ) || isset( $answers['url'] ) ) {
 			add_filter(
-				'buddy_extras_photos_elsewhere_settings',
+				'communitykit_photos_elsewhere_settings',
 				function () use ( $answers ) {
 					return array(
 						'plugin' => $answers['name'] ?? '',

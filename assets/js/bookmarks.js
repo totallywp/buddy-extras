@@ -1,19 +1,19 @@
 /**
- * Buddy Extras: the Save / Saved button of Bookmarks
+ * CommunityKit: the Save / Saved button of Bookmarks
  * (includes/bookmarks/bookmarks-functions.php).
  *
  * The button is a link that works without JavaScript (it saves and comes
  * back); with JavaScript it toggles in place through admin-ajax and puts
  * the state back if the server refuses.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @license GPL-3.0-or-later
  */
 ( function ( window ) {
 	'use strict';
 
-	var settings = window.buddyExtrasBookmarks || {},
-		actions = window.buddyExtras && window.buddyExtras.entryActions;
+	var settings = window.communityKitBookmarks || {},
+		actions = window.communityKit && window.communityKit.entryActions;
 
 	if ( ! actions || ! settings.ajaxUrl ) {
 		return;
@@ -29,7 +29,7 @@
 		button.setAttribute( 'aria-busy', 'true' );
 		actions.toggle( button, save );
 
-		body.append( 'action', 'buddy_extras_bookmark' );
+		body.append( 'action', 'communitykit_bookmark' );
 		body.append( 'activity_id', String( activityId ) );
 		body.append( 'nonce', button.getAttribute( 'data-nonce' ) || '' );
 		body.append( 'save', save ? '1' : '0' );

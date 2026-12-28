@@ -2,13 +2,13 @@
 
 This page is for site owners. It explains the settings that decide who can edit posts and replies, and for how long.
 
-With Edit Activity on, members get an **Edit** button on their updates and replies. They change the text in place under the post. With the plugin Buddy Media, they change the photos too. Members' side of this is on [Editing your posts and replies](editing-posts.md).
+With Edit Activity on, members get an **Edit** button on their updates and replies. They change the text in place under the post. With the plugin MediaKit, they change the photos too. Members' side of this is on [Editing your posts and replies](editing-posts.md).
 
 ## Switch it on
 
 Edit Activity is off on a new install.
 
-1. Go to **Settings > Buddy Extras > Features**.
+1. Go to **Settings > CommunityKit > Features**.
 2. Switch **Edit Activity** on, in the group **Posting**.
 3. Select **Save changes**.
 
@@ -16,7 +16,7 @@ It needs BuddyPress with the **Activity Streams** component, and BuddyPress's Le
 
 ## The Editing card
 
-Open **Settings > Buddy Extras > Edit Activity**. It is in the menu while Edit Activity is on. The **Editing** card has five settings, in this order.
+Open **Settings > CommunityKit > Edit Activity**. It is in the menu while Edit Activity is on. The **Editing** card has five settings, in this order.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
@@ -61,13 +61,13 @@ The card lists these points:
 - An edited post or reply shows "Edited" with the time of the last edit. Earlier versions are not kept.
 - Members mentioned for the first time in an edit get a notification. Those mentioned before do not get another one.
 
-While the plugin Buddy Media runs [Photos](photos.md), photos can be added and removed while editing.
+While the plugin MediaKit runs [Photos](photos.md), photos can be added and removed while editing.
 
 Switching Edit Activity off hides the "Edited" markers. They return when you switch it on again.
 
 ## If you used the BuddyPress Edit Activity plugin
 
-Edit Activity stays off while the old BuddyPress Edit Activity plugin is active, so members do not get two edit buttons. **Settings > Buddy Extras > Tools** then shows a card, **BuddyPress Edit Activity is active**, with these steps (while Edit Activity is switched on, the card is on its own page too):
+Edit Activity stays off while the old BuddyPress Edit Activity plugin is active, so members do not get two edit buttons. **Settings > CommunityKit > Tools** then shows a card, **BuddyPress Edit Activity is active**, with these steps (while Edit Activity is switched on, the card is on its own page too):
 
 1. Select **Copy the settings of BuddyPress Edit Activity**. The copy changes nothing in the old plugin's own settings.
 2. Deactivate BuddyPress Edit Activity on the **Plugins** screen.
@@ -78,6 +78,6 @@ The copy replaces the current Edit Activity settings. If the old plugin has no s
 ## Related
 
 - [Editing your posts and replies](editing-posts.md)
-- [Photos and the plugin Buddy Media](photos.md)
+- [Photos and the plugin MediaKit](photos.md)
 - [Moving from BuddyBoss 3.x and its add-on plugins](moving-from-buddyboss.md)
 - [The settings page and switching features on](settings-overview.md)

@@ -1,11 +1,11 @@
 /**
- * Buddy Extras: who can see a post that exists (Post Audience,
+ * CommunityKit: who can see a post that exists (Post Audience,
  * includes/audience/audience-edit.php, docs/features/audience.md).
  *
  * The list comes from the server with what is allowed (choices that are not
  * are disabled, the line under it says who replied) and the note of each
  * smaller choice. This script fills the lines the post form's script fills
- * (buddyExtras.audience: what the choice means, the administrators' line,
+ * (communityKit.audience: what the choice means, the administrators' line,
  * the mention warning), only once the choice differs from the present one.
  *
  * - In Edit Activity's form, through its DOM events: Save sends the list
@@ -14,17 +14,17 @@
  *   unavailable meanwhile says why.
  * - The entry action "Change who can see this" (without Edit Activity):
  *   the list with Save and Cancel under the post's text, saved by
- *   admin-ajax buddy_extras_audience_change; the words after the time follow.
+ *   admin-ajax communitykit_audience_change; the words after the time follow.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @license GPL-3.0-or-later
  */
 ( function ( $, window, document ) {
 	'use strict';
 
-	var A = window.buddyExtras && window.buddyExtras.audience,
-		strings = ( window.buddyExtrasAudienceEdit || {} ).strings || {},
-		composer = window.buddyExtras && window.buddyExtras.composer,
+	var A = window.communityKit && window.communityKit.audience,
+		strings = ( window.communityKitAudienceEdit || {} ).strings || {},
+		composer = window.communityKit && window.communityKit.composer,
 		opened = null;
 
 	if ( ! A ) {
@@ -34,20 +34,20 @@
 	/* ---------- the list ---------- */
 
 	/**
-	 * @param {Element}       root   .buddy-extras-audience-edit
+	 * @param {Element}       root   .communitykit-audience-edit
 	 * @param {Function|null} textOf The text being written, or null: the post's own.
 	 */
 	function List( root, textOf ) {
 		this.root = root;
-		this.data = JSON.parse( root.getAttribute( 'data-buddy-extras-audience-edit' ) || '{}' );
+		this.data = JSON.parse( root.getAttribute( 'data-communitykit-audience-edit' ) || '{}' );
 		this.select = root.querySelector( 'select' );
 		this.means = root.querySelector( '[id$="-means"]' );
 		this.warning = root.querySelector( '[id$="-warning"]' );
-		this.box = root.querySelector( '.buddy-extras-audience' );
+		this.box = root.querySelector( '.communitykit-audience' );
 		this.label = this.box ? this.box.querySelector( 'label' ) : null;
 		this.textOf = textOf;
 		this.timer = 0;
-		root.buddyExtrasAudienceList = this;
+		root.communityKitAudienceList = this;
 		this.fit();
 		this.paint();
 		this.ask();
@@ -76,7 +76,7 @@
 			option.textContent = inList ? A.format( A.cfg.strings.seenBy, name ) : name;
 		} );
 		this.label.classList.toggle( 'bp-screen-reader-text', inList );
-		this.box.classList.toggle( 'buddy-extras-audience--in-list', inList );
+		this.box.classList.toggle( 'communitykit-audience--in-list', inList );
 	};
 
 	List.prototype.names = function () {
@@ -98,7 +98,7 @@
 		this.means.textContent = means.text;
 		if ( means.text && means.small ) {
 			span = document.createElement( 'span' );
-			span.className = 'buddy-extras-audience-note__small';
+			span.className = 'communitykit-audience-note__small';
 			span.textContent = means.small;
 			this.means.appendChild( document.createTextNode( ' ' ) );
 			this.means.appendChild( span );
@@ -143,7 +143,7 @@
 
 	/* The list as the server has it now, in place of this one. */
 	function fresh( list, html, textOf ) {
-		var $box = $( $.parseHTML( String( html || '' ), document, false ) ).filter( '.buddy-extras-audience-edit' ).add( $( $.parseHTML( String( html || '' ), document, false ) ).find( '.buddy-extras-audience-edit' ) ).first(),
+		var $box = $( $.parseHTML( String( html || '' ), document, false ) ).filter( '.communitykit-audience-edit' ).add( $( $.parseHTML( String( html || '' ), document, false ) ).find( '.communitykit-audience-edit' ) ).first(),
 			focused = document.activeElement === list.select;
 		if ( ! $box.length ) {
 			return list;
@@ -158,16 +158,16 @@
 
 	// Turning the phone, a narrower column: measure again.
 	$( window ).on( 'resize', function () {
-		Array.prototype.forEach.call( document.querySelectorAll( '.buddy-extras-audience-edit' ), function ( root ) {
-			if ( root.buddyExtrasAudienceList ) {
-				root.buddyExtrasAudienceList.fit();
+		Array.prototype.forEach.call( document.querySelectorAll( '.communitykit-audience-edit' ), function ( root ) {
+			if ( root.communityKitAudienceList ) {
+				root.communityKitAudienceList.fit();
 			}
 		} );
 	} );
 
-	$( document ).on( 'change', '.buddy-extras-audience-edit select', function () {
-		var root = this.closest( '.buddy-extras-audience-edit' ),
-			list = root && root.buddyExtrasAudienceList;
+	$( document ).on( 'change', '.communitykit-audience-edit select', function () {
+		var root = this.closest( '.communitykit-audience-edit' ),
+			list = root && root.communityKitAudienceList;
 		if ( ! list ) {
 			return;
 		}
@@ -175,7 +175,7 @@
 		A.say( list.lines() );
 		list.ask();
 		// Edit Activity's Cancel asks first.
-		this.dispatchEvent( new window.CustomEvent( 'buddy-extras-edit-form:change', { bubbles: true } ) );
+		this.dispatchEvent( new window.CustomEvent( 'communitykit-edit-form:change', { bubbles: true } ) );
 	} );
 
 	/* ---------- in Edit Activity's form ---------- */
@@ -188,22 +188,22 @@
 		};
 	}
 
-	document.addEventListener( 'buddy-extras-edit-form:open', function ( e ) {
+	document.addEventListener( 'communitykit-edit-form:open', function ( e ) {
 		var form = e.target,
-			root = form.querySelector ? form.querySelector( '.buddy-extras-audience-edit[data-buddy-extras-audience-edit]' ) : null,
+			root = form.querySelector ? form.querySelector( '.communitykit-audience-edit[data-communitykit-audience-edit]' ) : null,
 			list;
 		if ( ! root ) {
 			return;
 		}
 		list = new List( root, textOfForm( form ) );
 		// The text box, or the Rich Text Editor's surface in its place.
-		$( form ).on( 'input.buddyExtrasAudience keyup.buddyExtrasAudience', function ( event ) {
-			var now = form.querySelector( '.buddy-extras-audience-edit' );
-			if ( now && now.buddyExtrasAudienceList && ! now.contains( event.target ) ) {
-				now.buddyExtrasAudienceList.typed();
+		$( form ).on( 'input.communityKitAudience keyup.communityKitAudience', function ( event ) {
+			var now = form.querySelector( '.communitykit-audience-edit' );
+			if ( now && now.communityKitAudienceList && ! now.contains( event.target ) ) {
+				now.communityKitAudienceList.typed();
 			}
 		} );
-		form.buddyExtrasAudienceList = list;
+		form.communityKitAudienceList = list;
 	} );
 
 	// A refused save (somebody replied meanwhile): the list as it is now.
@@ -212,19 +212,19 @@
 			id,
 			form,
 			root;
-		if ( ! ( data instanceof window.FormData ) || 'buddy_extras_edit_activity_save' !== data.get( 'action' ) || ( xhr.responseJSON && xhr.responseJSON.success ) || ! data.has( 'buddy_extras_audience' ) ) {
+		if ( ! ( data instanceof window.FormData ) || 'communitykit_edit_activity_save' !== data.get( 'action' ) || ( xhr.responseJSON && xhr.responseJSON.success ) || ! data.has( 'communitykit_audience' ) ) {
 			return;
 		}
 		id = String( data.get( 'activity_id' ) );
-		form = document.querySelector( '.buddy-extras-edit-form[data-buddy-extras-edit-form="' + id + '"]' );
-		root = form && form.querySelector( '.buddy-extras-audience-edit' );
-		if ( ! root || ! root.buddyExtrasAudienceList ) {
+		form = document.querySelector( '.communitykit-edit-form[data-communitykit-edit-form="' + id + '"]' );
+		root = form && form.querySelector( '.communitykit-audience-edit' );
+		if ( ! root || ! root.communityKitAudienceList ) {
 			return;
 		}
-		$.post( A.cfg.ajax, { action: 'buddy_extras_audience_box', nonce: A.cfg.nonce, activity_id: id } ).done( function ( answer ) {
-			var now = form.querySelector( '.buddy-extras-audience-edit' );
-			if ( answer && answer.success && now && now.buddyExtrasAudienceList ) {
-				fresh( now.buddyExtrasAudienceList, answer.data.html, textOfForm( form ) );
+		$.post( A.cfg.ajax, { action: 'communitykit_audience_box', nonce: A.cfg.nonce, activity_id: id } ).done( function ( answer ) {
+			var now = form.querySelector( '.communitykit-audience-edit' );
+			if ( answer && answer.success && now && now.communityKitAudienceList ) {
+				fresh( now.communityKitAudienceList, answer.data.html, textOfForm( form ) );
 			}
 		} );
 	} );
@@ -276,7 +276,7 @@
 		if ( ! header ) {
 			return;
 		}
-		$( header ).find( '.buddy-extras-audience-mark' ).remove();
+		$( header ).find( '.communitykit-audience-mark' ).remove();
 		if ( ! html ) {
 			return;
 		}
@@ -299,7 +299,7 @@
 		}
 		button.setAttribute( 'aria-busy', 'true' );
 		A.say( strings.loading );
-		$.post( A.cfg.ajax, { action: 'buddy_extras_audience_box', nonce: A.cfg.nonce, activity_id: id, form: 1 } ).done( function ( answer ) {
+		$.post( A.cfg.ajax, { action: 'communitykit_audience_box', nonce: A.cfg.nonce, activity_id: id, form: 1 } ).done( function ( answer ) {
 			var $form;
 			if ( ! answer || ! answer.success ) {
 				A.say( strings.error );
@@ -310,7 +310,7 @@
 				return;
 			}
 			placeIn( entry, $form[ 0 ] );
-			opened = { id: id, button: button, form: $form[ 0 ], list: new List( $form.find( '.buddy-extras-audience-edit' )[ 0 ], null ) };
+			opened = { id: id, button: button, form: $form[ 0 ], list: new List( $form.find( '.communitykit-audience-edit' )[ 0 ], null ) };
 			button.setAttribute( 'aria-expanded', 'true' );
 			opened.list.select.focus();
 		} ).fail( function ( xhr ) {
@@ -334,11 +334,11 @@
 			close( true, strings.cancel );
 			return;
 		}
-		$message = $( current.form ).find( '.buddy-extras-audience-change__message' ).text( '' );
+		$message = $( current.form ).find( '.communitykit-audience-change__message' ).text( '' );
 		$fields = $( current.form ).find( 'select, input[type="submit"], button' ).prop( 'disabled', true );
 		current.form.setAttribute( 'aria-busy', 'true' );
 		A.say( strings.saving );
-		$.post( A.cfg.ajax, { action: 'buddy_extras_audience_change', nonce: A.cfg.nonce, activity_id: current.id, level: level } ).done( function ( answer ) {
+		$.post( A.cfg.ajax, { action: 'communitykit_audience_change', nonce: A.cfg.nonce, activity_id: current.id, level: level } ).done( function ( answer ) {
 			if ( ! answer || ! answer.success ) {
 				$message.text( strings.error );
 				return;
@@ -358,30 +358,30 @@
 		} );
 	}
 
-	if ( window.buddyExtras.entryActions ) {
-		window.buddyExtras.entryActions.on( 'audience', function ( button, id ) {
+	if ( window.communityKit.entryActions ) {
+		window.communityKit.entryActions.on( 'audience', function ( button, id ) {
 			open( button, id );
 		} );
 	}
 
 	$( document )
-		.on( 'submit', '.buddy-extras-audience-change', function ( e ) {
+		.on( 'submit', '.communitykit-audience-change', function ( e ) {
 			e.preventDefault();
 			save();
 		} )
-		.on( 'click', '.buddy-extras-audience-change__cancel', function ( e ) {
+		.on( 'click', '.communitykit-audience-change__cancel', function ( e ) {
 			e.preventDefault();
 			close( true, strings.cancel );
 		} )
 		// bp-legacy's Cancel and the action itself are links with role="button":
 		// Space presses them as it presses a button.
-		.on( 'keydown', 'a.buddy-extras-audience-change__cancel[role="button"], a[data-buddy-extras-action="audience"]', function ( e ) {
+		.on( 'keydown', 'a.communitykit-audience-change__cancel[role="button"], a[data-communitykit-action="audience"]', function ( e ) {
 			if ( ' ' === e.key || 'Spacebar' === e.key ) {
 				e.preventDefault();
 				this.click();
 			}
 		} )
-		.on( 'keydown', '.buddy-extras-audience-change', function ( e ) {
+		.on( 'keydown', '.communitykit-audience-change', function ( e ) {
 			if ( 'Escape' === e.key && opened ) {
 				e.preventDefault();
 				if ( composer && composer.ownEscape ) {

@@ -1,6 +1,6 @@
 # Warnings and suspensions
 
-> **Important:** This feature is part of the add-on Buddy Extras Pro, not of Buddy Extras itself. See [Buddy Extras Pro](pro.md).
+> **Important:** This feature is part of the add-on CommunityKit Pro, not of CommunityKit itself. See [CommunityKit Pro](pro.md).
 
 What it means when a moderator warns you or suspends your account: what you see, what you can still do, and how it ends.
 

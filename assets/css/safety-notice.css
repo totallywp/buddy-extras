@@ -5,7 +5,7 @@
    The colours are those of each look's own "warning" notice. They are written
    out here because BuddyPress styles its notices inside its own pages only, and
    this one also stands above blog posts and forums. */
-.buddy-extras-safety-notices {
+.communitykit-safety-notices {
 	box-sizing: border-box;
 	width: 100%;
 	max-width: var(--wp--style--global--wide-size, 1280px);
@@ -14,7 +14,7 @@
 	padding-inline: var(--wp--style--root--padding-left, 16px) var(--wp--style--root--padding-right, 16px);
 }
 
-.buddy-extras-safety-notice {
+.communitykit-safety-notice {
 	box-sizing: border-box;
 	margin: 0 0 18px;
 	padding: 10px 15px;
@@ -27,49 +27,49 @@
 	overflow-wrap: anywhere;
 }
 
-.buddy-extras-safety-notice:focus,
-.buddy-extras-safety-status:focus {
+.communitykit-safety-notice:focus,
+.communitykit-safety-status:focus {
 	outline: none;
 }
 
-.buddy-extras-safety-notice p {
+.communitykit-safety-notice p {
 	margin: 0;
 	color: inherit;
 	font-size: inherit;
 	line-height: inherit;
 }
 
-.buddy-extras-safety-notice p + p,
-.buddy-extras-safety-notice summary + p {
+.communitykit-safety-notice p + p,
+.communitykit-safety-notice summary + p {
 	margin-block-start: 6px;
 }
 
-.buddy-extras-safety-notice strong {
+.communitykit-safety-notice strong {
 	font-weight: 700;
 }
 
-.buddy-extras-safety-notice a,
-.buddy-extras-safety-notice a:hover {
+.communitykit-safety-notice a,
+.communitykit-safety-notice a:hover {
 	color: inherit;
 	text-decoration: underline;
 }
 
 /* The fold: the first sentence, with "Details" as a link after it. */
-.buddy-extras-safety-notice summary {
+.communitykit-safety-notice summary {
 	display: block;
 	cursor: pointer;
 	list-style: none;
 }
 
-.buddy-extras-safety-notice summary::-webkit-details-marker {
+.communitykit-safety-notice summary::-webkit-details-marker {
 	display: none;
 }
 
-.buddy-extras-safety-details {
+.communitykit-safety-details {
 	text-decoration: underline;
 }
 
-.buddy-extras-safety-understand {
+.communitykit-safety-understand {
 	margin: 10px 0 0;
 	padding: 0;
 	border: 0;
@@ -77,7 +77,7 @@
 }
 
 /* Only to be read out, after "I understand". */
-.buddy-extras-safety-status {
+.communitykit-safety-status {
 	position: absolute;
 	width: 1px;
 	height: 1px;
@@ -89,8 +89,8 @@
 
 /* BuddyPress's button, for pages without its stylesheet. Buddy Classic has its
    own on every page. */
-.buddy-extras-safety-notices:not(.buddy-extras-safety-notices--theme) .buddy-extras-safety-understand .button,
-.buddy-extras-safety-page:not(.buddy-extras-safety-page--theme) .buddy-extras-safety-understand .button {
+.communitykit-safety-notices:not(.communitykit-safety-notices--theme) .communitykit-safety-understand .button,
+.communitykit-safety-page:not(.communitykit-safety-page--theme) .communitykit-safety-understand .button {
 	padding: 4px 10px;
 	border: 1px solid #ccc;
 	border-radius: 0;
@@ -102,15 +102,15 @@
 	cursor: pointer;
 }
 
-.buddy-extras-safety-notices:not(.buddy-extras-safety-notices--theme) .buddy-extras-safety-understand .button:is(:hover, :focus),
-.buddy-extras-safety-page:not(.buddy-extras-safety-page--theme) .buddy-extras-safety-understand .button:is(:hover, :focus) {
+.communitykit-safety-notices:not(.communitykit-safety-notices--theme) .communitykit-safety-understand .button:is(:hover, :focus),
+.communitykit-safety-page:not(.communitykit-safety-page--theme) .communitykit-safety-understand .button:is(:hover, :focus) {
 	border-color: #999;
 	background: #ededed;
 	color: #333;
 }
 
 /* BuddyPress Nouveau: white, with the sign on a red strip. */
-.buddy-extras-safety-notices--nouveau .buddy-extras-safety-notice {
+.communitykit-safety-notices--nouveau .communitykit-safety-notice {
 	display: flex;
 	align-items: stretch;
 	margin-inline: 1px;
@@ -122,7 +122,7 @@
 	font-size: 14px;
 }
 
-.buddy-extras-safety-notices--nouveau .buddy-extras-safety-icon {
+.communitykit-safety-notices--nouveau .communitykit-safety-icon {
 	display: flex;
 	flex: none;
 	align-items: center;
@@ -132,33 +132,33 @@
 	color: #fff;
 }
 
-.buddy-extras-safety-notices--nouveau .buddy-extras-safety-text {
+.communitykit-safety-notices--nouveau .communitykit-safety-text {
 	flex: 1;
 	min-width: 0;
 	padding: 12px;
 }
 
-.buddy-extras-safety-notices--nouveau strong {
+.communitykit-safety-notices--nouveau strong {
 	color: #3b3b3b;
 }
 
 /* Buddy Classic: its pale yellow alert. */
-.buddy-extras-safety-notices--theme {
+.communitykit-safety-notices--theme {
 	max-width: 1100px;
 	padding-inline: 30px;
 }
 
 @media (max-width: 720px) {
-	.buddy-extras-safety-notices--theme {
+	.communitykit-safety-notices--theme {
 		padding-inline: 15px;
 	}
 }
 
-.buddy-extras-safety-notices--theme .buddy-extras-safety-notice:last-of-type {
+.communitykit-safety-notices--theme .communitykit-safety-notice:last-of-type {
 	margin-block-end: 0;
 }
 
-.buddy-extras-safety-notices--theme .buddy-extras-safety-notice {
+.communitykit-safety-notices--theme .communitykit-safety-notice {
 	display: flex;
 	gap: 10px;
 	margin-block-start: 18px;
@@ -170,50 +170,50 @@
 	font-size: 13px;
 }
 
-.buddy-extras-safety-notices--theme .buddy-extras-safety-icon {
+.communitykit-safety-notices--theme .communitykit-safety-icon {
 	flex: none;
 	line-height: 0;
 }
 
-.buddy-extras-safety-notices--theme .buddy-extras-safety-icon svg {
+.communitykit-safety-notices--theme .communitykit-safety-icon svg {
 	width: 17px;
 	height: 17px;
 }
 
-.buddy-extras-safety-notices--theme .buddy-extras-safety-text {
+.communitykit-safety-notices--theme .communitykit-safety-text {
 	flex: 1;
 	min-width: 0;
 }
 
 /* The page of one warning or suspension. */
-.buddy-extras-safety-page {
+.communitykit-safety-page {
 	max-width: 40em;
 	overflow-wrap: anywhere;
 }
 
-#buddypress .buddy-extras-safety-page p {
+#buddypress .communitykit-safety-page p {
 	margin: 0 0 12px;
 	padding: 0;
 }
 
-#buddypress .buddy-extras-safety-page a {
+#buddypress .communitykit-safety-page a {
 	text-decoration: underline;
 }
 
-#buddypress .buddy-extras-safety-page p.buddy-extras-safety-message {
+#buddypress .communitykit-safety-page p.communitykit-safety-message {
 	padding-inline-start: 12px;
 	border-inline-start: 3px solid rgba(128, 128, 128, 0.4);
 }
 
-.buddy-extras-safety-page .buddy-extras-safety-muted {
+.communitykit-safety-page .communitykit-safety-muted {
 	opacity: 0.8;
 }
 
-.buddy-extras-safety-page .buddy-extras-safety-understand {
+.communitykit-safety-page .communitykit-safety-understand {
 	margin: 0 0 12px;
 }
 
 /* The order of the list of notifications means nothing on it. */
-#buddypress:has(.buddy-extras-safety-page) .item-list-tabs ul li#members-order-select {
+#buddypress:has(.communitykit-safety-page) .item-list-tabs ul li#members-order-select {
 	display: none;
 }

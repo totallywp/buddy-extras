@@ -14,13 +14,13 @@
  *   Wall's and Buddy Classic's AJAX handlers, bp-legacy's, Nouveau's, the
  *   REST API all call bp_activity_add_user_favorite() /
  *   bp_activity_remove_user_favorite());
- * - for the likes made before, by Buddy_Extras_Likes_Backfill, run by the
- *   migration step of data version 6 and by `wp buddy-extras migrate`.
+ * - for the likes made before, by CommunityKit_Likes_Backfill, run by the
+ *   migration step of data version 6 and by `wp communitykit migrate`.
  *
  * Deleted items and members lose their rows through relations-cleanup.php.
- * buddy_extras_relations_likes_in_sync() compares the two.
+ * communitykit_relations_likes_in_sync() compares the two.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -29,17 +29,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-buddy_extras_register_relation_type(
+communitykit_register_relation_type(
 	'content',
 	'like',
 	array(
-		'label'        => 'buddy_extras_relations_like_label',
+		'label'        => 'communitykit_relations_like_label',
 		'object_types' => array( 'activity', 'activity_comment' ),
 	)
 );
 
-add_action( 'bp_activity_add_user_favorite', 'buddy_extras_relations_mirror_favorite', 10, 2 );
-add_action( 'bp_activity_remove_user_favorite', 'buddy_extras_relations_mirror_unfavorite', 10, 2 );
+add_action( 'bp_activity_add_user_favorite', 'communitykit_relations_mirror_favorite', 10, 2 );
+add_action( 'bp_activity_remove_user_favorite', 'communitykit_relations_mirror_unfavorite', 10, 2 );
 
 /**
  * The label of the like type.
@@ -48,8 +48,8 @@ add_action( 'bp_activity_remove_user_favorite', 'buddy_extras_relations_mirror_u
  *
  * @return string
  */
-function buddy_extras_relations_like_label() {
-	return __( 'Likes', 'buddy-extras' );
+function communitykit_relations_like_label() {
+	return __( 'Likes', 'communitykit-for-buddypress' );
 }
 
 /**
@@ -60,7 +60,7 @@ function buddy_extras_relations_like_label() {
  *
  * @return string
  */
-function buddy_extras_relations_activity_table() {
+function communitykit_relations_activity_table() {
 	if ( ! function_exists( 'buddypress' ) || ! function_exists( 'bp_is_active' ) || ! bp_is_active( 'activity' ) || empty( buddypress()->activity->table_name ) ) {
 		return '';
 	}
@@ -77,10 +77,10 @@ function buddy_extras_relations_activity_table() {
  * @param int[] $activity_ids Activity ids.
  * @return array<int, array{object_type: string, date: string}> Id => object type ('activity' or 'activity_comment') and date (GMT).
  */
-function buddy_extras_relations_activity_objects( $activity_ids ) {
+function communitykit_relations_activity_objects( $activity_ids ) {
 	global $wpdb;
 
-	$table        = buddy_extras_relations_activity_table();
+	$table        = communitykit_relations_activity_table();
 	$activity_ids = array_values( array_diff( wp_parse_id_list( $activity_ids ), array( 0 ) ) );
 	$objects      = array();
 	if ( '' === $table || ! $activity_ids ) {
@@ -109,17 +109,17 @@ function buddy_extras_relations_activity_objects( $activity_ids ) {
  * @param int $activity_id Activity id.
  * @param int $user_id     Member.
  */
-function buddy_extras_relations_mirror_favorite( $activity_id, $user_id ) {
-	if ( ! Buddy_Extras_Relations_Schema::ready() ) {
+function communitykit_relations_mirror_favorite( $activity_id, $user_id ) {
+	if ( ! CommunityKit_Relations_Schema::ready() ) {
 		return;
 	}
-	$objects = buddy_extras_relations_activity_objects( array( (int) $activity_id ) );
+	$objects = communitykit_relations_activity_objects( array( (int) $activity_id ) );
 	if ( ! isset( $objects[ (int) $activity_id ] ) ) {
 		return;
 	}
 
 	// No filter: the favorite is already stored, so the mirror must follow it.
-	Buddy_Extras_Relations::content_set( (int) $user_id, $objects[ (int) $activity_id ]['object_type'], (int) $activity_id, 'like', '', false );
+	CommunityKit_Relations::content_set( (int) $user_id, $objects[ (int) $activity_id ]['object_type'], (int) $activity_id, 'like', '', false );
 }
 
 /**
@@ -130,15 +130,15 @@ function buddy_extras_relations_mirror_favorite( $activity_id, $user_id ) {
  * @param int $activity_id Activity id.
  * @param int $user_id     Member.
  */
-function buddy_extras_relations_mirror_unfavorite( $activity_id, $user_id ) {
-	if ( ! Buddy_Extras_Relations_Schema::ready() ) {
+function communitykit_relations_mirror_unfavorite( $activity_id, $user_id ) {
+	if ( ! CommunityKit_Relations_Schema::ready() ) {
 		return;
 	}
-	$objects     = buddy_extras_relations_activity_objects( array( (int) $activity_id ) );
+	$objects     = communitykit_relations_activity_objects( array( (int) $activity_id ) );
 	$object_type = $objects[ (int) $activity_id ]['object_type'] ?? null;
 
 	foreach ( null === $object_type ? array( 'activity', 'activity_comment' ) : array( $object_type ) as $type ) {
-		Buddy_Extras_Relations::content_remove( (int) $user_id, $type, (int) $activity_id, 'like', null, false );
+		CommunityKit_Relations::content_remove( (int) $user_id, $type, (int) $activity_id, 'like', null, false );
 	}
 }
 
@@ -152,7 +152,7 @@ function buddy_extras_relations_mirror_unfavorite( $activity_id, $user_id ) {
  * @param mixed $meta_value The raw meta value.
  * @return int[]
  */
-function buddy_extras_relations_favorite_ids( $meta_value ) {
+function communitykit_relations_favorite_ids( $meta_value ) {
 	$value = maybe_unserialize( $meta_value );
 
 	return is_array( $value ) ? array_values( array_unique( array_diff( wp_parse_id_list( $value ), array( 0 ) ) ) ) : array();
@@ -167,17 +167,17 @@ function buddy_extras_relations_favorite_ids( $meta_value ) {
  * @param int[]|null $user_ids Members to compare; null for everyone (in batches of 500 members).
  * @return array{missing: array<int, int[]>, extra: array<int, int[]>} Member => activity ids.
  */
-function buddy_extras_relations_likes_differences( $user_ids = null ) {
+function communitykit_relations_likes_differences( $user_ids = null ) {
 	global $wpdb;
 
 	$result = array(
 		'missing' => array(),
 		'extra'   => array(),
 	);
-	if ( ! Buddy_Extras_Relations_Schema::ready() ) {
+	if ( ! CommunityKit_Relations_Schema::ready() ) {
 		return $result;
 	}
-	$table = Buddy_Extras_Relations_Schema::content_table();
+	$table = CommunityKit_Relations_Schema::content_table();
 
 	if ( null === $user_ids ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A diagnostic, never on a page.
@@ -197,10 +197,10 @@ function buddy_extras_relations_likes_differences( $user_ids = null ) {
 		$favorites = array();
 		$all_ids   = array();
 		foreach ( (array) $metas as $meta ) {
-			$favorites[ (int) $meta->user_id ] = buddy_extras_relations_favorite_ids( $meta->meta_value );
+			$favorites[ (int) $meta->user_id ] = communitykit_relations_favorite_ids( $meta->meta_value );
 			$all_ids                           = array_merge( $all_ids, $favorites[ (int) $meta->user_id ] );
 		}
-		$existing = buddy_extras_relations_activity_objects( array_unique( $all_ids ) );
+		$existing = communitykit_relations_activity_objects( array_unique( $all_ids ) );
 		$liked    = array();
 		foreach ( (array) $rows as $row ) {
 			$liked[ (int) $row->user_id ][] = (int) $row->object_id;
@@ -232,8 +232,8 @@ function buddy_extras_relations_likes_differences( $user_ids = null ) {
  * @param int[]|null $user_ids Members to compare; null for everyone.
  * @return bool
  */
-function buddy_extras_relations_likes_in_sync( $user_ids = null ) {
-	$differences = buddy_extras_relations_likes_differences( $user_ids );
+function communitykit_relations_likes_in_sync( $user_ids = null ) {
+	$differences = communitykit_relations_likes_differences( $user_ids );
 
 	return ! $differences['missing'] && ! $differences['extra'];
 }

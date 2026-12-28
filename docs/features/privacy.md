@@ -10,7 +10,7 @@ label "Block and Mute", off by default, experimental.
 | File | What |
 | --- | --- |
 | `includes/privacy/module.php` | Registration (setting `privacy_mute`, tab `privacy`, order 60) and the settings page. |
-| `includes/privacy/privacy-functions.php` | Loaded whenever BuddyPress is: who may block or mute whom (`buddy_extras_privacy_can()`), `_add()`, `_remove()`, `_has()`, `_list()`, what a block ends (`buddy_extras_privacy_after_block()`), the "module off" filter. |
+| `includes/privacy/privacy-functions.php` | Loaded whenever BuddyPress is: who may block or mute whom (`communitykit_privacy_can()`), `_add()`, `_remove()`, `_has()`, `_list()`, what a block ends (`communitykit_privacy_after_block()`), the "module off" filter. |
 | `includes/privacy/privacy-enforce.php` | Only while active: every enforcement point below. |
 | `includes/privacy/privacy-screens.php` | Only while active: the buttons, the Settings screens, the handlers, the assets. |
 | `assets/js/privacy.js`, `assets/css/privacy.css` | Only on member profiles and the members directory, for logged-in members. |
@@ -20,9 +20,9 @@ label "Block and Mute", off by default, experimental.
 ## Data
 
 Member relations `block` and `mute` (registered by the Visibility layer, rows
-in the Relations layer's `{bp prefix}buddy_extras_member_relations`). The
+in the Relations layer's `{bp prefix}communitykit_member_relations`). The
 module adds **no table and no option**; its one setting is the key
-`privacy_mute` in `bc_extras_settings` (default on). Personal data: the
+`privacy_mute` in `communitykit_settings` (default on). Personal data: the
 Relations layer exports a member's own rows (`user_id` = them) only, so
 "blocked by" someone is never exported (checked in the test); its eraser
 removes the member's rows.
@@ -31,14 +31,14 @@ removes the member's rows.
 
 - A block works both ways; a mute only hides, one way; moderators
   (`bp_moderate`) are never hidden and always reach everyone.
-- `buddy_extras_privacy_can()` refuses blocking or muting oneself, a member
+- `communitykit_privacy_can()` refuses blocking or muting oneself, a member
   who does not exist, a moderator, and anything by a moderator (their block
   would not be enforced); Mute only while `privacy_mute` is on. Mutes made
   before the setting went off stay in force (they are the member's choice;
   they review them on their Muted members screen, which stays while they
   have any).
-- **Module off:** the rows are kept, and `buddy_extras_privacy_relations_off()`
-  (filter `buddy_extras_visibility_member_relations`, priority 1) empties the
+- **Module off:** the rows are kept, and `communitykit_privacy_relations_off()`
+  (filter `communitykit_visibility_member_relations`, priority 1) empties the
   block and mute lists the gates read, so nothing is enforced anywhere, also
   not by the notifications service or other modules. Switching it back on
   enforces them again. Other sources plugged into the same filter later (a
@@ -46,13 +46,13 @@ removes the member's rows.
 
 ## What a block ends
 
-`buddy_extras_privacy_after_block()`, both ways: the friendship (a pending
+`communitykit_privacy_after_block()`, both ways: the friendship (a pending
 request too, `friends_remove_friend()`), `follow` relations when that type
 is registered, pending group invitations (`groups_get_invites()` +
 `groups_uninvite_user()`), and the BuddyPress notifications each got from
 the other (they would keep showing the name). Nothing either member posted
 is deleted; photo tags stay stored and are hidden (2.2). Unblocking restores
-nothing. Action `buddy_extras_privacy_blocked` ( `$user_id`, `$target_id` ).
+nothing. Action `communitykit_privacy_blocked` ( `$user_id`, `$target_id` ).
 
 ## Interface
 
@@ -65,8 +65,8 @@ nothing. Action `buddy_extras_privacy_blocked` ( `$user_id`, `$target_id` ).
   so the two sit together. Not on one's own profile, not towards
   moderators, not for visitors.
 - **Block** asks first with a text that says what it does
-  (`buddy_extras_privacy_block_text()`). With JavaScript: `confirm()`, then
-  AJAX (`buddy_extras_privacy`), then the Blocked members screen (the
+  (`communitykit_privacy_block_text()`). With JavaScript: `confirm()`, then
+  AJAX (`communitykit_privacy`), then the Blocked members screen (the
   profile is gone for the blocker); in the directory the row is removed
   instead. Without JavaScript the link opens the same confirmation as a form
   on the Blocked members screen (`?block=<id>`).
@@ -76,7 +76,7 @@ nothing. Action `buddy_extras_privacy_blocked` ( `$user_id`, `$target_id` ).
   `muted-members`, positions 60, 61; only the member themself; not for
   moderators): the list with Unblock/Unmute forms (AJAX removes the row).
   Muted members shows while Mute is offered or the member has mutes.
-- Every action checks the nonce `buddy_extras_privacy_<member id>` and the
+- Every action checks the nonce `communitykit_privacy_<member id>` and the
   rules above; messages are BuddyPress template notices.
 
 ## Decisions
@@ -102,7 +102,7 @@ nothing. Action `buddy_extras_privacy_blocked` ( `$user_id`, `$target_id` ).
 - **Notifications** are deleted with `BP_Notifications_Notification::delete()`:
   `bp_notifications_delete_notification()` only deletes for the logged-in
   owner (the test caught it).
-- **Photos (2.1 to 2.4)** are Buddy Media's since 2.0.0: it applies the filters
+- **Photos (2.1 to 2.4)** are MediaKit's since 2.0.0: it applies the filters
   below. While no plugin runs Photos, nobody but the uploader sees a community
   photo ([photos-library.md](photos-library.md)).
 - **Photo listings (2.3)** hide hidden members everywhere, also the muted
@@ -121,23 +121,23 @@ nothing. Action `buddy_extras_privacy_blocked` ( `$user_id`, `$target_id` ).
 | Point | Hook | Test |
 | --- | --- | --- |
 | 1.1 Activity loops | `bp_activity_get_where_conditions` + display flag `bp_before_has_activities_parse_args` / `bp_has_activities` | integration "1.1 …", pagination "page 2 … full", "outside the display loop still finds"; e2e stream checks |
-| 1.2 Wall / News Feed id queries | new filter `buddy_extras_wall_ids_where` (`Buddy_Extras_Wall::ids_where()`) | integration "1.2" |
+| 1.2 Wall / News Feed id queries | new filter `communitykit_wall_ids_where` (`CommunityKit_Wall::ids_where()`) | integration "1.2" |
 | 1.3 Single item, favorite, read more, REST | `bp_activity_user_can_read` | integration "1.3 …" |
 | 1.4 Comment trees | `bp_activity_get` (display only), `bp_activity_get_specific` (priority 20, after the cache) | integration "1.4 …" (pruned for bob, untouched for uma) |
 | 1.5 Posting a reply; Reply buttons | `bp_activity_before_save`; `bp_activity_can_comment`, `bp_activity_can_comment_reply` | integration "1.5 …" |
 | 1.6 Favorites | 1.3; button `bp_activity_can_favorite` | via 1.3 |
 | 1.7 Mentions | `bp_activity_mentioned_users`; `bp_activity_at_name_do_notifications` | integration "1.7 …" |
 | 1.8 Wall post | covered by 4.5 + 1.7 (see Decisions) | e2e profile 404 |
-| 2.1 Tagging | `buddy_media_photos_member_can_be_tagged` | integration "2.1" |
-| 2.2 Tag names | filter `buddy_media_photos_display_tags` | integration "2.2" |
-| 2.3 Photo listings | `buddy_media_photos_privacy_sql` | integration "2.3" |
-| 2.4 Viewer | `buddy_media_photos_viewer_can_see` (+1.3, 1.4 for its post) | integration "2.4" |
+| 2.1 Tagging | `mediakit_bp_photos_member_can_be_tagged` | integration "2.1" |
+| 2.2 Tag names | filter `mediakit_bp_photos_display_tags` | integration "2.2" |
+| 2.3 Photo listings | `mediakit_bp_photos_privacy_sql` | integration "2.3" |
+| 2.4 Viewer | `mediakit_bp_photos_viewer_can_see` (+1.3, 1.4 for its post) | integration "2.4" |
 | 3.1 Friend request | `wp_ajax_friends_add_friend`, `wp_ajax_addremove_friend` (1), `bp_actions` (1), `bp_rest_friends_create_item_permissions_check`, `friends_friendship_requested` (1); button `bp_get_add_friend_button` | integration "3.1" |
 | 3.2 Messages | `messages_message_before_save`; buttons `bp_get_send_message_button_args`, `bp_get_send_public_message_button` | integration "3.2 …" |
 | 3.3 Recipient autocomplete | 4.1 | integration "4.2" |
 | 3.4 Inbox | nothing (as listed) | – |
-| 3.5 Notifications | `bp_notification_after_save`. The actor: `secondary_item_id` for BuddyPress's kinds (a reply's notification stores the commenter there); the reply's author for bbPress's `bbp_new_reply*`; for a group invitation everyone who invited (`buddy_extras_privacy_invitation_hidden()`) | integration "3.5 …" |
-| 3.6 Emails | `bp_email_validate`, actor per kind of email in `buddy_extras_privacy_email_actor()` | integration "3.6 …" (every email is caught: mention, reply, friend request and its acceptance, message, group invitation, join request) |
+| 3.5 Notifications | `bp_notification_after_save`. The actor: `secondary_item_id` for BuddyPress's kinds (a reply's notification stores the commenter there); the reply's author for bbPress's `bbp_new_reply*`; for a group invitation everyone who invited (`communitykit_privacy_invitation_hidden()`) | integration "3.5 …" |
+| 3.6 Emails | `bp_email_validate`, actor per kind of email in `communitykit_privacy_email_actor()` | integration "3.6 …" (every email is caught: mention, reply, friend request and its acceptance, message, group invitation, join request) |
 | 4.1 Member lists | `bp_user_query_uid_clauses` (not on group Manage screens, not in wp-admin) | integration "4.1 …" incl. paged total; e2e directory |
 | 4.2 Suggestions | 4.1 | integration "4.2" |
 | 4.3 Group members, invite lists | 4.1 | via 4.1 |
@@ -146,7 +146,7 @@ nothing. Action `buddy_extras_privacy_blocked` ( `$user_id`, `$target_id` ).
 | 4.6 Group invitations | `bp_after_add_invitation_parse_args` | integration "4.6 …" |
 | 5.1–5.5 REST | as 1.x, 3.1, 4.5 (`bp_rest_activity_get_items_query_args` / `bp_rest_activity_get_items` for the flag); profile fields, avatar, cover, friends and groups of one member: `bp_rest_<route>_permissions_check`, answered 404; friends lists: `bp_rest_friends_get_items` | integration "5. …" |
 | 6.1 bbPress loops | `bbp_after_has_topics_parse_args`, `bbp_after_has_replies_parse_args`, `bbp_after_has_search_results_parse_args`, `bbp_after_add_sticky_topics_parse_args`, `bbp_has_replies` (threads), the Recent Topics and Recent Replies widgets | integration "6. …" |
-| 6.1 bbPress pages | `bbp_template_redirect` (1): a hidden member's topic or reply, and a blocked member's forum profile, are "not found" | integration "6. …"; e2e |
+| 6.1 bbPress pages | `bbp_template_redirect` (1): a hidden member's topic or reply, and a blocked member's forum profile, are "not found"; so are the topic's or reply's feed (`bbp_request` 9, before bbPress prints it) and its oEmbed answer (`oembed_request_post_id`), which would still give the title | integration "6. …"; e2e |
 | 6.1 bbPress emails | `bbp_topic_subscription_user_ids`, `bbp_forum_subscription_user_ids` | integration "6. …" |
 | 6.1 bbPress reply | `bbp_new_reply_pre_extras` + `bbp_add_error()`: in a blocked member's topic, or as an answer to their reply | integration "6. …" |
 
@@ -173,10 +173,10 @@ nothing. Action `buddy_extras_privacy_blocked` ( `$user_id`, `$target_id` ).
 
 ## Hooks added
 
-- Filters `buddy_extras_privacy_can` ( `$can`, `$user_id`, `$target_id`, `$type` ),
-  `buddy_extras_wall_ids_where` ( `$sql`, `$column` ),
-  `buddy_media_photos_display_tags` ( `$tags`, `$activity_id`, `$viewer_id` ).
-- Action `buddy_extras_privacy_blocked` ( `$user_id`, `$target_id` ).
+- Filters `communitykit_privacy_can` ( `$can`, `$user_id`, `$target_id`, `$type` ),
+  `communitykit_wall_ids_where` ( `$sql`, `$column` ),
+  `mediakit_bp_photos_display_tags` ( `$tags`, `$activity_id`, `$viewer_id` ).
+- Action `communitykit_privacy_blocked` ( `$user_id`, `$target_id` ).
 
 ## Performance
 

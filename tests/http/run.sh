@@ -1,11 +1,10 @@
 #!/bin/sh
-# HTTP tests for the Wall and likes handlers and the settings page of Buddy
-# Extras, and for the photos of a site while no plugin runs Photos: what a
+# HTTP tests for the Wall and likes handlers and the settings page of CommunityKit, and for the photos of a site while no plugin runs Photos: what a
 # visitor gets of them from WordPress and from a post.
 #
 # Runs against the local site over HTTP (curl) and WP-CLI: the plugin and
 # BuddyPress (activity, friends) must be active. The Wall is switched on for
-# the run and the settings restored after. Buddy Media is taken from the list
+# the run and the settings restored after. MediaKit is taken from the list
 # of active plugins for the part about photos, and put back after. The run uses
 # BuddyPress's Legacy template pack, which prints the post form and the stream
 # with the page (curl runs no JavaScript): a site on Nouveau is switched to
@@ -33,19 +32,19 @@ wpq() { "$WP" "$@" 2>/dev/null; }
 ev() { code=$1; shift; printf '<?php %s' "$code" | "$WP" eval-file - "$@" 2>/dev/null; }
 # The stored settings of the 1.4.0 modules only, in their stored order (the
 # modules added since, includes/*/module.php, add keys after them).
-settings_14() { ev '$k = array( "wall", "delete_data", "edit_activity", "edit_activity_access", "edit_activity_updates", "edit_activity_comments", "edit_activity_timeout", "edit_activity_admins_unlimited", "tabs" ); echo wp_json_encode( array_intersect_key( (array) get_option( "bc_extras_settings" ), array_flip( $k ) ) );'; }
+settings_14() { ev '$k = array( "wall", "delete_data", "edit_activity", "edit_activity_access", "edit_activity_updates", "edit_activity_comments", "edit_activity_timeout", "edit_activity_admins_unlimited", "tabs" ); echo wp_json_encode( array_intersect_key( (array) get_option( "communitykit_settings" ), array_flip( $k ) ) );'; }
 # The switches of the modules added since 1.4.0 that are on (none expected after a save without them).
-later_modules_on() { ev '$s = (array) get_option( "bc_extras_settings" ); foreach ( array_keys( buddy_extras_modules() ) as $m ) { if ( ! in_array( $m, array( "wall", "edit_activity", "tabs" ), true ) && ! empty( $s[ $m ] ) ) { echo $m, " "; } }'; }
+later_modules_on() { ev '$s = (array) get_option( "communitykit_settings" ); foreach ( array_keys( communitykit_modules() ) as $m ) { if ( ! in_array( $m, array( "wall", "edit_activity", "tabs" ), true ) && ! empty( $s[ $m ] ) ) { echo $m, " "; } }'; }
 
-# The stored settings of Photos and the switch of Slides: whatever is saved, they stay as they are.
-photo_settings() { ev '$s = array_intersect_key( (array) get_option( "bc_extras_settings" ), array_flip( buddy_extras_kept_setting_keys() ) ); ksort( $s ); echo wp_json_encode( $s );'; }
+# Stored settings that no module here registered: whatever is saved, they stay as they are.
+other_settings() { ev '$s = array_diff_key( (array) get_option( "communitykit_settings" ), communitykit_default_settings() ); ksort( $s ); echo wp_json_encode( $s );'; }
 
-SETTINGS=$("$WP" option get bc_extras_settings --format=json 2>/dev/null)
+SETTINGS=$("$WP" option get communitykit_settings --format=json 2>/dev/null)
 restore_settings() {
 	if [ -n "$SETTINGS" ]; then
-		printf '%s' "$SETTINGS" | wpq option update bc_extras_settings --format=json > /dev/null
+		printf '%s' "$SETTINGS" | wpq option update communitykit_settings --format=json > /dev/null
 	else
-		wpq option delete bc_extras_settings > /dev/null
+		wpq option delete communitykit_settings > /dev/null
 	fi
 }
 
@@ -62,12 +61,12 @@ PLUGINS=$("$WP" option get active_plugins --format=json 2>/dev/null)
 restore_plugins() { [ -n "$PLUGINS" ] && printf '%s' "$PLUGINS" | wpq option update active_plugins --format=json > /dev/null; }
 
 # Whether the site has photos, as the plugin found out once ("" when it never asked).
-HAS_PHOTOS=$("$WP" option get buddy_extras_photos_library 2>/dev/null)
+HAS_PHOTOS=$("$WP" option get mediakit_bp_photos_library 2>/dev/null)
 restore_has_photos() {
 	if [ -n "$HAS_PHOTOS" ]; then
-		wpq option update buddy_extras_photos_library "$HAS_PHOTOS" > /dev/null
+		wpq option update mediakit_bp_photos_library "$HAS_PHOTOS" > /dev/null
 	else
-		wpq option delete buddy_extras_photos_library > /dev/null
+		wpq option delete mediakit_bp_photos_library > /dev/null
 	fi
 }
 
@@ -82,7 +81,7 @@ cleanup() {
 	for u in bc-sec-a bc-sec-b; do
 		id=$(wpq user get "$u" --field=ID)
 		# Their photo rows: this plugin never deletes one.
-		[ -n "$id" ] && ev 'global $wpdb; if ( (int) $args[0] > 0 ) { $wpdb->delete( $wpdb->prefix . "bc_extras_photos", array( "user_id" => (int) $args[0] ) ); }' "$id"
+		[ -n "$id" ] && ev 'global $wpdb; if ( (int) $args[0] > 0 ) { $wpdb->delete( $wpdb->prefix . "mediakit_bp_photos", array( "user_id" => (int) $args[0] ) ); }' "$id"
 		[ -n "$id" ] && wpq user delete "$id" --yes > /dev/null
 	done
 	rm -rf "$TMP"
@@ -102,11 +101,11 @@ has() { printf '%s\n' "$1" 2>/dev/null; }
 ameta() { ev 'echo bp_activity_get_meta( (int) $args[0], $args[1] );' "$1" "$2"; }
 
 echo "== Setup"
-wpq plugin is-active buddy-extras || { echo "Buddy Extras must be active."; exit 1; }
+wpq plugin is-active communitykit-for-buddypress || { echo "CommunityKit must be active."; exit 1; }
 cleanup 2> /dev/null
 TMP=$(mktemp -d)
-PHOTO_SETTINGS='{"photos":"1","photos_max_files":77,"photos_slug":"Our Snaps","slides":true}'
-printf '{"wall":true,"slides":true,"delete_data":false,"photos":"1","photos_max_files":77,"photos_slug":"Our Snaps"}' | wpq option update bc_extras_settings --format=json > /dev/null
+OTHER_SETTINGS='{"other_module":"1","other_number":77,"other_switch":true,"other_text":"Our Snaps"}'
+printf '{"wall":true,"other_switch":true,"delete_data":false,"other_module":"1","other_number":77,"other_text":"Our Snaps"}' | wpq option update communitykit_settings --format=json > /dev/null
 [ "$PACK" = legacy ] || wpq option update _bp_theme_package_id legacy > /dev/null
 A=$(wpq user create bc-sec-a bc-sec-a@example.invalid --role=subscriber --display_name='<script>alert(1)</script>Alice' --porcelain)
 B=$(wpq user create bc-sec-b bc-sec-b@example.invalid --role=subscriber --display_name='Bob' --porcelain)
@@ -133,7 +132,7 @@ ACT=$(last_activity "$A")
 C=$(ev 'echo bp_activity_get( array( "in" => (int) $args[0], "show_hidden" => true ) )["activities"][0]->content;' "$ACT")
 has "$C" | grep -q '>@bc-sec-b</a> Hello'; check $? "the post mentions the profile owner"
 has "$C" | grep -q '<script'; [ $? = 1 ]; check $? "script tags are stripped from the content"
-W=$(ameta "$ACT" buddy_classic_wall_action)
+W=$(ameta "$ACT" communitykit_wall_action)
 has "$W" | grep -q 'wrote on'; check $? "the 'wrote on ... Wall' action is stored"
 has "$W" | grep -q '<script'; [ $? = 1 ]; check $? "the display name is escaped in the stored action"
 R=$(ajax "$CA" "$PB/" -d action=post_update -d '_wpnonce_post_update=bad' -d 'content=x' -o /dev/null -w '%{http_code}')
@@ -157,7 +156,7 @@ FAV=$(get "$CB" "$PB/" | grep -o "href=\"[^\"]*favorite/$ACT/?_wpnonce=[^\"]*\""
 [ -n "$FAV" ]; check $? "the Like link carries a nonce"
 # A theme that places the Like buttons itself (Buddy Classic) gets the
 # plugin's JSON answers; with another theme BuddyPress's own handlers answer.
-INTEGRATED=$(ev 'echo buddy_extras_theme_integration() ? 1 : 0;')
+INTEGRATED=$(ev 'echo communitykit_theme_integration() ? 1 : 0;')
 liked() { ev 'echo in_array( (int) $args[1], array_map( "intval", (array) bp_activity_get_user_favorites( (int) $args[0] ) ), true ) ? 1 : 0;' "$B" "$ACT"; }
 R=$(ajax "$CB" "$PB/" -d action=activity_mark_fav -d "id=$ACT")
 if [ "$INTEGRATED" = 1 ]; then
@@ -183,21 +182,21 @@ else
 fi
 
 echo "== Photos in WordPress's own lists, without a login, while no plugin runs Photos"
-ev 'update_option( "active_plugins", array_values( preg_grep( "#^buddy-media/#", get_option( "active_plugins" ), PREG_GREP_INVERT ) ) );'
+ev 'update_option( "active_plugins", array_values( preg_grep( "#^mediakit-for-buddypress/#", get_option( "active_plugins" ), PREG_GREP_INVERT ) ) );'
 # The photo below is written without the plugin that would say so, and a new site never had one.
-wpq option update buddy_extras_photos_library 1 > /dev/null
-[ "$(ev 'echo buddy_extras_photos_run_elsewhere() ? 1 : 0, buddy_extras_photos_library_active() ? 1 : 0;')" = 01 ]; check $? "no plugin runs Photos, and the site has photos"
+wpq option update mediakit_bp_photos_library 1 > /dev/null
+[ "$(ev 'echo communitykit_photos_run_elsewhere() ? 1 : 0, communitykit_photos_library_active() ? 1 : 0;')" = 01 ]; check $? "no plugin runs Photos, and the site has photos"
 NOPHOTOS=$(wpq option get active_plugins --format=json)
 # An image with its file; "photo" makes it a community photo of an own post, "pending" an upload not posted yet.
 image() {
 	ev '$dir = wp_upload_dir(); $file = wp_unique_filename( $dir["path"], "bc-sec-" . $args[1] . "-" . wp_generate_password( 8, false ) . ".jpg" );
 	$i = imagecreatetruecolor( 320, 240 ); imagejpeg( $i, $dir["path"] . "/" . $file );
 	$id = (int) wp_insert_attachment( array( "post_author" => (int) $args[0], "post_title" => "Image", "post_name" => basename( $file, ".jpg" ), "post_mime_type" => "image/jpeg", "post_status" => "inherit" ), $dir["path"] . "/" . $file );
-	if ( "pending" === $args[1] ) { update_post_meta( $id, "_bc_extras_pending_upload", time() ); }
+	if ( "pending" === $args[1] ) { update_post_meta( $id, "_mediakit_bp_pending_upload", time() ); }
 	if ( "photo" === $args[1] ) {
 		global $wpdb;
 		$post = (int) bp_activity_post_update( array( "user_id" => (int) $args[0], "content" => "Photos gone link" ) );
-		$wpdb->insert( $wpdb->prefix . "bc_extras_photos", array( "attachment_id" => $id, "user_id" => (int) $args[0], "activity_id" => $post, "date_created" => current_time( "mysql", true ) ) );
+		$wpdb->insert( $wpdb->prefix . "mediakit_bp_photos", array( "attachment_id" => $id, "user_id" => (int) $args[0], "activity_id" => $post, "date_created" => current_time( "mysql", true ) ) );
 		$wpdb->update( buddypress()->activity->table_name, array( "content" => "Photos gone link <a class=\"buddyboss-media-photo-link\" href=\"" . wp_get_attachment_url( $id ) . "\">" . $file . "</a>" ), array( "id" => $post ) );
 		echo $id, " ", $post; return;
 	}
@@ -252,7 +251,7 @@ for WHO in "" "$CB" "$CA"; do
 		has "$R" | grep -q "Photos gone link"; check $? "the post can be read ($WHERE)"
 		has "$R" | grep -q "$FSLUG"; [ $? = 1 ]; check $? "it does not tell the address of its photo"
 	done
-	[ "$(anon -L -b "$WHO" "$OPERMA" | grep -c 'class="buddy-extras-photos-not-shown">Photos in this post are not shown at the moment.<')" = 1 ]; check $? "the line is on the post's page, once"
+	[ "$(anon -L -b "$WHO" "$OPERMA" | grep -c 'class="communitykit-photos-not-shown">Photos in this post are not shown at the moment.<')" = 1 ]; check $? "the line is on the post's page, once"
 done
 # Without BuddyPress nobody's rights can be checked: no photo is listed.
 ev 'update_option( "active_plugins", array_values( array_diff( get_option( "active_plugins" ), array( "buddypress/bp-loader.php" ) ) ) );'
@@ -263,9 +262,9 @@ restore_plugins
 
 echo "== Settings page"
 CK=$(cookie 1)
-SP="$URL/wp-admin/options-general.php?page=buddy-extras"
+SP="$URL/wp-admin/options-general.php?page=communitykit"
 S=$(get "$CK" "$SP")
-has "$S" | grep -q 'name="bc_extras_settings\[wall\]"'; check $? "an administrator sees the settings"
+has "$S" | grep -q 'name="communitykit_settings\[wall\]"'; check $? "an administrator sees the settings"
 # "Favorite" becomes "Like" only where the theme places the Like buttons (Buddy Classic).
 if [ "$INTEGRATED" = 1 ]; then
 	has "$S" | grep -q 'becomes &quot;Like&quot;'; check $? "the Wall's description says Favorite becomes Like with Buddy Classic"
@@ -273,20 +272,20 @@ else
 	has "$S" | grep -q 'becomes &quot;Like&quot;'; [ $? = 1 ]; check $? "the Wall's description keeps BuddyPress's Favorite with another theme"
 fi
 NONCE=$(has "$S" | field _wpnonce)
-BEFORE=$(wpq option get bc_extras_settings --format=json)
-curl -s -m 30 -o /dev/null -b "$CK" -e "$SP" -d option_page=buddy_extras -d action=update -d 'bc_extras_settings[tabs]=1' "$URL/wp-admin/options.php"
-[ "$(wpq option get bc_extras_settings --format=json)" = "$BEFORE" ]; check $? "settings are not changed without a nonce"
-curl -s -m 30 -o /dev/null -b "$CK" -e "$SP" -d option_page=buddy_extras -d action=update -d "_wpnonce=$NONCE" -d "_wp_http_referer=/wp-admin/options-general.php?page=buddy-extras" -d 'bc_extras_settings[photos]=0' -d 'bc_extras_settings[slides]=0' -d 'bc_extras_settings[photos_slug]=x' -d 'bc_extras_settings[bogus]=1' "$URL/wp-admin/options.php"
+BEFORE=$(wpq option get communitykit_settings --format=json)
+curl -s -m 30 -o /dev/null -b "$CK" -e "$SP" -d option_page=communitykit -d action=update -d 'communitykit_settings[tabs]=1' "$URL/wp-admin/options.php"
+[ "$(wpq option get communitykit_settings --format=json)" = "$BEFORE" ]; check $? "settings are not changed without a nonce"
+curl -s -m 30 -o /dev/null -b "$CK" -e "$SP" -d option_page=communitykit -d action=update -d "_wpnonce=$NONCE" -d "_wp_http_referer=/wp-admin/options-general.php?page=communitykit" -d 'communitykit_settings[other_module]=0' -d 'communitykit_settings[other_switch]=0' -d 'communitykit_settings[photos_slug]=x' -d 'communitykit_settings[slides]=1' -d 'communitykit_settings[bogus]=1' "$URL/wp-admin/options.php"
 SAVED_14='{"wall":false,"delete_data":false,"edit_activity":false,"edit_activity_access":"author","edit_activity_updates":false,"edit_activity_comments":false,"edit_activity_timeout":0,"edit_activity_admins_unlimited":false,"tabs":false}'
-[ "$(settings_14)" = "$SAVED_14" ] && [ "$(later_modules_on)" = "" ]; check $? "settings are saved with the nonce, unknown keys dropped ($(wpq option get bc_extras_settings --format=json))"
-[ "$(photo_settings)" = "$PHOTO_SETTINGS" ]; check $? "the stored settings of Photos and the switch of Slides stay as they were ($(photo_settings))"
+[ "$(settings_14)" = "$SAVED_14" ] && [ "$(later_modules_on)" = "" ]; check $? "settings are saved with the nonce, unknown keys dropped ($(wpq option get communitykit_settings --format=json))"
+[ "$(other_settings)" = "$OTHER_SETTINGS" ]; check $? "stored settings nobody registered stay as they were, and none is added ($(other_settings))"
 # A tab's form (1.2.0) posts its tab: only that tab's settings change.
-curl -s -m 30 -o /dev/null -b "$CK" -e "$SP&tab=wall" -d option_page=buddy_extras -d action=update -d "_wpnonce=$NONCE" -d "_wp_http_referer=/wp-admin/options-general.php?page=buddy-extras&tab=wall" -d 'bc_extras_settings[_tab]=wall' "$URL/wp-admin/options.php"
-[ "$(settings_14)" = "$SAVED_14" ] && [ "$(photo_settings)" = "$PHOTO_SETTINGS" ]; check $? "a tab's form changes only that tab's settings"
+curl -s -m 30 -o /dev/null -b "$CK" -e "$SP&tab=wall" -d option_page=communitykit -d action=update -d "_wpnonce=$NONCE" -d "_wp_http_referer=/wp-admin/options-general.php?page=communitykit&tab=wall" -d 'communitykit_settings[_tab]=wall' "$URL/wp-admin/options.php"
+[ "$(settings_14)" = "$SAVED_14" ] && [ "$(other_settings)" = "$OTHER_SETTINGS" ]; check $? "a tab's form changes only that tab's settings"
 CS=$(cookie "$A")
-get "$CS" "$SP" | grep -q 'bc_extras_settings\[wall\]'; [ $? = 1 ]; check $? "a subscriber cannot open the settings page"
+get "$CS" "$SP" | grep -q 'communitykit_settings\[wall\]'; [ $? = 1 ]; check $? "a subscriber cannot open the settings page"
 CSN=$(get "$CK" "$SP" | field _wpnonce)
-curl -s -m 30 -o /dev/null -b "$CS" -e "$SP" -d option_page=buddy_extras -d action=update -d "_wpnonce=$CSN" -d 'bc_extras_settings[wall]=1' "$URL/wp-admin/options.php"
+curl -s -m 30 -o /dev/null -b "$CS" -e "$SP" -d option_page=communitykit -d action=update -d "_wpnonce=$CSN" -d 'communitykit_settings[wall]=1' "$URL/wp-admin/options.php"
 [ "$(settings_14)" = "$SAVED_14" ] && [ "$(later_modules_on)" = "" ]; check $? "a subscriber cannot save the settings"
 
 # Put the plugins back now, and one request for a plugin that does something when it is back.

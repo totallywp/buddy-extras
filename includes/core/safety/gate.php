@@ -14,7 +14,7 @@
  * | bbPress's forms, links and AJAX | bbp_post_request and bbp_get_request, 0 |
  *
  * It fails closed, but only for BuddyPress, bbPress and this plugin: what is
- * theirs and on none of the lists of buddy_extras_gate_rules() is refused, a
+ * theirs and on none of the lists of communitykit_gate_rules() is refused, a
  * request of any other plugin passes. A member who is not suspended costs
  * one look in user meta WordPress has already loaded.
  *
@@ -24,7 +24,7 @@
  * Loaded with BuddyPress, also with every module off: a suspension holds
  * until it ends. See docs/foundation/safety.md, "What a suspension stops".
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.7.0
  */
 
@@ -36,14 +36,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Arguments with which this plugin's links and forms write, on any page.
  */
-const BUDDY_EXTRAS_GATE_ARGUMENTS = array( 'buddy_extras_bookmark', 'buddy_extras_pin', 'buddy_extras_follow', 'buddy_extras_album_action' );
+const COMMUNITYKIT_GATE_ARGUMENTS = array( 'communitykit_bookmark', 'communitykit_pin', 'communitykit_follow', 'mediakit_bp_album_action' );
 
-add_action( 'admin_init', 'buddy_extras_gate_admin', 0 );
-add_filter( 'rest_request_before_callbacks', 'buddy_extras_gate_rest', 999, 3 );
-add_action( 'bp_actions', 'buddy_extras_gate_page', 0 );
-add_action( 'bp_screens', 'buddy_extras_gate_page', 0 );
-add_action( 'bbp_post_request', 'buddy_extras_gate_bbpress', 0 );
-add_action( 'bbp_get_request', 'buddy_extras_gate_bbpress', 0 );
+add_action( 'admin_init', 'communitykit_gate_admin', 0 );
+add_filter( 'rest_request_before_callbacks', 'communitykit_gate_rest', 999, 3 );
+add_action( 'bp_actions', 'communitykit_gate_page', 0 );
+add_action( 'bp_screens', 'communitykit_gate_page', 0 );
+add_action( 'bbp_post_request', 'communitykit_gate_bbpress', 0 );
+add_action( 'bbp_get_request', 'communitykit_gate_bbpress', 0 );
 
 /**
  * The first sentence of a suspension: until when. Every refusal says it.
@@ -53,19 +53,19 @@ add_action( 'bbp_get_request', 'buddy_extras_gate_bbpress', 0 );
  * @param int|null $user_id Member; null = the current user.
  * @return string Plain text; '' when the member is not suspended.
  */
-function buddy_extras_suspension_sentence( $user_id = null ) {
+function communitykit_suspension_sentence( $user_id = null ) {
 	$user_id = null === $user_id ? get_current_user_id() : (int) $user_id;
-	if ( ! buddy_extras_is_suspended( $user_id ) ) {
+	if ( ! communitykit_is_suspended( $user_id ) ) {
 		return '';
 	}
 
-	$stored = buddy_extras_stored_suspension( $user_id );
+	$stored = communitykit_stored_suspension( $user_id );
 	if ( null === $stored || 0 === $stored['until'] ) {
-		return __( 'Your account is suspended until a moderator lifts the suspension.', 'buddy-extras' );
+		return __( 'Your account is suspended until a moderator lifts the suspension.', 'communitykit-for-buddypress' );
 	}
 
 	/* translators: %s: date and time, such as "Thursday 24 December 2026, 10:49". */
-	return sprintf( __( 'Your account is suspended until %s.', 'buddy-extras' ), buddy_extras_safety_date( $stored['until'], true ) );
+	return sprintf( __( 'Your account is suspended until %s.', 'communitykit-for-buddypress' ), communitykit_safety_date( $stored['until'], true ) );
 }
 
 /*
@@ -93,7 +93,7 @@ function buddy_extras_suspension_sentence( $user_id = null ) {
  * @param string $kind `ajax`, `rest`, `page` or `bbpress`.
  * @return array<string, true|callable>
  */
-function buddy_extras_gate_rules( $kind ) {
+function communitykit_gate_rules( $kind ) {
 	$rules = array();
 
 	if ( 'ajax' === $kind ) {
@@ -122,12 +122,12 @@ function buddy_extras_gate_rules( $kind ) {
 					'bbp_reply_topic_forum',
 					'bbp_suggest_topic',
 					'bbp_suggest_user',
-					'buddy_extras_audience_box',
-					'buddy_extras_audience_mentions',
-					'buddy_extras_edit_activity_form',
-					'buddy_extras_mentions',
-					'buddy_extras_reactions_members',
-					'buddy_extras_reactions_state',
+					'communitykit_audience_box',
+					'communitykit_audience_mentions',
+					'communitykit_edit_activity_form',
+					'communitykit_mentions',
+					'communitykit_reactions_members',
+					'communitykit_reactions_state',
 					// The member's own mailbox and notices: nobody else notices.
 					'activity_clear_new_mentions',
 					'messages_close_notice',
@@ -142,8 +142,8 @@ function buddy_extras_gate_rules( $kind ) {
 					'messages_star',
 					'messages_unstar',
 					// Protecting oneself, and answering a warning.
-					'buddy_extras_privacy',
-					'buddy_extras_acknowledge_warning',
+					'communitykit_privacy',
+					'communitykit_acknowledge_warning',
 					// Leaving.
 					'friends_remove_friend',
 					'friends_withdraw_friendship',
@@ -152,10 +152,10 @@ function buddy_extras_gate_rules( $kind ) {
 				true
 			),
 			array(
-				'delete_activity'         => 'buddy_extras_gate_is_own_activity',
-				'delete_activity_comment' => 'buddy_extras_gate_is_own_activity',
-				'addremove_friend'        => 'buddy_extras_gate_is_unfriending',
-				'joinleave_group'         => 'buddy_extras_gate_is_leaving_group',
+				'delete_activity'         => 'communitykit_gate_is_own_activity',
+				'delete_activity_comment' => 'communitykit_gate_is_own_activity',
+				'addremove_friend'        => 'communitykit_gate_is_unfriending',
+				'joinleave_group'         => 'communitykit_gate_is_leaving_group',
 			)
 		);
 	} elseif ( 'rest' === $kind ) {
@@ -166,13 +166,13 @@ function buddy_extras_gate_rules( $kind ) {
 			'WRITE messages/{id}'             => true,
 			'WRITE messages/starred/{id}'     => true,
 			'DELETE messages/{id}'            => true,
-			'DELETE activity/{id}'            => 'buddy_extras_gate_rest_is_own_activity',
-			'DELETE friends/{id}'             => 'buddy_extras_gate_rest_is_unfriending',
-			'DELETE groups/{id}/members/{id}' => 'buddy_extras_gate_rest_is_self',
-			'WRITE members/me'                => 'buddy_extras_gate_rest_is_account',
-			'WRITE members/{id}'              => 'buddy_extras_gate_rest_is_account',
+			'DELETE activity/{id}'            => 'communitykit_gate_rest_is_own_activity',
+			'DELETE friends/{id}'             => 'communitykit_gate_rest_is_unfriending',
+			'DELETE groups/{id}/members/{id}' => 'communitykit_gate_rest_is_self',
+			'WRITE members/me'                => 'communitykit_gate_rest_is_account',
+			'WRITE members/{id}'              => 'communitykit_gate_rest_is_account',
 			'DELETE members/me'               => true,
-			'DELETE members/{id}'             => 'buddy_extras_gate_rest_is_self',
+			'DELETE members/{id}'             => 'communitykit_gate_rest_is_self',
 			// Own comments may go, as own posts may.
 			'DELETE /wp/v2/comments/{id}'     => true,
 		);
@@ -180,11 +180,11 @@ function buddy_extras_gate_rules( $kind ) {
 		$rules = array(
 			'settings/*'            => true,
 			'notifications/*'       => true,
-			'messages/*'            => 'buddy_extras_gate_is_own_mailbox',
+			'messages/*'            => 'communitykit_gate_is_own_mailbox',
 			'friends/remove-friend' => true,
-			'friends/requests'      => 'buddy_extras_gate_is_withdrawing',
+			'friends/requests'      => 'communitykit_gate_is_withdrawing',
 			'groups/leave-group'    => true,
-			'activity/delete'       => 'buddy_extras_gate_is_own_activity',
+			'activity/delete'       => 'communitykit_gate_is_own_activity',
 		);
 	} elseif ( 'bbpress' === $kind ) {
 		$rules = array(
@@ -193,23 +193,23 @@ function buddy_extras_gate_rules( $kind ) {
 			// The account: email and password. Names are held in gate-writes.php.
 			'bbp-update-user'        => true,
 			'bbp-update-user-email'  => true,
-			'bbp_toggle_topic_trash' => 'buddy_extras_gate_is_own_forum_post',
-			'bbp_toggle_reply_trash' => 'buddy_extras_gate_is_own_forum_post',
+			'bbp_toggle_topic_trash' => 'communitykit_gate_is_own_forum_post',
+			'bbp_toggle_reply_trash' => 'communitykit_gate_is_own_forum_post',
 		);
 	}
 
 	/**
 	 * Filters what a suspended member may still ask of BuddyPress, bbPress
-	 * and Buddy Extras. Add a request of your own that reads, or that
+	 * and CommunityKit. Add a request of your own that reads, or that
 	 * concerns nobody but the member. Requests whose callbacks belong to
 	 * another plugin are never refused and need no entry.
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param array<string, true|callable> $rules Request => true, or a callable that decides (see buddy_extras_gate_rules()).
+	 * @param array<string, true|callable> $rules Request => true, or a callable that decides (see communitykit_gate_rules()).
 	 * @param string                       $kind  `ajax` (admin-ajax and admin-post), `rest`, `page` or `bbpress`.
 	 */
-	return (array) apply_filters( 'buddy_extras_suspended_allowed_actions', $rules, $kind );
+	return (array) apply_filters( 'communitykit_suspended_allowed_actions', $rules, $kind );
 }
 
 /**
@@ -222,7 +222,7 @@ function buddy_extras_gate_rules( $kind ) {
  * @param mixed ...$args For the callable.
  * @return bool
  */
-function buddy_extras_gate_passes( $rule, ...$args ) {
+function communitykit_gate_passes( $rule, ...$args ) {
 	return true === $rule || ( is_callable( $rule ) && true === (bool) call_user_func_array( $rule, $args ) );
 }
 
@@ -236,7 +236,7 @@ function buddy_extras_gate_passes( $rule, ...$args ) {
  * @param string $key Name.
  * @return int
  */
-function buddy_extras_gate_request_id( $key ) {
+function communitykit_gate_request_id( $key ) {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only read to refuse, see above.
 	return isset( $_REQUEST[ $key ] ) && is_scalar( $_REQUEST[ $key ] ) ? absint( $_REQUEST[ $key ] ) : 0;
 }
@@ -250,10 +250,10 @@ function buddy_extras_gate_request_id( $key ) {
  * @param int|string $activity_id Activity id; anything else: from the request or the address.
  * @return bool
  */
-function buddy_extras_gate_is_own_activity( $activity_id = 0 ) {
+function communitykit_gate_is_own_activity( $activity_id = 0 ) {
 	$id = is_numeric( $activity_id ) ? (int) $activity_id : 0;
 	if ( ! $id ) {
-		$id = wp_doing_ajax() ? buddy_extras_gate_request_id( 'id' ) : (int) bp_action_variable( 0 );
+		$id = wp_doing_ajax() ? communitykit_gate_request_id( 'id' ) : (int) bp_action_variable( 0 );
 	}
 	if ( ! $id || ! bp_is_active( 'activity' ) ) {
 		return false;
@@ -275,8 +275,8 @@ function buddy_extras_gate_is_own_activity( $activity_id = 0 ) {
  * @param int   $member_id The other member; 0 = from the request.
  * @return bool
  */
-function buddy_extras_gate_is_unfriending( $action = '', $member_id = 0 ) {
-	$member_id = $member_id ? (int) $member_id : buddy_extras_gate_request_id( 'fid' );
+function communitykit_gate_is_unfriending( $action = '', $member_id = 0 ) {
+	$member_id = $member_id ? (int) $member_id : communitykit_gate_request_id( 'fid' );
 
 	return $member_id && bp_is_active( 'friends' )
 		&& in_array( BP_Friends_Friendship::check_is_friend( get_current_user_id(), $member_id ), array( 'is_friend', 'pending' ), true );
@@ -290,8 +290,8 @@ function buddy_extras_gate_is_unfriending( $action = '', $member_id = 0 ) {
  *
  * @return bool
  */
-function buddy_extras_gate_is_leaving_group() {
-	$group_id = buddy_extras_gate_request_id( 'gid' );
+function communitykit_gate_is_leaving_group() {
+	$group_id = communitykit_gate_request_id( 'gid' );
 
 	return $group_id && bp_is_active( 'groups' ) && (bool) groups_is_user_member( get_current_user_id(), $group_id );
 }
@@ -305,7 +305,7 @@ function buddy_extras_gate_is_leaving_group() {
  *
  * @return bool
  */
-function buddy_extras_gate_is_withdrawing() {
+function communitykit_gate_is_withdrawing() {
 	return bp_is_action_variable( 'cancel', 0 );
 }
 
@@ -318,7 +318,7 @@ function buddy_extras_gate_is_withdrawing() {
  *
  * @return bool
  */
-function buddy_extras_gate_is_own_mailbox() {
+function communitykit_gate_is_own_mailbox() {
 	if ( bp_is_current_action( 'compose' ) ) {
 		return false;
 	}
@@ -339,8 +339,8 @@ function buddy_extras_gate_is_own_mailbox() {
  * @param string $action bbPress's action.
  * @return bool
  */
-function buddy_extras_gate_is_own_forum_post( $action = '' ) {
-	$post_id = buddy_extras_gate_request_id( 'bbp_toggle_topic_trash' === $action ? 'topic_id' : 'reply_id' );
+function communitykit_gate_is_own_forum_post( $action = '' ) {
+	$post_id = communitykit_gate_request_id( 'bbp_toggle_topic_trash' === $action ? 'topic_id' : 'reply_id' );
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only read to refuse; bbPress checks its nonce.
 	$sub = isset( $_GET['sub_action'] ) ? sanitize_key( wp_unslash( $_GET['sub_action'] ) ) : '';
 
@@ -356,8 +356,8 @@ function buddy_extras_gate_is_own_forum_post( $action = '' ) {
  * @param WP_REST_Request $request Request.
  * @return bool
  */
-function buddy_extras_gate_rest_is_own_activity( $request ) {
-	return (int) $request['id'] > 0 && buddy_extras_gate_is_own_activity( (int) $request['id'] );
+function communitykit_gate_rest_is_own_activity( $request ) {
+	return (int) $request['id'] > 0 && communitykit_gate_is_own_activity( (int) $request['id'] );
 }
 
 /**
@@ -370,10 +370,10 @@ function buddy_extras_gate_rest_is_own_activity( $request ) {
  * @param WP_REST_Request $request Request.
  * @return bool
  */
-function buddy_extras_gate_rest_is_unfriending( $request ) {
+function communitykit_gate_rest_is_unfriending( $request ) {
 	$member = get_user_by( 'id', (int) $request['id'] );
 
-	return $member && buddy_extras_gate_is_unfriending( '', (int) $member->ID );
+	return $member && communitykit_gate_is_unfriending( '', (int) $member->ID );
 }
 
 /**
@@ -385,7 +385,7 @@ function buddy_extras_gate_rest_is_unfriending( $request ) {
  * @param WP_REST_Request $request Request.
  * @return bool
  */
-function buddy_extras_gate_rest_is_self( $request ) {
+function communitykit_gate_rest_is_self( $request ) {
 	$params = $request->get_url_params();
 
 	return get_current_user_id() === (int) ( $params['user_id'] ?? $params['id'] ?? 0 );
@@ -401,7 +401,7 @@ function buddy_extras_gate_rest_is_self( $request ) {
  * @param WP_REST_Request $request Request.
  * @return bool
  */
-function buddy_extras_gate_rest_is_account( $request ) {
+function communitykit_gate_rest_is_account( $request ) {
 	$params = $request->get_url_params();
 	if ( isset( $params['id'] ) && get_current_user_id() !== (int) $params['id'] ) {
 		return false;
@@ -420,7 +420,7 @@ function buddy_extras_gate_rest_is_account( $request ) {
 
 /**
  * Whether a callback belongs to BuddyPress, bbPress or this plugin (with
- * Buddy Extras Pro): by its name, or, for names without a prefix (groups_screen_group_home()) and for
+ * CommunityKit Pro): by its name, or, for names without a prefix (groups_screen_group_home()) and for
  * closures, by the folder of its file.
  *
  * @since 1.7.0
@@ -429,7 +429,7 @@ function buddy_extras_gate_rest_is_account( $request ) {
  * @param mixed $callback Callback.
  * @return bool
  */
-function buddy_extras_gate_is_community_callback( $callback ) {
+function communitykit_gate_is_community_callback( $callback ) {
 	try {
 		if ( is_string( $callback ) && false !== strpos( $callback, '::' ) ) {
 			$callback = explode( '::', $callback, 2 );
@@ -450,26 +450,26 @@ function buddy_extras_gate_is_community_callback( $callback ) {
 		return false;
 	}
 
-	if ( preg_match( '/^(bp_|bbp_|buddy_extras_)/i', $name ) ) {
+	if ( preg_match( '/^(bp_|bbp_|communitykit_)/i', $name ) ) {
 		return true;
 	}
 
 	$file = wp_normalize_path( (string) $reflection->getFileName() );
-	$dirs = array( BUDDY_EXTRAS_DIR, $GLOBALS['bp']->plugin_dir );
+	$dirs = array( COMMUNITYKIT_DIR, $GLOBALS['bp']->plugin_dir );
 	if ( function_exists( 'bbpress' ) ) {
 		$dirs[] = bbpress()->plugin_dir;
 	}
 
 	/**
 	 * Filters the folders whose code a suspended member is kept from:
-	 * Buddy Extras Pro adds its own. Functions and classes that start with
-	 * buddy_extras_ count wherever they are.
+	 * CommunityKit Pro adds its own. Functions and classes that start with
+	 * communitykit_ count wherever they are.
 	 *
 	 * @since 3.0.0
 	 *
 	 * @param string[] $dirs Folders.
 	 */
-	$dirs = (array) apply_filters( 'buddy_extras_gate_community_dirs', $dirs );
+	$dirs = (array) apply_filters( 'communitykit_gate_community_dirs', $dirs );
 	foreach ( $dirs as $dir ) {
 		// A worktree or a symlinked plugin folder has two names.
 		foreach ( array( $dir, (string) realpath( $dir ) ) as $path ) {
@@ -492,7 +492,7 @@ function buddy_extras_gate_is_community_callback( $callback ) {
  * @param string $hook Hook.
  * @return bool
  */
-function buddy_extras_gate_is_community_hook( $hook ) {
+function communitykit_gate_is_community_hook( $hook ) {
 	global $wp_filter;
 
 	if ( ! isset( $wp_filter[ $hook ] ) ) {
@@ -500,7 +500,7 @@ function buddy_extras_gate_is_community_hook( $hook ) {
 	}
 	foreach ( $wp_filter[ $hook ]->callbacks as $callbacks ) {
 		foreach ( $callbacks as $callback ) {
-			if ( 'buddy_extras_gate_ajax' !== $callback['function'] && buddy_extras_gate_is_community_callback( $callback['function'] ) ) {
+			if ( 'communitykit_gate_ajax' !== $callback['function'] && communitykit_gate_is_community_callback( $callback['function'] ) ) {
 				return true;
 			}
 		}
@@ -522,8 +522,8 @@ function buddy_extras_gate_is_community_hook( $hook ) {
  *
  * @since 1.7.0
  */
-function buddy_extras_gate_admin() {
-	if ( ! buddy_extras_is_suspended() ) {
+function communitykit_gate_admin() {
+	if ( ! communitykit_is_suspended() ) {
 		return;
 	}
 
@@ -540,16 +540,16 @@ function buddy_extras_gate_admin() {
 	}
 	if ( '' !== $prefix ) {
 		if ( '' !== $action ) {
-			add_action( $prefix . $action, 'buddy_extras_gate_ajax', PHP_INT_MIN );
+			add_action( $prefix . $action, 'communitykit_gate_ajax', PHP_INT_MIN );
 		}
 		return;
 	}
 
 	// BuddyPress's own profile screen (Users > Your Profile > Extended
 	// Profile), and what a forum moderator does in the lists of topics.
-	if ( ( 'bp-profile-edit' === $page && buddy_extras_gate_has_nonce() ) || 0 === strpos( $action, 'bbp_toggle_' ) ) {
+	if ( ( 'bp-profile-edit' === $page && communitykit_gate_has_nonce() ) || 0 === strpos( $action, 'bbp_toggle_' ) ) {
 		wp_die(
-			esc_html( buddy_extras_suspension_sentence() ),
+			esc_html( communitykit_suspension_sentence() ),
 			'',
 			array(
 				'response'  => 403,
@@ -568,9 +568,9 @@ function buddy_extras_gate_admin() {
  * @param string $prefix `wp_ajax_` or `admin_post_`.
  * @return bool
  */
-function buddy_extras_gate_refuses_ajax( $action, $prefix = 'wp_ajax_' ) {
-	return buddy_extras_gate_is_community_hook( $prefix . $action )
-		&& ! buddy_extras_gate_passes( buddy_extras_gate_rules( 'ajax' )[ $action ] ?? false, $action );
+function communitykit_gate_refuses_ajax( $action, $prefix = 'wp_ajax_' ) {
+	return communitykit_gate_is_community_hook( $prefix . $action )
+		&& ! communitykit_gate_passes( communitykit_gate_rules( 'ajax' )[ $action ] ?? false, $action );
 }
 
 /**
@@ -579,19 +579,19 @@ function buddy_extras_gate_refuses_ajax( $action, $prefix = 'wp_ajax_' ) {
  * @since 1.7.0
  * @access private
  */
-function buddy_extras_gate_ajax() {
+function communitykit_gate_ajax() {
 	$hook   = (string) current_action();
 	$prefix = 0 === strpos( $hook, 'admin_post_' ) ? 'admin_post_' : 'wp_ajax_';
 	$action = substr( $hook, strlen( $prefix ) );
-	if ( ! buddy_extras_is_suspended() || ! buddy_extras_gate_refuses_ajax( $action, $prefix ) ) {
+	if ( ! communitykit_is_suspended() || ! communitykit_gate_refuses_ajax( $action, $prefix ) ) {
 		return;
 	}
 
 	if ( 'admin_post_' === $prefix ) {
-		buddy_extras_gate_redirect();
+		communitykit_gate_redirect();
 	}
 
-	$answer = buddy_extras_gate_ajax_answer( $action );
+	$answer = communitykit_gate_ajax_answer( $action );
 	if ( is_array( $answer['body'] ) ) {
 		wp_send_json_error( $answer['body'], $answer['status'] );
 	}
@@ -609,19 +609,19 @@ function buddy_extras_gate_ajax() {
  * @param string $action The action.
  * @return array{status: int, body: array<string, string>|string} An array is sent as a JSON error, a text as it is.
  */
-function buddy_extras_gate_ajax_answer( $action ) {
-	$sentence = buddy_extras_suspension_sentence();
+function communitykit_gate_ajax_answer( $action ) {
+	$sentence = communitykit_suspension_sentence();
 
 	// This plugin's scripts read `message`, whatever the status; so does
-	// Buddy Media's uploader, whose request is refused here while Posting
+	// MediaKit's uploader, whose request is refused here while Posting
 	// Rules looks at it too. Its other requests ask the photo permissions
 	// (gate-writes.php).
-	if ( 0 === strpos( $action, 'buddy_extras_' ) || 0 === strpos( $action, 'buddy_media_' ) ) {
+	if ( 0 === strpos( $action, 'communitykit_' ) || 0 === strpos( $action, 'mediakit_bp_' ) ) {
 		return array(
 			'status' => 403,
 			'body'   => array(
 				'message' => $sentence,
-				'code'    => 'buddy_extras_suspended',
+				'code'    => 'communitykit_suspended',
 			),
 		);
 	}
@@ -630,7 +630,7 @@ function buddy_extras_gate_ajax_answer( $action ) {
 	// Its uploader and Nouveau's post form show `message`; Nouveau's
 	// messages and invitations show `feedback` as text, with its `type`;
 	// the rest of Nouveau puts `feedback` into the page as it is.
-	if ( 0 === strpos( $action, 'bp_avatar_' ) || 0 === strpos( $action, 'bp_cover_image_' ) || buddy_extras_is_nouveau() ) {
+	if ( 0 === strpos( $action, 'bp_avatar_' ) || 0 === strpos( $action, 'bp_cover_image_' ) || communitykit_is_nouveau() ) {
 		$plain = 0 === strpos( $action, 'messages_' ) || in_array( $action, array( 'groups_send_group_invites', 'groups_delete_group_invite' ), true );
 
 		return array(
@@ -672,7 +672,7 @@ function buddy_extras_gate_ajax_answer( $action ) {
  * @param array<string, mixed> $handler The route's handler.
  * @return bool
  */
-function buddy_extras_gate_refuses_rest( $request, $handler = array() ) {
+function communitykit_gate_refuses_rest( $request, $handler = array() ) {
 	$method = strtoupper( (string) $request->get_method() );
 	if ( in_array( $method, array( 'GET', 'HEAD', 'OPTIONS' ), true ) ) {
 		return false;
@@ -687,18 +687,18 @@ function buddy_extras_gate_refuses_rest( $request, $handler = array() ) {
 		if ( ! preg_match( '#^/wp/v\d+/comments(/|$)#', $route ) ) {
 			return false;
 		}
-	} elseif ( 0 !== strpos( $route, '/buddypress/' ) && ! buddy_extras_gate_is_community_callback( $handler['callback'] ?? null ) ) {
+	} elseif ( 0 !== strpos( $route, '/buddypress/' ) && ! communitykit_gate_is_community_callback( $handler['callback'] ?? null ) ) {
 		return false;
 	}
 
 	$asked = ( 'DELETE' === $method ? 'DELETE ' : 'WRITE ' ) . $route;
-	$rules = buddy_extras_gate_rules( 'rest' );
+	$rules = communitykit_gate_rules( 'rest' );
 	if ( isset( $rules[ $asked ] ) ) {
-		return ! buddy_extras_gate_passes( $rules[ $asked ], $request );
+		return ! communitykit_gate_passes( $rules[ $asked ], $request );
 	}
 	foreach ( $rules as $pattern => $rule ) {
 		if ( preg_match( '#^' . str_replace( '\{id\}', '[^/]+', preg_quote( $pattern, '#' ) ) . '$#', $asked ) ) {
-			return ! buddy_extras_gate_passes( $rule, $request );
+			return ! communitykit_gate_passes( $rule, $request );
 		}
 	}
 
@@ -716,12 +716,12 @@ function buddy_extras_gate_refuses_rest( $request, $handler = array() ) {
  * @param WP_REST_Request      $request  Request.
  * @return mixed
  */
-function buddy_extras_gate_rest( $response, $handler, $request ) {
-	if ( is_wp_error( $response ) || ! buddy_extras_is_suspended() || ! buddy_extras_gate_refuses_rest( $request, (array) $handler ) ) {
+function communitykit_gate_rest( $response, $handler, $request ) {
+	if ( is_wp_error( $response ) || ! communitykit_is_suspended() || ! communitykit_gate_refuses_rest( $request, (array) $handler ) ) {
 		return $response;
 	}
 
-	return new WP_Error( 'buddy_extras_suspended', buddy_extras_suspension_sentence(), array( 'status' => 403 ) );
+	return new WP_Error( 'communitykit_suspended', communitykit_suspension_sentence(), array( 'status' => 403 ) );
 }
 
 /*
@@ -748,7 +748,7 @@ function buddy_extras_gate_rest( $response, $handler, $request ) {
  *
  * @return bool
  */
-function buddy_extras_gate_has_nonce() {
+function communitykit_gate_has_nonce() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing -- Only the key names are read, to refuse a suspended member; see the function's description.
 	foreach ( array_merge( array_keys( $_GET ), array_keys( $_POST ) ) as $key ) {
 		if ( false !== stripos( (string) $key, 'nonce' ) ) {
@@ -768,7 +768,7 @@ function buddy_extras_gate_has_nonce() {
  *
  * @return bool
  */
-function buddy_extras_gate_is_foreign_screen() {
+function communitykit_gate_is_foreign_screen() {
 	$bp    = buddypress();
 	$items = array();
 	if ( bp_is_user() ) {
@@ -796,7 +796,7 @@ function buddy_extras_gate_is_foreign_screen() {
 	$item = current( array_filter( $items ) );
 
 	return is_object( $item ) && ! empty( $item->screen_function ) && is_callable( $item->screen_function )
-		&& ! buddy_extras_gate_is_community_callback( $item->screen_function );
+		&& ! communitykit_gate_is_community_callback( $item->screen_function );
 }
 
 /**
@@ -806,23 +806,23 @@ function buddy_extras_gate_is_foreign_screen() {
  *
  * @return bool
  */
-function buddy_extras_gate_refuses_page() {
+function communitykit_gate_refuses_page() {
 	$action = isset( $_GET['action'] ) && is_string( $_GET['action'] ) ? sanitize_key( $_GET['action'] ) : '';
-	if ( '' !== $action && buddy_extras_gate_refuses_bbpress( $action ) ) {
+	if ( '' !== $action && communitykit_gate_refuses_bbpress( $action ) ) {
 		// bbPress's favorites and subscriptions on a profile.
 		return true;
 	}
 
 	// This plugin's own links and forms work on every page.
-	foreach ( BUDDY_EXTRAS_GATE_ARGUMENTS as $argument ) {
+	foreach ( COMMUNITYKIT_GATE_ARGUMENTS as $argument ) {
 		if ( isset( $_REQUEST[ $argument ] ) ) {
 			return true;
 		}
 	}
-	if ( isset( $_REQUEST['buddy_extras_privacy'], $_REQUEST['_buddy_extras_privacy_nonce'] ) && buddy_extras_is_module_active( 'privacy' )
-		&& in_array( $_REQUEST['buddy_extras_privacy'], array( 'block', 'unblock', 'mute', 'unmute' ), true )
-		&& is_string( $_REQUEST['_buddy_extras_privacy_nonce'] )
-		&& wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['_buddy_extras_privacy_nonce'] ) ), 'buddy_extras_privacy_' . buddy_extras_gate_request_id( 'member' ) )
+	if ( isset( $_REQUEST['communitykit_privacy'], $_REQUEST['_communitykit_privacy_nonce'] ) && communitykit_is_module_active( 'privacy' )
+		&& in_array( $_REQUEST['communitykit_privacy'], array( 'block', 'unblock', 'mute', 'unmute' ), true )
+		&& is_string( $_REQUEST['_communitykit_privacy_nonce'] )
+		&& wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['_communitykit_privacy_nonce'] ) ), 'communitykit_privacy_' . communitykit_gate_request_id( 'member' ) )
 	) {
 		// Block and Mute answers these itself and ends the request, before
 		// anything of BuddyPress runs.
@@ -830,7 +830,7 @@ function buddy_extras_gate_refuses_page() {
 	}
 
 	$component = (string) bp_current_component();
-	if ( ( '' === $component && ! is_buddypress() ) || ! buddy_extras_gate_has_nonce() || buddy_extras_gate_is_foreign_screen() ) {
+	if ( ( '' === $component && ! is_buddypress() ) || ! communitykit_gate_has_nonce() || communitykit_gate_is_foreign_screen() ) {
 		return false;
 	}
 
@@ -841,9 +841,9 @@ function buddy_extras_gate_refuses_page() {
 			break;
 		}
 	}
-	$rules = buddy_extras_gate_rules( 'page' );
+	$rules = communitykit_gate_rules( 'page' );
 
-	return ! buddy_extras_gate_passes( $rules[ $component . '/' . bp_current_action() ] ?? $rules[ $component . '/*' ] ?? false );
+	return ! communitykit_gate_passes( $rules[ $component . '/' . bp_current_action() ] ?? $rules[ $component . '/*' ] ?? false );
 }
 
 /**
@@ -851,9 +851,9 @@ function buddy_extras_gate_refuses_page() {
  *
  * @since 1.7.0
  */
-function buddy_extras_gate_page() {
-	if ( buddy_extras_is_suspended() && buddy_extras_gate_refuses_page() ) {
-		buddy_extras_gate_redirect();
+function communitykit_gate_page() {
+	if ( communitykit_is_suspended() && communitykit_gate_refuses_page() ) {
+		communitykit_gate_redirect();
 	}
 }
 
@@ -866,15 +866,15 @@ function buddy_extras_gate_page() {
  * @param string $action The action.
  * @return bool
  */
-function buddy_extras_gate_refuses_bbpress( $action ) {
+function communitykit_gate_refuses_bbpress( $action ) {
 	$action = (string) $action;
-	if ( function_exists( 'bbp_is_ajax' ) && bbp_is_ajax() && buddy_extras_gate_is_community_hook( 'bbp_ajax_' . $action ) ) {
+	if ( function_exists( 'bbp_is_ajax' ) && bbp_is_ajax() && communitykit_gate_is_community_hook( 'bbp_ajax_' . $action ) ) {
 		// `favorite` and `subscription`: no prefix.
 		return true;
 	}
 
 	return 1 === preg_match( '/^bbp[-_]/', $action )
-		&& ! buddy_extras_gate_passes( buddy_extras_gate_rules( 'bbpress' )[ $action ] ?? false, $action );
+		&& ! communitykit_gate_passes( communitykit_gate_rules( 'bbpress' )[ $action ] ?? false, $action );
 }
 
 /**
@@ -884,15 +884,15 @@ function buddy_extras_gate_refuses_bbpress( $action ) {
  *
  * @param string $action The action.
  */
-function buddy_extras_gate_bbpress( $action = '' ) {
-	if ( ! buddy_extras_is_suspended() || ! buddy_extras_gate_refuses_bbpress( (string) $action ) ) {
+function communitykit_gate_bbpress( $action = '' ) {
+	if ( ! communitykit_is_suspended() || ! communitykit_gate_refuses_bbpress( (string) $action ) ) {
 		return;
 	}
 
 	if ( function_exists( 'bbp_is_ajax' ) && bbp_is_ajax() ) {
-		bbp_ajax_response( false, esc_html( buddy_extras_suspension_sentence() ), 403 );
+		bbp_ajax_response( false, esc_html( communitykit_suspension_sentence() ), 403 );
 	}
-	buddy_extras_gate_redirect();
+	communitykit_gate_redirect();
 }
 
 /**
@@ -902,14 +902,14 @@ function buddy_extras_gate_bbpress( $action = '' ) {
  * @since 1.7.0
  * @access private
  */
-function buddy_extras_gate_redirect() {
+function communitykit_gate_redirect() {
 	$back = wp_validate_redirect( (string) wp_get_raw_referer(), '' );
 
 	// Without the nonce, or the page would be refused again.
 	$query = array();
 	wp_parse_str( (string) wp_parse_url( $back, PHP_URL_QUERY ), $query );
 	foreach ( array_keys( $query ) as $key ) {
-		if ( false !== stripos( (string) $key, 'nonce' ) || in_array( $key, BUDDY_EXTRAS_GATE_ARGUMENTS, true ) ) {
+		if ( false !== stripos( (string) $key, 'nonce' ) || in_array( $key, COMMUNITYKIT_GATE_ARGUMENTS, true ) ) {
 			$back = remove_query_arg( $key, $back );
 		}
 	}
@@ -918,6 +918,6 @@ function buddy_extras_gate_redirect() {
 		$back = bp_loggedin_user_url();
 	}
 
-	bp_core_add_message( buddy_extras_suspension_sentence(), 'error' );
+	bp_core_add_message( communitykit_suspension_sentence(), 'error' );
 	bp_core_redirect( $back );
 }

@@ -16,7 +16,7 @@
  * process, as test-privacy.php does), creates members and groups, deletes
  * them and puts the settings back.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -29,7 +29,7 @@ global $tm_failures, $tm_passes, $tm_created, $tm_settings;
 
 $tm_failures = array();
 $tm_passes   = 0;
-$tm_settings = get_option( 'bc_extras_settings' );
+$tm_settings = get_option( 'communitykit_settings' );
 $tm_created  = array(
 	'users'  => array(),
 	'groups' => array(),
@@ -84,23 +84,23 @@ function tmn_bp_answer( $term ) {
  * script, and BuddyPress answers as it always does.
  */
 if ( ! getenv( 'BX_MENTIONS_CHILD' ) ) {
-	$tm_module = buddy_extras_get_module( 'mentions' );
+	$tm_module = communitykit_get_module( 'mentions' );
 	tmn_assert( is_array( $tm_module ) && false === $tm_module['default'] && true === $tm_module['experimental'], 'registered, off by default, experimental' );
 	tmn_equals( array(), $tm_module['options'], 'declares no option (it stores none)' );
 	tmn_assert( null === $tm_module['tables'], 'declares no table (it creates none)' );
-	$tm_defaults = buddy_extras_default_settings();
+	$tm_defaults = communitykit_default_settings();
 	tmn_equals( array( 'grouped', 1, 10 ), array( $tm_defaults['mentions_pool'], $tm_defaults['mentions_min_chars'], $tm_defaults['mentions_limit'] ), 'setting defaults' );
-	tmn_equals( 'grouped', buddy_extras_sanitize_setting( 'mentions_pool', 'everyone' ), 'an unknown pool falls back' );
-	tmn_equals( 'friends', buddy_extras_sanitize_setting( 'mentions_pool', 'friends' ), 'the friends pool is kept' );
-	tmn_equals( 3, buddy_extras_sanitize_setting( 'mentions_min_chars', '9' ), 'the minimum is at most 3' );
-	tmn_equals( 20, buddy_extras_sanitize_setting( 'mentions_limit', '500' ), 'the limit is at most 20' );
-	tmn_equals( 10, buddy_extras_sanitize_setting( 'mentions_limit', 'x' ), 'a bad limit falls back' );
+	tmn_equals( 'grouped', communitykit_sanitize_setting( 'mentions_pool', 'everyone' ), 'an unknown pool falls back' );
+	tmn_equals( 'friends', communitykit_sanitize_setting( 'mentions_pool', 'friends' ), 'the friends pool is kept' );
+	tmn_equals( 3, communitykit_sanitize_setting( 'mentions_min_chars', '9' ), 'the minimum is at most 3' );
+	tmn_equals( 20, communitykit_sanitize_setting( 'mentions_limit', '500' ), 'the limit is at most 20' );
+	tmn_equals( 10, communitykit_sanitize_setting( 'mentions_limit', 'x' ), 'a bad limit falls back' );
 
 	$tm_off = (array) $tm_settings;
 	if ( empty( $tm_off['mentions'] ) ) {
-		tmn_assert( ! buddy_extras_is_module_active( 'mentions' ), 'the module is off in this process' );
-		tmn_assert( ! has_action( 'wp_ajax_buddy_extras_mentions' ), 'module off: no endpoint' );
-		tmn_assert( ! has_action( 'wp_enqueue_scripts', 'buddy_extras_mentions_register_assets' ), 'module off: no script' );
+		tmn_assert( ! communitykit_is_module_active( 'mentions' ), 'the module is off in this process' );
+		tmn_assert( ! has_action( 'wp_ajax_communitykit_mentions' ), 'module off: no endpoint' );
+		tmn_assert( ! has_action( 'wp_enqueue_scripts', 'communitykit_mentions_register_assets' ), 'module off: no script' );
 	}
 	$tm_bp_off = tmn_bp_answer( 'adm' );
 
@@ -110,7 +110,7 @@ if ( ! getenv( 'BX_MENTIONS_CHILD' ) ) {
 	$tm_on['privacy']   = true;
 	$tm_on['following'] = true;
 	unset( $tm_on['mentions_pool'], $tm_on['mentions_min_chars'], $tm_on['mentions_limit'] );
-	update_option( 'bc_extras_settings', $tm_on );
+	update_option( 'communitykit_settings', $tm_on );
 	putenv( 'BX_MENTIONS_CHILD=1' );
 	putenv( 'BX_MENTIONS_BP=' . $tm_bp_off );
 	$tm_child = WP_CLI::runcommand(
@@ -121,7 +121,7 @@ if ( ! getenv( 'BX_MENTIONS_CHILD' ) ) {
 			'return'     => 'all',
 		)
 	);
-	update_option( 'bc_extras_settings', $tm_settings );
+	update_option( 'communitykit_settings', $tm_settings );
 	echo $tm_child->stdout; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
 	if ( $tm_child->stderr ) {
 		fwrite( STDERR, $tm_child->stderr ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
@@ -196,7 +196,7 @@ register_shutdown_function( 'tmn_restore' );
  */
 function tmn_suggest( $viewer, $term, $args = array() ) {
 	$out = array();
-	foreach ( buddy_extras_mentions_suggest( $viewer, $term, $args ) as $item ) {
+	foreach ( communitykit_mentions_suggest( $viewer, $term, $args ) as $item ) {
 		$out[] = $item['group'] . ':' . get_userdata( $item['user_id'] )->user_login;
 	}
 
@@ -207,8 +207,8 @@ add_filter( 'bp_loggedin_user_id', 'get_current_user_id' );
 add_filter( 'pre_wp_mail', '__return_false' );
 
 try {
-	tmn_assert( buddy_extras_is_module_active( 'mentions' ), 'the module is active for the run' );
-	tmn_assert( (bool) has_action( 'wp_ajax_buddy_extras_mentions' ), 'module on: the endpoint' );
+	tmn_assert( communitykit_is_module_active( 'mentions' ), 'the module is active for the run' );
+	tmn_assert( (bool) has_action( 'wp_ajax_communitykit_mentions' ), 'module on: the endpoint' );
 	tmn_equals( (string) getenv( 'BX_MENTIONS_BP' ), tmn_bp_answer( 'adm' ), 'BuddyPress\'s own suggestions answer the same with the module on (it is left alone)' );
 
 	// A word nobody else on the site has, so the site's other members never match.
@@ -228,7 +228,7 @@ try {
 	$pending  = tmn_user( 'bcx-men-pending', $tok_cap . ' Pnd' );
 
 	friends_add_friend( $viewer, $friend, true );
-	tmn_assert( buddy_extras_following_follow( $viewer, $followed ), 'the viewer follows a member' );
+	tmn_assert( communitykit_following_follow( $viewer, $followed ), 'the viewer follows a member' );
 	$public               = groups_create_group(
 		array(
 			'creator_id' => $viewer,
@@ -247,13 +247,13 @@ try {
 	);
 	$tm_created['groups'] = array( $public, $hidden );
 	groups_join_group( $public, $groupie );
-	tmn_assert( buddy_extras_privacy_add( $viewer, $blocked, 'block' ), 'the viewer blocks a member' );
-	tmn_assert( buddy_extras_privacy_add( $blocker, $viewer, 'block' ), 'a member blocks the viewer' );
+	tmn_assert( communitykit_privacy_add( $viewer, $blocked, 'block' ), 'the viewer blocks a member' );
+	tmn_assert( communitykit_privacy_add( $blocker, $viewer, 'block' ), 'a member blocks the viewer' );
 	bp_core_process_spammer_status( $spammer, 'spam', false );
 	global $wpdb;
 	$wpdb->update( $wpdb->users, array( 'user_status' => 2 ), array( 'ID' => $pending ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Test: an account not activated, as BuddyPress's sign-up leaves it.
 	clean_user_cache( $pending );
-	buddy_extras_visibility_flush_members();
+	communitykit_visibility_flush_members();
 	wp_set_current_user( $viewer );
 
 	// The order of the groups, and who is never there.
@@ -278,9 +278,9 @@ try {
 		'friends only: nobody else'
 	);
 	tmn_equals( array( 'friends:bcx-men-friend', 'following:bcx-men-followed' ), tmn_suggest( $viewer, $tok, array( 'limit' => 2 ) ), 'the limit' );
-	tmn_equals( 'bcx-men-friend', buddy_extras_mentions_suggest( $viewer, $tok )[0]['mention'], 'the mention name is the one BuddyPress links' );
-	tmn_assert( '' !== buddy_extras_mentions_suggest( $viewer, $tok )[0]['avatar'], 'with an avatar' );
-	tmn_equals( $tok_cap . ' Zoë', buddy_extras_mentions_suggest( $viewer, $tok )[0]['name'], 'and the display name' );
+	tmn_equals( 'bcx-men-friend', communitykit_mentions_suggest( $viewer, $tok )[0]['mention'], 'the mention name is the one BuddyPress links' );
+	tmn_assert( '' !== communitykit_mentions_suggest( $viewer, $tok )[0]['avatar'], 'with an avatar' );
+	tmn_equals( $tok_cap . ' Zoë', communitykit_mentions_suggest( $viewer, $tok )[0]['name'], 'and the display name' );
 
 	// Matching.
 	tmn_equals( array( 'friends:bcx-men-friend' ), tmn_suggest( $viewer, 'zoe' ), 'a later word of the display name, without its accent' );
@@ -293,13 +293,13 @@ try {
 
 	// The minimum.
 	tmn_assert( count( tmn_suggest( $viewer, 'm' ) ) > 0, 'one letter is enough by default' );
-	$tm_now                       = get_option( 'bc_extras_settings' );
+	$tm_now                       = get_option( 'communitykit_settings' );
 	$tm_now['mentions_min_chars'] = 2;
-	update_option( 'bc_extras_settings', $tm_now );
+	update_option( 'communitykit_settings', $tm_now );
 	tmn_equals( array(), tmn_suggest( $viewer, 'm' ), 'below the minimum: nothing' );
 	tmn_assert( count( tmn_suggest( $viewer, 'mz' ) ) > 0, 'at the minimum: suggestions' );
 	$tm_now['mentions_min_chars'] = 1;
-	update_option( 'bc_extras_settings', $tm_now );
+	update_option( 'communitykit_settings', $tm_now );
 
 	// Blocks work both ways.
 	tmn_equals( array(), tmn_suggest( $blocked, 'bcx-men-view' ), 'the member blocked does not get the viewer either' );

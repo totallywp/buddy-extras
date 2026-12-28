@@ -36,10 +36,10 @@ defined( 'ABSPATH' ) || exit;
 add_action(
 	'plugins_loaded',
 	static function () {
-		if ( ! function_exists( 'buddy_extras_register_notification' ) ) {
+		if ( ! function_exists( 'communitykit_register_notification' ) ) {
 			return;
 		}
-		buddy_extras_register_notification(
+		communitykit_register_notification(
 			'e2e_thing',
 			array(
 				'label'        => static function () {
@@ -47,19 +47,19 @@ add_action(
 				},
 				'format'       => static function ( $n ) {
 					return array(
-						'text' => buddy_extras_notification_actors_text( $n['actors'], $n['total'] ) . ' did an e2e thing',
+						'text' => communitykit_notification_actors_text( $n['actors'], $n['total'] ) . ' did an e2e thing',
 						'link' => function_exists( 'bp_activity_get_permalink' ) ? bp_activity_get_permalink( (int) $n['item_id'] ) : '',
 					);
 				},
 				'group'        => true,
 				'item_type'    => 'activity',
-				'email'        => 'buddy-extras-e2e-thing',
+				'email'        => 'communitykit-e2e-thing',
 				'email_schema' => static function () {
 					return array(
 						'post_title'   => '{{actor.name}} did an e2e thing',
 						'post_content' => '{{actor.name}} did an e2e thing.',
 						'post_excerpt' => '{{actor.name}} did an e2e thing.',
-						'description'  => 'Buddy Extras end-to-end test email.',
+						'description'  => 'CommunityKit end-to-end test email.',
 					);
 				},
 			)
@@ -72,7 +72,7 @@ add_action(
 add_action(
 	'bp_send_email',
 	static function ( $email, $type ) {
-		$GLOBALS['bx_e2e_counting_mail'] = 'buddy-extras-e2e-thing' === $type;
+		$GLOBALS['bx_e2e_counting_mail'] = 'communitykit-e2e-thing' === $type;
 	},
 	10,
 	2
@@ -115,7 +115,7 @@ test.afterAll(() => {
 	php(
 		`foreach ( $args[0] as $id ) { bp_activity_delete( array( 'id' => (int) $id ) ); }
 		if ( function_exists( 'bp_get_email_post_type' ) ) {
-			$term = get_term_by( 'slug', 'buddy-extras-e2e-thing', bp_get_email_tax_type() );
+			$term = get_term_by( 'slug', 'communitykit-e2e-thing', bp_get_email_tax_type() );
 			if ( $term ) {
 				foreach ( get_objects_in_term( $term->term_id, bp_get_email_tax_type() ) as $p ) { wp_delete_post( (int) $p, true ); }
 				wp_delete_term( $term->term_id, bp_get_email_tax_type() );
@@ -133,12 +133,12 @@ const name = (member) => 'E2E ' + member.login;
 
 /** Sends the test event; returns whether it was delivered. */
 const notify = (recipient, actor, item) =>
-	php('return buddy_extras_notify( "e2e_thing", (int) $args[0], array( "actor_id" => (int) $args[1], "item_id" => (int) $args[2] ) );', [recipient.id, actor.id, item]);
+	php('return communitykit_notify( "e2e_thing", (int) $args[0], array( "actor_id" => (int) $args[1], "item_id" => (int) $args[2] ) );', [recipient.id, actor.id, item]);
 
 /** The member's notifications of the test event, read and unread: [{ item, actor, unread }]. */
 const rows = (member) =>
 	php(
-		`$found = BP_Notifications_Notification::get( array( 'user_id' => (int) $args, 'component_name' => 'buddy_extras', 'component_action' => 'e2e_thing', 'is_new' => 'both' ) );
+		`$found = BP_Notifications_Notification::get( array( 'user_id' => (int) $args, 'component_name' => 'communitykit', 'component_action' => 'e2e_thing', 'is_new' => 'both' ) );
 		return array_map( function ( $n ) { return array( 'item' => (int) $n->item_id, 'actor' => (int) $n->secondary_item_id, 'unread' => (bool) $n->is_new ); }, $found );`,
 		member.id
 	);
@@ -150,7 +150,7 @@ const seedPost = (text) => {
 };
 
 test('notifications: shown on the screen and in the Toolbar, grouped, read on the link, gone when deleted', async ({ as }) => {
-	expect(php('return (bool) buddy_extras_get_notification_event( "e2e_thing" );')).toBe(true);
+	expect(php('return (bool) communitykit_get_notification_event( "e2e_thing" );')).toBe(true);
 	const post = seedPost('Notified post');
 	expect(notify(R, A, post.id)).toBe(true);
 
@@ -191,7 +191,7 @@ test('notifications: shown on the screen and in the Toolbar, grouped, read on th
 	// Deleted: gone from the Read list too.
 	await page.goto(R.url + '/notifications/read/');
 	await expect(page.getByRole('link', { name: name(A) + ' did an e2e thing' })).toBeVisible();
-	php('return buddy_extras_notification_delete( "e2e_thing", array( "item_id" => (int) $args ) );', post.id);
+	php('return communitykit_notification_delete( "e2e_thing", array( "item_id" => (int) $args ) );', post.id);
 	expect(rows(R)).toEqual([]);
 	await page.reload();
 	await expect(page.getByRole('link', { name: /did an e2e thing/ })).toHaveCount(0);
@@ -201,7 +201,7 @@ test('notifications: the event on Settings > Email; "No" stops its email', async
 	const post = seedPost('Preference post');
 	const page = await as(R);
 	await page.goto(R.url + '/settings/notifications/');
-	const table = page.locator('#buddy-extras-other-notification-settings');
+	const table = page.locator('#communitykit-other-notification-settings');
 	await expect(table).toBeVisible();
 	await expect(table.locator('th.title')).toHaveText('Other notifications');
 	const row = table.getByRole('row', { name: /A member does an e2e thing/ });
@@ -220,10 +220,10 @@ test('notifications: the event on Settings > Email; "No" stops its email', async
 	await page.locator('#settings-form, form.standard-form').first().locator('input[type="submit"]').click();
 	await expect(page.locator('#message, .bp-feedback').first()).toBeVisible();
 	await expect(table.getByRole('row', { name: /A member does an e2e thing/ }).getByRole('radio', { name: 'No, do not send email' })).toBeChecked();
-	expect(php('return get_user_meta( (int) $args, "buddy_extras_notify_e2e_thing_email", true );', R.id)).toBe('no');
+	expect(php('return get_user_meta( (int) $args, "communitykit_notify_e2e_thing_email", true );', R.id)).toBe('no');
 
 	// Still on the web, no email.
-	php('return buddy_extras_notification_delete( "e2e_thing", array( "user_id" => (int) $args ) );', R.id);
+	php('return communitykit_notification_delete( "e2e_thing", array( "user_id" => (int) $args ) );', R.id);
 	expect(notify(R, B, post.id)).toBe(true);
 	expect(mails()).toBe(before + 1);
 	expect(rows(R).map((r) => r.actor)).toEqual([B.id]);

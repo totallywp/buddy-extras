@@ -4,7 +4,7 @@
  *
  * Moved from the Buddy Classic theme (inc/wall/class-buddy-classic-wall.php).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.0.0
  */
 
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * The component id stays "wall", as in BuddyBoss 3.x.
  */
-class Buddy_Extras_Wall extends BP_Component {
+class CommunityKit_Wall extends BP_Component {
 
 	/**
 	 * The BuddyPress AJAX query string of the current request, kept for the
@@ -37,7 +37,7 @@ class Buddy_Extras_Wall extends BP_Component {
 
 	/**
 	 * Activity ids whose likes line was printed. Child themes reach it through
-	 * buddy_extras_wall()->likes_store.
+	 * communitykit_wall()->likes_store.
 	 *
 	 * @var array<int, int>
 	 */
@@ -58,12 +58,12 @@ class Buddy_Extras_Wall extends BP_Component {
 	 * @param array $args Component globals (unused).
 	 */
 	public function setup_globals( $args = array() ) {
-		$this->name    = __( 'Wall', 'buddy-extras' );
+		$this->name    = __( 'Wall', 'communitykit-for-buddypress' );
 		$this->options = array(
-			'PERSONAL_TAB_NAME' => __( 'Wall', 'buddy-extras' ),
-			'FEED_TAB_NAME'     => __( 'News Feed', 'buddy-extras' ),
-			'FAV_TAB_NAME'      => __( 'My Likes', 'buddy-extras' ),
-			'MENU_NAME'         => __( 'Wall', 'buddy-extras' ),
+			'PERSONAL_TAB_NAME' => __( 'Wall', 'communitykit-for-buddypress' ),
+			'FEED_TAB_NAME'     => __( 'News Feed', 'communitykit-for-buddypress' ),
+			'FAV_TAB_NAME'      => __( 'My Likes', 'communitykit-for-buddypress' ),
+			'MENU_NAME'         => __( 'Wall', 'communitykit-for-buddypress' ),
 		);
 
 		add_action( 'wp_before_admin_bar_render', array( $this, 'update_wp_menus' ), 99 );
@@ -136,7 +136,7 @@ class Buddy_Extras_Wall extends BP_Component {
 	 */
 	public function update_bp_menus() {
 		$slug         = bp_get_activity_slug();
-		$profile_link = trailingslashit( buddy_extras_wall_url( $this->profile_user_id() ) );
+		$profile_link = trailingslashit( communitykit_wall_url( $this->profile_user_id() ) );
 
 		bp_core_new_subnav_item(
 			array(
@@ -193,7 +193,7 @@ class Buddy_Extras_Wall extends BP_Component {
 		$parts = explode( 'redirect_to', $logout_url );
 
 		if ( count( $parts ) > 1 ) {
-			$logout_url = $parts[0] . '&redirect_to=' . rawurlencode( trailingslashit( buddy_extras_wall_url( $this->profile_user_id() ) ) );
+			$logout_url = $parts[0] . '&redirect_to=' . rawurlencode( trailingslashit( communitykit_wall_url( $this->profile_user_id() ) ) );
 		}
 
 		return $logout_url;
@@ -212,7 +212,7 @@ class Buddy_Extras_Wall extends BP_Component {
 
 		$user_id       = (int) bp_loggedin_user_id();
 		$activity_id   = buddypress()->activity->id;
-		$activity_link = trailingslashit( buddy_extras_wall_url( $user_id ) );
+		$activity_link = trailingslashit( communitykit_wall_url( $user_id ) );
 
 		foreach ( array( 'mentions', 'personal', 'favorites', 'friends', 'groups' ) as $item ) {
 			$wp_admin_bar->remove_menu( 'my-account-activity-' . $item );
@@ -251,7 +251,7 @@ class Buddy_Extras_Wall extends BP_Component {
 				'parent' => 'my-account-' . $activity_id,
 				'id'     => 'my-account-' . $activity_id . '-feed',
 				'title'  => $this->get_option( 'FEED_TAB_NAME' ),
-				'href'   => trailingslashit( buddy_extras_wall_url( $user_id, 'news-feed' ) ),
+				'href'   => trailingslashit( communitykit_wall_url( $user_id, 'news-feed' ) ),
 			)
 		);
 		$wp_admin_bar->add_menu(
@@ -259,30 +259,30 @@ class Buddy_Extras_Wall extends BP_Component {
 				'parent' => 'my-account-' . $activity_id,
 				'id'     => 'my-account-' . $activity_id . '-favorites',
 				'title'  => $this->get_option( 'FAV_TAB_NAME' ),
-				'href'   => trailingslashit( buddy_extras_wall_url( $user_id, 'favorites' ) ),
+				'href'   => trailingslashit( communitykit_wall_url( $user_id, 'favorites' ) ),
 			)
 		);
 	}
 
 	/**
 	 * Whether the logged-in member and another member are friends; for child
-	 * themes, through buddy_extras_wall()->is_friend().
+	 * themes, through communitykit_wall()->is_friend().
 	 *
 	 * @param int $id Member id.
 	 * @return bool
 	 */
 	public function is_friend( $id ) {
-		return buddy_extras_wall_is_friend( $id );
+		return communitykit_wall_is_friend( $id );
 	}
 
 	/**
-	 * Number of likes of an item; for child themes, through buddy_extras_wall()->has_likes().
+	 * Number of likes of an item; for child themes, through communitykit_wall()->has_likes().
 	 *
 	 * @param int|null $actid Activity id; the current loop item if null.
 	 * @return int
 	 */
 	public function has_likes( $actid = null ) {
-		return buddy_extras_wall_has_likes( $actid );
+		return communitykit_wall_has_likes( $actid );
 	}
 
 	/**
@@ -308,7 +308,7 @@ class Buddy_Extras_Wall extends BP_Component {
 
 	/**
 	 * An extra WHERE fragment for the Wall's and News Feed's id queries,
-	 * through the filter buddy_extras_wall_ids_where (Block and Mute leaves
+	 * through the filter communitykit_wall_ids_where (Block and Mute leaves
 	 * out the members hidden from the viewer there, so pages stay full).
 	 *
 	 * @since 1.5.0
@@ -325,7 +325,7 @@ class Buddy_Extras_Wall extends BP_Component {
 		 * @param string $sql    WHERE fragment, "( 1 = 1 )" by default.
 		 * @param string $column The author column.
 		 */
-		$sql = (string) apply_filters( 'buddy_extras_wall_ids_where', '( 1 = 1 )', 'user_id' );
+		$sql = (string) apply_filters( 'communitykit_wall_ids_where', '( 1 = 1 )', 'user_id' );
 
 		return '' === trim( $sql ) ? '( 1 = 1 )' : $sql;
 	}
@@ -343,13 +343,13 @@ class Buddy_Extras_Wall extends BP_Component {
 	 * @return array{0: string, 1: string} " AND <rule>" and the test that replaces "hide_sitewide = 0".
 	 */
 	private function audience_where( $table, $replies ) {
-		if ( ! function_exists( 'buddy_extras_activity_audience_enforced' ) || ! buddy_extras_activity_audience_enforced() ) {
+		if ( ! function_exists( 'communitykit_activity_audience_enforced' ) || ! communitykit_activity_audience_enforced() ) {
 			return array( '', 'hide_sitewide = 0' );
 		}
 
 		return array(
-			' AND ' . buddy_extras_activity_audience_sql( $table, null, array( 'replies' => $replies ) ),
-			buddy_extras_activity_audience_unhidden_sql( $table ),
+			' AND ' . communitykit_activity_audience_sql( $table, null, array( 'replies' => $replies ) ),
+			communitykit_activity_audience_unhidden_sql( $table ),
 		);
 	}
 
@@ -381,7 +381,7 @@ class Buddy_Extras_Wall extends BP_Component {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- No BuddyPress API selects these items; the query is prepared.
 			$activities = $wpdb->get_col(
 				$wpdb->prepare(
-					'SELECT DISTINCT id FROM %i WHERE user_id = %d AND type IN (' . implode( ', ', array_fill( 0, count( $types ), '%s' ) ) . ') AND ' . $extra . ' ORDER BY date_recorded DESC LIMIT %d, 40', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $extra is complete SQL from ids_where() (the buddy_extras_wall_ids_where filter), without placeholders.
+					'SELECT DISTINCT id FROM %i WHERE user_id = %d AND type IN (' . implode( ', ', array_fill( 0, count( $types ), '%s' ) ) . ') AND ' . $extra . ' ORDER BY date_recorded DESC LIMIT %d, 40', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $extra is complete SQL from ids_where() (the communitykit_wall_ids_where filter), without placeholders.
 					array_merge( array( $table, $user_id ), $types, array( $min ) )
 				)
 			);
@@ -392,7 +392,7 @@ class Buddy_Extras_Wall extends BP_Component {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- See above.
 			$activities = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT DISTINCT id FROM %i WHERE ( ( user_id = %d AND type != 'activity_comment' ) OR ( content LIKE %s AND type != 'activity_comment' ) ) AND {$extra} ORDER BY date_recorded DESC LIMIT %d, 40", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $extra is complete SQL from ids_where() (the buddy_extras_wall_ids_where filter), without placeholders.
+					"SELECT DISTINCT id FROM %i WHERE ( ( user_id = %d AND type != 'activity_comment' ) OR ( content LIKE %s AND type != 'activity_comment' ) ) AND {$extra} ORDER BY date_recorded DESC LIMIT %d, 40", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $extra is complete SQL from ids_where() (the communitykit_wall_ids_where filter), without placeholders.
 					$table,
 					$user_id,
 					'%' . $wpdb->esc_like( (string) bp_members_get_user_url( $user_id ) ) . '%',
@@ -443,7 +443,7 @@ class Buddy_Extras_Wall extends BP_Component {
 		 * @param int[] $member_ids Member ids.
 		 * @param int   $user_id    Member whose News Feed it is.
 		 */
-		$friend_id = array_values( array_filter( array_map( 'intval', (array) apply_filters( 'buddy_extras_wall_feed_member_ids', $friend_id, $user_id ) ) ) );
+		$friend_id = array_values( array_filter( array_map( 'intval', (array) apply_filters( 'communitykit_wall_feed_member_ids', $friend_id, $user_id ) ) ) );
 
 		if ( bp_is_active( 'groups' ) ) {
 			$groups    = groups_get_user_groups( $user_id );
@@ -477,7 +477,7 @@ class Buddy_Extras_Wall extends BP_Component {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- No BuddyPress API selects these items; the query is prepared.
 			$activities = $wpdb->get_col(
 				$wpdb->prepare(
-					'SELECT DISTINCT id FROM %i WHERE ( ( user_id IN (' . implode( ', ', array_fill( 0, count( $friend_id ), '%d' ) ) . ') AND ' . $unhidden . ' ) OR ( component = %s AND item_id IN (' . implode( ', ', array_fill( 0, count( $group_ids ), '%d' ) ) . ') AND ' . $group_hidden . ' ) ) AND type IN (' . implode( ', ', array_fill( 0, count( $types ), '%s' ) ) . ') AND is_spam = 0 AND ' . $extra . ' ORDER BY date_recorded DESC LIMIT %d, 40', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $extra is complete SQL from ids_where() (the buddy_extras_wall_ids_where filter) and the audience rule; $unhidden is prepared by the visibility layer and $group_hidden built from it with the %d of $max_hidden.
+					'SELECT DISTINCT id FROM %i WHERE ( ( user_id IN (' . implode( ', ', array_fill( 0, count( $friend_id ), '%d' ) ) . ') AND ' . $unhidden . ' ) OR ( component = %s AND item_id IN (' . implode( ', ', array_fill( 0, count( $group_ids ), '%d' ) ) . ') AND ' . $group_hidden . ' ) ) AND type IN (' . implode( ', ', array_fill( 0, count( $types ), '%s' ) ) . ') AND is_spam = 0 AND ' . $extra . ' ORDER BY date_recorded DESC LIMIT %d, 40', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $extra is complete SQL from ids_where() (the communitykit_wall_ids_where filter) and the audience rule; $unhidden is prepared by the visibility layer and $group_hidden built from it with the %d of $max_hidden.
 					array_merge( array( $table ), $friend_id, array( 'groups' ), $group_ids, array( $max_hidden ), $types, array( $min ) )
 				)
 			);
@@ -486,7 +486,7 @@ class Buddy_Extras_Wall extends BP_Component {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- See above.
 			$activities = $wpdb->get_col(
 				$wpdb->prepare(
-					'SELECT DISTINCT id FROM %i WHERE ( ( user_id IN (' . implode( ', ', array_fill( 0, count( $friend_id ), '%d' ) ) . ') AND ' . $unhidden . ' ) OR ( component = %s AND item_id IN (' . implode( ', ', array_fill( 0, count( $group_ids ), '%d' ) ) . ') AND ' . $group_hidden . " ) ) AND type != 'activity_comment' AND is_spam = 0 AND {$extra} ORDER BY date_recorded DESC LIMIT %d, 40", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $extra is complete SQL from ids_where() (the buddy_extras_wall_ids_where filter) and the audience rule; $unhidden is prepared by the visibility layer and $group_hidden built from it with the %d of $max_hidden.
+					'SELECT DISTINCT id FROM %i WHERE ( ( user_id IN (' . implode( ', ', array_fill( 0, count( $friend_id ), '%d' ) ) . ') AND ' . $unhidden . ' ) OR ( component = %s AND item_id IN (' . implode( ', ', array_fill( 0, count( $group_ids ), '%d' ) ) . ') AND ' . $group_hidden . " ) ) AND type != 'activity_comment' AND is_spam = 0 AND {$extra} ORDER BY date_recorded DESC LIMIT %d, 40", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $extra is complete SQL from ids_where() (the communitykit_wall_ids_where filter) and the audience rule; $unhidden is prepared by the visibility layer and $group_hidden built from it with the %d of $max_hidden.
 					array_merge( array( $table ), $friend_id, array( 'groups' ), $group_ids, array( $max_hidden, $min ) )
 				)
 			);

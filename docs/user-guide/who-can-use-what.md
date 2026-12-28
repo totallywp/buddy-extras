@@ -1,14 +1,14 @@
 # Who can use what
 
-> **Important:** This feature is part of the add-on Buddy Extras Pro, not of Buddy Extras itself. See [Buddy Extras Pro](pro.md).
+> **Important:** This feature is part of the add-on CommunityKit Pro, not of CommunityKit itself. See [CommunityKit Pro](pro.md).
 
 Give a feature to every member, or only to the roles you choose, for example photos only for members with a paid role.
 
-> **Note:** Who Can Use What is experimental and off by default. Switch it on under **Settings > Buddy Extras > Features**. Until you choose roles, every member keeps everything.
+> **Note:** Who Can Use What is experimental and off by default. Switch it on under **Settings > CommunityKit > Features**. Until you choose roles, every member keeps everything.
 
 ## Choose who can use a feature
 
-1. Go to **Settings > Buddy Extras > Who Can Use What**.
+1. Go to **Settings > CommunityKit > Who Can Use What**.
 2. Find the feature and choose **Only these roles**.
 3. Tick the roles. **Administrator** is always ticked. Tick no other role, and only administrators can use the feature.
 4. Select **Save changes**.
@@ -19,7 +19,7 @@ You can choose this for eight features. One that is switched off is not listed.
 
 | Feature | What you limit |
 | --- | --- |
-| **Photos** | Add photos and albums. Listed while the plugin Buddy Media runs [Photos](photos.md) |
+| **Photos** | Add photos and albums. Listed while the plugin MediaKit runs [Photos](photos.md) |
 | **Polls** | Make a poll |
 | **GIF Picker** | Post a GIF |
 | **Sharing** | Share posts |

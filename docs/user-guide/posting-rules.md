@@ -1,10 +1,10 @@
 # Posting Rules
 
-> **Important:** This feature is part of the add-on Buddy Extras Pro, not of Buddy Extras itself. See [Buddy Extras Pro](pro.md).
+> **Important:** This feature is part of the add-on CommunityKit Pro, not of CommunityKit itself. See [CommunityKit Pro](pro.md).
 
 Keep spam and floods out before they reach your members: let a moderator approve posts first, limit what new members can do in their first days, and stop members who post very fast.
 
-> **Note:** Posting Rules is experimental and off by default. Switch it on under **Settings > Buddy Extras > Features**. Its three tools have switches of their own, and all start off too, so nothing changes until you choose what you want.
+> **Note:** Posting Rules is experimental and off by default. Switch it on under **Settings > CommunityKit > Features**. Its three tools have switches of their own, and all start off too, so nothing changes until you choose what you want.
 
 The first part of this page is for members. The settings are under [For the site owner](#for-the-site-owner).
 
@@ -35,7 +35,7 @@ Somebody who posts, replies, sends messages or invites others very quickly is as
 
 ## For the site owner
 
-The page is **Settings > Buddy Extras > Posting Rules**. Moderators and administrators are never held or limited by anything on it.
+The page is **Settings > CommunityKit > Posting Rules**. Moderators and administrators are never held or limited by anything on it.
 
 ![The top of the Posting Rules page: Ask a moderator first is on, and the posts of new members wait](images/settings-posting-rules.png)
 

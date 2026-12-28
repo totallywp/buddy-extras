@@ -1,7 +1,7 @@
 # Post Audience (`includes/audience/`)
 
-> Since 2.0.0 Photos is the plugin Buddy Media. Where this page names a file,
-> function or test of Photos, look for it there. What Buddy Extras still does
+> Since 2.0.0 Photos is the plugin MediaKit. Where this page names a file,
+> function or test of Photos, look for it there. What CommunityKit still does
 > about photos is in [photos-elsewhere.md](photos-elsewhere.md).
 
 Developer notes. Module id `audience`, label "Post Audience", off by default,
@@ -40,12 +40,12 @@ also usable from PHP and REST.
 | File | What |
 | --- | --- |
 | `includes/core/visibility/visibility-audience.php` | Always loaded: state, get and set, the rule in PHP and in SQL. |
-| `includes/core/visibility/class-buddy-extras-activity-audience-column.php` | The column: install, read (primed), write. |
+| `includes/core/visibility/class-communitykit-activity-audience-column.php` | The column: install, read (primed), write. |
 | `includes/audience/module.php` | Registration, setting `audience_default`, the settings page. |
 | `includes/audience/audience-levels.php` | Levels offered in a place, their words, the change rules. |
 | `includes/audience/audience-change.php` | Changing the audience of a post. |
 | `includes/audience/audience-save.php` | The audience of a new or saved post. |
-| `includes/audience/audience-enforce.php` | `buddy_extras_audience_setup()` (every hook), LIST and READ. |
+| `includes/audience/audience-enforce.php` | `communitykit_audience_setup()` (every hook), LIST and READ. |
 | `includes/audience/audience-copies.php` | Latest update, mentions, notices, emails, export. |
 | `includes/audience/audience-rest.php` | REST field, the Activity column of wp-admin. |
 | `includes/audience/audience-photos.php` | Photos of a post follow its audience (Photos' filters). |
@@ -53,7 +53,7 @@ also usable from PHP and REST.
 | `assets/js/audience.js`, `assets/css/audience.css` | The list follows "Post in", its lines, the warning. |
 | `includes/audience/audience-edit.php`, `assets/js/audience-edit.js` | Changing it afterwards: Edit Activity's form, the entry action. |
 | `tests/integration/features/test-audience.php`, `tests/e2e/specs/feature-audience.spec.js` | Every level x viewer x surface; the same on real pages. |
-| `test-audience-photos.php`, `feature-audience-photos.spec.js`, both in Buddy Media | Photos: every level x album level x place x post or reply x viewer x surface; on real pages, per viewer. |
+| `test-audience-photos.php`, `feature-audience-photos.spec.js`, both in MediaKit | Photos: every level x album level x place x post or reply x viewer x surface; on real pages, per viewer. |
 | `tests/integration/features/test-audience-form.php`, `tests/e2e/specs/feature-audience-form.spec.js` | The form and the words. |
 | `tests/integration/features/test-audience-edit.php`, `tests/e2e/specs/feature-audience-edit.spec.js` | Changing it afterwards. |
 | `tests/integration/features/test-audience-modules.php` | Every other module with one set of posts per audience, x six viewers, made smaller and bigger. |
@@ -64,17 +64,17 @@ also usable from PHP and REST.
   BuddyPress's activity table (data version 7). Added once per network, safe
   to repeat. A column of that name that is there already is used if it can
   hold the levels; empty values become `public`. Never dropped.
-- Option `buddy_extras_audience` (autoloaded; per network on multisite):
+- Option `communitykit_audience` (autoloaded; per network on multisite):
   `column` (`ok`, `refused`, `wrong`, empty = not tried) and `limited`
   (limited posts exist). Written by the code that sets levels; asked again on
   the settings page and when settings change.
 - `waiting` in the column is not a level (approval,
   `docs/foundation/safety.md`). A change of who can see a waiting post is kept
-  for later (`buddy_extras_activity_audience_chosen()` is what its author chose); a
+  for later (`communitykit_activity_audience_chosen()` is what its author chose); a
   change of a post leaves its waiting replies alone.
-- Activity meta: `buddy_extras_audience_written` (reply: the level it was
-  written under, when not public), `buddy_extras_audience_wall` (post on
-  another member's profile: whose), `buddy_extras_audience_hidden` (the post
+- Activity meta: `communitykit_audience_written` (reply: the level it was
+  written under, when not public), `communitykit_audience_wall` (post on
+  another member's profile: whose), `communitykit_audience_hidden` (the post
   was hidden before it was limited: it stays out of streams, and is hidden
   again when it is for everyone).
 
@@ -84,28 +84,28 @@ query and no condition is added.
 
 ## Public functions
 
-- `buddy_extras_get_activity_audience( $id )`, `buddy_extras_set_activity_audience( $id, $level )`
+- `communitykit_get_activity_audience( $id )`, `communitykit_set_activity_audience( $id, $level )`
   (no rules, no cleaning: use the next one).
-- `buddy_extras_change_activity_audience( $id, $level, $args )`: `true` or
+- `communitykit_change_activity_audience( $id, $level, $args )`: `true` or
   `WP_Error`; `user_id`, `force` (moderators and code: skips the rules).
-- `buddy_extras_activity_audience_change_rules( $id, $user_id )`: per level
+- `communitykit_activity_audience_change_rules( $id, $user_id )`: per level
   `allowed`, `reason`, `note`, `lost`, `current`.
-- `buddy_extras_activity_audience_levels( $args )`: `user_id`, `group_id`,
+- `communitykit_activity_audience_levels( $args )`: `user_id`, `group_id`,
   `wall_user_id`; gives `levels`, `default`, `locked`, `sentence`.
-  `buddy_extras_activity_audience_move( $level, $place )`: the level after
+  `communitykit_activity_audience_move( $level, $place )`: the level after
   the place of a post changed, with the sentence that says so.
-- `buddy_extras_user_can_see_activity( $activity, $user_id = null )`.
-- `buddy_extras_activity_audience_sql( $alias, $user_id = null, $args )`: the
+- `communitykit_user_can_see_activity( $activity, $user_id = null )`.
+- `communitykit_activity_audience_sql( $alias, $user_id = null, $args )`: the
   same as a WHERE fragment. Use it in every query of your own on the activity table.
-- `buddy_extras_activity_audience_unhidden_sql( $alias )` in place of your
+- `communitykit_activity_audience_unhidden_sql( $alias )` in place of your
   `a.hide_sitewide = 0`, only together with the fragment above.
-  `buddy_extras_activity_is_hidden( $activity )`: the same question in PHP.
-- `buddy_extras_prime_activity_audiences( $ids )`: before asking for many
+  `communitykit_activity_is_hidden( $activity )`: the same question in PHP.
+- `communitykit_prime_activity_audiences( $ids )`: before asking for many
   posts outside a BuddyPress loop (a loop primes by itself).
-- Action `buddy_extras_activity_audience_changed( $id, $new, $old )`, also for
-  a new limited post (old `public`). Filter `buddy_extras_audience_list_exempt`.
-- A form sends `buddy_extras_audience` with BuddyPress's nonce
-  `_wpnonce_post_update`. REST: field `buddy_extras_audience` on activities.
+- Action `communitykit_activity_audience_changed( $id, $new, $old )`, also for
+  a new limited post (old `public`). Filter `communitykit_audience_list_exempt`.
+- A form sends `communitykit_audience` with BuddyPress's nonce
+  `_wpnonce_post_update`. REST: field `communitykit_audience` on activities.
 
 ## Hooks
 
@@ -121,7 +121,7 @@ query and no condition is added.
 | friendship and group hooks | Lists are cached by SQL, which doesn't change when a friendship ends. |
 | `bp_activity_before_save` 95, `bp_activity_at_name_do_notifications` | No mention for who may not see the post. |
 | `bp_activity_posted_update` 1, `bp_get_activity_latest_update`, `bp_get_member_latest_update`, `bp_core_get_users`, `bp_rest_members_prepare_value` | The latest update is a copy of the text in user meta: put back, and not printed should other code write it. |
-| `bp_notification_after_save`, `buddy_extras_notification_allowed`, `bp_email_validate` 20 | Notices and emails about a reply to somebody who can no longer see it. |
+| `bp_notification_after_save`, `communitykit_notification_allowed`, `bp_email_validate` 20 | Notices and emails about a reply to somebody who can no longer see it. |
 | `rest_request_before_callbacks`, `rest_request_after_callbacks` | A refused level stops the request before anything is saved. After: no oEmbed answer about a waiting reply, for which BuddyPress asks about its post only. |
 | `bp_activity_personal_data_export_item_data` | "Who can see it" in the export. |
 | `bp_activity_list_table_get_columns`, `bp_activity_admin_get_custom_column` | The column on the Activity screen. |
@@ -130,28 +130,28 @@ LIST is left out for cron, WP-CLI, the spam sweeps and the personal data export.
 
 ## Photos
 
-Photos are Buddy Media's since 2.0.0. While it runs them, a photo is seen when
-Buddy Media allows it (its album, its group, its forum) **and** the post it
+Photos are MediaKit's since 2.0.0. While it runs them, a photo is seen when
+MediaKit allows it (its album, its group, its forum) **and** the post it
 was posted in allows it; a reply's photo follows the reply's post. The
 uploader and moderators always see it. Forum photos and photos whose post is
-gone are left to Buddy Media. A tag gives no right to see. While no plugin
+gone are left to MediaKit. A tag gives no right to see. While no plugin
 runs Photos, nobody but the uploader sees a community photo, whatever the
 audience ([photos-library.md](photos-library.md)).
 
-`audience-photos.php` works only through Buddy Media's filters and the
+`audience-photos.php` works only through MediaKit's filters and the
 visibility layer, and calls no function of it:
 
 | Hook | What |
 | --- | --- |
-| `buddy_media_photos_privacy_sql` 20 | Photo rows: `( p.activity_id = 0 OR NOT EXISTS ( its activity, AND NOT buddy_extras_activity_audience_sql() ) )`, or the uploader. Every listing, count, "Load more", All Photos, albums, groups, WordPress's media rule and the photo links of posts with Photos off use it. Albums are not changed. |
-| `buddy_media_photos_viewer_can_see` 20 | The same for one photo (the grid in a post, the viewer): `buddy_extras_user_can_see_activity()`. A photo is known by its properties (`activity_id`, `user_id`), not its class, so the photos of another plugin are judged too. |
-| `buddy_media_photos_tag_user_can_see` 20 | Who can be tagged, and whether a tag notice links. |
-| `buddy_media_photos_display_tags` 20 | Tags of members who may not see the post are not shown; they stay stored and show again when the post widens. |
-| `buddy_extras_activity_audience_changed` | Unread tag notices of members who lost the post are deleted (read ones stay; their link leads to the check). Not sent again on widening. The tagged members come through the filter `buddy_extras_audience_photos_tagged` (Buddy Media answers it). |
+| `mediakit_bp_photos_privacy_sql` 20 | Photo rows: `( p.activity_id = 0 OR NOT EXISTS ( its activity, AND NOT communitykit_activity_audience_sql() ) )`, or the uploader. Every listing, count, "Load more", All Photos, albums, groups, WordPress's media rule and the photo links of posts with Photos off use it. Albums are not changed. |
+| `mediakit_bp_photos_viewer_can_see` 20 | The same for one photo (the grid in a post, the viewer): `communitykit_user_can_see_activity()`. A photo is known by its properties (`activity_id`, `user_id`), not its class, so the photos of another plugin are judged too. |
+| `mediakit_bp_photos_tag_user_can_see` 20 | Who can be tagged, and whether a tag notice links. |
+| `mediakit_bp_photos_display_tags` 20 | Tags of members who may not see the post are not shown; they stay stored and show again when the post widens. |
+| `communitykit_activity_audience_changed` | Unread tag notices of members who lost the post are deleted (read ones stay; their link leads to the check). Not sent again on widening. The tagged members come through the filter `communitykit_audience_photos_tagged` (MediaKit answers it). |
 
-Where no filter can do it, Buddy Media asks the visibility layer itself:
-`buddy_extras_activity_audience_unhidden_sql()` where it tested
-`a.hide_sitewide = 0` in SQL, `buddy_extras_activity_is_hidden()` in PHP, and
+Where no filter can do it, MediaKit asks the visibility layer itself:
+`communitykit_activity_audience_unhidden_sql()` where it tested
+`a.hide_sitewide = 0` in SQL, `communitykit_activity_is_hidden()` in PHP, and
 the number and the cover of an album count only the photos the viewer may
 see.
 
@@ -174,7 +174,7 @@ the post's level when that is everyone. MySQL and MariaDB: see "Cost".
 
 ## In the form
 
-- `bp_activity_post_form_options` 20 prints `select[name=buddy_extras_audience]`
+- `bp_activity_post_form_options` 20 prints `select[name=communitykit_audience]`
   ("Who can see it:"; Nouveau "Seen by: …") with two lines under it: what the
   choice means (nothing for Everyone; "Site administrators can too" at My
   friends and Only me) and the mention warning. It starts at
@@ -186,10 +186,10 @@ the post's level when that is everyone. MySQL and MariaDB: see "Cost".
   second line and to screen readers. A private or hidden group hides the list
   and shows its sentence; the form then sends `grouponly`.
 - Buddy Classic sends its own list of fields: the value is added through
-  `buddyExtras.composer` (`onSubmit`, reset in `onPosted`). bp-legacy and
+  `communityKit.composer` (`onSubmit`, reset in `onPosted`). bp-legacy and
   Nouveau send the field themselves, also without JavaScript (bp-legacy).
-- Mention warning: AJAX `buddy_extras_audience_mentions` (nonce
-  `buddy_extras_audience`, 500 ms after typing stops, up to 20 names). It only
+- Mention warning: AJAX `communitykit_audience_mentions` (nonce
+  `communitykit_audience`, 500 ms after typing stops, up to 20 names). It only
   answers "friend" and "in the group" for members the asker may interact with;
   unknown, blocked members and moderators are left out, so nothing is learned
   that the profile does not show. Members are named by their first name
@@ -213,11 +213,11 @@ Added while limited posts exist even with the module off.
 `includes/audience/audience-edit.php`, `assets/js/audience-edit.js`; loaded
 while the module is on. Only the author, only posts (a reply follows its
 post), never a moderator for another member's post (a moderator uses
-`buddy_extras_change_activity_audience( …, array( 'force' => true ) )`).
+`communitykit_change_activity_audience( …, array( 'force' => true ) )`).
 
 - **In Edit Activity's form**, through its hooks only
   (`docs/edit-activity-and-tabs.md`, "A field of your own"):
-  `buddy_extras_edit_activity_fields` 90 prints the list after the other
+  `communitykit_edit_activity_fields` 90 prints the list after the other
   fields, before the message line and Save. The server sends what is
   allowed: a refused choice is a disabled option, and the line under the
   list says "You can’t choose Everyone or Logged-in members: Bob replied
@@ -227,11 +227,11 @@ post), never a moderator for another member's post (a moderator uses
   line once the choice differs from the present one. The mention warning
   follows the text (also the Rich Text Editor's surface) and the choice.
   A private group prints its sentence and no field.
-- **Save**: `buddy_extras_edit_activity_prepare` 90 checks the choice again
-  (`buddy_extras_activity_audience_check_change()`; somebody may have
+- **Save**: `communitykit_edit_activity_prepare` 90 checks the choice again
+  (`communitykit_activity_audience_check_change()`; somebody may have
   replied meanwhile). A refusal refuses the edit: the text is not saved
   either, and the script asks for the list again (AJAX
-  `buddy_extras_audience_box`), so the present choice is selected and the
+  `communitykit_audience_box`), so the present choice is selected and the
   new reason shown.
 - **The order.** Smaller: made on `bp_activity_before_save` 1 for the very
   object Edit Activity saves (`…_edit_before()` keeps it with the object),
@@ -239,36 +239,36 @@ post), never a moderator for another member's post (a moderator uses
   mentions (10) and this module filters them (90, 95): a newly mentioned
   member who may not see the post gets no notice, count or email. If the
   change fails, the save is stopped. Bigger: made in
-  `buddy_extras_edit_activity_store` 5, after the text; members mentioned
+  `communitykit_edit_activity_store` 5, after the text; members mentioned
   for the first time who could not see the post before and can now are then
   told through BuddyPress (`bp_activity_at_message_notification()`, which
   never sends twice), asking BuddyPress's own filter as it would.
 - **Without Edit Activity for the post** (module off, its time limit passed,
   a post it would not edit): the entry action `audience` ("Change who can
   see this", order 35, icon `visibility`). Its `show` asks no query (author,
-  public group or profile, and `buddy_extras_edit_activity_user_can()` is
+  public group or profile, and `communitykit_edit_activity_user_can()` is
   false). It opens the list with Save and Cancel under the post's text
-  (`buddy_extras_audience_box` with `form=1`), focus to the list and back to
-  the button, Escape closes. `buddy_extras_audience_change` saves and gives
-  the words for after the time (`buddy_extras_audience_mark_html()`), which
+  (`communitykit_audience_box` with `form=1`), focus to the list and back to
+  the button, Escape closes. `communitykit_audience_change` saves and gives
+  the words for after the time (`communitykit_audience_mark_html()`), which
   replace the old ones without a reload; a refusal gives its reason and the
   list as it is now.
-- Both AJAX actions: POST, logged in, nonce `buddy_extras_audience`, the
+- Both AJAX actions: POST, logged in, nonce `communitykit_audience`, the
   member's own post; everything else is decided by
-  `buddy_extras_change_activity_audience()`.
+  `communitykit_change_activity_audience()`.
 - The list fits its column with the post form's measure
-  (`buddyExtras.audience.wantsList()`, `.overflows()`): the words go in the
+  (`communityKit.audience.wantsList()`, `.overflows()`): the words go in the
   list ("Seen by: …") in Nouveau, on a Buddy Classic phone (the post form's
   full-width look) and wherever the label and the list can't share a line
   (bp-legacy phones, the single post page); then the list may shrink and is
   never wider than its column. Measured again on resize.
-- The post form's script shares its lines through `buddyExtras.audience`
+- The post form's script shares its lines through `communityKit.audience`
   (`meaning()`, `warningText()`, `lookup()`, `mentioned()`); its data is
-  `window.buddyExtrasAudience` (every list) and
-  `window.buddyExtrasAudienceForm` (only with a post form,
-  `buddy_extras_audience_enqueue_script( true )`).
+  `window.communityKitAudience` (every list) and
+  `window.communityKitAudienceForm` (only with a post form,
+  `communitykit_audience_enqueue_script( true )`).
 - Members are named as in the post form's warning (first name; display
-  name when two share one), by `buddy_extras_activity_audience_names()`,
+  name when two share one), by `communitykit_activity_audience_names()`,
   which the REST errors use too.
 - Tests: `test-audience-edit.php`, `feature-audience-edit.spec.js`.
 
@@ -283,14 +283,14 @@ a section "Who may see a post (1.6.0)" (`bookmarks.md`, `pinned-posts.md`,
   see their friends' limited posts there. While no audience counts the SQL is
   what it was.
 - Bookmarks, Polls: saving, the Saved list, the poll, its results and voting
-  ask `buddy_extras_user_can_see_activity()`. A bookmark of a post closed
+  ask `communitykit_user_can_see_activity()`. A bookmark of a post closed
   later stays stored but is not shown or counted until the post opens again.
 - Pinned Posts: only a post for everyone is pinned to the site stream; a
   post made smaller loses its site pins. A pin to one's own profile may be
   limited and is shown only to those who may see the post.
 - Trending: only posts for everyone are ranked; the ranking is dropped on
-  `buddy_extras_activity_audience_changed`.
-- Hashtags: `buddy_extras_hashtags_suggest()` counts only what the viewer may
+  `communitykit_activity_audience_changed`.
+- Hashtags: `communitykit_hashtags_suggest()` counts only what the viewer may
   see (one query); the tag page is BuddyPress's own query.
 - Sharing: only a post for everyone can be shared; a share is public; the
   card of an original limited later is closed.
@@ -303,7 +303,7 @@ a section "Who may see a post (1.6.0)" (`bookmarks.md`, `pinned-posts.md`,
   audience became smaller. Read notices stay; their link leads to the check.
 - Queries on the activity table by other plugins that use neither
   BuddyPress's functions nor `hide_sitewide`.
-- With Buddy Extras off, limited posts are only hidden from streams: whoever
+- With CommunityKit off, limited posts are only hidden from streams: whoever
   has the address can read them, and the author's friends can't find them.
 - Photo files have addresses of their own: whoever has a file's address can
   open it. Every page, listing and API leaves the photo out (see "Photos").
@@ -324,7 +324,7 @@ and so is the post of a reply: as one value, not as an `EXISTS`, which MariaDB
 turns into a set of the whole activity table. A list without replies leaves
 the part about replies out. BuddyPress reads every row that passes to count
 and sort them, with or without the rule. When other code filters
-`buddy_extras_visibility_sql`, the layer's own fragment is used instead.
+`communitykit_visibility_sql`, the layer's own fragment is used instead.
 
 Measured on MySQL 8.4 and MariaDB 11.8 (512 MB buffer pool): 20,000 members,
 300,000 posts and replies, 20,000 photos, a member with 300 friends and 20

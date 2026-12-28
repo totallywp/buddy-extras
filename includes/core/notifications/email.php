@@ -6,7 +6,7 @@
  * way BuddyPress installs its own (bp_core_install_emails()), and sends it
  * with bp_send_email() when the member's preference allows.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // BuddyPress's Tools > "Reinstall emails" deletes every email and installs
 // its own again: install ours after it.
-add_action( 'bp_core_install_emails', 'buddy_extras_notification_install_emails' );
+add_action( 'bp_core_install_emails', 'communitykit_notification_install_emails' );
 
 /**
  * Installs the email (a post of BuddyPress's email post type with its
@@ -29,8 +29,8 @@ add_action( 'bp_core_install_emails', 'buddy_extras_notification_install_emails'
  * @return int The email's post id, 0 when the event has no email or schema
  *             or BuddyPress's emails are not there.
  */
-function buddy_extras_notification_install_email( $event ) {
-	$args = buddy_extras_get_notification_event( $event );
+function communitykit_notification_install_email( $event ) {
+	$args = communitykit_get_notification_event( $event );
 	if ( null === $args || null === $args['email'] || ! is_callable( $args['email_schema'] ) || ! function_exists( 'bp_get_email_post_type' ) ) {
 		return 0;
 	}
@@ -40,7 +40,7 @@ function buddy_extras_notification_install_email( $event ) {
 		switch_to_blog( bp_get_root_blog_id() );
 	}
 
-	$post_id = buddy_extras_notification_email_post_id( $args['email'] );
+	$post_id = communitykit_notification_email_post_id( $args['email'] );
 
 	if ( ! $post_id ) {
 		$schema = wp_parse_args(
@@ -86,9 +86,9 @@ function buddy_extras_notification_install_email( $event ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_notification_install_emails() {
-	foreach ( array_keys( buddy_extras_notification_events() ) as $event ) {
-		buddy_extras_notification_install_email( $event );
+function communitykit_notification_install_emails() {
+	foreach ( array_keys( communitykit_notification_events() ) as $event ) {
+		communitykit_notification_install_email( $event );
 	}
 }
 
@@ -101,7 +101,7 @@ function buddy_extras_notification_install_emails() {
  * @param string $type Email type.
  * @return int Post id, or 0.
  */
-function buddy_extras_notification_email_post_id( $type ) {
+function communitykit_notification_email_post_id( $type ) {
 	$posts = get_posts(
 		array(
 			'post_type'        => bp_get_email_post_type(),
@@ -133,16 +133,16 @@ function buddy_extras_notification_email_post_id( $type ) {
  *
  * @since 1.5.0
  *
- * @param array $delivery See buddy_extras_notification_deliver().
+ * @param array $delivery See communitykit_notification_deliver().
  * @return bool Whether BuddyPress accepted the email.
  */
-function buddy_extras_notification_send_email( array $delivery ) {
-	$args = buddy_extras_get_notification_event( isset( $delivery['event'] ) ? $delivery['event'] : '' );
+function communitykit_notification_send_email( array $delivery ) {
+	$args = communitykit_get_notification_event( isset( $delivery['event'] ) ? $delivery['event'] : '' );
 	if ( null === $args || null === $args['email'] || ! function_exists( 'bp_send_email' ) || empty( $delivery['recipient_id'] ) ) {
 		return false;
 	}
 
-	if ( is_wp_error( bp_get_email( $args['email'] ) ) && ! buddy_extras_notification_install_email( $args['id'] ) ) {
+	if ( is_wp_error( bp_get_email( $args['email'] ) ) && ! communitykit_notification_install_email( $args['id'] ) ) {
 		return false;
 	}
 

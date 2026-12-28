@@ -1,10 +1,10 @@
 # GIF Picker
 
-> **Important:** This feature is part of the add-on Buddy Extras Pro, not of Buddy Extras itself. See [Buddy Extras Pro](pro.md).
+> **Important:** This feature is part of the add-on CommunityKit Pro, not of CommunityKit itself. See [CommunityKit Pro](pro.md).
 
 With the **GIF Picker** switched on, the post form has an **Add a GIF** button. Members search GIPHY's library of GIFs, pick one, and it appears under their post with GIPHY's attribution.
 
-> **Note:** the GIF Picker is marked **Experimental**. It is off until a site owner switches it on under **Settings > Buddy Extras > Features** *and* then enters their own GIPHY API key in its settings. No key comes with the plugin.
+> **Note:** the GIF Picker is marked **Experimental**. It is off until a site owner switches it on under **Settings > CommunityKit > Features** *and* then enters their own GIPHY API key in its settings. No key comes with the plugin.
 
 ## Adding a GIF to a post
 
@@ -36,7 +36,7 @@ The GIF appears under your post's text, in the activity stream and on the post's
 
 ## Settings for site owners
 
-Under **Settings > Buddy Extras > GIF Picker**:
+Under **Settings > CommunityKit > GIF Picker**:
 
 - **GIPHY API key:** create a free key for your site on developers.giphy.com and paste it here. Until there is a key, the **Add a GIF** button does not appear, even with the module switched on. The key stays on your server; members' browsers never see it.
   Once a key is saved, the field stays empty and says **A key is saved**, and the description under the heading says so too; the saved key is never shown again. Leave the field empty to keep the saved key, type a new key to replace it, or tick **Remove the saved key** to delete it (the **Add a GIF** button then disappears).

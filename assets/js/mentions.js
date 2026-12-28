@@ -1,12 +1,12 @@
 /**
- * Buddy Extras: @mention suggestions (includes/mentions/mentions-functions.php,
+ * CommunityKit: @mention suggestions (includes/mentions/mentions-functions.php,
  * docs/features/mentions.md).
  *
  * What Mentions adds to the shared list (suggestions.js, which has the
  * combobox, the keyboard and the announcements): members for what follows an
  * @, in groups (friends, followed members, the group's members, others).
  * Takes over BuddyPress's At.js list in the activity forms
- * (buddyExtrasMentions.fields); elsewhere BuddyPress's list stays. Answers
+ * (communityKitMentions.fields); elsewhere BuddyPress's list stays. Answers
  * are kept per term and group.
  *
  * jQuery only to remove At.js from a field where it is there.
@@ -14,11 +14,11 @@
 ( function () {
 	'use strict';
 
-	var cfg = window.buddyExtrasMentions || {},
+	var cfg = window.communityKitMentions || {},
 		strings = cfg.strings || {},
 		minChars = Math.max( 1, parseInt( cfg.minChars, 10 ) || 1 );
 
-	if ( ! cfg.ajaxUrl || ! cfg.fields || ! window.buddyExtras || ! window.buddyExtras.suggestions ) {
+	if ( ! cfg.ajaxUrl || ! cfg.fields || ! window.communityKit || ! window.communityKit.suggestions ) {
 		return;
 	}
 
@@ -34,7 +34,7 @@
 		return id > 0 ? id : ( parseInt( cfg.groupId, 10 ) || 0 );
 	}
 
-	window.buddyExtras.suggestions.register( {
+	window.communityKit.suggestions.register( {
 		id: 'mentions',
 		fields: cfg.fields,
 		label: strings.list || 'Members to mention',
@@ -52,7 +52,7 @@
 
 		load: function ( term, field ) {
 			var group = groupOf( field ),
-				url = cfg.ajaxUrl + '?action=buddy_extras_mentions&_wpnonce=' + encodeURIComponent( cfg.nonce ) +
+				url = cfg.ajaxUrl + '?action=communitykit_mentions&_wpnonce=' + encodeURIComponent( cfg.nonce ) +
 					'&term=' + encodeURIComponent( term ) + ( group ? '&group_id=' + group : '' );
 			return window.fetch( url, { credentials: 'same-origin', headers: { Accept: 'application/json' } } )
 				.then( function ( response ) {
@@ -70,10 +70,10 @@
 
 		fill: function ( option, item, el ) {
 			if ( item.avatar ) {
-				option.appendChild( el( 'img', { class: 'buddy-extras-mentions__avatar', src: item.avatar, alt: '', width: '32', height: '32', loading: 'lazy' } ) );
+				option.appendChild( el( 'img', { class: 'communitykit-mentions__avatar', src: item.avatar, alt: '', width: '32', height: '32', loading: 'lazy' } ) );
 			}
-			option.appendChild( el( 'span', { class: 'buddy-extras-suggestions__name' }, item.name ) );
-			option.appendChild( el( 'span', { class: 'buddy-extras-suggestions__detail' }, '@' + item.mention ) );
+			option.appendChild( el( 'span', { class: 'communitykit-suggestions__name' }, item.name ) );
+			option.appendChild( el( 'span', { class: 'communitykit-suggestions__detail' }, '@' + item.mention ) );
 		},
 
 		text: function ( item ) {

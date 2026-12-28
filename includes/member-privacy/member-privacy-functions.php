@@ -3,19 +3,19 @@
  * Member Privacy: the questions, the members' answers and the rules. Every
  * check of the module asks here, and so may other code:
  *
- * - buddy_extras_member_can_open_profile( $member_id, $viewer_id )
- * - buddy_extras_member_can_be_befriended( $member_id, $viewer_id )
- * - buddy_extras_member_can_be_messaged( $member_id, $viewer_id )
- * - buddy_extras_member_is_listed( $member_id, $viewer_id )
- * - buddy_extras_member_shows_last_active( $member_id, $viewer_id )
- * - the same rules for lists, as SQL: buddy_extras_member_closed_sql(),
- *   buddy_extras_member_unlisted_sql(), buddy_extras_member_inactive_sql().
+ * - communitykit_member_can_open_profile( $member_id, $viewer_id )
+ * - communitykit_member_can_be_befriended( $member_id, $viewer_id )
+ * - communitykit_member_can_be_messaged( $member_id, $viewer_id )
+ * - communitykit_member_is_listed( $member_id, $viewer_id )
+ * - communitykit_member_shows_last_active( $member_id, $viewer_id )
+ * - the same rules for lists, as SQL: communitykit_member_closed_sql(),
+ *   communitykit_member_unlisted_sql(), communitykit_member_inactive_sql().
  *
  * Loaded whenever BuddyPress is active; with the module off, or a question
  * the site does not ask, everything is open. Notes and the list of places
  * that ask: docs/features/member-privacy.md.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.6.0
  */
 
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * than the first (open) one are stored, so a list only meets the members who
  * chose something.
  */
-const BUDDY_EXTRAS_MEMBER_PRIVACY_META = 'buddy_extras_member_privacy_';
+const COMMUNITYKIT_MEMBER_PRIVACY_META = 'communitykit_member_privacy_';
 
 /**
  * The questions with their possible answers, the open one first.
@@ -38,7 +38,7 @@ const BUDDY_EXTRAS_MEMBER_PRIVACY_META = 'buddy_extras_member_privacy_';
  *
  * @return array<string, string[]>
  */
-function buddy_extras_member_privacy_answers() {
+function communitykit_member_privacy_answers() {
 	return array(
 		'profile'  => array( 'all', 'loggedin', 'friends' ),
 		'requests' => array( 'all', 'fof', 'nobody' ),
@@ -57,8 +57,8 @@ function buddy_extras_member_privacy_answers() {
  * @param string $question Question id.
  * @return bool
  */
-function buddy_extras_member_privacy_asks( $question ) {
-	if ( ! buddy_extras_is_module_active( 'member_privacy' ) || ! buddy_extras_get_setting( 'member_privacy_' . $question ) ) {
+function communitykit_member_privacy_asks( $question ) {
+	if ( ! communitykit_is_module_active( 'member_privacy' ) || ! communitykit_get_setting( 'member_privacy_' . $question ) ) {
 		return false;
 	}
 
@@ -74,9 +74,9 @@ function buddy_extras_member_privacy_asks( $question ) {
  * @param string $question  Question id.
  * @return string
  */
-function buddy_extras_member_privacy_stored( $member_id, $question ) {
-	$answers = buddy_extras_member_privacy_answers();
-	$stored  = (string) get_user_meta( (int) $member_id, BUDDY_EXTRAS_MEMBER_PRIVACY_META . $question, true );
+function communitykit_member_privacy_stored( $member_id, $question ) {
+	$answers = communitykit_member_privacy_answers();
+	$stored  = (string) get_user_meta( (int) $member_id, COMMUNITYKIT_MEMBER_PRIVACY_META . $question, true );
 
 	return in_array( $stored, $answers[ $question ], true ) ? $stored : $answers[ $question ][0];
 }
@@ -92,14 +92,14 @@ function buddy_extras_member_privacy_stored( $member_id, $question ) {
  * @param string $question  Question id.
  * @return string
  */
-function buddy_extras_member_privacy_answer( $member_id, $question ) {
-	if ( ! buddy_extras_member_privacy_asks( $question ) ) {
-		$answers = buddy_extras_member_privacy_answers();
+function communitykit_member_privacy_answer( $member_id, $question ) {
+	if ( ! communitykit_member_privacy_asks( $question ) ) {
+		$answers = communitykit_member_privacy_answers();
 
 		return $answers[ $question ][0];
 	}
 
-	return buddy_extras_member_privacy_stored( $member_id, $question );
+	return communitykit_member_privacy_stored( $member_id, $question );
 }
 
 /**
@@ -112,16 +112,16 @@ function buddy_extras_member_privacy_answer( $member_id, $question ) {
  * @param string $answer    Answer.
  * @return bool Whether the question and the answer exist.
  */
-function buddy_extras_member_privacy_set( $member_id, $question, $answer ) {
-	$answers = buddy_extras_member_privacy_answers();
+function communitykit_member_privacy_set( $member_id, $question, $answer ) {
+	$answers = communitykit_member_privacy_answers();
 	if ( (int) $member_id < 1 || ! isset( $answers[ $question ] ) || ! in_array( $answer, $answers[ $question ], true ) ) {
 		return false;
 	}
 
 	if ( $answers[ $question ][0] === $answer ) {
-		delete_user_meta( (int) $member_id, BUDDY_EXTRAS_MEMBER_PRIVACY_META . $question );
+		delete_user_meta( (int) $member_id, COMMUNITYKIT_MEMBER_PRIVACY_META . $question );
 	} else {
-		update_user_meta( (int) $member_id, BUDDY_EXTRAS_MEMBER_PRIVACY_META . $question, $answer );
+		update_user_meta( (int) $member_id, COMMUNITYKIT_MEMBER_PRIVACY_META . $question, $answer );
 	}
 
 	return true;
@@ -137,8 +137,8 @@ function buddy_extras_member_privacy_set( $member_id, $question, $answer ) {
  * @param int $viewer_id Viewer.
  * @return bool
  */
-function buddy_extras_member_privacy_exempt( $member_id, $viewer_id ) {
-	return $viewer_id > 0 && ( (int) $member_id === $viewer_id || buddy_extras_visibility_is_moderator( $viewer_id ) );
+function communitykit_member_privacy_exempt( $member_id, $viewer_id ) {
+	return $viewer_id > 0 && ( (int) $member_id === $viewer_id || communitykit_visibility_is_moderator( $viewer_id ) );
 }
 
 /**
@@ -150,22 +150,22 @@ function buddy_extras_member_privacy_exempt( $member_id, $viewer_id ) {
  * @param int|null $viewer_id Viewer (null: the current one; 0: a visitor).
  * @return bool
  */
-function buddy_extras_member_can_open_profile( $member_id, $viewer_id = null ) {
-	$viewer_id = buddy_extras_visibility_resolve_viewer( $viewer_id );
+function communitykit_member_can_open_profile( $member_id, $viewer_id = null ) {
+	$viewer_id = communitykit_visibility_resolve_viewer( $viewer_id );
 	$can       = true;
-	if ( ! buddy_extras_member_privacy_exempt( $member_id, $viewer_id ) ) {
-		$answer = buddy_extras_member_privacy_answer( $member_id, 'profile' );
+	if ( ! communitykit_member_privacy_exempt( $member_id, $viewer_id ) ) {
+		$answer = communitykit_member_privacy_answer( $member_id, 'profile' );
 		if ( 'loggedin' === $answer ) {
 			$can = $viewer_id > 0;
 		} elseif ( 'friends' === $answer ) {
-			$can = buddy_extras_visibility_are_friends( $member_id, $viewer_id );
+			$can = communitykit_visibility_are_friends( $member_id, $viewer_id );
 		}
-		$can = $can && buddy_extras_can_interact( $viewer_id, (int) $member_id, 'profile' );
+		$can = $can && communitykit_can_interact( $viewer_id, (int) $member_id, 'profile' );
 	}
 
 	/**
 	 * Filters whether a viewer can open a member's profile. The lists that
-	 * leave such members out do so in SQL (buddy_extras_member_closed_sql).
+	 * leave such members out do so in SQL (communitykit_member_closed_sql).
 	 *
 	 * @since 1.6.0
 	 *
@@ -173,7 +173,7 @@ function buddy_extras_member_can_open_profile( $member_id, $viewer_id = null ) {
 	 * @param int  $member_id Member.
 	 * @param int  $viewer_id Viewer, 0 for a visitor.
 	 */
-	return (bool) apply_filters( 'buddy_extras_member_can_open_profile', $can, (int) $member_id, $viewer_id );
+	return (bool) apply_filters( 'communitykit_member_can_open_profile', $can, (int) $member_id, $viewer_id );
 }
 
 /**
@@ -186,17 +186,17 @@ function buddy_extras_member_can_open_profile( $member_id, $viewer_id = null ) {
  * @param int|null $viewer_id Who asks (null: the current member).
  * @return bool
  */
-function buddy_extras_member_can_be_befriended( $member_id, $viewer_id = null ) {
-	$viewer_id = buddy_extras_visibility_resolve_viewer( $viewer_id );
+function communitykit_member_can_be_befriended( $member_id, $viewer_id = null ) {
+	$viewer_id = communitykit_visibility_resolve_viewer( $viewer_id );
 	$can       = $viewer_id > 0;
-	if ( $can && ! buddy_extras_member_privacy_exempt( $member_id, $viewer_id ) ) {
-		$answer = buddy_extras_member_privacy_answer( $member_id, 'requests' );
+	if ( $can && ! communitykit_member_privacy_exempt( $member_id, $viewer_id ) ) {
+		$answer = communitykit_member_privacy_answer( $member_id, 'requests' );
 		if ( 'nobody' === $answer ) {
 			$can = false;
 		} elseif ( 'fof' === $answer ) {
-			$can = (bool) array_intersect( buddy_extras_member_privacy_friend_ids( $member_id ), buddy_extras_member_privacy_friend_ids( $viewer_id ) );
+			$can = (bool) array_intersect( communitykit_member_privacy_friend_ids( $member_id ), communitykit_member_privacy_friend_ids( $viewer_id ) );
 		}
-		$can = $can && buddy_extras_can_interact( $viewer_id, (int) $member_id, 'friend_request' );
+		$can = $can && communitykit_can_interact( $viewer_id, (int) $member_id, 'friend_request' );
 	}
 
 	/**
@@ -208,7 +208,7 @@ function buddy_extras_member_can_be_befriended( $member_id, $viewer_id = null ) 
 	 * @param int  $member_id Member.
 	 * @param int  $viewer_id Viewer, 0 for a visitor.
 	 */
-	return (bool) apply_filters( 'buddy_extras_member_can_be_befriended', $can, (int) $member_id, $viewer_id );
+	return (bool) apply_filters( 'communitykit_member_can_be_befriended', $can, (int) $member_id, $viewer_id );
 }
 
 /**
@@ -221,17 +221,17 @@ function buddy_extras_member_can_be_befriended( $member_id, $viewer_id = null ) 
  * @param int|null $viewer_id Who writes (null: the current member).
  * @return bool
  */
-function buddy_extras_member_can_be_messaged( $member_id, $viewer_id = null ) {
-	$viewer_id = buddy_extras_visibility_resolve_viewer( $viewer_id );
+function communitykit_member_can_be_messaged( $member_id, $viewer_id = null ) {
+	$viewer_id = communitykit_visibility_resolve_viewer( $viewer_id );
 	$can       = $viewer_id > 0;
-	if ( $can && ! buddy_extras_member_privacy_exempt( $member_id, $viewer_id ) ) {
-		$answer = buddy_extras_member_privacy_answer( $member_id, 'messages' );
+	if ( $can && ! communitykit_member_privacy_exempt( $member_id, $viewer_id ) ) {
+		$answer = communitykit_member_privacy_answer( $member_id, 'messages' );
 		if ( 'nobody' === $answer ) {
 			$can = false;
 		} elseif ( 'friends' === $answer ) {
-			$can = buddy_extras_visibility_are_friends( $member_id, $viewer_id );
+			$can = communitykit_visibility_are_friends( $member_id, $viewer_id );
 		}
-		$can = $can && buddy_extras_can_interact( $viewer_id, (int) $member_id, 'message' );
+		$can = $can && communitykit_can_interact( $viewer_id, (int) $member_id, 'message' );
 	}
 
 	/**
@@ -243,7 +243,7 @@ function buddy_extras_member_can_be_messaged( $member_id, $viewer_id = null ) {
 	 * @param int  $member_id Member.
 	 * @param int  $viewer_id Viewer, 0 for a visitor.
 	 */
-	return (bool) apply_filters( 'buddy_extras_member_can_be_messaged', $can, (int) $member_id, $viewer_id );
+	return (bool) apply_filters( 'communitykit_member_can_be_messaged', $can, (int) $member_id, $viewer_id );
 }
 
 /**
@@ -256,15 +256,15 @@ function buddy_extras_member_can_be_messaged( $member_id, $viewer_id = null ) {
  * @param int|null $viewer_id Viewer (null: the current one; 0: a visitor).
  * @return bool
  */
-function buddy_extras_member_is_listed( $member_id, $viewer_id = null ) {
-	$viewer_id = buddy_extras_visibility_resolve_viewer( $viewer_id );
-	$listed    = 'no' !== buddy_extras_member_privacy_answer( $member_id, 'listed' )
-		|| buddy_extras_member_privacy_exempt( $member_id, $viewer_id )
-		|| buddy_extras_visibility_are_friends( $member_id, $viewer_id );
+function communitykit_member_is_listed( $member_id, $viewer_id = null ) {
+	$viewer_id = communitykit_visibility_resolve_viewer( $viewer_id );
+	$listed    = 'no' !== communitykit_member_privacy_answer( $member_id, 'listed' )
+		|| communitykit_member_privacy_exempt( $member_id, $viewer_id )
+		|| communitykit_visibility_are_friends( $member_id, $viewer_id );
 
 	/**
 	 * Filters whether a viewer finds a member in lists. The lists themselves
-	 * do it in SQL (buddy_extras_member_unlisted_sql).
+	 * do it in SQL (communitykit_member_unlisted_sql).
 	 *
 	 * @since 1.6.0
 	 *
@@ -272,7 +272,7 @@ function buddy_extras_member_is_listed( $member_id, $viewer_id = null ) {
 	 * @param int  $member_id Member.
 	 * @param int  $viewer_id Viewer, 0 for a visitor.
 	 */
-	return (bool) apply_filters( 'buddy_extras_member_is_listed', $listed, (int) $member_id, $viewer_id );
+	return (bool) apply_filters( 'communitykit_member_is_listed', $listed, (int) $member_id, $viewer_id );
 }
 
 /**
@@ -285,14 +285,14 @@ function buddy_extras_member_is_listed( $member_id, $viewer_id = null ) {
  * @param int|null $viewer_id Viewer (null: the current one; 0: a visitor).
  * @return bool
  */
-function buddy_extras_member_shows_last_active( $member_id, $viewer_id = null ) {
-	$viewer_id = buddy_extras_visibility_resolve_viewer( $viewer_id );
-	$shows     = buddy_extras_member_privacy_exempt( $member_id, $viewer_id )
-		|| ( 'no' !== buddy_extras_member_privacy_answer( $member_id, 'active' ) && buddy_extras_member_can_open_profile( $member_id, $viewer_id ) );
+function communitykit_member_shows_last_active( $member_id, $viewer_id = null ) {
+	$viewer_id = communitykit_visibility_resolve_viewer( $viewer_id );
+	$shows     = communitykit_member_privacy_exempt( $member_id, $viewer_id )
+		|| ( 'no' !== communitykit_member_privacy_answer( $member_id, 'active' ) && communitykit_member_can_open_profile( $member_id, $viewer_id ) );
 
 	/**
 	 * Filters whether a viewer sees when a member was last active. Lists
-	 * ordered by it use SQL (buddy_extras_member_inactive_sql).
+	 * ordered by it use SQL (communitykit_member_inactive_sql).
 	 *
 	 * @since 1.6.0
 	 *
@@ -300,7 +300,7 @@ function buddy_extras_member_shows_last_active( $member_id, $viewer_id = null ) 
 	 * @param int  $member_id Member.
 	 * @param int  $viewer_id Viewer, 0 for a visitor.
 	 */
-	return (bool) apply_filters( 'buddy_extras_member_shows_last_active', $shows, (int) $member_id, $viewer_id );
+	return (bool) apply_filters( 'communitykit_member_shows_last_active', $shows, (int) $member_id, $viewer_id );
 }
 
 /**
@@ -311,7 +311,7 @@ function buddy_extras_member_shows_last_active( $member_id, $viewer_id = null ) 
  * @param int $member_id Member.
  * @return int[]
  */
-function buddy_extras_member_privacy_friend_ids( $member_id ) {
+function communitykit_member_privacy_friend_ids( $member_id ) {
 	return $member_id > 0 && bp_is_active( 'friends' ) ? array_values( array_filter( array_map( 'intval', (array) friends_get_friend_user_ids( (int) $member_id ) ) ) ) : array();
 }
 
@@ -323,9 +323,9 @@ function buddy_extras_member_privacy_friend_ids( $member_id ) {
  *
  * @return int|null Member, 0 for a visitor.
  */
-function buddy_extras_member_privacy_viewer() {
+function communitykit_member_privacy_viewer() {
 	$viewer_id = (int) bp_loggedin_user_id();
-	$filtered  = ! ( is_admin() && ! wp_doing_ajax() ) && ! wp_doing_cron() && ! buddy_extras_visibility_is_moderator( $viewer_id );
+	$filtered  = ! ( is_admin() && ! wp_doing_ajax() ) && ! wp_doing_cron() && ! communitykit_visibility_is_moderator( $viewer_id );
 
 	/**
 	 * Filters who member lists are drawn for.
@@ -334,7 +334,7 @@ function buddy_extras_member_privacy_viewer() {
 	 *
 	 * @param int|null $viewer_id Member, 0 for a visitor, null to leave nobody out.
 	 */
-	$viewer_id = apply_filters( 'buddy_extras_member_privacy_viewer', $filtered ? $viewer_id : null );
+	$viewer_id = apply_filters( 'communitykit_member_privacy_viewer', $filtered ? $viewer_id : null );
 
 	return null === $viewer_id ? null : (int) $viewer_id;
 }
@@ -345,7 +345,7 @@ function buddy_extras_member_privacy_viewer() {
  * would leave out, whatever the number of friends.
  *
  * Kept for the request; any change of an answer forgets it
- * (buddy_extras_member_privacy_forget()).
+ * (communitykit_member_privacy_forget()).
  *
  * @since 1.6.0
  * @access private
@@ -353,33 +353,33 @@ function buddy_extras_member_privacy_viewer() {
  * @param int $viewer_id Member.
  * @return array<string, int[]> "question=answer" => friends.
  */
-function buddy_extras_member_privacy_friend_answers( $viewer_id ) {
+function communitykit_member_privacy_friend_answers( $viewer_id ) {
 	global $wpdb;
 
-	$friends = buddy_extras_member_privacy_given() ? buddy_extras_member_privacy_friend_ids( $viewer_id ) : array();
+	$friends = communitykit_member_privacy_given() ? communitykit_member_privacy_friend_ids( $viewer_id ) : array();
 	if ( ! $friends ) {
 		return array();
 	}
 
 	$key   = 'friends:' . implode( ',', $friends );
-	$known = buddy_extras_member_privacy_memory( $key );
+	$known = communitykit_member_privacy_memory( $key );
 	if ( is_array( $known ) ) {
 		return $known;
 	}
 
 	$keys = array();
-	foreach ( array_keys( buddy_extras_member_privacy_answers() ) as $question ) {
-		$keys[] = BUDDY_EXTRAS_MEMBER_PRIVACY_META . $question;
+	foreach ( array_keys( communitykit_member_privacy_answers() ) as $question ) {
+		$keys[] = COMMUNITYKIT_MEMBER_PRIVACY_META . $question;
 	}
 	$known = array();
 	foreach ( array_chunk( $friends, 1000 ) as $chunk ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Kept for the request.
 		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, meta_key AS question, meta_value AS answer FROM %i WHERE user_id IN ( ' . implode( ', ', array_fill( 0, count( $chunk ), '%d' ) ) . ' ) AND meta_key IN ( ' . implode( ', ', array_fill( 0, count( $keys ), '%s' ) ) . ' )', array_merge( array( $wpdb->usermeta ), array_map( 'intval', $chunk ), $keys ) ) );
 		foreach ( $rows as $row ) {
-			$known[ substr( $row->question, strlen( BUDDY_EXTRAS_MEMBER_PRIVACY_META ) ) . '=' . $row->answer ][] = (int) $row->user_id;
+			$known[ substr( $row->question, strlen( COMMUNITYKIT_MEMBER_PRIVACY_META ) ) . '=' . $row->answer ][] = (int) $row->user_id;
 		}
 	}
-	buddy_extras_member_privacy_memory( $key, $known );
+	communitykit_member_privacy_memory( $key, $known );
 
 	return $known;
 }
@@ -393,18 +393,18 @@ function buddy_extras_member_privacy_friend_answers( $viewer_id ) {
  *
  * @return bool
  */
-function buddy_extras_member_privacy_given() {
+function communitykit_member_privacy_given() {
 	global $wpdb;
 
-	$given = buddy_extras_member_privacy_memory( 'given' );
+	$given = communitykit_member_privacy_memory( 'given' );
 	if ( null === $given ) {
 		$keys = array();
-		foreach ( array_keys( buddy_extras_member_privacy_answers() ) as $question ) {
-			$keys[] = BUDDY_EXTRAS_MEMBER_PRIVACY_META . $question;
+		foreach ( array_keys( communitykit_member_privacy_answers() ) as $question ) {
+			$keys[] = COMMUNITYKIT_MEMBER_PRIVACY_META . $question;
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Kept for the request.
 		$given = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT user_id FROM %i WHERE meta_key IN ( ' . implode( ', ', array_fill( 0, count( $keys ), '%s' ) ) . ' ) LIMIT 1', array_merge( array( $wpdb->usermeta ), $keys ) ) );
-		buddy_extras_member_privacy_memory( 'given', $given );
+		communitykit_member_privacy_memory( 'given', $given );
 	}
 
 	return $given > 0;
@@ -420,7 +420,7 @@ function buddy_extras_member_privacy_given() {
  * @param mixed       $value Value to keep (null: read only).
  * @return mixed Null when not known.
  */
-function buddy_extras_member_privacy_memory( $key, $value = null ) {
+function communitykit_member_privacy_memory( $key, $value = null ) {
 	static $memory = array();
 
 	if ( null === $key ) {
@@ -444,9 +444,9 @@ function buddy_extras_member_privacy_memory( $key, $value = null ) {
  * @param int       $user_id  Member.
  * @param string    $meta_key Key.
  */
-function buddy_extras_member_privacy_forget( $meta_id, $user_id, $meta_key ) {
-	if ( 0 === strpos( (string) $meta_key, BUDDY_EXTRAS_MEMBER_PRIVACY_META ) ) {
-		buddy_extras_member_privacy_memory( null );
+function communitykit_member_privacy_forget( $meta_id, $user_id, $meta_key ) {
+	if ( 0 === strpos( (string) $meta_key, COMMUNITYKIT_MEMBER_PRIVACY_META ) ) {
+		communitykit_member_privacy_memory( null );
 	}
 }
 
@@ -468,21 +468,21 @@ function buddy_extras_member_privacy_forget( $meta_id, $user_id, $meta_key ) {
  * @param int                            $viewer_id Viewer.
  * @return string '' when no answer can matter.
  */
-function buddy_extras_member_privacy_answers_sql( $column, $answers, $viewer_id ) {
+function communitykit_member_privacy_answers_sql( $column, $answers, $viewer_id ) {
 	global $wpdb;
 
-	if ( ! buddy_extras_visibility_valid_column( $column ) || ! buddy_extras_member_privacy_given() ) {
+	if ( ! communitykit_visibility_valid_column( $column ) || ! communitykit_member_privacy_given() ) {
 		return '';
 	}
 
 	$questions = array();
 	foreach ( $answers as $answer ) {
-		if ( ! buddy_extras_member_privacy_asks( $answer[0] ) ) {
+		if ( ! communitykit_member_privacy_asks( $answer[0] ) ) {
 			continue;
 		}
 		$one = $wpdb->prepare( 'bxmp.meta_value = %s', $answer[1] );
 		if ( isset( $answer[2] ) ) {
-			$friends = buddy_extras_member_privacy_friend_answers( $viewer_id )[ $answer[0] . '=' . $answer[1] ] ?? array();
+			$friends = communitykit_member_privacy_friend_answers( $viewer_id )[ $answer[0] . '=' . $answer[1] ] ?? array();
 			$one    .= $friends ? ' AND bxmp.user_id NOT IN ( ' . implode( ', ', $friends ) . ' )' : '';
 		}
 		$questions[ $answer[0] ][] = '( ' . $one . ' )';
@@ -490,12 +490,12 @@ function buddy_extras_member_privacy_answers_sql( $column, $answers, $viewer_id 
 
 	$sets = array();
 	foreach ( $questions as $question => $any ) {
-		$members = $wpdb->prepare( "SELECT bxmp.user_id FROM {$wpdb->usermeta} bxmp WHERE bxmp.meta_key = %s", BUDDY_EXTRAS_MEMBER_PRIVACY_META . $question ) . ' AND ( ' . implode( ' OR ', $any ) . ' )' . ( $viewer_id > 0 ? ' AND bxmp.user_id <> ' . (int) $viewer_id : '' );
-		$found   = buddy_extras_member_privacy_memory( $members );
+		$members = $wpdb->prepare( "SELECT bxmp.user_id FROM {$wpdb->usermeta} bxmp WHERE bxmp.meta_key = %s", COMMUNITYKIT_MEMBER_PRIVACY_META . $question ) . ' AND ( ' . implode( ' OR ', $any ) . ' )' . ( $viewer_id > 0 ? ' AND bxmp.user_id <> ' . (int) $viewer_id : '' );
+		$found   = communitykit_member_privacy_memory( $members );
 		if ( null === $found ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Kept for the request; prepared above.
 			$found = (int) $wpdb->get_var( $members . ' LIMIT 1' );
-			buddy_extras_member_privacy_memory( $members, $found );
+			communitykit_member_privacy_memory( $members, $found );
 		}
 		if ( $found ) {
 			$sets[] = "{$column} IN ( {$members} )";
@@ -508,9 +508,9 @@ function buddy_extras_member_privacy_answers_sql( $column, $answers, $viewer_id 
 /**
  * SQL that is true for the members whose profile the viewer cannot open.
  * For all three: '' when there is nobody to leave out. The caller leaves
- * moderators out (buddy_extras_member_privacy_viewer()), and puts NOT before
+ * moderators out (communitykit_member_privacy_viewer()), and puts NOT before
  * it to keep the others. A block is not in it
- * (buddy_extras_hidden_members_sql()).
+ * (communitykit_hidden_members_sql()).
  *
  * @since 1.6.0
  *
@@ -518,7 +518,7 @@ function buddy_extras_member_privacy_answers_sql( $column, $answers, $viewer_id 
  * @param int    $viewer_id Viewer, 0 for a visitor.
  * @return string
  */
-function buddy_extras_member_closed_sql( $column, $viewer_id ) {
+function communitykit_member_closed_sql( $column, $viewer_id ) {
 	$answers = array( array( 'profile', 'friends', 'friends' ) );
 	if ( (int) $viewer_id < 1 ) {
 		$answers[] = array( 'profile', 'loggedin' );
@@ -534,7 +534,7 @@ function buddy_extras_member_closed_sql( $column, $viewer_id ) {
 	 * @param string $column    Member id column.
 	 * @param int    $viewer_id Viewer.
 	 */
-	return (string) apply_filters( 'buddy_extras_member_closed_sql', buddy_extras_member_privacy_answers_sql( $column, $answers, (int) $viewer_id ), $column, (int) $viewer_id );
+	return (string) apply_filters( 'communitykit_member_closed_sql', communitykit_member_privacy_answers_sql( $column, $answers, (int) $viewer_id ), $column, (int) $viewer_id );
 }
 
 /**
@@ -546,8 +546,8 @@ function buddy_extras_member_closed_sql( $column, $viewer_id ) {
  * @param int    $viewer_id Viewer, 0 for a visitor.
  * @return string
  */
-function buddy_extras_member_unlisted_sql( $column, $viewer_id ) {
-	$sql = buddy_extras_member_privacy_answers_sql( $column, array( array( 'listed', 'no', 'friends' ) ), (int) $viewer_id );
+function communitykit_member_unlisted_sql( $column, $viewer_id ) {
+	$sql = communitykit_member_privacy_answers_sql( $column, array( array( 'listed', 'no', 'friends' ) ), (int) $viewer_id );
 
 	/**
 	 * Filters the SQL condition that is true for members the viewer does not
@@ -559,7 +559,7 @@ function buddy_extras_member_unlisted_sql( $column, $viewer_id ) {
 	 * @param string $column    Member id column.
 	 * @param int    $viewer_id Viewer.
 	 */
-	return (string) apply_filters( 'buddy_extras_member_unlisted_sql', $sql, $column, (int) $viewer_id );
+	return (string) apply_filters( 'communitykit_member_unlisted_sql', $sql, $column, (int) $viewer_id );
 }
 
 /**
@@ -572,7 +572,7 @@ function buddy_extras_member_unlisted_sql( $column, $viewer_id ) {
  * @param int    $viewer_id Viewer, 0 for a visitor.
  * @return string
  */
-function buddy_extras_member_inactive_sql( $column, $viewer_id ) {
+function communitykit_member_inactive_sql( $column, $viewer_id ) {
 	$answers = array( array( 'active', 'no' ), array( 'profile', 'friends', 'friends' ) );
 	if ( (int) $viewer_id < 1 ) {
 		$answers[] = array( 'profile', 'loggedin' );
@@ -588,7 +588,7 @@ function buddy_extras_member_inactive_sql( $column, $viewer_id ) {
 	 * @param string $column    Member id column.
 	 * @param int    $viewer_id Viewer.
 	 */
-	return (string) apply_filters( 'buddy_extras_member_inactive_sql', buddy_extras_member_privacy_answers_sql( $column, $answers, (int) $viewer_id ), $column, (int) $viewer_id );
+	return (string) apply_filters( 'communitykit_member_inactive_sql', communitykit_member_privacy_answers_sql( $column, $answers, (int) $viewer_id ), $column, (int) $viewer_id );
 }
 
 /**
@@ -598,42 +598,42 @@ function buddy_extras_member_inactive_sql( $column, $viewer_id ) {
  *
  * @return array<string, array<string, mixed>> Question => label, explain, options (none for a checkbox).
  */
-function buddy_extras_member_privacy_questions() {
+function communitykit_member_privacy_questions() {
 	return array(
 		'profile'  => array(
-			'label'   => __( 'Who can open my profile?', 'buddy-extras' ),
-			'explain' => __( 'Others see only your name and picture. This does not change who sees your posts.', 'buddy-extras' ),
+			'label'   => __( 'Who can open my profile?', 'communitykit-for-buddypress' ),
+			'explain' => __( 'Others see only your name and picture. This does not change who sees your posts.', 'communitykit-for-buddypress' ),
 			'options' => array(
-				'all'      => __( 'Everyone', 'buddy-extras' ),
-				'loggedin' => __( 'Logged-in members', 'buddy-extras' ),
-				'friends'  => __( 'My friends', 'buddy-extras' ),
+				'all'      => __( 'Everyone', 'communitykit-for-buddypress' ),
+				'loggedin' => __( 'Logged-in members', 'communitykit-for-buddypress' ),
+				'friends'  => __( 'My friends', 'communitykit-for-buddypress' ),
 			),
 		),
 		'requests' => array(
-			'label'   => __( 'Who can send me friend requests?', 'buddy-extras' ),
-			'explain' => __( 'Others get no Add Friend button. Friends you already have stay your friends.', 'buddy-extras' ),
+			'label'   => __( 'Who can send me friend requests?', 'communitykit-for-buddypress' ),
+			'explain' => __( 'Others get no Add Friend button. Friends you already have stay your friends.', 'communitykit-for-buddypress' ),
 			'options' => array(
-				'all'    => __( 'All members', 'buddy-extras' ),
-				'fof'    => __( 'Friends of my friends', 'buddy-extras' ),
-				'nobody' => __( 'Nobody', 'buddy-extras' ),
+				'all'    => __( 'All members', 'communitykit-for-buddypress' ),
+				'fof'    => __( 'Friends of my friends', 'communitykit-for-buddypress' ),
+				'nobody' => __( 'Nobody', 'communitykit-for-buddypress' ),
 			),
 		),
 		'messages' => array(
-			'label'   => __( 'Who can send me private messages?', 'buddy-extras' ),
-			'explain' => __( 'Others get no Private Message button. Conversations you already have go on.', 'buddy-extras' ),
+			'label'   => __( 'Who can send me private messages?', 'communitykit-for-buddypress' ),
+			'explain' => __( 'Others get no Private Message button. Conversations you already have go on.', 'communitykit-for-buddypress' ),
 			'options' => array(
-				'all'     => __( 'All members', 'buddy-extras' ),
-				'friends' => __( 'My friends', 'buddy-extras' ),
-				'nobody'  => __( 'Nobody', 'buddy-extras' ),
+				'all'     => __( 'All members', 'communitykit-for-buddypress' ),
+				'friends' => __( 'My friends', 'communitykit-for-buddypress' ),
+				'nobody'  => __( 'Nobody', 'communitykit-for-buddypress' ),
 			),
 		),
 		'listed'   => array(
-			'label'   => __( 'Show me in the members list and in search', 'buddy-extras' ),
-			'explain' => __( 'If not, your friends still see you in their own list of friends.', 'buddy-extras' ),
+			'label'   => __( 'Show me in the members list and in search', 'communitykit-for-buddypress' ),
+			'explain' => __( 'If not, your friends still see you in their own list of friends.', 'communitykit-for-buddypress' ),
 		),
 		'active'   => array(
-			'label'   => __( 'Show when I was last active', 'buddy-extras' ),
-			'explain' => __( 'If not, “Active 5 minutes ago” is gone from your profile and from the members list.', 'buddy-extras' ),
+			'label'   => __( 'Show when I was last active', 'communitykit-for-buddypress' ),
+			'explain' => __( 'If not, “Active 5 minutes ago” is gone from your profile and from the members list.', 'communitykit-for-buddypress' ),
 		),
 	);
 }
@@ -649,18 +649,18 @@ function buddy_extras_member_privacy_questions() {
  * @param string $email_address Member's email.
  * @return array<string, mixed>
  */
-function buddy_extras_member_privacy_export( $email_address ) {
+function communitykit_member_privacy_export( $email_address ) {
 	$user = get_user_by( 'email', $email_address );
 	$data = array();
 	if ( $user ) {
-		foreach ( buddy_extras_member_privacy_questions() as $question => $text ) {
-			if ( '' === (string) get_user_meta( $user->ID, BUDDY_EXTRAS_MEMBER_PRIVACY_META . $question, true ) ) {
+		foreach ( communitykit_member_privacy_questions() as $question => $text ) {
+			if ( '' === (string) get_user_meta( $user->ID, COMMUNITYKIT_MEMBER_PRIVACY_META . $question, true ) ) {
 				continue;
 			}
-			$answer = buddy_extras_member_privacy_stored( $user->ID, $question );
+			$answer = communitykit_member_privacy_stored( $user->ID, $question );
 			$data[] = array(
 				'name'  => $text['label'],
-				'value' => isset( $text['options'] ) ? $text['options'][ $answer ] : ( 'no' === $answer ? __( 'No', 'buddy-extras' ) : __( 'Yes', 'buddy-extras' ) ),
+				'value' => isset( $text['options'] ) ? $text['options'][ $answer ] : ( 'no' === $answer ? __( 'No', 'communitykit-for-buddypress' ) : __( 'Yes', 'communitykit-for-buddypress' ) ),
 			);
 		}
 	}
@@ -668,9 +668,9 @@ function buddy_extras_member_privacy_export( $email_address ) {
 	return array(
 		'data' => $data ? array(
 			array(
-				'group_id'    => 'buddy-extras-member-privacy',
-				'group_label' => __( 'Privacy settings', 'buddy-extras' ),
-				'item_id'     => 'buddy-extras-member-privacy-' . $user->ID,
+				'group_id'    => 'communitykit-member-privacy',
+				'group_label' => __( 'Privacy settings', 'communitykit-for-buddypress' ),
+				'item_id'     => 'communitykit-member-privacy-' . $user->ID,
 				'data'        => $data,
 			),
 		) : array(),

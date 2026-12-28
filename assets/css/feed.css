@@ -1,5 +1,5 @@
 /**
- * Buddy Extras: Activity Feed (docs/features/feed.md).
+ * CommunityKit: Activity Feed (docs/features/feed.md).
  *
  * The "new posts" bar sits in a wrapper of no height that sticks to the top
  * of the window while the stream scrolls by: showing or hiding it moves
@@ -8,7 +8,7 @@
  * The button itself is the theme's or BuddyPress's button.
  */
 
-.buddy-extras-feed-bar-wrap {
+.communitykit-feed-bar-wrap {
 	position: sticky;
 	top: calc(var(--wp-admin--admin-bar--height, 0px) + 0.5rem);
 	scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 0px) + 0.5rem);
@@ -22,13 +22,13 @@
  * set the height used above. On a phone its own header takes that place.
  */
 @media screen and (min-width: 721px) {
-	.admin-bar .buddy-extras-feed-bar-wrap {
+	.admin-bar .communitykit-feed-bar-wrap {
 		top: calc(var(--wp-admin--admin-bar--height, 32px) + 0.5rem);
 		scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 32px) + 0.5rem);
 	}
 }
 
-.buddy-extras-feed-bar-wrap .buddy-extras-feed-bar {
+.communitykit-feed-bar-wrap .communitykit-feed-bar {
 	position: absolute;
 	top: 0;
 	left: 50%;
@@ -38,11 +38,11 @@
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-.buddy-extras-feed-bar-wrap .buddy-extras-feed-bar[hidden] {
+.communitykit-feed-bar-wrap .communitykit-feed-bar[hidden] {
 	display: none;
 }
 
-.buddy-extras-feed-bar-wrap .buddy-extras-feed-bar:focus-visible {
+.communitykit-feed-bar-wrap .communitykit-feed-bar:focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: 2px;
 }
@@ -53,7 +53,7 @@
  * in, so it scrolled away. The same two effects without a scrolling box.
  */
 @media screen and (max-width: 720px) {
-	body.buddy-extras-feed-refresh.bp-user .entry-content > #buddypress > #item-body {
+	body.communitykit-feed-refresh.bp-user .entry-content > #buddypress > #item-body {
 		display: flow-root;
 		overflow: clip;
 	}
@@ -64,7 +64,7 @@
  * the list (the packs look for it) but takes no room, so nothing in the
  * stream moves when new posts are found.
  */
-body.buddy-extras-feed-refresh ul.activity-list > li.load-newest {
+body.communitykit-feed-refresh ul.activity-list > li.load-newest {
 	display: none !important;
 }
 
@@ -72,12 +72,12 @@ body.buddy-extras-feed-refresh ul.activity-list > li.load-newest {
  * Nouveau takes the top margin off the list's first entry; with its hidden
  * "Load newest" entry in front, the first post would otherwise move down.
  */
-body.buddy-extras-feed-refresh .activity-list.bp-list > li.load-newest + li {
+body.communitykit-feed-refresh .activity-list.bp-list > li.load-newest + li {
 	margin-top: 0;
 }
 
 /* The live region: heard, not seen. */
-.buddy-extras-feed-live {
+.communitykit-feed-live {
 	position: absolute !important;
 	width: 1px;
 	height: 1px;

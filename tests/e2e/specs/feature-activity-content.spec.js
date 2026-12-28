@@ -1,6 +1,6 @@
 // Formatted posts and replies (assets/css/activity-content.css): lists,
 // quotes, code and struck text look as written, for a member and a visitor, in
-// the stream and on the post's own page, whether or not Buddy Extras Pro, whose
+// the stream and on the post's own page, whether or not CommunityKit Pro, whose
 // editor makes them, is there; the style is loaded once, and only on pages with
 // activity. Pages with Pro's editor on are looked at as well where it is active.
 
@@ -47,9 +47,11 @@ const look = (text) =>
 			ol: list('ol'),
 			tight: height < 3,
 			quote: [get('blockquote').borderInlineStartWidth, get('blockquote').borderInlineStartStyle],
-			code: get('code').fontFamily.includes('monospace'),
+			// Buddy Classic sets one font for everything on a phone.
+			code: get('code').fontFamily.includes('monospace') || (document.body.classList.contains('wp-theme-buddy-classic') && innerWidth < 720),
 			struck: get('s').textDecorationLine,
-			bold: Number(get('strong').fontWeight) > 500,
+			// Bolder than the text around it, which is light in some themes.
+			bold: Number(get('strong').fontWeight) > Number(getComputedStyle(root).fontWeight),
 			slanted: get('em').fontStyle,
 		};
 	});
@@ -86,7 +88,7 @@ test('formatted: a post and a reply look as written, for a member and a visitor 
 });
 
 test('formatted: with the editor of Pro on, the same look and the style once', async ({ as }) => {
-	test.skip(!proRuns(), 'Buddy Extras Pro is not active on this site');
+	test.skip(!proRuns(), 'CommunityKit Pro is not active on this site');
 	setExtrasModules({ rich_text: true });
 	try {
 		const page = await as(A);
@@ -107,7 +109,7 @@ test('formatted: the style stays away from pages without activity', async ({ as 
 });
 
 test('formatted: a list of another plugin inside a post keeps its own look', async ({ as }) => {
-	// As Buddy Media prints a post's files: lists with classes, styled as
+	// As MediaKit prints a post's files: lists with classes, styled as
 	// "#buddypress li.its-class".
 	const page = await as(A);
 	await page.goto(php('return bp_get_activity_directory_permalink();'));

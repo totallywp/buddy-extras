@@ -13,7 +13,7 @@
 //   again and the run uses WP-CLI, only slower.
 // - removeBridge() (global teardown) removes the mu-plugin and the token.
 //
-// The file is the same in Buddy Classic and Buddy Extras; keep the
+// The file is the same in Buddy Classic and CommunityKit; keep the
 // two copies in step.
 
 import crypto from 'node:crypto';

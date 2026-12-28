@@ -24,11 +24,11 @@ last active. Module id `member_privacy`, off by default, experimental, since
 ## For other code
 
 ```php
-buddy_extras_member_can_open_profile( $member_id, $viewer_id );
-buddy_extras_member_can_be_befriended( $member_id, $viewer_id );
-buddy_extras_member_can_be_messaged( $member_id, $viewer_id );
-buddy_extras_member_is_listed( $member_id, $viewer_id );
-buddy_extras_member_shows_last_active( $member_id, $viewer_id );
+communitykit_member_can_open_profile( $member_id, $viewer_id );
+communitykit_member_can_be_befriended( $member_id, $viewer_id );
+communitykit_member_can_be_messaged( $member_id, $viewer_id );
+communitykit_member_is_listed( $member_id, $viewer_id );
+communitykit_member_shows_last_active( $member_id, $viewer_id );
 ```
 
 Each has a filter of its own name ( `$can`, `$member_id`, `$viewer_id` ).
@@ -36,23 +36,23 @@ Viewer `null` is the current member, `0` a visitor. The first three also say
 no across a block. With the module off, or a question the site does not ask,
 they answer "open" (the block still counts).
 
-Lists do it in SQL: `buddy_extras_member_closed_sql()`, `_unlisted_sql()` and
+Lists do it in SQL: `communitykit_member_closed_sql()`, `_unlisted_sql()` and
 `_inactive_sql()` ( `$column`, `$viewer_id` ) return `''` or a condition that
 is **true for the members to leave out**; put `NOT ` before it. `''` also when
 no member on the site gave such an answer (or only friends of the viewer did):
 then a list is exactly BuddyPress's own query. Ask
-`buddy_extras_member_privacy_viewer()` who the list is for: `null` means leave
+`communitykit_member_privacy_viewer()` who the list is for: `null` means leave
 nobody out (a moderator, wp-admin, cron). A filter on one of the five checks
 does not change the lists: use the SQL filter of the same rule too.
 
-Action `buddy_extras_member_privacy_saved` ( `$member_id` ).
+Action `communitykit_member_privacy_saved` ( `$member_id` ).
 
 ## Storage
 
-User meta `buddy_extras_member_privacy_<question>`, only for an answer other
+User meta `communitykit_member_privacy_<question>`, only for an answer other
 than the open one. So a list only looks at members who chose something, by the
 index on `meta_key`. No option, no table. Uninstall with "delete data" removes
-it (every user meta that starts with `buddy_extras_`); it goes with a deleted
+it (every user meta that starts with `communitykit_`); it goes with a deleted
 member; it is in the personal data export. There is no eraser on purpose:
 erasing the answers would open a closed profile.
 
@@ -80,7 +80,7 @@ erasing the answers would open a closed profile.
 | Latest update (header, lists) | `bp_get_activity_latest_update`, `bp_core_get_users` |
 | Profile fields elsewhere | `bp_xprofile_get_hidden_fields_for_user` (all but the name); `xprofile_query` in a member query does not match closed members; a search finds them by name only |
 | Their friends, their groups | `bp_user_query_uid_clauses` (`user_id`), `bp_after_has_groups_parse_args` |
-| Following's lists | `buddy_extras_following_lists_visible` |
+| Following's lists | `communitykit_following_lists_visible` |
 | REST member, alone, in a list, in a group | `bp_rest_members_prepare_value`, `bp_rest_group_members_prepare_value`: no login, fields, latest update, friend count, member type, registration date, last activity |
 | REST cover, fields, friends, groups by `user_id` | `bp_rest_{route}_permissions_check`: 401 or 403 |
 
@@ -134,7 +134,7 @@ reply always goes on; site notices are not touched.
 | Where | Hook |
 | --- | --- |
 | Directory, its search, blocks and widgets, REST list, BuddyPress's suggestions | `bp_user_query_uid_clauses` 20, in SQL: totals and pages agree |
-| Mentions' suggestions | `buddy_extras_mentions_where` |
+| Mentions' suggestions | `communitykit_mentions_where` |
 | "All Members" count | `bp_core_get_total_member_count`, `bp_core_get_active_member_count` |
 | Somebody else's friends by REST | `bp_rest_friends_get_items` (rows taken out; a page can come back short) |
 

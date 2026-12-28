@@ -1,6 +1,6 @@
 # Hashtags
 
-> **Important:** This feature is part of the add-on Buddy Extras Pro, not of Buddy Extras itself. See [Buddy Extras Pro](pro.md).
+> **Important:** This feature is part of the add-on CommunityKit Pro, not of CommunityKit itself. See [CommunityKit Pro](pro.md).
 
 Members can tag their posts and replies with words like #gardening. Each hashtag becomes a link to a page with every post that has it. This page covers switching it on, adding the hashtags of older posts, and how hashtags work.
 
@@ -8,8 +8,8 @@ Members can tag their posts and replies with words like #gardening. Each hashtag
 
 ## Switch it on
 
-1. Go to **Settings > Buddy Extras > Features** and switch on **Hashtags**. Save.
-2. Under **Settings > Buddy Extras > Hashtags**, **Hashtags per post** sets how many different hashtags of one post or reply become links (10 unless you change it). Any more stay plain text.
+1. Go to **Settings > CommunityKit > Features** and switch on **Hashtags**. Save.
+2. Under **Settings > CommunityKit > Hashtags**, **Hashtags per post** sets how many different hashtags of one post or reply become links (10 unless you change it). Any more stay plain text.
 3. **Suggest hashtags** is on: members see hashtags already used while they type one. Switch it off if you do not want the list.
 
 ![The Hashtags page with Hashtags per post set to 10, Suggest hashtags switched on, and the Older posts card with the button Add hashtags from older posts](images/settings-hashtags.png)
@@ -23,7 +23,7 @@ Posts and replies written before you switched Hashtags on are not on the hashtag
 
 The card then says when it was done, how many posts and replies were checked and how many have hashtags. The posts themselves are not changed, and nothing starts by itself. Choose **Run again** if posts were edited while Hashtags was off.
 
-If you use WP-CLI, `wp buddy-extras index-hashtags` does the same. See [WP-CLI commands](wp-cli.md).
+If you use WP-CLI, `wp communitykit index-hashtags` does the same. See [WP-CLI commands](wp-cli.md).
 
 ## Write a hashtag
 

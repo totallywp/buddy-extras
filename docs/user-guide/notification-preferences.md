@@ -2,7 +2,7 @@
 
 With **Notification Preferences** switched on, every member has a **Notifications** screen under **Settings** on their profile. There they choose which notifications they get on the site (the list in the menu bar and on their **Notifications** tab) and which by email, and can pause them all. Repeated notifications of one kind are also shown as one line, such as "Ann, Ben and 3 others started following you".
 
-> **Note:** Notification Preferences is marked **Experimental**. It is off until a site owner switches it on under **Settings > Buddy Extras > Features**. It needs BuddyPress's **Notifications** and **Account Settings** components.
+> **Note:** Notification Preferences is marked **Experimental**. It is off until a site owner switches it on under **Settings > CommunityKit > Features**. It needs BuddyPress's **Notifications** and **Account Settings** components.
 
 ## Choosing your notifications
 
@@ -25,7 +25,7 @@ On a phone, the two choices of each notification are shown under its name.
 
 ![The same screen on a phone: each notification's boxes stacked under its name](images/notification-preferences-phone.png)
 
-> **Tip:** Emails for the **Community** notifications are still set on BuddyPress's **Settings > Email** screen; the line under the tables links to it. The emails of the Buddy Extras features (such as a new follower) are set on the **Notifications** screen, and **Settings > Email** links there.
+> **Tip:** Emails for the **Community** notifications are still set on BuddyPress's **Settings > Email** screen; the line under the tables links to it. The emails of the CommunityKit features (such as a new follower) are set on the **Notifications** screen, and **Settings > Email** links there.
 
 ![Settings > Email with BuddyPress's email tables and, under them, the line linking to Settings > Notifications](images/notification-preferences-email-link.png)
 
@@ -54,7 +54,7 @@ When several members do the same thing, such as three members following you, you
 
 ## For site owners: defaults and locks
 
-Under **Settings > Buddy Extras > Notification Preferences** a table lists every notification of the switched-on features and of BuddyPress, with three boxes:
+Under **Settings > CommunityKit > Notification Preferences** a table lists every notification of the switched-on features and of BuddyPress, with three boxes:
 
 - **On this site** and **Email**: what members get until they choose otherwise. A member's own choice wins, unless the notification is locked.
 - **Locked**: members may not change the notification. Everyone gets what you ticked, and the member's boxes are greyed out.
@@ -65,6 +65,6 @@ Select **Save changes**. A member who never changed a notification follows your 
 
 ## Switching it off
 
-Switching the module off removes the **Notifications** screen. Every choice is kept. Members' choices for the Buddy Extras notifications still apply, and their email choices are back on **Settings > Email**. Your defaults and locks, the pauses and the choices for BuddyPress's own notifications apply again when the module is switched back on.
+Switching the module off removes the **Notifications** screen. Every choice is kept. Members' choices for the CommunityKit notifications still apply, and their email choices are back on **Settings > Email**. Your defaults and locks, the pauses and the choices for BuddyPress's own notifications apply again when the module is switched back on.
 
 Under **Tools > Export Personal Data** a member's choices are exported as **Notification preferences**; **Tools > Erase Personal Data** removes them.

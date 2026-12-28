@@ -1,10 +1,10 @@
 # Polls
 
-> **Important:** This feature is part of the add-on Buddy Extras Pro, not of Buddy Extras itself. See [Buddy Extras Pro](pro.md).
+> **Important:** This feature is part of the add-on CommunityKit Pro, not of CommunityKit itself. See [CommunityKit Pro](pro.md).
 
 With **Polls** switched on, members add a poll to a post. Members who can see the post vote in it, and everyone who can see it sees how many votes each option has.
 
-> **Note:** Polls is marked **Experimental**. It is off until a site owner switches it on under **Settings > Buddy Extras > Features**.
+> **Note:** Polls is marked **Experimental**. It is off until a site owner switches it on under **Settings > CommunityKit > Features**.
 
 ## Adding a poll to a post
 
@@ -21,7 +21,7 @@ If you do not see **Add a poll**, the site owner may have kept making polls for 
 
 ![The post form with a question, the poll's three options, Members can choose several options ticked and a closing day chosen](images/polls-form.png)
 
-**Remove the poll** empties the poll and closes it, so the post goes without one. The poll works in every post form: the activity page, your profile, a friend's profile (with the **Wall**), and groups. With the plugin Buddy Media, a poll can go together with photos in the same post.
+**Remove the poll** empties the poll and closes it, so the post goes without one. The poll works in every post form: the activity page, your profile, a friend's profile (with the **Wall**), and groups. With the plugin MediaKit, a poll can go together with photos in the same post.
 
 If something is missing (fewer than two options, two options that are the same, a closing day in the past, or no question), the post is not made and the form says what to change.
 
@@ -78,7 +78,7 @@ Deleting the post deletes the poll and its votes.
 
 ## Settings
 
-Under **Settings > Buddy Extras > Polls**:
+Under **Settings > CommunityKit > Polls**:
 
 | Setting | Default | What it does |
 | --- | --- | --- |

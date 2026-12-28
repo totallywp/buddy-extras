@@ -3,7 +3,7 @@
  * The audience of an activity in the column `privacy` of BuddyPress's
  * activity table (docs/features/audience.md, "Storage").
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.6.0
  */
 
@@ -20,11 +20,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * This class only reads and writes the level. What has to happen around a
  * change (hide_sitewide, replies, caches, notices) is in
- * buddy_extras_change_activity_audience().
+ * communitykit_change_activity_audience().
  *
  * @since 1.6.0
  */
-class Buddy_Extras_Activity_Audience_Column implements Buddy_Extras_Activity_Audience_Storage {
+class CommunityKit_Activity_Audience_Column implements CommunityKit_Activity_Audience_Storage {
 
 	/**
 	 * The column, as #9327 names and defines it.
@@ -170,7 +170,7 @@ class Buddy_Extras_Activity_Audience_Column implements Buddy_Extras_Activity_Aud
 	public static function level( $row ) {
 		$level = isset( $row->{self::COLUMN} ) ? strtolower( rtrim( (string) $row->{self::COLUMN}, ' ' ) ) : '';
 
-		return in_array( $level, buddy_extras_visibility_levels( 'activity' ), true ) ? $level : 'onlyme';
+		return in_array( $level, communitykit_visibility_levels( 'activity' ), true ) ? $level : 'onlyme';
 	}
 
 	/**
@@ -234,7 +234,7 @@ class Buddy_Extras_Activity_Audience_Column implements Buddy_Extras_Activity_Aud
 	 * @return bool
 	 */
 	public function stores() {
-		return 'ok' === buddy_extras_activity_audience_state( 'column' );
+		return 'ok' === communitykit_activity_audience_state( 'column' );
 	}
 
 	/*
@@ -333,7 +333,7 @@ class Buddy_Extras_Activity_Audience_Column implements Buddy_Extras_Activity_Aud
 		if ( ! $column || 'ok' !== self::judge( $column ) ) {
 			$wpdb->suppress_errors( $shown );
 			$result = $column ? 'wrong' : 'refused';
-			buddy_extras_activity_audience_update_state( array( 'column' => $result ) );
+			communitykit_activity_audience_update_state( array( 'column' => $result ) );
 			return $result;
 		}
 
@@ -345,11 +345,11 @@ class Buddy_Extras_Activity_Audience_Column implements Buddy_Extras_Activity_Aud
 		$wpdb->suppress_errors( $shown );
 		// phpcs:enable
 
-		$first = 'ok' !== buddy_extras_activity_audience_state( 'column' );
+		$first = 'ok' !== communitykit_activity_audience_state( 'column' );
 		if ( $first && 'added' !== $result ) {
 			self::close_found_posts();
 		}
-		buddy_extras_activity_audience_update_state( array( 'column' => 'ok' ) );
+		communitykit_activity_audience_update_state( array( 'column' => 'ok' ) );
 		self::refresh_limited();
 
 		return $result;
@@ -388,7 +388,7 @@ class Buddy_Extras_Activity_Audience_Column implements Buddy_Extras_Activity_Aud
 	public static function refresh_limited() {
 		global $wpdb;
 
-		if ( 'ok' !== buddy_extras_activity_audience_state( 'column' ) ) {
+		if ( 'ok' !== communitykit_activity_audience_state( 'column' ) ) {
 			return false;
 		}
 
@@ -398,9 +398,9 @@ class Buddy_Extras_Activity_Audience_Column implements Buddy_Extras_Activity_Aud
 		$wpdb->suppress_errors( $shown );
 		// A query that failed proves nothing: what was known stays.
 		if ( $failed ) {
-			return (bool) buddy_extras_activity_audience_state( 'limited' );
+			return (bool) communitykit_activity_audience_state( 'limited' );
 		}
-		buddy_extras_activity_audience_update_state( array( 'limited' => (bool) $limited ) );
+		communitykit_activity_audience_update_state( array( 'limited' => (bool) $limited ) );
 
 		return (bool) $limited;
 	}

@@ -3,7 +3,7 @@
  * Interface layer: what the entry actions and the composer tools share (the
  * markup flavour, the screens, the assets).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -14,17 +14,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The markup the layer prints: `theme` when the active theme integrates
- * Buddy Extras (Buddy Classic: bp-legacy's templates, styled by the theme),
+ * CommunityKit (Buddy Classic: bp-legacy's templates, styled by the theme),
  * `nouveau` with BuddyPress's Nouveau pack, else `legacy`.
  *
  * @since 1.5.0
  *
  * @return string
  */
-function buddy_extras_ui_flavour() {
-	if ( function_exists( 'buddy_extras_theme_integration' ) && buddy_extras_theme_integration() ) {
+function communitykit_ui_flavour() {
+	if ( function_exists( 'communitykit_theme_integration' ) && communitykit_theme_integration() ) {
 		$flavour = 'theme';
-	} elseif ( function_exists( 'buddy_extras_is_nouveau' ) && buddy_extras_is_nouveau() ) {
+	} elseif ( function_exists( 'communitykit_is_nouveau' ) && communitykit_is_nouveau() ) {
 		$flavour = 'nouveau';
 	} else {
 		$flavour = 'legacy';
@@ -37,7 +37,7 @@ function buddy_extras_ui_flavour() {
 	 *
 	 * @param string $flavour `theme`, `nouveau` or `legacy`.
 	 */
-	return (string) apply_filters( 'buddy_extras_ui_flavour', $flavour );
+	return (string) apply_filters( 'communitykit_ui_flavour', $flavour );
 }
 
 /**
@@ -50,12 +50,12 @@ function buddy_extras_ui_flavour() {
  * @param array $item Registered item.
  * @return bool
  */
-function buddy_extras_ui_module_active( $item ) {
+function communitykit_ui_module_active( $item ) {
 	if ( '' === $item['module'] ) {
 		return true;
 	}
 
-	return function_exists( 'buddy_extras_is_module_active' ) && buddy_extras_is_module_active( $item['module'] );
+	return function_exists( 'communitykit_is_module_active' ) && communitykit_is_module_active( $item['module'] );
 }
 
 /**
@@ -71,10 +71,10 @@ function buddy_extras_ui_module_active( $item ) {
  * @param int|null $user_id Member; null = the current user.
  * @return bool
  */
-function buddy_extras_ui_member_can( $item, $user_id = null ) {
+function communitykit_ui_member_can( $item, $user_id = null ) {
 	$user_id = null === $user_id ? get_current_user_id() : (int) $user_id;
 
-	return in_array( $item['module'], array( '', 'photos' ), true ) || $user_id <= 0 || buddy_extras_member_can_use( $item['module'], $user_id );
+	return in_array( $item['module'], array( '', 'photos' ), true ) || $user_id <= 0 || communitykit_member_can_use( $item['module'], $user_id );
 }
 
 /**
@@ -86,7 +86,7 @@ function buddy_extras_ui_member_can( $item, $user_id = null ) {
  * @param array<string, array> $items Items by id.
  * @return array<string, array>
  */
-function buddy_extras_ui_sort( $items ) {
+function communitykit_ui_sort( $items ) {
 	uasort(
 		$items,
 		function ( $a, $b ) {
@@ -100,13 +100,13 @@ function buddy_extras_ui_sort( $items ) {
 /**
  * Whether the current page can show activity entries or the post form for
  * the current member: a BuddyPress page, or one another plugin says can (the
- * photos page of Buddy Media is a WordPress page).
+ * photos page of MediaKit is a WordPress page).
  *
  * @since 1.5.0
  *
  * @return bool
  */
-function buddy_extras_ui_is_screen() {
+function communitykit_ui_is_screen() {
 	$is = function_exists( 'is_buddypress' ) && is_buddypress();
 
 	/**
@@ -118,18 +118,18 @@ function buddy_extras_ui_is_screen() {
 	 *
 	 * @param bool $is Whether it can.
 	 */
-	return (bool) apply_filters( 'buddy_extras_ui_is_screen', $is );
+	return (bool) apply_filters( 'communitykit_ui_is_screen', $is );
 }
 
 /**
- * The handles to load wherever the layer loads (buddy_extras_ui_enqueue_for()).
+ * The handles to load wherever the layer loads (communitykit_ui_enqueue_for()).
  *
  * @since 1.5.0
  * @access private
  *
  * @return array<string, string> Handle => `script` or `style`.
  */
-function &buddy_extras_ui_extra_handles() {
+function &communitykit_ui_extra_handles() {
 	static $handles = array();
 
 	return $handles;
@@ -146,38 +146,38 @@ function &buddy_extras_ui_extra_handles() {
  * @param string $handle Handle.
  * @param string $type   `script` or `style`.
  */
-function buddy_extras_ui_enqueue_for( $handle, $type = 'script' ) {
-	$handles            = &buddy_extras_ui_extra_handles();
+function communitykit_ui_enqueue_for( $handle, $type = 'script' ) {
+	$handles            = &communitykit_ui_extra_handles();
 	$handles[ $handle ] = 'style' === $type ? 'style' : 'script';
 }
 
 /**
  * Registers the layer's script and style.
  *
- * - `buddy_extras_entry_actions` (assets/js/entry-actions.js, global
- *   buddyExtras.entryActions): the one click handler of the entry actions.
- * - `buddy_extras_composer` (assets/js/composer.js, global
- *   buddyExtras.composer): the post form's events. In the footer, enqueued
- *   only when a toolbar is printed (buddy_extras_ui_composer_tools_html()):
+ * - `communitykit_entry_actions` (assets/js/entry-actions.js, global
+ *   communityKit.entryActions): the one click handler of the entry actions.
+ * - `communitykit_composer` (assets/js/composer.js, global
+ *   communityKit.composer): the post form's events. In the footer, enqueued
+ *   only when a toolbar is printed (communitykit_ui_composer_tools_html()):
  *   bp-legacy prints the form in the page, Nouveau its form templates on
  *   wp_footer 10, both before the footer scripts are printed.
- * - `buddy_extras_ui` (assets/css/ui.css): the default look of actions and
+ * - `communitykit_ui` (assets/css/ui.css): the default look of actions and
  *   the toolbar.
  *
  * @since 1.5.0
  */
-function buddy_extras_ui_register_assets() {
-	wp_register_script( 'buddy_extras_entry_actions', BUDDY_EXTRAS_URL . 'assets/js/entry-actions.js', array(), BUDDY_EXTRAS_VERSION, true );
-	wp_register_script( 'buddy_extras_composer', BUDDY_EXTRAS_URL . 'assets/js/composer.js', array( 'jquery' ), BUDDY_EXTRAS_VERSION, true );
+function communitykit_ui_register_assets() {
+	wp_register_script( 'communitykit_entry_actions', COMMUNITYKIT_URL . 'assets/js/entry-actions.js', array(), COMMUNITYKIT_VERSION, true );
+	wp_register_script( 'communitykit_composer', COMMUNITYKIT_URL . 'assets/js/composer.js', array( 'jquery' ), COMMUNITYKIT_VERSION, true );
 	// Its buttons' icons are Dashicons, which nothing else loads on the front
 	// end when the toolbar is hidden.
-	wp_register_style( 'buddy_extras_ui', BUDDY_EXTRAS_URL . 'assets/css/ui.css', array( 'dashicons' ), BUDDY_EXTRAS_VERSION );
+	wp_register_style( 'communitykit_ui', COMMUNITYKIT_URL . 'assets/css/ui.css', array( 'dashicons' ), COMMUNITYKIT_VERSION );
 }
 
 /**
  * Loads the assets of the active entry actions on the screens with entries,
  * for members. (Composer tools load theirs when their toolbar is printed:
- * buddy_extras_ui_composer_tools_html().)
+ * communitykit_ui_composer_tools_html().)
  *
  * Nouveau prints the entries in an AJAX request after the page, and both
  * packs add entries later ("Load more", a new post), so nothing can wait
@@ -187,26 +187,26 @@ function buddy_extras_ui_register_assets() {
  *
  * @since 1.5.0
  */
-function buddy_extras_ui_enqueue_assets() {
-	if ( ! is_user_logged_in() || ! buddy_extras_ui_is_screen() ) {
+function communitykit_ui_enqueue_assets() {
+	if ( ! is_user_logged_in() || ! communitykit_ui_is_screen() ) {
 		return;
 	}
 
-	$nouveau = 'nouveau' === buddy_extras_ui_flavour();
-	$actions = buddy_extras_ui_active_entry_actions();
+	$nouveau = 'nouveau' === communitykit_ui_flavour();
+	$actions = communitykit_ui_active_entry_actions();
 
 	foreach ( $actions as $action ) {
-		if ( null === $action['undo'] && ! buddy_extras_ui_member_can( $action ) ) {
+		if ( null === $action['undo'] && ! communitykit_ui_member_can( $action ) ) {
 			continue;
 		}
 		if ( null === $action['render'] ) {
-			wp_enqueue_script( 'buddy_extras_entry_actions' );
-			wp_enqueue_style( 'buddy_extras_ui' );
+			wp_enqueue_script( 'communitykit_entry_actions' );
+			wp_enqueue_style( 'communitykit_ui' );
 		}
-		buddy_extras_ui_enqueue_item( $action, $nouveau );
+		communitykit_ui_enqueue_item( $action, $nouveau );
 	}
 
-	foreach ( buddy_extras_ui_extra_handles() as $handle => $type ) {
+	foreach ( communitykit_ui_extra_handles() as $handle => $type ) {
 		if ( 'style' === $type ) {
 			wp_enqueue_style( $handle );
 		} else {
@@ -225,7 +225,7 @@ function buddy_extras_ui_enqueue_assets() {
  * @param array $item     Registered item.
  * @param bool  $callback Whether to run the `enqueue` callback.
  */
-function buddy_extras_ui_enqueue_item( $item, $callback ) {
+function communitykit_ui_enqueue_item( $item, $callback ) {
 	if ( '' !== $item['script'] ) {
 		wp_enqueue_script( $item['script'] );
 	}
@@ -247,7 +247,7 @@ function buddy_extras_ui_enqueue_item( $item, $callback ) {
  * @param array<string, mixed> $attributes Attributes.
  * @return string Leading space included when not empty.
  */
-function buddy_extras_ui_attributes( $attributes ) {
+function communitykit_ui_attributes( $attributes ) {
 	$html = '';
 	foreach ( $attributes as $name => $value ) {
 		$name = preg_replace( '/[^a-z0-9_:.-]/i', '', (string) $name );

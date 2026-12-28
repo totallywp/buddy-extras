@@ -24,7 +24,7 @@ import { REPO_DIR, createMembers, deleteUsers, php, setExtrasModules, uniq } fro
 import { makeFriends, postUpdate } from '../lib/data.js';
 import { photosRun } from '../lib/photos.js';
 import { activateTheme, restoreState } from '../lib/state.js';
-import { isNouveau, openPostForm } from '../lib/pack.js';
+import { isNouveau, NOT_BUDDY_CLASSIC, openPostForm, themeIsBuddyClassic } from '../lib/pack.js';
 
 const THEME = process.env.OTHER_THEME || 'twentytwentyfour';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -68,7 +68,7 @@ const field = (id) => php('return bp_activity_get_meta( (int) $args, "bc_e2e_cor
 const log = (page) => page.evaluate(() => window.bcE2ECoreUi);
 // Nouveau prints a reply's buttons in a div.activity-meta too, inside the
 // post's entry: the context tells the post's button from its replies'.
-const toggleIn = (scope, context = 'activity') => scope.locator('[data-buddy-extras-action="e2e-toggle"][data-buddy-extras-context="' + context + '"]');
+const toggleIn = (scope, context = 'activity') => scope.locator('[data-communitykit-action="e2e-toggle"][data-communitykit-context="' + context + '"]');
 
 
 /** Posts an update through the page's form; returns the new entry's id. */
@@ -106,15 +106,15 @@ test('a registered entry action is printed on posts and replies, after the moved
 	await expect(button).toHaveAttribute('role', 'button');
 	if (isNouveau()) {
 		// Nouveau's buttons: div.generic-button > a, the icon, the text for screen readers.
-		await expect(entry.locator('.activity-meta div.generic-button > a[data-buddy-extras-action="e2e-toggle"].bp-tooltip .dashicons-star-empty')).toHaveCount(1);
+		await expect(entry.locator('.activity-meta div.generic-button > a[data-communitykit-action="e2e-toggle"].bp-tooltip .dashicons-star-empty')).toHaveCount(1);
 		await expect(button.locator('.bp-screen-reader-text')).toHaveText('E2E Save');
 	} else {
 		await expect(button).toHaveClass(/\bbutton\b/);
 	}
 	// After Edit (order 10): the layer sorts by order.
 	const after = await entry.locator('.activity-meta').first().evaluate((meta) => {
-		const edit = meta.querySelector('.buddy-extras-edit-button');
-		const toggle = meta.querySelector('[data-buddy-extras-action="e2e-toggle"]');
+		const edit = meta.querySelector('.communitykit-edit-button');
+		const toggle = meta.querySelector('[data-communitykit-action="e2e-toggle"]');
 		return !!edit && !!(edit.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING);
 	});
 	expect(after, 'the toggle comes after Edit').toBe(true);
@@ -127,10 +127,10 @@ test('a registered entry action is printed on posts and replies, after the moved
 	// The reply's button: a text link in the reply's options.
 	const replyButton = toggleIn(page.locator('#acomment-' + answer), 'comment');
 	await expect(replyButton).toHaveCount(1);
-	await expect(replyButton).toHaveAttribute('data-buddy-extras-context', 'comment');
+	await expect(replyButton).toHaveAttribute('data-communitykit-context', 'comment');
 	if (isNouveau()) {
 		// Like Nouveau's own Reply and Delete: a text link in div.generic-button.
-		await expect(page.locator('#acomment-' + answer + ' div.generic-button > a[data-buddy-extras-action="e2e-toggle"]')).toHaveText('E2E Save');
+		await expect(page.locator('#acomment-' + answer + ' div.generic-button > a[data-communitykit-action="e2e-toggle"]')).toHaveText('E2E Save');
 	}
 	await clickToggle(page, replyButton);
 	await expect(replyButton).toHaveAttribute('aria-pressed', 'true');
@@ -148,7 +148,7 @@ test('a registered entry action is printed on posts and replies, after the moved
 	const guest = await as(null);
 	await guest.goto(A.url + '/');
 	await expect(guest.locator('#activity-' + post)).toBeVisible();
-	await expect(guest.locator('#activity-stream [data-buddy-extras-action="e2e-toggle"]')).toHaveCount(0);
+	await expect(guest.locator('#activity-stream [data-communitykit-action="e2e-toggle"]')).toHaveCount(0);
 });
 
 test('the entry action works on entries added by "Load More" and on a post just made', async ({ as }) => {
@@ -174,18 +174,19 @@ test('the entry action works on entries added by "Load More" and on a post just 
 });
 
 test('a registered composer tool is in the toolbar each time the form opens; its field reaches the server; onPosted and onReset fire', { tag: '@phone' }, async ({ as }) => {
+	test.skip(themeIsBuddyClassic(), NOT_BUDDY_CLASSIC);
 	const page = await as(A);
 	await page.goto(A.url + '/');
 	await openPostForm(page);
-	const toolbar = page.locator('#whats-new-form .buddy-extras-photo-tools');
-	const tool = toolbar.locator('[data-buddy-extras-tool="e2e-tool"]');
+	const toolbar = page.locator('#whats-new-form .communitykit-photo-tools');
+	const tool = toolbar.locator('[data-communitykit-tool="e2e-tool"]');
 	await expect(tool).toBeVisible();
 	await expect(tool).toHaveAccessibleName('E2E Tool');
 	await expect(toolbar).toHaveCount(1);
 	// After the photo uploader (order 10), in the same toolbar, where a plugin runs Photos.
 	expect(await toolbar.evaluate((bar, photos) => {
 		const pic = bar.querySelector('#whats-new-pic');
-		const t = bar.querySelector('[data-buddy-extras-tool="e2e-tool"]');
+		const t = bar.querySelector('[data-communitykit-tool="e2e-tool"]');
 		return photos ? !!pic && !!(pic.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) : !pic;
 	}, photosRun()), 'the tool comes after Add Photos').toBe(true);
 	// On a phone the toolbar wraps: the tool stays inside the screen.
@@ -203,7 +204,7 @@ test('a registered composer tool is in the toolbar each time the form opens; its
 
 	// The form again (Nouveau builds it anew): the tool is back and opens again.
 	await openPostForm(page);
-	await expect(page.locator('#whats-new-form [data-buddy-extras-tool="e2e-tool"]')).toBeVisible();
+	await expect(page.locator('#whats-new-form [data-communitykit-tool="e2e-tool"]')).toBeVisible();
 	await expect.poll(async () => (await log(page)).openWithTool).toBe(2);
 	const second = await postThroughForm(page, 'Composer two ' + tag);
 	await expect.poll(async () => (await log(page)).posted).toBe(2);
@@ -222,11 +223,11 @@ test('the Edit button, moved onto the layer, still opens and closes the form', {
 	const entry = page.locator('#activity-' + post);
 
 	// Edit opens the form in place; Cancel closes it.
-	await entry.locator('.activity-meta').first().locator('.buddy-extras-edit-button').click();
-	const form = entry.locator('.buddy-extras-edit-form');
+	await entry.locator('.activity-meta').first().locator('.communitykit-edit-button').click();
+	const form = entry.locator('.communitykit-edit-form');
 	await expect(form).toBeVisible();
 	await expect(form.locator('textarea')).toHaveValue('Moved buttons ' + tag);
-	await form.locator('.buddy-extras-edit-form__cancel').click();
+	await form.locator('.communitykit-edit-form__cancel').click();
 	await expect(form).toHaveCount(0);
 });
 
@@ -235,15 +236,15 @@ test('Buddy Classic: the tools are in the theme\'s icon area, one toolbar per fo
 	test.skip(!php('return wp_get_theme( "buddy-classic" )->exists();'), 'Buddy Classic is not installed');
 	activateTheme('buddy-classic');
 	try {
-		expect(php('return buddy_extras_theme_integration();')).toBe(true);
+		expect(php('return communitykit_theme_integration();')).toBe(true);
 		const post = postUpdate(A.id, 'Classic post ' + tag);
 		const page = await as(A);
 		await page.goto(A.url + '/');
 		const icons = page.locator('#whats-new-form #whats-new-icons');
 		const pic = photosRun() ? 1 : 0;
 		await expect(icons.locator('#whats-new-pic')).toHaveCount(pic);
-		await expect(icons.locator('[data-buddy-extras-tool="e2e-tool"]')).toHaveCount(1);
-		await expect(page.locator('#whats-new-form .buddy-extras-photo-tools'), 'no second toolbar').toHaveCount(0);
+		await expect(icons.locator('[data-communitykit-tool="e2e-tool"]')).toHaveCount(1);
+		await expect(page.locator('#whats-new-form .communitykit-photo-tools'), 'no second toolbar').toHaveCount(0);
 		await expect(page.locator('#whats-new-pic')).toHaveCount(pic);
 		await expect(toggleIn(page.locator('#activity-' + post))).toHaveCount(1);
 

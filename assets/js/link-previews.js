@@ -1,25 +1,25 @@
 /**
- * Buddy Extras: Link Previews. While writing, the card of the text's first
+ * CommunityKit: Link Previews. While writing, the card of the text's first
  * link appears under the text field with a "Remove preview" button (a tool
  * of the interface layer's composer, so it works in both template packs);
  * its box is there at once, with a loading line, while the site fetches it;
  * under posts, "Remove preview" removes a card without reloading.
  *
  * The text is read through the interface layer's text field
- * (buddyExtras.composer.field(), docs/foundation/ui.md): the textarea, or
+ * (communityKit.composer.field(), docs/foundation/ui.md): the textarea, or
  * the Rich Text Editor's surface over it. Whether there is an address at
  * all comes from field.links() (typed addresses and the addresses of links,
  * whose address is not in the visible text); the server is sent what will
  * be posted (field.getStored(): the text, or the stored form with its
  * <a href>), so it picks the same first address while writing as on save.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @license GPL-3.0-or-later
  */
 ( function ( $, window, document ) {
 	'use strict';
 
-	var settings = window.buddyExtrasLinkPreviews || {},
+	var settings = window.communityKitLinkPreviews || {},
 		strings = settings.strings || {},
 		// url: the link of the card that shows; removed: the link whose card was
 		// removed (both as the server names them). asked: the link the box was
@@ -42,7 +42,7 @@
 
 	function fieldOf( form ) {
 		var area = textarea( form ),
-			c = window.buddyExtras && window.buddyExtras.composer;
+			c = window.communityKit && window.communityKit.composer;
 		return area && c && c.field ? c.field( area ) : null;
 	}
 
@@ -64,7 +64,7 @@
 
 	/*
 	 * The link that will get the card, read as the server reads it
-	 * (buddy_extras_link_previews_first_url()): the first address that does
+	 * (communitykit_link_previews_first_url()): the first address that does
 	 * not become a player, or ''. Only to open the box and to know which link
 	 * was removed; which link gets the card is the server's answer.
 	 */
@@ -92,7 +92,7 @@
 	}
 
 	function slot( form ) {
-		var box = form.querySelector( '.buddy-extras-link-preview-compose' ),
+		var box = form.querySelector( '.communitykit-link-preview-compose' ),
 			area,
 			anchor;
 
@@ -105,7 +105,7 @@
 				return null;
 			}
 			box = document.createElement( 'div' );
-			box.className = 'buddy-extras-link-preview-compose';
+			box.className = 'communitykit-link-preview-compose';
 			box.setAttribute( 'aria-live', 'polite' );
 			box.hidden = true;
 			anchor.parentNode.insertBefore( box, anchor.nextSibling );
@@ -123,7 +123,7 @@
 	}
 
 	function clear( form ) {
-		var box = form ? form.querySelector( '.buddy-extras-link-preview-compose' ) : null,
+		var box = form ? form.querySelector( '.communitykit-link-preview-compose' ) : null,
 			focused = box && box.contains( document.activeElement ),
 			area;
 		if ( box ) {
@@ -154,7 +154,7 @@
 		build( box );
 		button = document.createElement( 'button' );
 		button.type = 'button';
-		button.className = 'buddy-extras-link-preview__remove';
+		button.className = 'communitykit-link-preview__remove';
 		button.textContent = strings.remove || 'Remove preview';
 		button.addEventListener( 'click', function () {
 			current.removed = current.url;
@@ -166,7 +166,7 @@
 				area.focus();
 			}
 		} );
-		( box.querySelector( '.buddy-extras-link-preview' ) || box ).appendChild( button );
+		( box.querySelector( '.communitykit-link-preview' ) || box ).appendChild( button );
 		box.hidden = false;
 		if ( focused ) {
 			button.focus();
@@ -195,18 +195,18 @@
 		current.shown = false;
 		current.loading = fill( form, asked, function ( box ) {
 			var card = document.createElement( 'div' ),
-				body = span( 'buddy-extras-link-preview__body' ),
-				line = span( 'buddy-extras-link-preview__title', strings.loading || 'Loading the link preview…' );
+				body = span( 'communitykit-link-preview__body' ),
+				line = span( 'communitykit-link-preview__title', strings.loading || 'Loading the link preview…' );
 
-			card.className = 'buddy-extras-link-preview is-loading';
+			card.className = 'communitykit-link-preview is-loading';
 			if ( settings.pictures ) {
-				card.appendChild( span( 'buddy-extras-link-preview__image' ) );
+				card.appendChild( span( 'communitykit-link-preview__image' ) );
 			}
 			body.removeAttribute( 'aria-hidden' );
-			body.appendChild( span( 'buddy-extras-link-preview__site', siteOf( asked ) ) );
-			line.insertBefore( span( 'buddy-extras-link-preview__spinner' ), line.firstChild );
+			body.appendChild( span( 'communitykit-link-preview__site', siteOf( asked ) ) );
+			line.insertBefore( span( 'communitykit-link-preview__spinner' ), line.firstChild );
 			body.appendChild( line );
-			body.appendChild( span( 'buddy-extras-link-preview__placeholder' ) );
+			body.appendChild( span( 'communitykit-link-preview__placeholder' ) );
 			card.appendChild( body );
 			box.innerHTML = '';
 			box.appendChild( card );
@@ -262,7 +262,7 @@
 			clear( form );
 		}
 		current.asked = asked;
-		mine = post( { action: 'buddy_extras_link_preview', text: text } );
+		mine = post( { action: 'communitykit_link_preview', text: text } );
 		request = mine;
 		mine.done( function ( json ) {
 			var url = json && json.success && json.data ? json.data.url : '';
@@ -306,10 +306,10 @@
 					check( form );
 				}, wait );
 			};
-		if ( ! area || ! field || area.buddyExtrasLinkPreview ) {
+		if ( ! area || ! field || area.communityKitLinkPreview ) {
 			return;
 		}
-		area.buddyExtrasLinkPreview = true;
+		area.communityKitLinkPreview = true;
 		lastText = null;
 		// Every change of the text (typing, a link made, a tool, a reset).
 		field.onChange( function () {
@@ -327,10 +327,10 @@
 	}
 
 	function register() {
-		if ( ! window.buddyExtras || ! window.buddyExtras.composer ) {
+		if ( ! window.communityKit || ! window.communityKit.composer ) {
 			return;
 		}
-		window.buddyExtras.composer.register( 'link-preview', {
+		window.communityKit.composer.register( 'link-preview', {
 			onOpen: function ( ctx ) {
 				if ( ctx.form ) {
 					watch( ctx.form );
@@ -345,7 +345,7 @@
 					asked = area && area.links().length ? firstUrl( area.getStored() ) : null;
 				// Only for the link it was removed for: another link since gets its card.
 				if ( null !== current.off && asked === current.off ) {
-					data.buddy_extras_link_preview_off = '1';
+					data.communitykit_link_preview_off = '1';
 				}
 			},
 			onReset: function ( ctx ) {
@@ -361,9 +361,9 @@
 	}
 
 	// "Remove preview" under a post: without reloading.
-	$( document ).on( 'click', '.buddy-extras-link-preview__remove[data-activity-id]', function ( e ) {
+	$( document ).on( 'click', '.communitykit-link-preview__remove[data-activity-id]', function ( e ) {
 		var link = this,
-			card = link.closest( '.buddy-extras-link-preview' ),
+			card = link.closest( '.communitykit-link-preview' ),
 			query = new window.URLSearchParams( ( link.getAttribute( 'href' ) || '' ).split( '?' )[ 1 ] || '' );
 
 		e.preventDefault();
@@ -373,7 +373,7 @@
 			method: 'POST',
 			dataType: 'json',
 			data: {
-				action: 'buddy_extras_link_preview_remove',
+				action: 'communitykit_link_preview_remove',
 				activity_id: link.getAttribute( 'data-activity-id' ),
 				_wpnonce: query.get( '_wpnonce' )
 			}

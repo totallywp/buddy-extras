@@ -52,7 +52,7 @@ Every reaction counts as a like, so posts you reacted to are listed under **My L
 
 ## For site owners
 
-Switch Reactions on under **Settings > Buddy Extras > Features**. **Settings > Buddy Extras > Reactions** then lists the reaction types:
+Switch Reactions on under **Settings > CommunityKit > Features**. **Settings > CommunityKit > Reactions** then lists the reaction types:
 
 - **Offered**: untick a reaction to stop offering it. **Like** is always offered, because it is the like button itself. Posts that already have a reaction you stopped offering keep showing it.
 - **Label**: what the reaction is called on the site. Leave it empty for the default.

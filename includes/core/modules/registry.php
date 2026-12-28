@@ -2,18 +2,18 @@
 /**
  * The module registry: what a module is (docs/foundation/modules.md).
  *
- * A module is one buddy_extras_register_module() call: its switch, its
- * requirements, its settings in bc_extras_settings, its settings tab, its
+ * A module is one communitykit_register_module() call: its switch, its
+ * requirements, its settings in communitykit_settings, its settings tab, its
  * loader and the options the plugin's uninstall removes. The functions that
- * existed before the registry (buddy_extras_modules(),
- * buddy_extras_default_settings(), buddy_extras_sanitize_setting(), ...) read
+ * existed before the registry (communitykit_modules(),
+ * communitykit_default_settings(), communitykit_sanitize_setting(), ...) read
  * it and keep their results.
  *
  * Loaded by includes/functions.php before anything reads a setting, and by
  * uninstall.php, which runs without the plugin: this file
  * uses nothing of the plugin's but its own folder, and translates nothing.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -22,18 +22,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-buddy-extras-module-registry.php';
+require_once __DIR__ . '/class-communitykit-module-registry.php';
 
 /**
  * The modules that came with the plugin before the registry, in the order of
- * buddy_extras_modules(). Only these may be on for a new site (default true),
+ * communitykit_modules(). Only these may be on for a new site (default true),
  * and they cannot be unregistered.
  *
  * @since 1.5.0
  *
  * @return string[]
  */
-function buddy_extras_builtin_module_ids() {
+function communitykit_builtin_module_ids() {
 	return array( 'wall', 'edit_activity', 'tabs' );
 }
 
@@ -46,11 +46,11 @@ function buddy_extras_builtin_module_ids() {
  * @since 1.5.0
  * @access private
  */
-function buddy_extras_modules_boot() {
-	if ( Buddy_Extras_Module_Registry::$booted ) {
+function communitykit_modules_boot() {
+	if ( CommunityKit_Module_Registry::$booted ) {
 		return;
 	}
-	Buddy_Extras_Module_Registry::$booted = true;
+	CommunityKit_Module_Registry::$booted = true;
 
 	$includes = dirname( __DIR__, 2 );
 	require_once $includes . '/wall/module.php';
@@ -64,7 +64,7 @@ function buddy_extras_modules_boot() {
 }
 
 /**
- * Fires buddy_extras_register_modules, once, on plugins_loaded priority 1
+ * Fires communitykit_register_modules, once, on plugins_loaded priority 1
  * (every plugin's main file is loaded by then, and BuddyPress has not
  * included its components yet), then runs the load_always callbacks of the
  * modules registered on it.
@@ -72,15 +72,15 @@ function buddy_extras_modules_boot() {
  * @since 1.5.0
  * @access private
  */
-function buddy_extras_modules_fire_register() {
-	if ( did_action( 'buddy_extras_register_modules' ) ) {
+function communitykit_modules_fire_register() {
+	if ( did_action( 'communitykit_register_modules' ) ) {
 		return;
 	}
 
-	buddy_extras_modules_boot();
+	communitykit_modules_boot();
 
 	/**
-	 * Fires when modules may register (buddy_extras_register_module()).
+	 * Fires when modules may register (communitykit_register_module()).
 	 *
 	 * Fired once, on plugins_loaded priority 1. The built-in modules are
 	 * registered before it. A module registered here gets its load_always
@@ -88,11 +88,11 @@ function buddy_extras_modules_fire_register() {
 	 *
 	 * @since 1.5.0
 	 */
-	do_action( 'buddy_extras_register_modules' );
+	do_action( 'communitykit_register_modules' );
 
-	buddy_extras_modules_load_always();
+	communitykit_modules_load_always();
 }
-add_action( 'plugins_loaded', 'buddy_extras_modules_fire_register', 1 );
+add_action( 'plugins_loaded', 'communitykit_modules_fire_register', 1 );
 
 /**
  * Reports a wrong registration to developers, without translating (this may
@@ -103,16 +103,16 @@ add_action( 'plugins_loaded', 'buddy_extras_modules_fire_register', 1 );
  *
  * @param string $message Plain text.
  */
-function buddy_extras_modules_doing_it_wrong( $message ) {
+function communitykit_modules_doing_it_wrong( $message ) {
 	if ( function_exists( '_doing_it_wrong' ) ) {
-		_doing_it_wrong( 'buddy_extras_register_module', esc_html( $message ), '1.5.0' );
+		_doing_it_wrong( 'communitykit_register_module', esc_html( $message ), '1.5.0' );
 	}
 }
 
 /**
  * Registers a module.
  *
- * Call it on the buddy_extras_register_modules action (or earlier, from a
+ * Call it on the communitykit_register_modules action (or earlier, from a
  * plugin's main file). Arguments (all optional; see
  * docs/foundation/modules.md for a complete example):
  *
@@ -135,13 +135,13 @@ function buddy_extras_modules_doing_it_wrong( $message ) {
  *   for a module that is not built in.
  * - experimental (bool): shown with an "Experimental" mark on the settings page.
  * - edition (string): `free` or `pro`, shown as a "Free" or "Pro" mark on the
- *   settings page. For Buddy Extras and Buddy Extras Pro, which mark their own
+ *   settings page. For CommunityKit and CommunityKit Pro, which mark their own
  *   modules with it; a module of another plugin leaves it out and gets no
  *   mark. Since 3.0.0.
  * - since (string): the plugin version that added the module; orders its
- *   switch among the stored settings (see buddy_extras_default_settings()).
+ *   switch among the stored settings (see communitykit_default_settings()).
  * - requires (callable): returns the missing requirement keys (string[]), as
- *   buddy_extras_module_missing_requirements() gives them.
+ *   communitykit_module_missing_requirements() gives them.
  * - requirement_labels (array): requirement key => callable returning the
  *   translated text, for keys of the module's own. The settings page prints
  *   it as "Needs %s. Until then it stays off.": a phrase such as "the X
@@ -152,7 +152,7 @@ function buddy_extras_modules_doing_it_wrong( $message ) {
  *   saved switch is on. Since 1.6.0.
  * - settings (array): key => array( 'default' => bool|int|string,
  *   'sanitize' => callable( $value, $default, $key )|null, 'since' => version ).
- *   Keys live in the option bc_extras_settings, saved by the module's tab.
+ *   Keys live in the option communitykit_settings, saved by the module's tab.
  * - tab (array|null): array( 'id' => string, 'label' => callable (default:
  *   the module's label), 'render' => callable, 'order' => int (default 100) ).
  *   The module's page on the settings screen (?tab=id); the menu lists it
@@ -182,32 +182,33 @@ function buddy_extras_modules_doing_it_wrong( $message ) {
  * @return bool Whether it was registered (false for a bad id, an id or a
  *              setting key in use, or bad arguments).
  */
-function buddy_extras_register_module( $id, $args = array() ) {
-	buddy_extras_modules_boot();
+function communitykit_register_module( $id, $args = array() ) {
+	communitykit_modules_boot();
 
 	if ( ! is_string( $id ) || ! preg_match( '/^[a-z][a-z0-9_]*$/', $id ) ) {
-		buddy_extras_modules_doing_it_wrong( 'A module id must be lowercase letters, digits and underscores, starting with a letter.' );
+		communitykit_modules_doing_it_wrong( 'A module id must be lowercase letters, digits and underscores, starting with a letter.' );
 		return false;
 	}
 
-	if ( isset( Buddy_Extras_Module_Registry::$modules[ $id ] ) ) {
-		buddy_extras_modules_doing_it_wrong( sprintf( 'The module "%s" is already registered.', $id ) );
+	if ( isset( CommunityKit_Module_Registry::$modules[ $id ] ) ) {
+		communitykit_modules_doing_it_wrong( sprintf( 'The module "%s" is already registered.', $id ) );
 		return false;
 	}
 
 	$args    = is_array( $args ) ? $args : array();
-	$builtin = in_array( $id, buddy_extras_builtin_module_ids(), true );
-	$taken   = array_merge( array_keys( buddy_extras_modules_default_settings() ), buddy_extras_kept_setting_keys() );
+	$builtin = in_array( $id, communitykit_builtin_module_ids(), true );
+	$taken   = array_keys( communitykit_modules_default_settings() );
+	$taken[] = 'photos'; // Asked of the plugin that runs Photos (communitykit_is_module_active).
 
 	if ( in_array( $id, $taken, true ) ) {
-		buddy_extras_modules_doing_it_wrong( sprintf( 'The module id "%s" is already a setting key.', $id ) );
+		communitykit_modules_doing_it_wrong( sprintf( 'The module id "%s" is already a setting key.', $id ) );
 		return false;
 	}
 
 	$callables = array( 'label', 'description', 'summary', 'note', 'off_note', 'requires', 'load', 'load_always', 'tables' );
 	foreach ( $callables as $name ) {
 		if ( isset( $args[ $name ] ) && ! is_callable( $args[ $name ], true ) ) {
-			buddy_extras_modules_doing_it_wrong( sprintf( 'The "%1$s" of the module "%2$s" must be a callable.', $name, $id ) );
+			communitykit_modules_doing_it_wrong( sprintf( 'The "%1$s" of the module "%2$s" must be a callable.', $name, $id ) );
 			return false;
 		}
 	}
@@ -216,11 +217,11 @@ function buddy_extras_register_module( $id, $args = array() ) {
 	foreach ( (array) ( $args['settings'] ?? array() ) as $key => $setting ) {
 		$setting = is_array( $setting ) ? $setting : array( 'default' => $setting );
 		if ( ! is_string( $key ) || ! preg_match( '/^[a-z][a-z0-9_]*$/', $key ) || $key === $id || in_array( $key, $taken, true ) || ! array_key_exists( 'default', $setting ) || ! is_scalar( $setting['default'] ) ) {
-			buddy_extras_modules_doing_it_wrong( sprintf( 'The setting "%1$s" of the module "%2$s" has a bad or taken key, or no scalar default.', (string) $key, $id ) );
+			communitykit_modules_doing_it_wrong( sprintf( 'The setting "%1$s" of the module "%2$s" has a bad or taken key, or no scalar default.', (string) $key, $id ) );
 			return false;
 		}
 		if ( isset( $setting['sanitize'] ) && ! is_callable( $setting['sanitize'], true ) ) {
-			buddy_extras_modules_doing_it_wrong( sprintf( 'The sanitize callback of the setting "%1$s" must be a callable.', $key ) );
+			communitykit_modules_doing_it_wrong( sprintf( 'The sanitize callback of the setting "%1$s" must be a callable.', $key ) );
 			return false;
 		}
 		$settings[ $key ] = array(
@@ -233,8 +234,8 @@ function buddy_extras_register_module( $id, $args = array() ) {
 	$tab = null;
 	if ( ! empty( $args['tab'] ) ) {
 		$tab = (array) $args['tab'];
-		if ( empty( $tab['id'] ) || ! is_string( $tab['id'] ) || sanitize_key( $tab['id'] ) !== $tab['id'] || in_array( $tab['id'], array( 'general', 'tools', 'updates' ), true ) || ! isset( $tab['render'] ) || ! is_callable( $tab['render'], true ) || buddy_extras_tab_module_id( $tab['id'] ) ) {
-			buddy_extras_modules_doing_it_wrong( sprintf( 'The tab of the module "%s" needs a free id (lowercase, dashes) and a render callable.', $id ) );
+		if ( empty( $tab['id'] ) || ! is_string( $tab['id'] ) || sanitize_key( $tab['id'] ) !== $tab['id'] || in_array( $tab['id'], array( 'general', 'tools', 'updates' ), true ) || ! isset( $tab['render'] ) || ! is_callable( $tab['render'], true ) || communitykit_tab_module_id( $tab['id'] ) ) {
+			communitykit_modules_doing_it_wrong( sprintf( 'The tab of the module "%s" needs a free id (lowercase, dashes) and a render callable.', $id ) );
 			return false;
 		}
 		$tab = array(
@@ -248,7 +249,7 @@ function buddy_extras_register_module( $id, $args = array() ) {
 	$default = ! empty( $args['default'] );
 	if ( $default && ! $builtin ) {
 		// New modules are off for a new site and on update (AGENTS.md).
-		buddy_extras_modules_doing_it_wrong( sprintf( 'The module "%s" is off by default: only the built-in modules may be on for a new site.', $id ) );
+		communitykit_modules_doing_it_wrong( sprintf( 'The module "%s" is off by default: only the built-in modules may be on for a new site.', $id ) );
 		$default = false;
 	}
 
@@ -266,13 +267,13 @@ function buddy_extras_register_module( $id, $args = array() ) {
 		}
 	}
 
-	Buddy_Extras_Module_Registry::$modules[ $id ] = array(
+	CommunityKit_Module_Registry::$modules[ $id ] = array(
 		'id'                 => $id,
 		'builtin'            => $builtin,
 		'label'              => $args['label'] ?? null,
 		'description'        => $args['description'] ?? null,
 		'summary'            => $args['summary'] ?? null,
-		'group'              => isset( $args['group'] ) && is_string( $args['group'] ) && in_array( $args['group'], buddy_extras_module_group_ids(), true ) ? $args['group'] : 'more',
+		'group'              => isset( $args['group'] ) && is_string( $args['group'] ) && in_array( $args['group'], communitykit_module_group_ids(), true ) ? $args['group'] : 'more',
 		'group_order'        => isset( $args['group_order'] ) ? (int) $args['group_order'] : 100,
 		'note'               => $args['note'] ?? null,
 		'off_note'           => $args['off_note'] ?? null,
@@ -295,7 +296,7 @@ function buddy_extras_register_module( $id, $args = array() ) {
 		'erasers'            => (array) ( $args['erasers'] ?? array() ),
 	);
 
-	Buddy_Extras_Module_Registry::$defaults = null;
+	CommunityKit_Module_Registry::$defaults = null;
 
 	return true;
 }
@@ -309,15 +310,15 @@ function buddy_extras_register_module( $id, $args = array() ) {
  * @param mixed $id Module id (a string).
  * @return bool Whether it was removed.
  */
-function buddy_extras_unregister_module( $id ) {
-	buddy_extras_modules_boot();
+function communitykit_unregister_module( $id ) {
+	communitykit_modules_boot();
 
-	if ( ! is_string( $id ) || ! isset( Buddy_Extras_Module_Registry::$modules[ $id ] ) || Buddy_Extras_Module_Registry::$modules[ $id ]['builtin'] ) {
+	if ( ! is_string( $id ) || ! isset( CommunityKit_Module_Registry::$modules[ $id ] ) || CommunityKit_Module_Registry::$modules[ $id ]['builtin'] ) {
 		return false;
 	}
 
-	unset( Buddy_Extras_Module_Registry::$modules[ $id ], Buddy_Extras_Module_Registry::$loaded_always[ $id ] );
-	Buddy_Extras_Module_Registry::$defaults = null;
+	unset( CommunityKit_Module_Registry::$modules[ $id ], CommunityKit_Module_Registry::$loaded_always[ $id ] );
+	CommunityKit_Module_Registry::$defaults = null;
 
 	return true;
 }
@@ -330,10 +331,10 @@ function buddy_extras_unregister_module( $id ) {
  * @param mixed $id Module id (a string).
  * @return array<string, mixed>|null Null for an unknown id.
  */
-function buddy_extras_get_module( $id ) {
-	buddy_extras_modules_boot();
+function communitykit_get_module( $id ) {
+	communitykit_modules_boot();
 
-	return is_string( $id ) && isset( Buddy_Extras_Module_Registry::$modules[ $id ] ) ? Buddy_Extras_Module_Registry::$modules[ $id ] : null;
+	return is_string( $id ) && isset( CommunityKit_Module_Registry::$modules[ $id ] ) ? CommunityKit_Module_Registry::$modules[ $id ] : null;
 }
 
 /**
@@ -344,40 +345,10 @@ function buddy_extras_get_module( $id ) {
  *
  * @return array<string, array<string, mixed>>
  */
-function buddy_extras_registered_modules() {
-	buddy_extras_modules_boot();
+function communitykit_registered_modules() {
+	communitykit_modules_boot();
 
-	return Buddy_Extras_Module_Registry::$modules;
-}
-
-/**
- * The keys of the Photos settings in this plugin's settings: the switch, then
- * the settings. They stay stored as they are for the plugin that runs Photos,
- * which copies them when it starts, and for going back to 1.6.0.
- *
- * @since 1.6.0
- * @since 2.0.0 A fixed list.
- *
- * @return string[]
- */
-function buddy_extras_photos_setting_keys() {
-	return array( 'photos', 'photos_max_files', 'photos_delete_files', 'photos_slug', 'photos_layout', 'photos_albums', 'photos_groups', 'photos_group_albums', 'photos_page', 'photos_tagging', 'photos_forums' );
-}
-
-/**
- * The keys in this plugin's settings that belong to somebody else now: those
- * of Photos (buddy_extras_photos_setting_keys()) and the switch of Slides,
- * which the Buddy Classic theme copies when it takes the slideshow over. Every
- * save, and the uninstall, leaves them exactly as they are stored. No module
- * or setting may take one of these names: buddy_extras_register_module()
- * refuses them.
- *
- * @since 2.0.0
- *
- * @return string[]
- */
-function buddy_extras_kept_setting_keys() {
-	return array_merge( buddy_extras_photos_setting_keys(), array( 'slides' ) );
+	return CommunityKit_Module_Registry::$modules;
 }
 
 /**
@@ -389,7 +360,7 @@ function buddy_extras_kept_setting_keys() {
  *
  * @return array<string, array<string, mixed>>
  */
-function buddy_extras_core_settings() {
+function communitykit_core_settings() {
 	return array(
 		'delete_data' => array(
 			'default'  => false,
@@ -406,14 +377,14 @@ function buddy_extras_core_settings() {
  * Order: by the version that added the key (a module's `since` for its
  * switch, a setting's own `since`), then the order of registration (a
  * module's switch, then its settings; the core settings after the modules).
- * That is the order bc_extras_settings has grown in, so the keys of 1.4.0
+ * That is the order communitykit_settings has grown in, so the keys of 1.4.0
  * keep their places and a new module's keys come after them.
  *
  * @since 1.5.0
  * @access private
  */
-function buddy_extras_modules_build_defaults() {
-	if ( null !== Buddy_Extras_Module_Registry::$defaults ) {
+function communitykit_modules_build_defaults() {
+	if ( null !== CommunityKit_Module_Registry::$defaults ) {
 		return;
 	}
 
@@ -429,13 +400,13 @@ function buddy_extras_modules_build_defaults() {
 		);
 	};
 
-	foreach ( Buddy_Extras_Module_Registry::$modules as $id => $module ) {
+	foreach ( CommunityKit_Module_Registry::$modules as $id => $module ) {
 		$push( $id, (bool) $module['default'], $module['since'], $id, null );
 		foreach ( $module['settings'] as $key => $setting ) {
 			$push( $key, $setting['default'], $setting['since'], $id, $setting['sanitize'] );
 		}
 	}
-	foreach ( buddy_extras_core_settings() as $key => $setting ) {
+	foreach ( communitykit_core_settings() as $key => $setting ) {
 		$push( $key, $setting['default'], $setting['since'], '', $setting['sanitize'] );
 	}
 
@@ -467,12 +438,12 @@ function buddy_extras_modules_build_defaults() {
 		);
 	}
 
-	Buddy_Extras_Module_Registry::$defaults       = $defaults;
-	Buddy_Extras_Module_Registry::$setting_owners = $owners;
+	CommunityKit_Module_Registry::$defaults       = $defaults;
+	CommunityKit_Module_Registry::$setting_owners = $owners;
 }
 
 /**
- * The default settings from the registry (buddy_extras_default_settings()
+ * The default settings from the registry (communitykit_default_settings()
  * returns these).
  *
  * @since 1.5.0
@@ -480,11 +451,11 @@ function buddy_extras_modules_build_defaults() {
  *
  * @return array<string, bool|int|string>
  */
-function buddy_extras_modules_default_settings() {
-	buddy_extras_modules_boot();
-	buddy_extras_modules_build_defaults();
+function communitykit_modules_default_settings() {
+	communitykit_modules_boot();
+	communitykit_modules_build_defaults();
 
-	return (array) Buddy_Extras_Module_Registry::$defaults;
+	return (array) CommunityKit_Module_Registry::$defaults;
 }
 
 /**
@@ -498,10 +469,10 @@ function buddy_extras_modules_default_settings() {
  *                                    switch), 'sanitize' => callable|null ),
  *                                    or null for an unknown key.
  */
-function buddy_extras_setting_owner( $key ) {
-	buddy_extras_modules_default_settings();
+function communitykit_setting_owner( $key ) {
+	communitykit_modules_default_settings();
 
-	return Buddy_Extras_Module_Registry::$setting_owners[ $key ] ?? null;
+	return CommunityKit_Module_Registry::$setting_owners[ $key ] ?? null;
 }
 
 /**
@@ -512,8 +483,8 @@ function buddy_extras_setting_owner( $key ) {
  * @param string $tab Tab id.
  * @return string Module id.
  */
-function buddy_extras_tab_module_id( $tab ) {
-	foreach ( Buddy_Extras_Module_Registry::$modules as $id => $module ) {
+function communitykit_tab_module_id( $tab ) {
+	foreach ( CommunityKit_Module_Registry::$modules as $id => $module ) {
 		if ( null !== $module['tab'] && $module['tab']['id'] === $tab ) {
 			return $id;
 		}
@@ -530,15 +501,15 @@ function buddy_extras_tab_module_id( $tab ) {
  *
  * @return array<string, array<string, mixed>>
  */
-function buddy_extras_modules_with_tabs() {
+function communitykit_modules_with_tabs() {
 	$modules = array_filter(
-		buddy_extras_registered_modules(),
+		communitykit_registered_modules(),
 		function ( $module ) {
 			return null !== $module['tab'];
 		}
 	);
 
-	return buddy_extras_modules_sort( $modules, 'tab' );
+	return communitykit_modules_sort( $modules, 'tab' );
 }
 
 /**
@@ -548,8 +519,8 @@ function buddy_extras_modules_with_tabs() {
  *
  * @return array<string, array<string, mixed>>
  */
-function buddy_extras_modules_in_load_order() {
-	return buddy_extras_modules_sort( buddy_extras_registered_modules(), 'load' );
+function communitykit_modules_in_load_order() {
+	return communitykit_modules_sort( communitykit_registered_modules(), 'load' );
 }
 
 /**
@@ -561,7 +532,7 @@ function buddy_extras_modules_in_load_order() {
  *
  * @return string[]
  */
-function buddy_extras_module_group_ids() {
+function communitykit_module_group_ids() {
 	return array( 'posting', 'stream', 'members', 'safety', 'site', 'more' );
 }
 
@@ -573,9 +544,9 @@ function buddy_extras_module_group_ids() {
  *
  * @return array<string, array<string, array<string, mixed>>> Group => id => registration.
  */
-function buddy_extras_modules_by_group() {
-	$modules = buddy_extras_modules_sort( buddy_extras_registered_modules(), 'group' );
-	$groups  = array_fill_keys( buddy_extras_module_group_ids(), array() );
+function communitykit_modules_by_group() {
+	$modules = communitykit_modules_sort( communitykit_registered_modules(), 'group' );
+	$groups  = array_fill_keys( communitykit_module_group_ids(), array() );
 
 	foreach ( $modules as $id => $module ) {
 		$groups[ $module['group'] ][ $id ] = $module;
@@ -595,7 +566,7 @@ function buddy_extras_modules_by_group() {
  * @param string                              $by      tab, load or group.
  * @return array<string, array<string, mixed>>
  */
-function buddy_extras_modules_sort( $modules, $by ) {
+function communitykit_modules_sort( $modules, $by ) {
 	$position = array_flip( array_keys( $modules ) );
 
 	uksort(
@@ -622,17 +593,17 @@ function buddy_extras_modules_sort( $modules, $by ) {
 /**
  * Runs the load_always callbacks of the modules registered so far, once
  * each, in load order. Called when the plugin loads and after
- * buddy_extras_register_modules.
+ * communitykit_register_modules.
  *
  * @since 1.5.0
  * @access private
  */
-function buddy_extras_modules_load_always() {
-	foreach ( buddy_extras_modules_in_load_order() as $id => $module ) {
-		if ( isset( Buddy_Extras_Module_Registry::$loaded_always[ $id ] ) ) {
+function communitykit_modules_load_always() {
+	foreach ( communitykit_modules_in_load_order() as $id => $module ) {
+		if ( isset( CommunityKit_Module_Registry::$loaded_always[ $id ] ) ) {
 			continue;
 		}
-		Buddy_Extras_Module_Registry::$loaded_always[ $id ] = true;
+		CommunityKit_Module_Registry::$loaded_always[ $id ] = true;
 
 		if ( null !== $module['load_always'] && is_callable( $module['load_always'] ) ) {
 			call_user_func( $module['load_always'] );
@@ -649,7 +620,7 @@ function buddy_extras_modules_load_always() {
  * @param mixed $callback A callable, or null.
  * @return string '' for null.
  */
-function buddy_extras_modules_text( $callback ) {
+function communitykit_modules_text( $callback ) {
 	return null !== $callback && is_callable( $callback ) ? (string) call_user_func( $callback ) : '';
 }
 
@@ -661,10 +632,10 @@ function buddy_extras_modules_text( $callback ) {
  * @param string $id Module id.
  * @return string
  */
-function buddy_extras_module_label( $id ) {
-	$module = buddy_extras_get_module( $id );
+function communitykit_module_label( $id ) {
+	$module = communitykit_get_module( $id );
 
-	return null !== $module ? buddy_extras_modules_text( $module['label'] ) : '';
+	return null !== $module ? communitykit_modules_text( $module['label'] ) : '';
 }
 
 /**
@@ -675,10 +646,10 @@ function buddy_extras_module_label( $id ) {
  * @param string $id Module id.
  * @return string
  */
-function buddy_extras_module_description( $id ) {
-	$module = buddy_extras_get_module( $id );
+function communitykit_module_description( $id ) {
+	$module = communitykit_get_module( $id );
 
-	return null !== $module ? buddy_extras_modules_text( $module['description'] ) : '';
+	return null !== $module ? communitykit_modules_text( $module['description'] ) : '';
 }
 
 /**
@@ -689,13 +660,12 @@ function buddy_extras_module_description( $id ) {
  *
  * @return string[]
  */
-function buddy_extras_core_options() {
+function communitykit_core_options() {
 	return array(
-		'bc_extras_settings',
-		'bc_extras_db_version',
-		'bc_extras_migration_log',
-		'bc_extras_old_plugins_copied',
-		'buddy_extras_last_release',
+		'communitykit_settings',
+		'communitykit_db_version',
+		'communitykit_migration_log',
+		'communitykit_old_plugins_copied',
 	);
 }
 
@@ -703,14 +673,9 @@ function buddy_extras_core_options() {
  * Every option the plugin's uninstall removes when the site ticked "Delete
  * these settings": the core options, then each registered
  * module's. Nothing of Photos is listed, ever: its options belong to the
- * plugin that runs Photos (uninstall.php also keeps the settings that are
- * stored in bc_extras_settings for somebody else,
- * buddy_extras_kept_setting_keys()). Nor are the records of the slides that
- * came from BuddyBoss 3.x (bc_extras_migrated_slide_ids and
- * buddy_classic_migrated_slide_ids): the Buddy Classic theme reads them to
- * give those slides back.
+ * plugin that runs Photos.
  *
- * What the modules of Buddy Extras Pro store is on the list without Pro too:
+ * What the modules of CommunityKit Pro store is on the list without Pro too:
  * they were part of this plugin until 2.0.0, and nobody else would remove it.
  *
  * @since 1.5.0
@@ -718,10 +683,10 @@ function buddy_extras_core_options() {
  *
  * @return string[]
  */
-function buddy_extras_uninstall_options() {
-	$options = array_merge( buddy_extras_core_options(), ...array_column( buddy_extras_pro_modules(), 'options' ) );
+function communitykit_uninstall_options() {
+	$options = array_merge( communitykit_core_options(), ...array_column( communitykit_pro_modules(), 'options' ) );
 
-	foreach ( buddy_extras_registered_modules() as $module ) {
+	foreach ( communitykit_registered_modules() as $module ) {
 		$options = array_merge( $options, $module['options'] );
 	}
 
@@ -732,9 +697,9 @@ function buddy_extras_uninstall_options() {
  * The network options (site options) of no module the plugin's uninstall
  * removes when the site ticked "Delete these settings": the
  * relations layer's schema flag and likes backfill state
- * (Buddy_Extras_Relations_Schema::SCHEMA_OPTION,
- * Buddy_Extras_Likes_Backfill::CURSOR_OPTION and ::DONE_OPTION) and the
- * safety layer's (Buddy_Extras_Safety_Schema::SCHEMA_OPTION); literals
+ * (CommunityKit_Relations_Schema::SCHEMA_OPTION,
+ * CommunityKit_Likes_Backfill::CURSOR_OPTION and ::DONE_OPTION) and the
+ * safety layer's (CommunityKit_Safety_Schema::SCHEMA_OPTION); literals
  * here because uninstall.php does not load those classes). Without them a
  * new install creates the tables and copies the likes again.
  *
@@ -742,20 +707,20 @@ function buddy_extras_uninstall_options() {
  *
  * @return string[]
  */
-function buddy_extras_core_network_options() {
+function communitykit_core_network_options() {
 	return array(
-		'buddy_extras_relations_schema',
-		'buddy_extras_likes_backfill_cursor',
-		'buddy_extras_likes_backfill_done',
-		'buddy_extras_safety_schema',
+		'communitykit_relations_schema',
+		'communitykit_likes_backfill_cursor',
+		'communitykit_likes_backfill_done',
+		'communitykit_safety_schema',
 	);
 }
 
 /**
  * The names of the tables in dbDelta SQL: every CREATE TABLE in a string or
  * an array of strings, keeping only the plugin's own tables, whose name
- * holds buddy_extras_ (a stored name of 1.5.0 or later, AGENTS.md). Photos'
- * {prefix}bc_extras_photos and bc_extras_albums, or any table of WordPress
+ * holds communitykit_ (a stored name of 1.5.0 or later, AGENTS.md). Photos'
+ * {prefix}mediakit_bp_photos and mediakit_bp_albums, or any table of WordPress
  * or BuddyPress, can therefore never come out of it.
  *
  * @since 1.5.0
@@ -764,7 +729,7 @@ function buddy_extras_core_network_options() {
  *                   array of them.
  * @return string[] Table names, each once, in the order of the SQL.
  */
-function buddy_extras_tables_in_sql( $sql ) {
+function communitykit_tables_in_sql( $sql ) {
 	$names = array();
 
 	foreach ( (array) $sql as $statement ) {
@@ -773,7 +738,7 @@ function buddy_extras_tables_in_sql( $sql ) {
 		}
 		if ( preg_match_all( '/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?([A-Za-z0-9_$]+)`?/i', $statement, $matches ) ) {
 			foreach ( $matches[1] as $name ) {
-				if ( false !== strpos( $name, 'buddy_extras_' ) ) {
+				if ( false !== strpos( $name, 'communitykit_' ) ) {
 					$names[] = $name;
 				}
 			}
@@ -795,13 +760,13 @@ function buddy_extras_tables_in_sql( $sql ) {
  *
  * @since 1.5.0
  *
- * @return string[] Table names (only names holding buddy_extras_, see
- *                  buddy_extras_tables_in_sql()).
+ * @return string[] Table names (only names holding communitykit_, see
+ *                  communitykit_tables_in_sql()).
  */
-function buddy_extras_module_tables() {
+function communitykit_module_tables() {
 	$tables = array();
 
-	foreach ( buddy_extras_registered_modules() as $module ) {
+	foreach ( communitykit_registered_modules() as $module ) {
 		if ( empty( $module['tables'] ) || ! is_callable( $module['tables'] ) ) {
 			continue;
 		}
@@ -810,7 +775,7 @@ function buddy_extras_module_tables() {
 		} catch ( Throwable $e ) {
 			continue;
 		}
-		$tables = array_merge( $tables, buddy_extras_tables_in_sql( $sql ) );
+		$tables = array_merge( $tables, communitykit_tables_in_sql( $sql ) );
 	}
 
 	return array_values( array_unique( $tables ) );
@@ -820,24 +785,24 @@ function buddy_extras_module_tables() {
  * Every table the plugin's uninstall drops when the site ticked "Delete these
  * settings": the two of the relations, the two of the safety layer, the
  * modules' and those of the Pro modules, also without Pro
- * (buddy_extras_uninstall_options() says why).
+ * (communitykit_uninstall_options() says why).
  *
  * @since 3.0.0
  *
  * @return string[] Table names.
  */
-function buddy_extras_uninstall_tables() {
+function communitykit_uninstall_tables() {
 	return array_values(
 		array_unique(
 			array_merge(
 				array(
-					Buddy_Extras_Relations_Schema::member_table(),
-					Buddy_Extras_Relations_Schema::content_table(),
-					Buddy_Extras_Safety_Schema::actions_table(),
-					Buddy_Extras_Safety_Schema::log_table(),
+					CommunityKit_Relations_Schema::member_table(),
+					CommunityKit_Relations_Schema::content_table(),
+					CommunityKit_Safety_Schema::actions_table(),
+					CommunityKit_Safety_Schema::log_table(),
 				),
-				buddy_extras_module_tables(),
-				array_map( array( 'Buddy_Extras_Relations_Schema', 'prefixed' ), array_merge( ...array_column( buddy_extras_pro_modules(), 'tables' ) ) )
+				communitykit_module_tables(),
+				array_map( array( 'CommunityKit_Relations_Schema', 'prefixed' ), array_merge( ...array_column( communitykit_pro_modules(), 'tables' ) ) )
 			)
 		)
 	);
@@ -853,10 +818,10 @@ function buddy_extras_uninstall_tables() {
  * @param array $handlers Exporters or erasers.
  * @return array
  */
-function buddy_extras_modules_privacy_handlers( $handlers ) {
+function communitykit_modules_privacy_handlers( $handlers ) {
 	$which = 'wp_privacy_personal_data_erasers' === current_filter() ? 'erasers' : 'exporters';
 
-	foreach ( buddy_extras_registered_modules() as $module ) {
+	foreach ( communitykit_registered_modules() as $module ) {
 		foreach ( $module[ $which ] as $key => $handler ) {
 			if ( is_array( $handler ) ) {
 				$handlers[ $key ] = $handler;
@@ -866,5 +831,5 @@ function buddy_extras_modules_privacy_handlers( $handlers ) {
 
 	return $handlers;
 }
-add_filter( 'wp_privacy_personal_data_exporters', 'buddy_extras_modules_privacy_handlers' );
-add_filter( 'wp_privacy_personal_data_erasers', 'buddy_extras_modules_privacy_handlers' );
+add_filter( 'wp_privacy_personal_data_exporters', 'communitykit_modules_privacy_handlers' );
+add_filter( 'wp_privacy_personal_data_erasers', 'communitykit_modules_privacy_handlers' );

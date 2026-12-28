@@ -4,9 +4,9 @@
  *
  * Moved from the Buddy Classic theme (inc/wall/wall-loader.php), where it came
  * from BuddyBoss 3.x. Loaded only when the Wall is on and its requirements are
- * met (see buddy_extras_is_module_active()).
+ * met (see communitykit_is_module_active()).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.0.0
  * @credits Brajesh Singh for his tutorial on in-profile posting ("Post in Wire").
  */
@@ -17,22 +17,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Activity meta key of the "X wrote on Y's Wall" action. Stored name kept from
- * Buddy Classic 1.0.0; the migration copies BuddyBoss 3.x's buddyboss_wall_action.
+ * Activity meta key of the "X wrote on Y's Wall" action. The
+ * migration copies Buddy Classic's buddy_classic_wall_action and BuddyBoss
+ * 3.x's buddyboss_wall_action.
  */
-const BUDDY_EXTRAS_WALL_ACTION_META = 'buddy_classic_wall_action';
+const COMMUNITYKIT_WALL_ACTION_META = 'communitykit_wall_action';
 
-add_action( 'bp_before_activity_comment', 'buddy_extras_wall_likes' );
-add_action( 'bp_before_activity_entry_comments', 'buddy_extras_wall_likes_without_comments' );
-add_action( 'wp_enqueue_scripts', 'buddy_extras_wall_likes_style' );
-add_filter( 'bp_get_activity_action', 'buddy_extras_wall_read_filter' );
-add_action( 'bp_activity_after_save', 'buddy_extras_wall_input_filter' );
-add_filter( 'bp_ajax_querystring', 'buddy_extras_wall_qs_filter', 111 );
-add_filter( 'bp_activity_multiple_at_mentions_notification', 'buddy_extras_wall_format_mention_notification', 10, 5 );
-add_filter( 'bp_activity_single_at_mentions_notification', 'buddy_extras_wall_format_mention_notification', 10, 5 );
-add_action( 'bp_activity_screen_my_activity', 'buddy_extras_wall_reset_my_new_mentions' );
-add_action( 'bp_before_member_activity_post_form', 'buddy_extras_wall_fallback_post_form' );
-add_action( 'after_setup_theme', 'buddy_extras_wall_replace_ajax_handlers', 9999 );
+add_action( 'bp_before_activity_comment', 'communitykit_wall_likes' );
+add_action( 'bp_before_activity_entry_comments', 'communitykit_wall_likes_without_comments' );
+add_action( 'wp_enqueue_scripts', 'communitykit_wall_likes_style' );
+add_filter( 'bp_get_activity_action', 'communitykit_wall_read_filter' );
+add_action( 'bp_activity_after_save', 'communitykit_wall_input_filter' );
+add_filter( 'bp_ajax_querystring', 'communitykit_wall_qs_filter', 111 );
+add_filter( 'bp_activity_multiple_at_mentions_notification', 'communitykit_wall_format_mention_notification', 10, 5 );
+add_filter( 'bp_activity_single_at_mentions_notification', 'communitykit_wall_format_mention_notification', 10, 5 );
+add_action( 'bp_activity_screen_my_activity', 'communitykit_wall_reset_my_new_mentions' );
+add_action( 'bp_before_member_activity_post_form', 'communitykit_wall_fallback_post_form' );
+add_action( 'after_setup_theme', 'communitykit_wall_replace_ajax_handlers', 9999 );
 
 /**
  * URL of a member's activity page (their Wall), optionally with a sub page.
@@ -43,7 +44,7 @@ add_action( 'after_setup_theme', 'buddy_extras_wall_replace_ajax_handlers', 9999
  * @param string $sub     Sub page slug, e.g. news-feed.
  * @return string
  */
-function buddy_extras_wall_url( $user_id, $sub = '' ) {
+function communitykit_wall_url( $user_id, $sub = '' ) {
 	$chunks = array( bp_get_activity_slug() );
 
 	if ( '' !== $sub ) {
@@ -62,7 +63,7 @@ function buddy_extras_wall_url( $user_id, $sub = '' ) {
  * @param string $suffix  Text after the name, inside the link (e.g. "'s").
  * @return string HTML.
  */
-function buddy_extras_wall_user_link( $user_id, $suffix = '' ) {
+function communitykit_wall_user_link( $user_id, $suffix = '' ) {
 	return '<a href="' . esc_url( bp_members_get_user_url( (int) $user_id ) ) . '">' . esc_html( bp_core_get_user_displayname( (int) $user_id ) . $suffix ) . '</a>';
 }
 
@@ -78,17 +79,17 @@ function buddy_extras_wall_user_link( $user_id, $suffix = '' ) {
  * @param int          $poster_user_id  Who mentioned the member.
  * @return string|array
  */
-function buddy_extras_wall_format_mention_notification( $notification, $at_mention_link, $total_items, $activity_id, $poster_user_id ) {
-	$activity_link = buddy_extras_wall_url( bp_loggedin_user_id() );
+function communitykit_wall_format_mention_notification( $notification, $at_mention_link, $total_items, $activity_id, $poster_user_id ) {
+	$activity_link = communitykit_wall_url( bp_loggedin_user_id() );
 	/* translators: %s: member username */
-	$title = sprintf( __( '@%s Mentions', 'buddy-extras' ), bp_get_loggedin_user_username() );
+	$title = sprintf( __( '@%s Mentions', 'communitykit-for-buddypress' ), bp_get_loggedin_user_username() );
 
 	if ( (int) $total_items > 1 ) {
 		/* translators: %1$d: number of new mentions */
-		$text = sprintf( __( 'You have %1$d new mentions', 'buddy-extras' ), (int) $total_items );
+		$text = sprintf( __( 'You have %1$d new mentions', 'communitykit-for-buddypress' ), (int) $total_items );
 	} else {
 		/* translators: %1$s: member name */
-		$text = sprintf( __( '%1$s mentioned you', 'buddy-extras' ), bp_core_get_user_displayname( $poster_user_id ) );
+		$text = sprintf( __( '%1$s mentioned you', 'communitykit-for-buddypress' ), bp_core_get_user_displayname( $poster_user_id ) );
 	}
 
 	if ( is_array( $notification ) ) {
@@ -109,7 +110,7 @@ function buddy_extras_wall_format_mention_notification( $notification, $at_menti
  *
  * @since 1.0.0
  */
-function buddy_extras_wall_reset_my_new_mentions() {
+function communitykit_wall_reset_my_new_mentions() {
 	if ( bp_is_my_profile() ) {
 		bp_activity_clear_new_mentions( bp_loggedin_user_id() );
 	}
@@ -126,7 +127,7 @@ function buddy_extras_wall_reset_my_new_mentions() {
  * @param int|null $activity_id Activity id; the current loop item if null.
  * @return int
  */
-function buddy_extras_wall_has_likes( $activity_id = null ) {
+function communitykit_wall_has_likes( $activity_id = null ) {
 	if ( null === $activity_id ) {
 		$activity_id = bp_get_activity_id();
 	}
@@ -142,8 +143,8 @@ function buddy_extras_wall_has_likes( $activity_id = null ) {
  *
  * @since 1.0.0
  */
-function buddy_extras_wall_likes() {
-	echo wp_kses_post( buddy_extras_wall_get_likes( bp_get_activity_id() ) );
+function communitykit_wall_likes() {
+	echo wp_kses_post( communitykit_wall_get_likes( bp_get_activity_id() ) );
 }
 
 /**
@@ -154,16 +155,16 @@ function buddy_extras_wall_likes() {
  *
  * @since 1.4.0
  */
-function buddy_extras_wall_likes_without_comments() {
-	if ( buddy_extras_theme_integration() || bp_activity_get_comment_count() ) {
+function communitykit_wall_likes_without_comments() {
+	if ( communitykit_theme_integration() || bp_activity_get_comment_count() ) {
 		return;
 	}
 
-	$likes = trim( wp_strip_all_tags( buddy_extras_wall_get_likes( bp_get_activity_id() ) ) );
+	$likes = trim( wp_strip_all_tags( communitykit_wall_get_likes( bp_get_activity_id() ) ) );
 
 	if ( '' !== $likes ) {
 		// Not a paragraph: the template packs space those themselves.
-		echo '<div class="activity-like-count buddy-extras-like-count">' . esc_html( $likes ) . '</div>';
+		echo '<div class="activity-like-count communitykit-like-count">' . esc_html( $likes ) . '</div>';
 	}
 }
 
@@ -174,17 +175,17 @@ function buddy_extras_wall_likes_without_comments() {
  *
  * @since 1.4.0
  */
-function buddy_extras_wall_likes_style() {
-	if ( buddy_extras_theme_integration() || ! function_exists( 'is_buddypress' ) || ! is_buddypress() ) {
+function communitykit_wall_likes_style() {
+	if ( communitykit_theme_integration() || ! function_exists( 'is_buddypress' ) || ! is_buddypress() ) {
 		return;
 	}
 
-	wp_register_style( 'buddy_extras_wall', false, array(), BUDDY_EXTRAS_VERSION );
-	wp_enqueue_style( 'buddy_extras_wall' );
+	wp_register_style( 'communitykit_wall', false, array(), COMMUNITYKIT_VERSION );
+	wp_enqueue_style( 'communitykit_wall' );
 	wp_add_inline_style(
-		'buddy_extras_wall',
-		'#buddypress .buddy-extras-like-count{margin:0 0 10px;margin-inline-start:80px}'
-		. '#buddypress.buddypress-wrap .buddy-extras-like-count{margin:1em 5% 10px}'
+		'communitykit_wall',
+		'#buddypress .communitykit-like-count{margin:0 0 10px;margin-inline-start:80px}'
+		. '#buddypress.buddypress-wrap .communitykit-like-count{margin:1em 5% 10px}'
 	);
 }
 
@@ -199,7 +200,7 @@ function buddy_extras_wall_likes_style() {
  * @param int $activity_id Activity id.
  * @return string HTML: an <li>, wrapped in a <ul> when the item has no comments.
  */
-function buddy_extras_wall_get_likes( $activity_id ) {
+function communitykit_wall_get_likes( $activity_id ) {
 	static $ran = array();
 
 	$activity_id = (int) $activity_id;
@@ -211,14 +212,14 @@ function buddy_extras_wall_get_likes( $activity_id ) {
 
 	$ran[ $activity_id ] = true;
 
-	$count = buddy_extras_wall_has_likes( $activity_id );
+	$count = communitykit_wall_has_likes( $activity_id );
 
 	if ( 0 === $count ) {
 		return '';
 	}
 
-	$subject   = ( 1 === $count ) ? __( 'person', 'buddy-extras' ) : __( 'people', 'buddy-extras' );
-	$verb      = ( $count > 1 ) ? __( 'like', 'buddy-extras' ) : __( 'likes', 'buddy-extras' );
+	$subject   = ( 1 === $count ) ? __( 'person', 'communitykit-for-buddypress' ) : __( 'people', 'communitykit-for-buddypress' );
+	$verb      = ( $count > 1 ) ? __( 'like', 'communitykit-for-buddypress' ) : __( 'likes', 'communitykit-for-buddypress' );
 	$count_txt = number_format_i18n( $count ) . ' ';
 
 	// "You like this" when the logged-in member likes the item.
@@ -227,22 +228,22 @@ function buddy_extras_wall_get_likes( $activity_id ) {
 
 		if ( ! empty( $favorites ) && in_array( $activity_id, array_map( 'intval', (array) $favorites ), true ) ) {
 			$count_txt = '';
-			$verb      = __( 'like', 'buddy-extras' );
+			$verb      = __( 'like', 'communitykit-for-buddypress' );
 
 			if ( 1 === $count ) {
-				$subject = __( 'You', 'buddy-extras' );
+				$subject = __( 'You', 'communitykit-for-buddypress' );
 			} else {
 				$others = $count - 1;
 				/* translators: %s: number of other people who like the item. */
-				$subject = sprintf( _n( 'You and %s other person', 'You and %s other people', $others, 'buddy-extras' ), number_format_i18n( $others ) );
+				$subject = sprintf( _n( 'You and %s other person', 'You and %s other people', $others, 'communitykit-for-buddypress' ), number_format_i18n( $others ) );
 			}
 		}
 	}
 
-	$html = '<li class="activity-like-count">' . esc_html( $count_txt . $subject . ' ' . $verb . ' ' . __( 'this', 'buddy-extras' ) ) . '.</li>';
+	$html = '<li class="activity-like-count">' . esc_html( $count_txt . $subject . ' ' . $verb . ' ' . __( 'this', 'communitykit-for-buddypress' ) ) . '.</li>';
 
 	// Outside the loop (an AJAX like) the comment count comes from the item itself.
-	if ( buddy_extras_get_loop_activity_id() ) {
+	if ( communitykit_get_loop_activity_id() ) {
 		$has_comments = (bool) bp_activity_get_comment_count();
 	} else {
 		$has_comments = false;
@@ -268,7 +269,7 @@ function buddy_extras_wall_get_likes( $activity_id ) {
 	 * @param int    $activity_id Activity id.
 	 * @param int    $count       Number of likes.
 	 */
-	return (string) apply_filters( 'buddy_extras_wall_likes_html', $html, $activity_id, $count );
+	return (string) apply_filters( 'communitykit_wall_likes_html', $html, $activity_id, $count );
 }
 
 /**
@@ -279,14 +280,14 @@ function buddy_extras_wall_get_likes( $activity_id ) {
  * @param string $action Activity action HTML.
  * @return string
  */
-function buddy_extras_wall_read_filter( $action ) {
-	$activity_id = buddy_extras_get_loop_activity_id();
+function communitykit_wall_read_filter( $action ) {
+	$activity_id = communitykit_get_loop_activity_id();
 
 	if ( ! $activity_id ) {
 		return $action;
 	}
 
-	$wall_action = bp_activity_get_meta( $activity_id, BUDDY_EXTRAS_WALL_ACTION_META );
+	$wall_action = bp_activity_get_meta( $activity_id, COMMUNITYKIT_WALL_ACTION_META );
 
 	if ( $wall_action ) {
 		// The stored action is HTML built when the item was saved (also by BuddyBoss
@@ -306,7 +307,7 @@ function buddy_extras_wall_read_filter( $action ) {
  *
  * @param BP_Activity_Activity $activity The saved item.
  */
-function buddy_extras_wall_input_filter( $activity ) {
+function communitykit_wall_input_filter( $activity ) {
 	$user_id   = (int) bp_loggedin_user_id();
 	$target_id = (int) bp_displayed_user_id();
 	$action    = (string) bp_current_action();
@@ -317,7 +318,7 @@ function buddy_extras_wall_input_filter( $activity ) {
 	}
 
 	$new_action = false;
-	$user_link  = buddy_extras_wall_user_link( $user_id );
+	$user_link  = communitykit_wall_user_link( $user_id );
 
 	if ( ( 'just-me' === $action && $user_id === $target_id ) || 'forum' === $action ) {
 		// An @mention, a status update or a forum post.
@@ -342,25 +343,25 @@ function buddy_extras_wall_input_filter( $activity ) {
 			// The name BuddyPress itself uses in @mentions (the username or the
 			// profile slug, depending on the site).
 			$mentioned_link  = '<a href="' . esc_url( bp_members_get_user_url( $uids[0] ) ) . '">@' . esc_html( (string) bp_activity_get_user_mentionname( $uids[0] ) ) . '</a>';
-			$mentions_action = ' ' . esc_html__( 'mentioned', 'buddy-extras' ) . ' ' . $mentioned_link;
+			$mentions_action = ' ' . esc_html__( 'mentioned', 'communitykit-for-buddypress' ) . ' ' . $mentioned_link;
 		} elseif ( $len > 1 ) {
-			$mentions_action = ' ' . esc_html__( 'mentioned', 'buddy-extras' ) . ' ' . $len . ' ' . esc_html__( 'people', 'buddy-extras' );
+			$mentions_action = ' ' . esc_html__( 'mentioned', 'communitykit-for-buddypress' ) . ' ' . $len . ' ' . esc_html__( 'people', 'communitykit-for-buddypress' );
 		}
 
 		if ( 'forum' === $action ) {
 			$new_action = str_replace( ' replied to the forum topic', $mentions_action . ' in the forum topic', $activity->action );
 		} elseif ( $len > 0 ) {
-			$new_action = $user_link . $mentions_action . ' ' . esc_html__( 'in a public message', 'buddy-extras' );
+			$new_action = $user_link . $mentions_action . ' ' . esc_html__( 'in a public message', 'communitykit-for-buddypress' );
 		}
-	} elseif ( 'just-me' === $action && $user_id !== $target_id && ( buddy_extras_wall_is_friend( $target_id ) || buddy_extras_current_user_is_admin() ) ) {
+	} elseif ( 'just-me' === $action && $user_id !== $target_id && ( communitykit_wall_is_friend( $target_id ) || communitykit_current_user_is_admin() ) ) {
 		// A post on someone else's Wall. As in the post form, only friends (and
 		// site admins) write on a Wall; anyone else's post stays a plain @mention.
 		/* translators: 1: link to the poster's profile, 2: link to the profile owner's profile (with "'s"). */
-		$new_action = sprintf( esc_html__( '%1$s wrote on %2$s Wall', 'buddy-extras' ), $user_link, buddy_extras_wall_user_link( $target_id, '\'s' ) );
+		$new_action = sprintf( esc_html__( '%1$s wrote on %2$s Wall', 'communitykit-for-buddypress' ), $user_link, communitykit_wall_user_link( $target_id, '\'s' ) );
 	}
 
 	if ( $new_action ) {
-		bp_activity_update_meta( $activity->id, BUDDY_EXTRAS_WALL_ACTION_META, $new_action );
+		bp_activity_update_meta( $activity->id, COMMUNITYKIT_WALL_ACTION_META, $new_action );
 	}
 }
 
@@ -371,7 +372,7 @@ function buddy_extras_wall_input_filter( $activity ) {
  *
  * @return false
  */
-function buddy_extras_wall_no_activities() {
+function communitykit_wall_no_activities() {
 	return false;
 }
 
@@ -383,8 +384,8 @@ function buddy_extras_wall_no_activities() {
  * @param string $qs BuddyPress AJAX query string.
  * @return string
  */
-function buddy_extras_wall_qs_filter( $qs ) {
-	Buddy_Extras_Wall::$ajax_qs = $qs;
+function communitykit_wall_qs_filter( $qs ) {
+	CommunityKit_Wall::$ajax_qs = $qs;
 
 	$action = (string) bp_current_action();
 
@@ -397,7 +398,7 @@ function buddy_extras_wall_qs_filter( $qs ) {
 		$page = (int) $m[1];
 	}
 
-	$wall       = buddy_extras_wall();
+	$wall       = communitykit_wall();
 	$activities = null;
 
 	if ( $wall ) {
@@ -405,7 +406,7 @@ function buddy_extras_wall_qs_filter( $qs ) {
 	}
 
 	if ( ! $activities ) {
-		add_filter( 'bp_has_activities', 'buddy_extras_wall_no_activities' );
+		add_filter( 'bp_has_activities', 'communitykit_wall_no_activities' );
 	}
 
 	// A member's own News Feed holds the items of their private and hidden
@@ -426,7 +427,7 @@ function buddy_extras_wall_qs_filter( $qs ) {
  * @param int|null $user_id Other member; the displayed member if null.
  * @return bool
  */
-function buddy_extras_wall_is_friend( $user_id = null ) {
+function communitykit_wall_is_friend( $user_id = null ) {
 	if ( null === $user_id ) {
 		$user_id = bp_displayed_user_id();
 	}
@@ -443,13 +444,13 @@ function buddy_extras_wall_is_friend( $user_id = null ) {
  *
  * @return string Plain text.
  */
-function buddy_extras_wall_post_refusal() {
-	if ( ! bp_is_user() || bp_is_my_profile() || buddy_extras_wall_is_friend() || buddy_extras_current_user_is_admin() ) {
+function communitykit_wall_post_refusal() {
+	if ( ! bp_is_user() || bp_is_my_profile() || communitykit_wall_is_friend() || communitykit_current_user_is_admin() ) {
 		return '';
 	}
 
 	/* translators: %s: member's name. */
-	return sprintf( __( 'You and %s are not friends. Only friends can write on each other\'s Wall.', 'buddy-extras' ), bp_get_displayed_user_fullname() );
+	return sprintf( __( 'You and %s are not friends. Only friends can write on each other\'s Wall.', 'communitykit-for-buddypress' ), bp_get_displayed_user_fullname() );
 }
 
 /**
@@ -460,8 +461,8 @@ function buddy_extras_wall_post_refusal() {
  *
  * @since 1.0.0
  */
-function buddy_extras_wall_fallback_post_form() {
-	if ( buddy_extras_theme_integration() || ! is_user_logged_in() || bp_is_my_profile() ) {
+function communitykit_wall_fallback_post_form() {
+	if ( communitykit_theme_integration() || ! is_user_logged_in() || bp_is_my_profile() ) {
 		return;
 	}
 
@@ -469,7 +470,7 @@ function buddy_extras_wall_fallback_post_form() {
 		return;
 	}
 
-	if ( buddy_extras_wall_is_friend() || buddy_extras_current_user_is_admin() ) {
+	if ( communitykit_wall_is_friend() || communitykit_current_user_is_admin() ) {
 		bp_get_template_part( 'activity/post-form' );
 	}
 }
@@ -483,7 +484,7 @@ function buddy_extras_wall_fallback_post_form() {
  * @since 1.0.0
  * @since 1.7.0 Refuses such a post by a member who is not a friend.
  */
-function buddy_extras_wall_post_update() {
+function communitykit_wall_post_update() {
 	// This handler answers in bp-legacy's format. With another template pack in use
 	// (Nouveau answers in JSON) step aside, so BuddyPress's own handler runs.
 	if ( 'legacy' !== bp_get_theme_compat_id() ) {
@@ -501,18 +502,19 @@ function buddy_extras_wall_post_update() {
 	}
 
 	if ( empty( $_POST['content'] ) || ! is_string( $_POST['content'] ) ) {
-		exit( '-1<div id="message" class="error"><p>' . esc_html__( 'Please enter some content to post.', 'buddy-extras' ) . '</p></div>' );
+		exit( '-1<div id="message" class="error"><p>' . esc_html__( 'Please enter some content to post.', 'communitykit-for-buddypress' ) . '</p></div>' );
 	}
 
-	// Passed on as BuddyPress's own handler does: BuddyPress filters activity
-	// content with kses before saving it and strips the slashes on output.
-	$content     = $_POST['content']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitised by BuddyPress (bp_activity_filter_kses), like bp_legacy_theme_post_update().
+	// The HTML a post may hold, slashed again: BuddyPress's save functions
+	// expect it so, allow fewer tags still (bp_activity_filter_kses) and take
+	// the slashes off on output.
+	$content     = wp_slash( wp_kses_post( wp_unslash( $_POST['content'] ) ) );
 	$object      = isset( $_POST['object'] ) ? sanitize_key( wp_unslash( $_POST['object'] ) ) : '';
 	$item_id     = isset( $_POST['item_id'] ) ? absint( $_POST['item_id'] ) : 0;
 	$activity_id = false;
 
 	if ( '' === $object && function_exists( 'bp_activity_post_update' ) ) {
-		$refusal = buddy_extras_wall_post_refusal();
+		$refusal = communitykit_wall_post_refusal();
 		if ( '' !== $refusal ) {
 			exit( '-1<div id="message" class="error"><p>' . esc_html( $refusal ) . '</p></div>' );
 		}
@@ -547,7 +549,7 @@ function buddy_extras_wall_post_update() {
 	}
 
 	if ( ! $activity_id ) {
-		exit( '-1<div id="message" class="error"><p>' . esc_html__( 'There was a problem posting your update, please try again.', 'buddy-extras' ) . '</p></div>' );
+		exit( '-1<div id="message" class="error"><p>' . esc_html__( 'There was a problem posting your update, please try again.', 'communitykit-for-buddypress' ) . '</p></div>' );
 	}
 
 	if ( bp_has_activities( 'include=' . (int) $activity_id ) ) {
@@ -571,7 +573,7 @@ function buddy_extras_wall_post_update() {
  *
  * @return int Activity id.
  */
-function buddy_extras_wall_verify_favorite_request() {
+function communitykit_wall_verify_favorite_request() {
 	if ( ! bp_is_post_request() || ! is_user_logged_in() ) {
 		exit( '-1' );
 	}
@@ -586,7 +588,7 @@ function buddy_extras_wall_verify_favorite_request() {
 	$activity_id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
 	$activity    = new BP_Activity_Activity( $activity_id );
 
-	if ( empty( $activity->id ) || ! bp_activity_user_can_read( $activity, bp_loggedin_user_id() ) || ! buddy_extras_user_can_see_activity( $activity ) ) {
+	if ( empty( $activity->id ) || ! bp_activity_user_can_read( $activity, bp_loggedin_user_id() ) || ! communitykit_user_can_see_activity( $activity ) ) {
 		exit( '-1' );
 	}
 
@@ -599,33 +601,33 @@ function buddy_extras_wall_verify_favorite_request() {
  *
  * @since 1.0.0
  */
-function buddy_extras_wall_mark_favorite() {
-	$activity_id = buddy_extras_wall_verify_favorite_request();
+function communitykit_wall_mark_favorite() {
+	$activity_id = communitykit_wall_verify_favorite_request();
 	$liked       = bp_activity_add_user_favorite( $activity_id );
 
 	wp_send_json(
 		array(
-			'but_text'   => $liked ? __( 'Unlike', 'buddy-extras' ) : __( 'Like', 'buddy-extras' ),
-			'num_likes'  => buddy_extras_wall_get_likes( $activity_id ),
-			'like_count' => buddy_extras_wall_has_likes( $activity_id ),
+			'but_text'   => $liked ? __( 'Unlike', 'communitykit-for-buddypress' ) : __( 'Like', 'communitykit-for-buddypress' ),
+			'num_likes'  => communitykit_wall_get_likes( $activity_id ),
+			'like_count' => communitykit_wall_has_likes( $activity_id ),
 		)
 	);
 }
 
 /**
- * Unlikes an item (AJAX "activity_mark_unfav"); answers like buddy_extras_wall_mark_favorite().
+ * Unlikes an item (AJAX "activity_mark_unfav"); answers like communitykit_wall_mark_favorite().
  *
  * @since 1.0.0
  */
-function buddy_extras_wall_unmark_favorite() {
-	$activity_id = buddy_extras_wall_verify_favorite_request();
+function communitykit_wall_unmark_favorite() {
+	$activity_id = communitykit_wall_verify_favorite_request();
 	$unliked     = bp_activity_remove_user_favorite( $activity_id );
 
 	wp_send_json(
 		array(
-			'but_text'   => $unliked ? __( 'Like', 'buddy-extras' ) : __( 'Unlike', 'buddy-extras' ),
-			'num_likes'  => buddy_extras_wall_get_likes( $activity_id ),
-			'like_count' => buddy_extras_wall_has_likes( $activity_id ),
+			'but_text'   => $unliked ? __( 'Like', 'communitykit-for-buddypress' ) : __( 'Unlike', 'communitykit-for-buddypress' ),
+			'num_likes'  => communitykit_wall_get_likes( $activity_id ),
+			'like_count' => communitykit_wall_has_likes( $activity_id ),
 		)
 	);
 }
@@ -639,14 +641,14 @@ function buddy_extras_wall_unmark_favorite() {
  *
  * @since 1.0.0
  */
-function buddy_extras_wall_replace_ajax_handlers() {
+function communitykit_wall_replace_ajax_handlers() {
 	remove_action( 'wp_ajax_post_update', 'bp_legacy_theme_post_update' );
-	add_action( 'wp_ajax_post_update', 'buddy_extras_wall_post_update' );
+	add_action( 'wp_ajax_post_update', 'communitykit_wall_post_update' );
 
-	if ( buddy_extras_theme_integration() ) {
+	if ( communitykit_theme_integration() ) {
 		remove_action( 'wp_ajax_activity_mark_fav', 'bp_legacy_theme_mark_activity_favorite' );
 		remove_action( 'wp_ajax_activity_mark_unfav', 'bp_legacy_theme_unmark_activity_favorite' );
-		add_action( 'wp_ajax_activity_mark_fav', 'buddy_extras_wall_mark_favorite' );
-		add_action( 'wp_ajax_activity_mark_unfav', 'buddy_extras_wall_unmark_favorite' );
+		add_action( 'wp_ajax_activity_mark_fav', 'communitykit_wall_mark_favorite' );
+		add_action( 'wp_ajax_activity_mark_unfav', 'communitykit_wall_unmark_favorite' );
 	}
 }

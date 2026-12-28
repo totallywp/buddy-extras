@@ -6,7 +6,7 @@
  * function_exists() before calling them.
  * Signatures follow bbPress 2.6.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable -- Declarations only.

@@ -5,7 +5,7 @@
  * Loaded by the registry (includes/core/modules/registry.php) on its first
  * read, also from uninstall.php without the plugin: only callables here.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -14,17 +14,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-buddy_extras_register_module(
+communitykit_register_module(
 	'edit_activity',
 	array(
 		'label'       => function () {
-			return __( 'Edit Activity', 'buddy-extras' );
+			return __( 'Edit Activity', 'communitykit-for-buddypress' );
 		},
 		'description' => function () {
-			return __( 'Members can edit their own updates and replies. Edited posts say so.', 'buddy-extras' );
+			return __( 'Members can edit their own updates and replies. Edited posts say so.', 'communitykit-for-buddypress' );
 		},
 		'summary'     => function () {
-			return __( 'Members edit their own updates and replies, and edited posts say so.', 'buddy-extras' );
+			return __( 'Members edit their own updates and replies, and edited posts say so.', 'communitykit-for-buddypress' );
 		},
 		'group'       => 'posting',
 		'group_order' => 90,
@@ -33,14 +33,14 @@ buddy_extras_register_module(
 		'since'       => '1.2.0',
 		// The BuddyPress Edit Activity plugin adds its own Edit buttons.
 		'requires'    => function () {
-			$missing = buddy_extras_module_bp_requirements( array( 'activity' ) );
-			if ( array( 'buddypress' ) !== $missing && buddy_extras_edit_activity_plugin_active() ) {
+			$missing = communitykit_module_bp_requirements( array( 'activity' ) );
+			if ( array( 'buddypress' ) !== $missing && communitykit_edit_activity_plugin_active() ) {
 				$missing[] = 'buddypress-edit-activity';
 			}
 
 			return $missing;
 		},
-		// See buddy_extras_default_settings() for what each one does.
+		// See communitykit_default_settings() for what each one does.
 		'settings'    => array(
 			'edit_activity_access'           => array(
 				'default'  => 'author',
@@ -63,7 +63,7 @@ buddy_extras_register_module(
 				'sanitize' => function ( $value ) {
 					$minutes = is_scalar( $value ) && is_numeric( $value ) ? (int) $value : 0;
 
-					return max( 0, min( BUDDY_EXTRAS_EDIT_ACTIVITY_MAX_TIMEOUT, $minutes ) );
+					return max( 0, min( COMMUNITYKIT_EDIT_ACTIVITY_MAX_TIMEOUT, $minutes ) );
 				},
 			),
 			'edit_activity_admins_unlimited' => array(
@@ -73,16 +73,16 @@ buddy_extras_register_module(
 		),
 		'tab'         => array(
 			'id'     => 'edit-activity',
-			'render' => array( 'Buddy_Extras_Settings', 'render_edit_activity_tab' ),
+			'render' => array( 'CommunityKit_Settings', 'render_edit_activity_tab' ),
 			'order'  => 50,
 		),
 		// The functions are loaded whenever BuddyPress is active (the settings
 		// page, the copy from the old plugin and the tests use them); the
 		// hooks only while the module is active.
 		'load'        => function ( $active ) {
-			require_once BUDDY_EXTRAS_DIR . 'includes/edit-activity/edit-activity.php';
+			require_once COMMUNITYKIT_DIR . 'includes/edit-activity/edit-activity.php';
 			if ( $active ) {
-				buddy_extras_edit_activity_setup();
+				communitykit_edit_activity_setup();
 			}
 		},
 		'load_order'  => 20,

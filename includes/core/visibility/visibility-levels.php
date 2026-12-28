@@ -16,12 +16,12 @@
  *   onlyme (the owner), grouponly (confirmed, not banned members of the
  *   item's group). Anything unknown is seen by nobody else.
  *
- * buddy_extras_visibility_allows() and buddy_extras_visibility_sql() give the
+ * communitykit_visibility_allows() and communitykit_visibility_sql() give the
  * same answer; tests/integration/core/test-visibility.php checks every level
  * against every kind of viewer in both. Nothing here calls BuddyPress at
  * file load: this file is loaded before BuddyPress.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -44,7 +44,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param mixed $context Context (a name or an array; anything else is the empty context).
  * @return array{name: string, group: bool|null, levels: string[]|null, default: string}
  */
-function buddy_extras_visibility_context( $context ) {
+function communitykit_visibility_context( $context ) {
 	if ( is_string( $context ) ) {
 		$context = array( 'name' => $context );
 	}
@@ -68,11 +68,11 @@ function buddy_extras_visibility_context( $context ) {
  *
  * @since 1.5.0
  *
- * @param string|array<string, mixed> $context Optional. See buddy_extras_visibility_context().
+ * @param string|array<string, mixed> $context Optional. See communitykit_visibility_context().
  * @return string[]
  */
-function buddy_extras_visibility_levels( $context = array() ) {
-	$context = buddy_extras_visibility_context( $context );
+function communitykit_visibility_levels( $context = array() ) {
+	$context = communitykit_visibility_context( $context );
 	$levels  = array( 'public', 'loggedin', 'friends', 'onlyme', 'grouponly' );
 
 	if ( false === $context['group'] ) {
@@ -84,8 +84,8 @@ function buddy_extras_visibility_levels( $context = array() ) {
 
 	/**
 	 * Filters the audience levels offered in a context. A level added here
-	 * must also be answered through the buddy_extras_visibility_allows and
-	 * buddy_extras_visibility_sql filters (otherwise nobody but the owner
+	 * must also be answered through the communitykit_visibility_allows and
+	 * communitykit_visibility_sql filters (otherwise nobody but the owner
 	 * and moderators sees it).
 	 *
 	 * @since 1.5.0
@@ -93,7 +93,7 @@ function buddy_extras_visibility_levels( $context = array() ) {
 	 * @param string[]             $levels  Level names.
 	 * @param array<string, mixed> $context Normalised context.
 	 */
-	return array_values( array_unique( array_map( 'strval', (array) apply_filters( 'buddy_extras_visibility_levels', array_values( $levels ), $context ) ) ) );
+	return array_values( array_unique( array_map( 'strval', (array) apply_filters( 'communitykit_visibility_levels', array_values( $levels ), $context ) ) ) );
 }
 
 /**
@@ -104,12 +104,12 @@ function buddy_extras_visibility_levels( $context = array() ) {
  * @since 1.5.0
  *
  * @param mixed                       $level   Level.
- * @param string|array<string, mixed> $context Optional. See buddy_extras_visibility_context().
+ * @param string|array<string, mixed> $context Optional. See communitykit_visibility_context().
  * @return string
  */
-function buddy_extras_visibility_sanitize( $level, $context = array() ) {
-	$context = buddy_extras_visibility_context( $context );
-	$levels  = buddy_extras_visibility_levels( $context );
+function communitykit_visibility_sanitize( $level, $context = array() ) {
+	$context = communitykit_visibility_context( $context );
+	$levels  = communitykit_visibility_levels( $context );
 	$level   = is_string( $level ) ? strtolower( trim( $level ) ) : '';
 
 	if ( in_array( $level, $levels, true ) ) {
@@ -127,7 +127,7 @@ function buddy_extras_visibility_sanitize( $level, $context = array() ) {
  * @param int|null $viewer_id User id, 0 for a logged-out visitor, null for the current user.
  * @return int
  */
-function buddy_extras_visibility_resolve_viewer( $viewer_id ) {
+function communitykit_visibility_resolve_viewer( $viewer_id ) {
 	return null === $viewer_id ? (int) get_current_user_id() : max( 0, (int) $viewer_id );
 }
 
@@ -141,7 +141,7 @@ function buddy_extras_visibility_resolve_viewer( $viewer_id ) {
  * @param int $user_id User id (0 = logged out).
  * @return bool
  */
-function buddy_extras_visibility_is_moderator( $user_id ) {
+function communitykit_visibility_is_moderator( $user_id ) {
 	$user_id = (int) $user_id;
 	return $user_id > 0 && function_exists( 'bp_user_can' ) && bp_user_can( $user_id, 'bp_moderate' );
 }
@@ -155,7 +155,7 @@ function buddy_extras_visibility_is_moderator( $user_id ) {
  * @param int $other_id Other user id.
  * @return bool
  */
-function buddy_extras_visibility_are_friends( $user_id, $other_id ) {
+function communitykit_visibility_are_friends( $user_id, $other_id ) {
 	return $user_id > 0 && $other_id > 0 && bp_is_active( 'friends' ) && (bool) friends_check_friendship( (int) $user_id, (int) $other_id );
 }
 
@@ -168,7 +168,7 @@ function buddy_extras_visibility_are_friends( $user_id, $other_id ) {
  * @param int $group_id  Group id.
  * @return bool
  */
-function buddy_extras_visibility_in_group( $viewer_id, $group_id ) {
+function communitykit_visibility_in_group( $viewer_id, $group_id ) {
 	return $viewer_id > 0 && $group_id > 0 && bp_is_active( 'groups' ) && (bool) groups_is_user_member( $viewer_id, $group_id );
 }
 
@@ -182,7 +182,7 @@ function buddy_extras_visibility_in_group( $viewer_id, $group_id ) {
  * @param int|null $group_id  Group id, or null/0 for none.
  * @return bool
  */
-function buddy_extras_visibility_group_allows( $viewer_id, $group_id ) {
+function communitykit_visibility_group_allows( $viewer_id, $group_id ) {
 	$group_id = (int) $group_id;
 
 	if ( $group_id <= 0 ) {
@@ -198,7 +198,7 @@ function buddy_extras_visibility_group_allows( $viewer_id, $group_id ) {
 		return false;
 	}
 
-	return 'public' === $group->status || buddy_extras_visibility_in_group( $viewer_id, $group_id );
+	return 'public' === $group->status || communitykit_visibility_in_group( $viewer_id, $group_id );
 }
 
 /**
@@ -206,7 +206,7 @@ function buddy_extras_visibility_group_allows( $viewer_id, $group_id ) {
  *
  * @since 1.5.0
  *
- * @param string               $level     Level (see buddy_extras_visibility_levels()).
+ * @param string               $level     Level (see communitykit_visibility_levels()).
  * @param int                  $owner_id  The item's owner.
  * @param int|null             $viewer_id User id, 0 for a logged-out visitor, null for the current user.
  * @param array<string, mixed> $args {
@@ -218,17 +218,17 @@ function buddy_extras_visibility_group_allows( $viewer_id, $group_id ) {
  * }
  * @return bool
  */
-function buddy_extras_visibility_allows( $level, $owner_id, $viewer_id = null, $args = array() ) {
-	$viewer_id = buddy_extras_visibility_resolve_viewer( $viewer_id );
+function communitykit_visibility_allows( $level, $owner_id, $viewer_id = null, $args = array() ) {
+	$viewer_id = communitykit_visibility_resolve_viewer( $viewer_id );
 	$owner_id  = (int) $owner_id;
 	$group_id  = isset( $args['group_id'] ) ? (int) $args['group_id'] : 0;
 	$bypass    = ! isset( $args['moderator_bypass'] ) || (bool) $args['moderator_bypass'];
 
-	if ( $bypass && buddy_extras_visibility_is_moderator( $viewer_id ) ) {
+	if ( $bypass && communitykit_visibility_is_moderator( $viewer_id ) ) {
 		$allowed = true;
 	} elseif ( $viewer_id > 0 && $owner_id === $viewer_id ) {
 		$allowed = true;
-	} elseif ( ! buddy_extras_visibility_group_allows( $viewer_id, $group_id ) ) {
+	} elseif ( ! communitykit_visibility_group_allows( $viewer_id, $group_id ) ) {
 		$allowed = false;
 	} else {
 		switch ( $level ) {
@@ -239,10 +239,10 @@ function buddy_extras_visibility_allows( $level, $owner_id, $viewer_id = null, $
 				$allowed = $viewer_id > 0;
 				break;
 			case 'friends':
-				$allowed = buddy_extras_visibility_are_friends( $viewer_id, $owner_id );
+				$allowed = communitykit_visibility_are_friends( $viewer_id, $owner_id );
 				break;
 			case 'grouponly':
-				$allowed = buddy_extras_visibility_in_group( $viewer_id, $group_id );
+				$allowed = communitykit_visibility_in_group( $viewer_id, $group_id );
 				break;
 			default:
 				// onlyme, and anything unknown.
@@ -252,7 +252,7 @@ function buddy_extras_visibility_allows( $level, $owner_id, $viewer_id = null, $
 
 	/**
 	 * Filters whether a viewer may see an item. Listings use
-	 * buddy_extras_visibility_sql (filter of the same name): change both.
+	 * communitykit_visibility_sql (filter of the same name): change both.
 	 *
 	 * @since 1.5.0
 	 *
@@ -262,7 +262,7 @@ function buddy_extras_visibility_allows( $level, $owner_id, $viewer_id = null, $
 	 * @param int                  $viewer_id User id (0 = logged out).
 	 * @param array<string, mixed> $args      Arguments.
 	 */
-	return (bool) apply_filters( 'buddy_extras_visibility_allows', $allowed, $level, $owner_id, $viewer_id, $args );
+	return (bool) apply_filters( 'communitykit_visibility_allows', $allowed, $level, $owner_id, $viewer_id, $args );
 }
 
 /**
@@ -274,7 +274,7 @@ function buddy_extras_visibility_allows( $level, $owner_id, $viewer_id = null, $
  * @param mixed $column Column.
  * @return bool
  */
-function buddy_extras_visibility_valid_column( $column ) {
+function communitykit_visibility_valid_column( $column ) {
 	return is_string( $column ) && (bool) preg_match( '/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', $column );
 }
 
@@ -287,7 +287,7 @@ function buddy_extras_visibility_valid_column( $column ) {
  * @param int    $viewer_id User id.
  * @return string
  */
-function buddy_extras_visibility_group_sql( $column, $viewer_id ) {
+function communitykit_visibility_group_sql( $column, $viewer_id ) {
 	global $wpdb;
 
 	if ( ! bp_is_active( 'groups' ) ) {
@@ -300,7 +300,7 @@ function buddy_extras_visibility_group_sql( $column, $viewer_id ) {
 	);
 
 	if ( $viewer_id > 0 ) {
-		$parts[] = buddy_extras_visibility_group_member_sql( $column, $viewer_id );
+		$parts[] = communitykit_visibility_group_member_sql( $column, $viewer_id );
 	}
 
 	return '( ' . implode( ' OR ', $parts ) . ' )';
@@ -317,7 +317,7 @@ function buddy_extras_visibility_group_sql( $column, $viewer_id ) {
  * @param int    $viewer_id User id (> 0).
  * @return string
  */
-function buddy_extras_visibility_group_member_sql( $column, $viewer_id ) {
+function communitykit_visibility_group_member_sql( $column, $viewer_id ) {
 	global $wpdb;
 
 	return $wpdb->prepare(
@@ -343,7 +343,7 @@ function buddy_extras_visibility_group_member_sql( $column, $viewer_id ) {
  * @param int    $viewer_id User id (> 0).
  * @return string
  */
-function buddy_extras_visibility_friend_sql( $column, $viewer_id ) {
+function communitykit_visibility_friend_sql( $column, $viewer_id ) {
 	global $wpdb;
 
 	$friends = buddypress()->friends->table_name;
@@ -361,7 +361,7 @@ function buddy_extras_visibility_friend_sql( $column, $viewer_id ) {
 
 /**
  * A WHERE fragment that keeps only the rows the viewer may see: the rule of
- * buddy_extras_visibility_allows() for a level column and an owner column.
+ * communitykit_visibility_allows() for a level column and an owner column.
  * Complete SQL (values prepared), wrapped in parentheses; it uses the
  * subquery aliases bcx_g, bcx_m and bcx_f. Columns that are not plain
  * (alias.)column names give "( 1 = 0 )".
@@ -380,16 +380,16 @@ function buddy_extras_visibility_friend_sql( $column, $viewer_id ) {
  * }
  * @return string
  */
-function buddy_extras_visibility_sql( $level_column, $owner_column, $viewer_id = null, $args = array() ) {
+function communitykit_visibility_sql( $level_column, $owner_column, $viewer_id = null, $args = array() ) {
 	global $wpdb;
 
-	$viewer_id    = buddy_extras_visibility_resolve_viewer( $viewer_id );
+	$viewer_id    = communitykit_visibility_resolve_viewer( $viewer_id );
 	$group_column = isset( $args['group_column'] ) ? $args['group_column'] : '';
 	$bypass       = ! isset( $args['moderator_bypass'] ) || (bool) $args['moderator_bypass'];
 
-	if ( ! buddy_extras_visibility_valid_column( $level_column ) || ! buddy_extras_visibility_valid_column( $owner_column ) || ( '' !== $group_column && ! buddy_extras_visibility_valid_column( $group_column ) ) ) {
+	if ( ! communitykit_visibility_valid_column( $level_column ) || ! communitykit_visibility_valid_column( $owner_column ) || ( '' !== $group_column && ! communitykit_visibility_valid_column( $group_column ) ) ) {
 		$sql = '( 1 = 0 )';
-	} elseif ( $bypass && buddy_extras_visibility_is_moderator( $viewer_id ) ) {
+	} elseif ( $bypass && communitykit_visibility_is_moderator( $viewer_id ) ) {
 		$sql = '( 1 = 1 )';
 	} else {
 		$levels = array( "{$level_column} = 'public'" );
@@ -398,15 +398,15 @@ function buddy_extras_visibility_sql( $level_column, $owner_column, $viewer_id =
 			$levels[] = "{$level_column} = 'loggedin'";
 
 			if ( bp_is_active( 'friends' ) ) {
-				$levels[] = "( {$level_column} = 'friends' AND " . buddy_extras_visibility_friend_sql( $owner_column, $viewer_id ) . ' )';
+				$levels[] = "( {$level_column} = 'friends' AND " . communitykit_visibility_friend_sql( $owner_column, $viewer_id ) . ' )';
 			}
 
 			if ( '' !== $group_column && bp_is_active( 'groups' ) ) {
-				$levels[] = "( {$level_column} = 'grouponly' AND " . buddy_extras_visibility_group_member_sql( $group_column, $viewer_id ) . ' )';
+				$levels[] = "( {$level_column} = 'grouponly' AND " . communitykit_visibility_group_member_sql( $group_column, $viewer_id ) . ' )';
 			}
 		}
 
-		$group   = '' !== $group_column ? buddy_extras_visibility_group_sql( $group_column, $viewer_id ) . ' AND ' : '';
+		$group   = '' !== $group_column ? communitykit_visibility_group_sql( $group_column, $viewer_id ) . ' AND ' : '';
 		$visible = '( ' . $group . '( ' . implode( ' OR ', $levels ) . ' ) )';
 
 		$sql = $viewer_id > 0
@@ -416,7 +416,7 @@ function buddy_extras_visibility_sql( $level_column, $owner_column, $viewer_id =
 
 	/**
 	 * Filters the visibility WHERE fragment. Keep it in step with the
-	 * buddy_extras_visibility_allows filter.
+	 * communitykit_visibility_allows filter.
 	 *
 	 * @since 1.5.0
 	 *
@@ -426,5 +426,5 @@ function buddy_extras_visibility_sql( $level_column, $owner_column, $viewer_id =
 	 * @param int                  $viewer_id    User id (0 = logged out).
 	 * @param array<string, mixed> $args         Arguments.
 	 */
-	return (string) apply_filters( 'buddy_extras_visibility_sql', $sql, $level_column, $owner_column, $viewer_id, $args );
+	return (string) apply_filters( 'communitykit_visibility_sql', $sql, $level_column, $owner_column, $viewer_id, $args );
 }

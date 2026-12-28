@@ -9,7 +9,7 @@
  * (includes/core/visibility/visibility-gates.php). Notes:
  * docs/features/privacy.md.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -28,8 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param array<string, int[]> $relations blocks, blocked_by, mutes.
  * @return array<string, int[]>
  */
-function buddy_extras_privacy_relations_off( $relations ) {
-	if ( buddy_extras_is_module_active( 'privacy' ) ) {
+function communitykit_privacy_relations_off( $relations ) {
+	if ( communitykit_is_module_active( 'privacy' ) ) {
 		return $relations;
 	}
 	$relations['blocks']     = array();
@@ -46,8 +46,8 @@ function buddy_extras_privacy_relations_off( $relations ) {
  *
  * @return bool
  */
-function buddy_extras_privacy_mute_offered() {
-	return (bool) buddy_extras_get_setting( 'privacy_mute' );
+function communitykit_privacy_mute_offered() {
+	return (bool) communitykit_get_setting( 'privacy_mute' );
 }
 
 /**
@@ -62,13 +62,13 @@ function buddy_extras_privacy_mute_offered() {
  * @param string $type      block or mute.
  * @return bool
  */
-function buddy_extras_privacy_can( $user_id, $target_id, $type = 'block' ) {
+function communitykit_privacy_can( $user_id, $target_id, $type = 'block' ) {
 	$user_id   = (int) $user_id;
 	$target_id = (int) $target_id;
 	$can       = $user_id > 0 && $target_id > 0 && $user_id !== $target_id
 		&& get_userdata( $user_id ) && get_userdata( $target_id )
-		&& ! buddy_extras_visibility_is_moderator( $user_id ) && ! buddy_extras_visibility_is_moderator( $target_id )
-		&& ( 'block' === $type || ( 'mute' === $type && buddy_extras_privacy_mute_offered() ) );
+		&& ! communitykit_visibility_is_moderator( $user_id ) && ! communitykit_visibility_is_moderator( $target_id )
+		&& ( 'block' === $type || ( 'mute' === $type && communitykit_privacy_mute_offered() ) );
 
 	/**
 	 * Filters whether a member may block or mute another.
@@ -80,7 +80,7 @@ function buddy_extras_privacy_can( $user_id, $target_id, $type = 'block' ) {
 	 * @param int    $target_id Whom.
 	 * @param string $type      block or mute.
 	 */
-	return (bool) apply_filters( 'buddy_extras_privacy_can', $can, $user_id, $target_id, $type );
+	return (bool) apply_filters( 'communitykit_privacy_can', $can, $user_id, $target_id, $type );
 }
 
 /**
@@ -93,17 +93,17 @@ function buddy_extras_privacy_can( $user_id, $target_id, $type = 'block' ) {
  * @param string $type      block or mute.
  * @return bool
  */
-function buddy_extras_privacy_has( $user_id, $target_id, $type = 'block' ) {
-	if ( ! function_exists( 'buddy_extras_member_relation_exists' ) || ! in_array( $type, array( 'block', 'mute' ), true ) ) {
+function communitykit_privacy_has( $user_id, $target_id, $type = 'block' ) {
+	if ( ! function_exists( 'communitykit_member_relation_exists' ) || ! in_array( $type, array( 'block', 'mute' ), true ) ) {
 		return false;
 	}
 
-	return buddy_extras_member_relation_exists( (int) $user_id, (int) $target_id, $type );
+	return communitykit_member_relation_exists( (int) $user_id, (int) $target_id, $type );
 }
 
 /**
  * Blocks or mutes a member. A block also ends what the two share (see
- * buddy_extras_privacy_after_block()).
+ * communitykit_privacy_after_block()).
  *
  * @since 1.5.0
  *
@@ -112,14 +112,14 @@ function buddy_extras_privacy_has( $user_id, $target_id, $type = 'block' ) {
  * @param string $type      block or mute.
  * @return bool Whether the relation exists now.
  */
-function buddy_extras_privacy_add( $user_id, $target_id, $type = 'block' ) {
-	if ( ! buddy_extras_privacy_can( $user_id, $target_id, $type ) || ! function_exists( 'buddy_extras_member_relation_add' ) ) {
+function communitykit_privacy_add( $user_id, $target_id, $type = 'block' ) {
+	if ( ! communitykit_privacy_can( $user_id, $target_id, $type ) || ! function_exists( 'communitykit_member_relation_add' ) ) {
 		return false;
 	}
 
-	$done = buddy_extras_member_relation_add( (int) $user_id, (int) $target_id, $type );
+	$done = communitykit_member_relation_add( (int) $user_id, (int) $target_id, $type );
 	if ( $done && 'block' === $type ) {
-		buddy_extras_privacy_after_block( (int) $user_id, (int) $target_id );
+		communitykit_privacy_after_block( (int) $user_id, (int) $target_id );
 	}
 
 	return $done;
@@ -135,12 +135,12 @@ function buddy_extras_privacy_add( $user_id, $target_id, $type = 'block' ) {
  * @param string $type      block or mute.
  * @return bool Whether the relation is gone now.
  */
-function buddy_extras_privacy_remove( $user_id, $target_id, $type = 'block' ) {
-	if ( ! function_exists( 'buddy_extras_member_relation_remove' ) || ! in_array( $type, array( 'block', 'mute' ), true ) ) {
+function communitykit_privacy_remove( $user_id, $target_id, $type = 'block' ) {
+	if ( ! function_exists( 'communitykit_member_relation_remove' ) || ! in_array( $type, array( 'block', 'mute' ), true ) ) {
 		return false;
 	}
 
-	return buddy_extras_member_relation_remove( (int) $user_id, (int) $target_id, $type );
+	return communitykit_member_relation_remove( (int) $user_id, (int) $target_id, $type );
 }
 
 /**
@@ -154,14 +154,14 @@ function buddy_extras_privacy_remove( $user_id, $target_id, $type = 'block' ) {
  * @param int $user_id   Who blocked.
  * @param int $target_id Whom.
  */
-function buddy_extras_privacy_after_block( $user_id, $target_id ) {
+function communitykit_privacy_after_block( $user_id, $target_id ) {
 	if ( bp_is_active( 'friends' ) && BP_Friends_Friendship::get_friendship_id( $user_id, $target_id ) ) {
 		friends_remove_friend( $user_id, $target_id );
 	}
 
-	if ( function_exists( 'buddy_extras_get_relation_type' ) && buddy_extras_get_relation_type( 'member', 'follow' ) ) {
-		buddy_extras_member_relation_remove( $user_id, $target_id, 'follow' );
-		buddy_extras_member_relation_remove( $target_id, $user_id, 'follow' );
+	if ( function_exists( 'communitykit_get_relation_type' ) && communitykit_get_relation_type( 'member', 'follow' ) ) {
+		communitykit_member_relation_remove( $user_id, $target_id, 'follow' );
+		communitykit_member_relation_remove( $target_id, $user_id, 'follow' );
 	}
 
 	if ( bp_is_active( 'groups' ) && function_exists( 'groups_get_invites' ) ) {
@@ -180,11 +180,11 @@ function buddy_extras_privacy_after_block( $user_id, $target_id ) {
 	}
 
 	// Notifications either got from the other would keep showing their name.
-	if ( bp_is_active( 'notifications' ) && function_exists( 'buddy_extras_privacy_notification_actor' ) ) {
+	if ( bp_is_active( 'notifications' ) && function_exists( 'communitykit_privacy_notification_actor' ) ) {
 		foreach ( array( array( $user_id, $target_id ), array( $target_id, $user_id ) ) as $pair ) {
 			$notifications = BP_Notifications_Notification::get( array( 'user_id' => $pair[0] ) );
 			foreach ( (array) $notifications as $notification ) {
-				if ( buddy_extras_privacy_notification_actor( $notification ) === $pair[1] ) {
+				if ( communitykit_privacy_notification_actor( $notification ) === $pair[1] ) {
 					BP_Notifications_Notification::delete( array( 'id' => (int) $notification->id ) );
 				}
 			}
@@ -199,7 +199,7 @@ function buddy_extras_privacy_after_block( $user_id, $target_id ) {
 	 * @param int $user_id   Who blocked.
 	 * @param int $target_id Whom.
 	 */
-	do_action( 'buddy_extras_privacy_blocked', $user_id, $target_id );
+	do_action( 'communitykit_privacy_blocked', $user_id, $target_id );
 }
 
 /**
@@ -211,10 +211,10 @@ function buddy_extras_privacy_after_block( $user_id, $target_id ) {
  * @param string $type    block or mute.
  * @return int[]
  */
-function buddy_extras_privacy_list( $user_id, $type = 'block' ) {
-	if ( ! function_exists( 'buddy_extras_member_relation_ids' ) ) {
+function communitykit_privacy_list( $user_id, $type = 'block' ) {
+	if ( ! function_exists( 'communitykit_member_relation_ids' ) ) {
 		return array();
 	}
 
-	return array_values( array_filter( array_map( 'intval', buddy_extras_member_relation_ids( (int) $user_id, $type, 'to', array( 'per_page' => 0 ) ) ), 'get_userdata' ) );
+	return array_values( array_filter( array_map( 'intval', communitykit_member_relation_ids( (int) $user_id, $type, 'to', array( 'per_page' => 0 ) ) ), 'get_userdata' ) );
 }

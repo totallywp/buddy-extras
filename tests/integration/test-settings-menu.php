@@ -1,6 +1,6 @@
 <?php
 /**
- * Integration test for the menu of Settings > Buddy Extras (1.6.0):
+ * Integration test for the menu of Settings > CommunityKit (1.6.0):
  *
  * - it lists exactly the modules whose switch is on and that have a page, in
  *   their groups and order; no empty group; a module without a group is
@@ -15,7 +15,7 @@
  * Run through tests/integration/run.sh (wp eval-file). Changes no stored
  * setting: what the page reads is filtered.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals, WordPress.Security.NonceVerification -- Test script run by wp eval-file, not plugin code.
@@ -55,8 +55,8 @@ function tsm_equals( $expected, $actual, $message ) {
  * @return array<string, mixed>
  */
 function tsm_with( $on, $other = array() ) {
-	$settings = buddy_extras_default_settings();
-	foreach ( array_keys( buddy_extras_registered_modules() ) as $id ) {
+	$settings = communitykit_default_settings();
+	foreach ( array_keys( communitykit_registered_modules() ) as $id ) {
 		$settings[ $id ] = in_array( $id, $on, true );
 	}
 	return array_merge( $settings, $other );
@@ -74,7 +74,7 @@ function tsm_page( $tab = null ) {
 		$_GET['tab'] = $tab;
 	}
 	ob_start();
-	Buddy_Extras_Settings::render();
+	CommunityKit_Settings::render();
 	unset( $_GET['tab'] );
 	return (string) ob_get_clean();
 }
@@ -106,24 +106,24 @@ function tsm_marks( $html ) {
 function tsm_notice( $old, $value, $tab = 'general' ) {
 	$GLOBALS['wp_settings_errors'] = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Cleared as at the start of a request.
 	$_POST                         = array(
-		'option_page'                => Buddy_Extras_Settings::GROUP,
-		BUDDY_EXTRAS_SETTINGS_OPTION => array( '_tab' => $tab ),
+		'option_page'                => CommunityKit_Settings::GROUP,
+		COMMUNITYKIT_SETTINGS_OPTION => array( '_tab' => $tab ),
 	);
-	Buddy_Extras_Settings::features_saved( $old, $value );
+	CommunityKit_Settings::features_saved( $old, $value );
 	$_POST  = array();
 	$errors = get_settings_errors();
 	return $errors ? wp_strip_all_tags( $errors[0]['message'] ) : '';
 }
 
 require_once ABSPATH . 'wp-admin/includes/admin.php';
-require_once BUDDY_EXTRAS_DIR . 'includes/class-buddy-extras-settings.php';
+require_once COMMUNITYKIT_DIR . 'includes/class-communitykit-settings.php';
 
 $tsm_filter = function () {
 	global $tsm_settings;
 	return $tsm_settings;
 };
 $tsm_user   = get_current_user_id();
-add_filter( 'pre_option_' . BUDDY_EXTRAS_SETTINGS_OPTION, $tsm_filter );
+add_filter( 'pre_option_' . COMMUNITYKIT_SETTINGS_OPTION, $tsm_filter );
 
 try {
 	$tsm_admins = get_users(
@@ -134,17 +134,17 @@ try {
 		)
 	);
 	wp_set_current_user( (int) $tsm_admins[0] );
-	$tsm_all = array_keys( buddy_extras_registered_modules() );
+	$tsm_all = array_keys( communitykit_registered_modules() );
 
 	// Everything on: every module with a page, in the groups and order of the design.
 	$tsm_settings = tsm_with( $tsm_all );
-	// Those of Buddy Extras Pro, when it is active, are checked in its own test-pro.php.
-	$tsm_pro  = array_column( buddy_extras_pro_module_texts(), 'label' );
+	// Those of CommunityKit Pro, when it is active, are checked in its own test-pro.php.
+	$tsm_pro  = array_column( communitykit_pro_module_texts(), 'label' );
 	$tsm_menu = array_map(
 		function ( $entries ) use ( $tsm_pro ) {
 			return array_values( array_diff( $entries, $tsm_pro ) );
 		},
-		Buddy_Extras_Settings::menu()
+		CommunityKit_Settings::menu()
 	);
 	tsm_equals(
 		array(
@@ -157,7 +157,7 @@ try {
 		'everything on: the groups and their entries, without Bookmarks'
 	);
 	$tsm_rows = array();
-	foreach ( buddy_extras_modules_by_group() as $tsm_group => $tsm_modules ) {
+	foreach ( communitykit_modules_by_group() as $tsm_group => $tsm_modules ) {
 		$tsm_rows = array_merge( $tsm_rows, array_keys( $tsm_modules ) );
 	}
 	sort( $tsm_rows );
@@ -166,7 +166,7 @@ try {
 	tsm_equals( $tsm_sorted, $tsm_rows, 'Features has every module once' );
 
 	// A few on: no empty group, and Following, which stands down for BuddyPress Followers, is in the menu.
-	add_filter( 'buddy_extras_following_followers_plugin_active', '__return_true' );
+	add_filter( 'communitykit_following_followers_plugin_active', '__return_true' );
 	$tsm_settings = tsm_with( array( 'wall', 'edit_activity', 'bookmarks', 'following' ) );
 	tsm_equals(
 		array(
@@ -174,15 +174,15 @@ try {
 			'stream'  => array( 'wall' ),
 			'members' => array( 'following' ),
 		),
-		array_map( 'array_keys', Buddy_Extras_Settings::menu() ),
+		array_map( 'array_keys', CommunityKit_Settings::menu() ),
 		'a few on: only those, no empty group; a module that misses something is there'
 	);
 	$tsm_html = tsm_page();
-	tsm_equals( 0, substr_count( $tsm_html, 'id="buddy-extras-admin-menu-safety"' ), 'no label of an empty group' );
+	tsm_equals( 0, substr_count( $tsm_html, 'id="communitykit-admin-menu-safety"' ), 'no label of an empty group' );
 	tsm_equals( 1, substr_count( $tsm_html, 'aria-current="page"' ), 'one current entry' );
 	tsm_equals( 0, substr_count( $tsm_html, 'aria-label="Settings: Bookmarks"' ), 'Bookmarks is on and has no link' );
 	tsm_equals( 1, substr_count( $tsm_html, 'aria-label="Settings: Following"' ), 'Following has one' );
-	remove_filter( 'buddy_extras_following_followers_plugin_active', '__return_true' );
+	remove_filter( 'communitykit_following_followers_plugin_active', '__return_true' );
 
 	// The page of an address.
 	foreach ( array(
@@ -193,14 +193,14 @@ try {
 		'updates'   => 'general',
 	) as $tsm_tab => $tsm_shown ) {
 		$_GET['tab'] = $tsm_tab;
-		tsm_equals( $tsm_shown, Buddy_Extras_Settings::current_tab(), 'address ' . $tsm_tab );
+		tsm_equals( $tsm_shown, CommunityKit_Settings::current_tab(), 'address ' . $tsm_tab );
 	}
 	unset( $_GET['tab'] );
 	tsm_equals( 2, substr_count( tsm_page( 'reactions' ), 'Reactions is switched off. Switch it on to see its settings.' ), 'the address of a module that is off: above the cards and in its row' );
 	tsm_equals( 0, substr_count( tsm_page( 'nonsense' ), 'is switched off.' ), 'an unknown address: not a word' );
 
 	// A module of another plugin, without a group.
-	buddy_extras_register_module(
+	communitykit_register_module(
 		'tsm_other',
 		array(
 			'label'    => function () {
@@ -210,18 +210,18 @@ try {
 			'tab'      => array(
 				'id'     => 'tsm-other',
 				'render' => function ( $module ) {
-					Buddy_Extras_Settings::render_module_status( $module );
+					CommunityKit_Settings::render_module_status( $module );
 				},
 			),
 		)
 	);
 	$tsm_settings = tsm_with( array( 'tsm_other' ) );
-	tsm_equals( array( 'more' => array( 'tsm-other' => 'Other <b>plugin' ) ), Buddy_Extras_Settings::menu(), 'a module without a group is under "More"' );
+	tsm_equals( array( 'more' => array( 'tsm-other' => 'Other <b>plugin' ) ), CommunityKit_Settings::menu(), 'a module without a group is under "More"' );
 	$tsm_html = tsm_page( 'tsm-other' );
 	tsm_equals( array( 1, 0 ), array( substr_count( $tsm_html, '>More</p>' ), substr_count( $tsm_html, '<b>plugin' ) ), 'its group is printed, its name escaped' );
-	tsm_equals( array( 0, 0 ), array( substr_count( $tsm_html, 'buddy-extras-admin-badge-pro' ), substr_count( $tsm_html, 'buddy-extras-admin-badge-free' ) ), 'no "Free" or "Pro" after the name of another plugin\'s module' );
-	preg_match_all( '/id="buddy-extras-admin-group-([a-z]+)"/', tsm_page(), $tsm_groups );
-	tsm_equals( buddy_extras_module_group_ids(), $tsm_groups[1], 'Features: every group in its place, Site without a module too, More last' );
+	tsm_equals( array( 0, 0 ), array( substr_count( $tsm_html, 'communitykit-admin-badge-pro' ), substr_count( $tsm_html, 'communitykit-admin-badge-free' ) ), 'no "Free" or "Pro" after the name of another plugin\'s module' );
+	preg_match_all( '/id="communitykit-admin-group-([a-z]+)"/', tsm_page(), $tsm_groups );
+	tsm_equals( communitykit_module_group_ids(), $tsm_groups[1], 'Features: every group in its place, Site without a module too, More last' );
 
 	// Every page says the same sentence, and saves its own settings only.
 	$tsm_all[]    = 'tsm_other';
@@ -231,28 +231,28 @@ try {
 	// "Free" in its row and on its page; Pro's are checked in its own test-pro.php.
 	$tsm_marks = tsm_marks( tsm_page() );
 	tsm_equals( array(), $tsm_marks['Other &lt;b&gt;plugin'] ?? null, 'nor in its row on Features' );
-	foreach ( buddy_extras_registered_modules() as $tsm_id => $tsm_module ) {
+	foreach ( communitykit_registered_modules() as $tsm_id => $tsm_module ) {
 		if ( 'free' === $tsm_module['edition'] ) {
 			$tsm_want = $tsm_module['experimental'] ? array( 'Free', 'Experimental' ) : array( 'Free' );
-			tsm_equals( $tsm_want, $tsm_marks[ esc_html( buddy_extras_module_label( $tsm_id ) ) ] ?? null, $tsm_id . ': its marks on Features, in order' );
+			tsm_equals( $tsm_want, $tsm_marks[ esc_html( communitykit_module_label( $tsm_id ) ) ] ?? null, $tsm_id . ': its marks on Features, in order' );
 			if ( $tsm_module['tab'] ) {
 				preg_match( '#<h2>(.*?)</h2>#s', tsm_page( $tsm_module['tab']['id'] ), $tsm_title );
-				tsm_equals( buddy_extras_module_label( $tsm_id ) . ' ' . implode( ' ', $tsm_want ), html_entity_decode( trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( $tsm_title[1] ?? '' ) ) ) ), $tsm_id . ': name and marks in the heading of its page' );
+				tsm_equals( communitykit_module_label( $tsm_id ) . ' ' . implode( ' ', $tsm_want ), html_entity_decode( trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( $tsm_title[1] ?? '' ) ) ) ), $tsm_id . ': name and marks in the heading of its page' );
 			}
 		}
 	}
-	tsm_equals( 16, count( wp_list_filter( buddy_extras_registered_modules(), array( 'edition' => 'free' ) ) ), 'sixteen modules say "Free"' );
+	tsm_equals( 16, count( wp_list_filter( communitykit_registered_modules(), array( 'edition' => 'free' ) ) ), 'sixteen modules say "Free"' );
 
-	foreach ( array_keys( Buddy_Extras_Settings::tabs() ) as $tsm_tab ) {
+	foreach ( array_keys( CommunityKit_Settings::tabs() ) as $tsm_tab ) {
 		tsm_equals( 1, substr_count( tsm_page( $tsm_tab ), 'What is on and has settings is in the menu.' ), $tsm_tab . ': the sentence under the title' );
-		$tsm_keys  = Buddy_Extras_Settings::tab_keys( $tsm_tab );
+		$tsm_keys  = CommunityKit_Settings::tab_keys( $tsm_tab );
 		$tsm_owned = array_merge( $tsm_owned, $tsm_keys );
-		$tsm_saved = Buddy_Extras_Settings::sanitize( array( '_tab' => $tsm_tab ) );
+		$tsm_saved = CommunityKit_Settings::sanitize( array( '_tab' => $tsm_tab ) );
 		$tsm_kept  = array_diff_key( $tsm_settings, array_flip( $tsm_keys ) );
 		tsm_equals( $tsm_kept, array_intersect_key( array_replace( $tsm_kept, $tsm_saved ), $tsm_kept ), $tsm_tab . ': an empty form changes nothing of the others' );
 	}
 	tsm_equals( count( $tsm_owned ), count( array_unique( $tsm_owned ) ), 'no setting belongs to two pages' );
-	tsm_equals( array(), array_values( array_diff( array_keys( buddy_extras_default_settings() ), $tsm_owned ) ), 'every setting belongs to a page' );
+	tsm_equals( array(), array_values( array_diff( array_keys( communitykit_default_settings() ), $tsm_owned ) ), 'every setting belongs to a page' );
 
 	// The notice.
 	$tsm_none = tsm_with( array() );
@@ -269,7 +269,7 @@ try {
 	tsm_equals( '', $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine(), 'no exception' );
 }
 
-remove_filter( 'pre_option_' . BUDDY_EXTRAS_SETTINGS_OPTION, $tsm_filter );
+remove_filter( 'pre_option_' . COMMUNITYKIT_SETTINGS_OPTION, $tsm_filter );
 wp_set_current_user( $tsm_user );
 
 // @phpstan-ignore if.alwaysFalse ($tsm_failures is filled by tsm_equals() through a global.)

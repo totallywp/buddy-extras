@@ -5,21 +5,21 @@
  *
  * Exporters (paginated, 100 rows a page), grouped by type:
  *
- * - "Member relations" (buddy-extras-member-relations): the relations the
+ * - "Member relations" (communitykit-member-relations): the relations the
  *   member made to other members (whom they follow, block, mute) with the
  *   date. Relations others made to them are not exported: they are the
  *   other member's data (a block must not be revealed to the blocked).
  * - "Likes, reactions and other relations to posts"
- *   (buddy-extras-content-relations): the member's rows on posts and
+ *   (communitykit-content-relations): the member's rows on posts and
  *   comments: the item and its address, the value (a reaction), the date.
  *
- * Eraser "Relations" (buddy-extras-relations): removes the member's rows in
+ * Eraser "Relations" (communitykit-relations): removes the member's rows in
  * both tables and the member relations of others to them. Likes are
  * BuddyPress favorites mirrored here: the eraser removes the favorites
  * through BuddyPress (bp_activity_remove_user_favorite(), so the counts
  * stay right and the mirror follows), 100 per request, then the rows.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -28,8 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_filter( 'wp_privacy_personal_data_exporters', 'buddy_extras_relations_register_exporters' );
-add_filter( 'wp_privacy_personal_data_erasers', 'buddy_extras_relations_register_erasers' );
+add_filter( 'wp_privacy_personal_data_exporters', 'communitykit_relations_register_exporters' );
+add_filter( 'wp_privacy_personal_data_erasers', 'communitykit_relations_register_erasers' );
 
 /**
  * Rows per exporter page, or favorites removed per eraser request.
@@ -38,7 +38,7 @@ add_filter( 'wp_privacy_personal_data_erasers', 'buddy_extras_relations_register
  *
  * @return int
  */
-function buddy_extras_relations_personal_data_per_page() {
+function communitykit_relations_personal_data_per_page() {
 	/**
 	 * Filters how many rows one exporter page has, and how many likes one
 	 * eraser request removes (100).
@@ -47,7 +47,7 @@ function buddy_extras_relations_personal_data_per_page() {
 	 *
 	 * @param int $per_page Rows.
 	 */
-	return max( 1, (int) apply_filters( 'buddy_extras_relations_personal_data_per_page', 100 ) );
+	return max( 1, (int) apply_filters( 'communitykit_relations_personal_data_per_page', 100 ) );
 }
 
 /**
@@ -58,14 +58,14 @@ function buddy_extras_relations_personal_data_per_page() {
  * @param array<string, array<string, mixed>> $exporters Exporters.
  * @return array<string, array<string, mixed>>
  */
-function buddy_extras_relations_register_exporters( $exporters ) {
-	$exporters['buddy-extras-member-relations']  = array(
-		'exporter_friendly_name' => __( 'Member relations', 'buddy-extras' ),
-		'callback'               => 'buddy_extras_relations_export_member',
+function communitykit_relations_register_exporters( $exporters ) {
+	$exporters['communitykit-member-relations']  = array(
+		'exporter_friendly_name' => __( 'Member relations', 'communitykit-for-buddypress' ),
+		'callback'               => 'communitykit_relations_export_member',
 	);
-	$exporters['buddy-extras-content-relations'] = array(
-		'exporter_friendly_name' => __( 'Likes, reactions and other relations to posts', 'buddy-extras' ),
-		'callback'               => 'buddy_extras_relations_export_content',
+	$exporters['communitykit-content-relations'] = array(
+		'exporter_friendly_name' => __( 'Likes, reactions and other relations to posts', 'communitykit-for-buddypress' ),
+		'callback'               => 'communitykit_relations_export_content',
 	);
 
 	return $exporters;
@@ -79,10 +79,10 @@ function buddy_extras_relations_register_exporters( $exporters ) {
  * @param array<string, array<string, mixed>> $erasers Erasers.
  * @return array<string, array<string, mixed>>
  */
-function buddy_extras_relations_register_erasers( $erasers ) {
-	$erasers['buddy-extras-relations'] = array(
-		'eraser_friendly_name' => __( 'Relations', 'buddy-extras' ),
-		'callback'             => 'buddy_extras_relations_erase_personal_data',
+function communitykit_relations_register_erasers( $erasers ) {
+	$erasers['communitykit-relations'] = array(
+		'eraser_friendly_name' => __( 'Relations', 'communitykit-for-buddypress' ),
+		'callback'             => 'communitykit_relations_erase_personal_data',
 	);
 
 	return $erasers;
@@ -97,7 +97,7 @@ function buddy_extras_relations_register_erasers( $erasers ) {
  * @param string $date_gmt MySQL date, GMT.
  * @return string
  */
-function buddy_extras_relations_personal_data_date( $date_gmt ) {
+function communitykit_relations_personal_data_date( $date_gmt ) {
 	return get_date_from_gmt( (string) $date_gmt, get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) );
 }
 
@@ -110,12 +110,12 @@ function buddy_extras_relations_personal_data_date( $date_gmt ) {
  * @param int    $page          Page, from 1.
  * @return array{data: array<int, array<string, mixed>>, done: bool}
  */
-function buddy_extras_relations_export_member( $email_address, $page = 1 ) {
+function communitykit_relations_export_member( $email_address, $page = 1 ) {
 	global $wpdb;
 
 	$user     = get_user_by( 'email', (string) $email_address );
-	$per_page = buddy_extras_relations_personal_data_per_page();
-	if ( ! $user instanceof WP_User || ! Buddy_Extras_Relations_Schema::ready() ) {
+	$per_page = communitykit_relations_personal_data_per_page();
+	if ( ! $user instanceof WP_User || ! CommunityKit_Relations_Schema::ready() ) {
 		return array(
 			'data' => array(),
 			'done' => true,
@@ -123,22 +123,22 @@ function buddy_extras_relations_export_member( $email_address, $page = 1 ) {
 	}
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A personal data export, read once.
-	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, target_id, type, date_recorded FROM %i WHERE user_id = %d ORDER BY id ASC LIMIT %d, %d', Buddy_Extras_Relations_Schema::member_table(), (int) $user->ID, ( max( 1, (int) $page ) - 1 ) * $per_page, $per_page ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, target_id, type, date_recorded FROM %i WHERE user_id = %d ORDER BY id ASC LIMIT %d, %d', CommunityKit_Relations_Schema::member_table(), (int) $user->ID, ( max( 1, (int) $page ) - 1 ) * $per_page, $per_page ) );
 	$data = array();
 	foreach ( (array) $rows as $row ) {
 		$target = get_userdata( (int) $row->target_id );
 		$data[] = array(
-			'group_id'    => 'buddy-extras-relations-member-' . $row->type,
-			'group_label' => Buddy_Extras_Relations::type_label( 'member', (string) $row->type ),
-			'item_id'     => 'buddy-extras-member-relation-' . (int) $row->id,
+			'group_id'    => 'communitykit-relations-member-' . $row->type,
+			'group_label' => CommunityKit_Relations::type_label( 'member', (string) $row->type ),
+			'item_id'     => 'communitykit-member-relation-' . (int) $row->id,
 			'data'        => array(
 				array(
-					'name'  => __( 'Member', 'buddy-extras' ),
+					'name'  => __( 'Member', 'communitykit-for-buddypress' ),
 					'value' => $target ? $target->display_name : '#' . (int) $row->target_id,
 				),
 				array(
-					'name'  => __( 'Since', 'buddy-extras' ),
-					'value' => buddy_extras_relations_personal_data_date( $row->date_recorded ),
+					'name'  => __( 'Since', 'communitykit-for-buddypress' ),
+					'value' => communitykit_relations_personal_data_date( $row->date_recorded ),
 				),
 			),
 		);
@@ -159,12 +159,12 @@ function buddy_extras_relations_export_member( $email_address, $page = 1 ) {
  * @param int    $page          Page, from 1.
  * @return array{data: array<int, array<string, mixed>>, done: bool}
  */
-function buddy_extras_relations_export_content( $email_address, $page = 1 ) {
+function communitykit_relations_export_content( $email_address, $page = 1 ) {
 	global $wpdb;
 
 	$user     = get_user_by( 'email', (string) $email_address );
-	$per_page = buddy_extras_relations_personal_data_per_page();
-	if ( ! $user instanceof WP_User || ! Buddy_Extras_Relations_Schema::ready() ) {
+	$per_page = communitykit_relations_personal_data_per_page();
+	if ( ! $user instanceof WP_User || ! CommunityKit_Relations_Schema::ready() ) {
 		return array(
 			'data' => array(),
 			'done' => true,
@@ -172,24 +172,24 @@ function buddy_extras_relations_export_content( $email_address, $page = 1 ) {
 	}
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A personal data export, read once.
-	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, object_type, object_id, type, value, date_recorded FROM %i WHERE user_id = %d ORDER BY id ASC LIMIT %d, %d', Buddy_Extras_Relations_Schema::content_table(), (int) $user->ID, ( max( 1, (int) $page ) - 1 ) * $per_page, $per_page ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, object_type, object_id, type, value, date_recorded FROM %i WHERE user_id = %d ORDER BY id ASC LIMIT %d, %d', CommunityKit_Relations_Schema::content_table(), (int) $user->ID, ( max( 1, (int) $page ) - 1 ) * $per_page, $per_page ) );
 	$data = array();
 	foreach ( (array) $rows as $row ) {
 		$item = array(
 			array(
-				'name'  => __( 'Item', 'buddy-extras' ),
-				'value' => buddy_extras_relations_personal_data_object( (string) $row->object_type, (int) $row->object_id ),
+				'name'  => __( 'Item', 'communitykit-for-buddypress' ),
+				'value' => communitykit_relations_personal_data_object( (string) $row->object_type, (int) $row->object_id ),
 			),
 		);
 		if ( '' !== (string) $row->value ) {
 			$item[] = array(
-				'name'  => __( 'Value', 'buddy-extras' ),
+				'name'  => __( 'Value', 'communitykit-for-buddypress' ),
 				'value' => (string) $row->value,
 			);
 		}
 		$item[] = array(
-			'name'  => __( 'Date', 'buddy-extras' ),
-			'value' => buddy_extras_relations_personal_data_date( $row->date_recorded ),
+			'name'  => __( 'Date', 'communitykit-for-buddypress' ),
+			'value' => communitykit_relations_personal_data_date( $row->date_recorded ),
 		);
 
 		/**
@@ -202,11 +202,11 @@ function buddy_extras_relations_export_content( $email_address, $page = 1 ) {
 		 * @param object               $row  Its row: id, object_type, object_id, type, value, date_recorded.
 		 */
 		$data[] = apply_filters(
-			'buddy_extras_relations_export_item',
+			'communitykit_relations_export_item',
 			array(
-				'group_id'    => 'buddy-extras-relations-content-' . $row->type,
-				'group_label' => Buddy_Extras_Relations::type_label( 'content', (string) $row->type ),
-				'item_id'     => 'buddy-extras-content-relation-' . (int) $row->id,
+				'group_id'    => 'communitykit-relations-content-' . $row->type,
+				'group_label' => CommunityKit_Relations::type_label( 'content', (string) $row->type ),
+				'item_id'     => 'communitykit-content-relation-' . (int) $row->id,
 				'data'        => $item,
 			),
 			$row
@@ -230,7 +230,7 @@ function buddy_extras_relations_export_content( $email_address, $page = 1 ) {
  * @param int    $object_id   Object id.
  * @return string
  */
-function buddy_extras_relations_personal_data_object( $object_type, $object_id ) {
+function communitykit_relations_personal_data_object( $object_type, $object_id ) {
 	if ( in_array( $object_type, array( 'activity', 'activity_comment' ), true ) && function_exists( 'bp_activity_get_permalink' ) && function_exists( 'bp_is_active' ) && bp_is_active( 'activity' ) ) {
 		$url = bp_activity_get_permalink( $object_id );
 		if ( $url ) {
@@ -250,7 +250,7 @@ function buddy_extras_relations_personal_data_object( $object_type, $object_id )
  * @param int    $page          Page (not used: each request starts again from what is left).
  * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}
  */
-function buddy_extras_relations_erase_personal_data( $email_address, $page = 1 ) {
+function communitykit_relations_erase_personal_data( $email_address, $page = 1 ) {
 	unset( $page );
 
 	$result = array(
@@ -268,7 +268,7 @@ function buddy_extras_relations_erase_personal_data( $email_address, $page = 1 )
 	// Likes: BuddyPress's favorites go first, so its counts stay right.
 	if ( function_exists( 'bp_activity_get_user_favorites' ) && function_exists( 'bp_activity_remove_user_favorite' ) ) {
 		$favorites = array_values( array_diff( wp_parse_id_list( bp_activity_get_user_favorites( $user_id ) ), array( 0 ) ) );
-		$batch     = array_slice( $favorites, 0, buddy_extras_relations_personal_data_per_page() );
+		$batch     = array_slice( $favorites, 0, communitykit_relations_personal_data_per_page() );
 		$removed   = 0;
 		foreach ( $batch as $activity_id ) {
 			if ( bp_activity_remove_user_favorite( $activity_id, $user_id ) ) {
@@ -288,7 +288,7 @@ function buddy_extras_relations_erase_personal_data( $email_address, $page = 1 )
 		}
 	}
 
-	if ( Buddy_Extras_Relations::delete_member_rows( $user_id ) > 0 ) {
+	if ( CommunityKit_Relations::delete_member_rows( $user_id ) > 0 ) {
 		$result['items_removed'] = true;
 	}
 

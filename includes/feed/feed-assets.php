@@ -3,7 +3,7 @@
  * Activity Feed: setup and the stream script (infinite scrolling ACT-02,
  * the "new posts" bar ACT-03). Loaded while the module is active.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -17,10 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_feed_setup() {
-	buddy_extras_feed_scope_setup();
-	buddy_extras_feed_refresh_setup();
-	add_action( 'wp_enqueue_scripts', 'buddy_extras_feed_enqueue', 30 );
+function communitykit_feed_setup() {
+	communitykit_feed_scope_setup();
+	communitykit_feed_refresh_setup();
+	add_action( 'wp_enqueue_scripts', 'communitykit_feed_enqueue', 30 );
 }
 
 /**
@@ -32,7 +32,7 @@ function buddy_extras_feed_setup() {
  *
  * @return bool
  */
-function buddy_extras_feed_page_has_stream() {
+function communitykit_feed_page_has_stream() {
 	$has = function_exists( 'is_buddypress' ) && is_buddypress() && ( bp_is_activity_component() || bp_is_user() || bp_is_group() );
 
 	/**
@@ -42,7 +42,7 @@ function buddy_extras_feed_page_has_stream() {
 	 *
 	 * @param bool $has Whether the page can show an activity stream.
 	 */
-	return (bool) apply_filters( 'buddy_extras_feed_page_has_stream', $has );
+	return (bool) apply_filters( 'communitykit_feed_page_has_stream', $has );
 }
 
 /**
@@ -52,17 +52,17 @@ function buddy_extras_feed_page_has_stream() {
  *
  * @return array
  */
-function buddy_extras_feed_script_config() {
-	$flavour  = function_exists( 'buddy_extras_ui_flavour' ) ? buddy_extras_ui_flavour() : ( buddy_extras_is_nouveau() ? 'nouveau' : 'legacy' );
-	$stream   = buddy_extras_feed_refresh_stream();
-	$refresh  = '' !== $stream || ( (bool) buddy_extras_get_setting( 'feed_refresh' ) && is_user_logged_in() && function_exists( 'bp_activity_do_heartbeat' ) && bp_activity_do_heartbeat() );
-	$infinite = buddy_extras_feed_autoload_enabled( (int) bp_loggedin_user_id() );
+function communitykit_feed_script_config() {
+	$flavour  = function_exists( 'communitykit_ui_flavour' ) ? communitykit_ui_flavour() : ( communitykit_is_nouveau() ? 'nouveau' : 'legacy' );
+	$stream   = communitykit_feed_refresh_stream();
+	$refresh  = '' !== $stream || ( (bool) communitykit_get_setting( 'feed_refresh' ) && is_user_logged_in() && function_exists( 'bp_activity_do_heartbeat' ) && bp_activity_do_heartbeat() );
+	$infinite = communitykit_feed_autoload_enabled( (int) bp_loggedin_user_id() );
 
 	return array(
 		'infinite'   => $infinite,
-		'limit'      => max( 1, (int) buddy_extras_get_setting( 'feed_autoload_limit' ) ),
+		'limit'      => max( 1, (int) communitykit_get_setting( 'feed_autoload_limit' ) ),
 		'refresh'    => $refresh,
-		'titleCount' => $refresh && (bool) buddy_extras_get_setting( 'feed_title_count' ),
+		'titleCount' => $refresh && (bool) communitykit_get_setting( 'feed_title_count' ),
 		'flavour'    => $flavour,
 		// Buddy Classic's own stream script does not take part in
 		// Heartbeat: the plugin asks for new posts itself there.
@@ -71,9 +71,9 @@ function buddy_extras_feed_script_config() {
 		'stream'     => '' === $stream ? null : array(
 			'name'  => $stream,
 			'user'  => (int) bp_displayed_user_id(),
-			'pulse' => buddy_extras_feed_refresh_pulse(),
+			'pulse' => communitykit_feed_refresh_pulse(),
 		),
-		'topScope'   => defined( 'BUDDY_EXTRAS_FEED_TOP_SCOPE' ) ? BUDDY_EXTRAS_FEED_TOP_SCOPE : '',
+		'topScope'   => defined( 'COMMUNITYKIT_FEED_TOP_SCOPE' ) ? COMMUNITYKIT_FEED_TOP_SCOPE : '',
 	);
 }
 
@@ -82,12 +82,12 @@ function buddy_extras_feed_script_config() {
  *
  * @since 1.5.0
  */
-function buddy_extras_feed_enqueue() {
-	if ( ! buddy_extras_feed_page_has_stream() ) {
+function communitykit_feed_enqueue() {
+	if ( ! communitykit_feed_page_has_stream() ) {
 		return;
 	}
 
-	$config = buddy_extras_feed_script_config();
+	$config = communitykit_feed_script_config();
 	if ( ! $config['infinite'] && ! $config['refresh'] ) {
 		return;
 	}
@@ -98,8 +98,8 @@ function buddy_extras_feed_enqueue() {
 		$deps[] = 'heartbeat';
 	}
 
-	wp_enqueue_style( 'buddy-extras-feed', BUDDY_EXTRAS_URL . 'assets/css/feed.css', array(), BUDDY_EXTRAS_VERSION );
-	wp_enqueue_script( 'buddy-extras-feed', BUDDY_EXTRAS_URL . 'assets/js/feed.js', $deps, BUDDY_EXTRAS_VERSION, true );
-	wp_add_inline_script( 'buddy-extras-feed', 'window.buddyExtrasFeed = ' . wp_json_encode( $config ) . ';', 'before' );
-	wp_set_script_translations( 'buddy-extras-feed', 'buddy-extras', BUDDY_EXTRAS_DIR . 'languages' );
+	wp_enqueue_style( 'communitykit-feed', COMMUNITYKIT_URL . 'assets/css/feed.css', array(), COMMUNITYKIT_VERSION );
+	wp_enqueue_script( 'communitykit-feed', COMMUNITYKIT_URL . 'assets/js/feed.js', $deps, COMMUNITYKIT_VERSION, true );
+	wp_add_inline_script( 'communitykit-feed', 'window.communityKitFeed = ' . wp_json_encode( $config ) . ';', 'before' );
+	wp_set_script_translations( 'communitykit-feed', 'communitykit-for-buddypress', COMMUNITYKIT_DIR . 'languages' );
 }

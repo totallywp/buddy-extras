@@ -1,5 +1,5 @@
 /**
- * Buddy Extras: Activity Feed (docs/features/feed.md).
+ * CommunityKit: Activity Feed (docs/features/feed.md).
  *
  * 1. Infinite scrolling (ACT-02): when the pack's own "Load More" entry
  *    (`ul.activity-list > li.load-more`) comes into view, its link is
@@ -24,12 +24,12 @@
  *    this script asks and inserts in every pack, and the module answers
  *    (feed-refresh.php).
  *
- * Settings come from `window.buddyExtrasFeed` (feed-assets.php).
+ * Settings come from `window.communityKitFeed` (feed-assets.php).
  */
 ( function () {
 	'use strict';
 
-	var config = window.buddyExtrasFeed || {};
+	var config = window.communityKitFeed || {};
 	var i18n = window.wp && window.wp.i18n;
 	var LIST = 'ul.activity-list';
 	var ITEM = 'li.activity-item';
@@ -55,7 +55,7 @@
 	function announce( text ) {
 		if ( ! live ) {
 			live = document.createElement( 'div' );
-			live.className = 'buddy-extras-feed-live';
+			live.className = 'communitykit-feed-live';
 			live.setAttribute( 'role', 'status' );
 			live.setAttribute( 'aria-live', 'polite' );
 			document.body.appendChild( live );
@@ -150,10 +150,10 @@
 			pending = null;
 			if ( added > 0 ) {
 				/* translators: %d: number of activity posts added to the stream. */
-				announce( sprintf( _n( '%d more post loaded', '%d more posts loaded', added, 'buddy-extras' ), added ) );
+				announce( sprintf( _n( '%d more post loaded', '%d more posts loaded', added, 'communitykit-for-buddypress' ), added ) );
 			}
 			if ( autoLoads >= limit ) {
-				announce( __( 'Press Load More to see more posts.', 'buddy-extras' ) );
+				announce( __( 'Press Load More to see more posts.', 'communitykit-for-buddypress' ) );
 			}
 			watch();
 		}
@@ -253,7 +253,7 @@
 		var wrap = null;
 		var bar = null;
 
-		document.body.classList.add( 'buddy-extras-feed-refresh' );
+		document.body.classList.add( 'communitykit-feed-refresh' );
 
 		/**
 		 * The time of the newest post in the stream. Not simply the first
@@ -264,7 +264,7 @@
 		 */
 		function newestShown( list ) {
 			return Array.prototype.reduce.call( list ? list.children : [], function ( newest, li ) {
-				var stamp = li.matches( ITEM ) && /(?:date-recorded|buddy-extras-feed-date)-([0-9]+)/.exec( li.className );
+				var stamp = li.matches( ITEM ) && /(?:date-recorded|communitykit-feed-date)-([0-9]+)/.exec( li.className );
 				return stamp ? Math.max( newest, Number( stamp[ 1 ] ) ) : newest;
 			}, 0 );
 		}
@@ -296,10 +296,10 @@
 			}
 			if ( ! wrap ) {
 				wrap = document.createElement( 'div' );
-				wrap.className = 'buddy-extras-feed-bar-wrap';
+				wrap.className = 'communitykit-feed-bar-wrap';
 				bar = document.createElement( 'button' );
 				bar.type = 'button';
-				bar.className = 'buddy-extras-feed-bar button';
+				bar.className = 'communitykit-feed-bar button';
 				bar.hidden = true;
 				bar.addEventListener( 'click', show );
 				wrap.appendChild( bar );
@@ -356,14 +356,14 @@
 			var button = ensureBar();
 			if ( button ) {
 				/* translators: %d: number of new activity posts. */
-				button.textContent = sprintf( _n( '%d new post', '%d new posts', waiting, 'buddy-extras' ), waiting );
+				button.textContent = sprintf( _n( '%d new post', '%d new posts', waiting, 'communitykit-for-buddypress' ), waiting );
 				button.hidden = waiting < 1;
 				makeRoom();
 			}
 			setTitle();
 			if ( changed && waiting > 0 ) {
 				/* translators: %d: number of new activity posts. */
-				announce( sprintf( _n( '%d new post. The button at the top of the stream shows it.', '%d new posts. The button at the top of the stream shows them.', waiting, 'buddy-extras' ), waiting ) );
+				announce( sprintf( _n( '%d new post. The button at the top of the stream shows it.', '%d new posts. The button at the top of the stream shows them.', waiting, 'communitykit-for-buddypress' ), waiting ) );
 			}
 		}
 
@@ -413,7 +413,7 @@
 			wrap.scrollIntoView( { behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' } );
 			wrap.style.position = '';
 			/* translators: %d: number of new activity posts now shown. */
-			announce( sprintf( _n( '%d new post shown.', '%d new posts shown.', shownCount, 'buddy-extras' ), shownCount ) );
+			announce( sprintf( _n( '%d new post shown.', '%d new posts shown.', shownCount, 'communitykit-for-buddypress' ), shownCount ) );
 		}
 
 		/** The module's answer for a profile's stream. */
@@ -437,9 +437,9 @@
 			update( waiting + countItems( holder ) );
 		}
 
-		$( document ).on( 'heartbeat-tick.buddyExtrasFeed', function ( event, data ) {
+		$( document ).on( 'heartbeat-tick.communityKitFeed', function ( event, data ) {
 			if ( stream ) {
-				arrived( data && data.buddy_extras_feed );
+				arrived( data && data.communitykit_feed );
 				return;
 			}
 			if ( ! data || ! data.bp_activity_newest_activities ) {
@@ -477,12 +477,12 @@
 			if ( window.wp.heartbeat ) {
 				window.wp.heartbeat.interval( stream.pulse );
 			}
-			$( document ).on( 'heartbeat-send.buddyExtrasFeed', function ( event, data ) {
+			$( document ).on( 'heartbeat-send.communityKitFeed', function ( event, data ) {
 				askedFor = streamList();
 				lastRecorded = lastRecorded || newestShown( askedFor );
 				// Sent without posts in the stream too: it also tells
 				// BuddyPress's own answer to stay out.
-				data.buddy_extras_feed = {
+				data.communitykit_feed = {
 					user: stream.user,
 					stream: stream.name,
 					since: lastRecorded,
@@ -495,7 +495,7 @@
 			} );
 		} else if ( own ) {
 			// What bp-legacy's script sends (Buddy Classic's does not).
-			$( document ).on( 'heartbeat-send.buddyExtrasFeed', function ( event, data ) {
+			$( document ).on( 'heartbeat-send.communityKitFeed', function ( event, data ) {
 				var list = streamList();
 				if ( ! list ) {
 					return;
@@ -510,9 +510,9 @@
 			// own handlers, which they add when the page is ready.
 			$( function () {
 				window.setTimeout( function () {
-					$( document ).on( 'heartbeat-send.buddyExtrasFeed', function ( event, data ) {
+					$( document ).on( 'heartbeat-send.communityKitFeed', function ( event, data ) {
 						var list = streamList();
-						if ( list && list.querySelector( ':scope > ' + ITEM + '.buddy-extras-pinned' ) ) {
+						if ( list && list.querySelector( ':scope > ' + ITEM + '.communitykit-pinned' ) ) {
 							data.bp_activity_last_recorded = Math.max( Number( data.bp_activity_last_recorded ) || 0, newestShown( list ) );
 						}
 					} );

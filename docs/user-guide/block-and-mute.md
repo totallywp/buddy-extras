@@ -2,7 +2,7 @@
 
 Stop seeing a member, or stop them reaching you. **Mute** hides a member's posts from you; **Block** separates the two of you completely.
 
-> **Note:** Block and Mute is an experimental module and is off on a new site. A site owner switches it on under **Settings > Buddy Extras > Features**, with the **Block and Mute** switch. On its own page, **Offer Mute** decides whether members can mute (on by default).
+> **Note:** Block and Mute is an experimental module and is off on a new site. A site owner switches it on under **Settings > CommunityKit > Features**, with the **Block and Mute** switch. On its own page, **Offer Mute** decides whether members can mute (on by default).
 
 ## Muting a member
 
@@ -61,12 +61,12 @@ Under **Settings > Blocked members** and **Settings > Muted members** on your ow
 - Switching the module off keeps every block and mute; they apply again when it is switched back on.
 - Your blocks and mutes are part of your personal data: **Tools > Export Personal Data** lists them, and **Tools > Erase Personal Data** removes them. Who blocked you is never exported.
 
-The site owner's page, **Settings > Buddy Extras > Block and Mute**, has the **Offer Mute** switch:
+The site owner's page, **Settings > CommunityKit > Block and Mute**, has the **Offer Mute** switch:
 
 ![The Block and Mute page with Offer Mute switched on](images/settings-block-and-mute.png)
 
 ## Related
 
-- [Buddy Extras Pro](pro.md), with which members can also report someone
+- [CommunityKit Pro](pro.md), with which members can also report someone
 - [Mentions](mentions.md)
 - [Following](following.md)

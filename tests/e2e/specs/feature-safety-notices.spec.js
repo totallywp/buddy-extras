@@ -22,7 +22,7 @@ let data;
 const WARNED = 'A moderator sent you a warning.';
 const GONE = 'The notice is gone. You can read the warning again under Notifications.';
 
-const notice = (page, kind = 'warning') => page.locator(`.buddy-extras-safety-notice[data-kind="${kind}"]`);
+const notice = (page, kind = 'warning') => page.locator(`.communitykit-safety-notice[data-kind="${kind}"]`);
 const person = () => {
 	const [m] = createMembers(1, 'e2etell');
 	members.push(m);
@@ -32,9 +32,9 @@ const warn = (m, message = 'One post about your shop is fine.', post = 0) =>
 	warnMember(m.id, { message, object_type: post ? 'activity' : '', object_id: post });
 const suspend = (m, until = Math.floor(Date.now() / 1000) + 5 * 86400) => {
 	const id = suspendMember(m.id, { reason: 'harassment', message: 'Take a week off.', until });
-	return [id, php('return buddy_extras_suspension_sentence( (int) $args );', m.id)];
+	return [id, php('return communitykit_suspension_sentence( (int) $args );', m.id)];
 };
-const answered = (id) => php('return null !== Buddy_Extras_Member_Actions::get( (int) $args )->date_seen;', id);
+const answered = (id) => php('return null !== CommunityKit_Member_Actions::get( (int) $args )->date_seen;', id);
 const letter = (m, id) => `${m.url}/notifications/from-moderators/${id}/`;
 
 test.beforeAll(() => {
@@ -90,7 +90,7 @@ test('a warning stands on every page until "I understand" @phone', async ({ as }
 	if (proRuns()) {
 		await expect(notice(page).getByRole('link', { name: 'Huge sale on hiking boots' })).toHaveAttribute('href', new RegExp(`/${post}/`));
 	} else {
-		// What can be reported, and its text, is Buddy Extras Pro's.
+		// What can be reported, and its text, is CommunityKit Pro's.
 		await expect(notice(page).getByText('About your post', { exact: true })).toBeVisible();
 	}
 	await expect(notice(page).locator('details')).toHaveCount(0);
@@ -106,7 +106,7 @@ test('a warning stands on every page until "I understand" @phone', async ({ as }
 	expect(answered(id)).toBe(true);
 	await page.reload();
 	await expect(notice(page)).toHaveCount(0);
-	await expect(page.locator('#buddy_extras_safety_notice-css')).toHaveCount(0);
+	await expect(page.locator('#communitykit_safety_notice-css')).toHaveCount(0);
 });
 
 test('without JavaScript "I understand" comes back to the same page', async ({ browser }) => {
@@ -124,7 +124,7 @@ test('without JavaScript "I understand" comes back to the same page', async ({ b
 	await expect(notice(page)).toContainText('The second.');
 	expect([answered(first), answered(second)]).toEqual([true, false]);
 	await notice(page).getByRole('button', { name: 'I understand' }).click();
-	await expect(page.locator('.buddy-extras-safety-notice')).toHaveCount(0);
+	await expect(page.locator('.communitykit-safety-notice')).toHaveCount(0);
 	expect(answered(second)).toBe(true);
 	await context.close();
 });
@@ -162,7 +162,7 @@ test('the notification opens the page of the warning @phone', async ({ as }) => 
 	const row = page.locator('table.notifications').getByRole('link', { name: 'A moderator sent you a warning: Spam' });
 	await row.click();
 	await expect(page).toHaveURL(new RegExp(`/notifications/from-moderators/${id}/`));
-	const text = page.locator('.buddy-extras-safety-page');
+	const text = page.locator('.communitykit-safety-page');
 	await expect(page.getByText('A moderator sent you a warning', { exact: true }).filter({ visible: true }).first()).toBeVisible();
 	await expect(text.getByText(/^Sent on /)).toBeVisible();
 	await expect(text.getByText('You can post as usual. Nobody else sees this warning.')).toBeVisible();
@@ -211,7 +211,7 @@ test('a suspension is open once, then folded, and cannot be closed @phone', asyn
 	await expect(box.getByText('“Take a week off.”')).toBeHidden();
 
 	await page.goto(letter(m, id));
-	await expect(page.locator('.buddy-extras-safety-page').getByText('“Take a week off.”')).toBeVisible();
+	await expect(page.locator('.communitykit-safety-page').getByText('“Take a week off.”')).toBeVisible();
 	await expect(box).toHaveCount(0);
 
 	// A new one, without an end, is open again.
@@ -225,7 +225,7 @@ test('a suspension is open once, then folded, and cannot be closed @phone', asyn
 	await page.goto(letter(m, id));
 	await expect(page).not.toHaveURL(new RegExp(`/${id}/`));
 
-	php('buddy_extras_lift_suspension( (int) $args, 0 ); return true;', m.id);
+	php('communitykit_lift_suspension( (int) $args, 0 ); return true;', m.id);
 	await page.goto('/activity/');
 	await expect(box).toHaveCount(0);
 	await page.goto(m.url + '/notifications/');
@@ -238,8 +238,8 @@ test('both at once, right to left @phone', async ({ as }) => {
 	suspend(m);
 	const page = await as(m);
 	await page.goto('/activity/');
-	await expect(page.locator('.buddy-extras-safety-notice')).toHaveCount(2);
-	expect(await page.locator('.buddy-extras-safety-notice').evaluateAll((els) => els.map((el) => el.dataset.kind))).toEqual(['suspension', 'warning']);
+	await expect(page.locator('.communitykit-safety-notice')).toHaveCount(2);
+	expect(await page.locator('.communitykit-safety-notice').evaluateAll((els) => els.map((el) => el.dataset.kind))).toEqual(['suspension', 'warning']);
 	await page.evaluate(() => {
 		document.documentElement.dir = 'rtl';
 		document.body.classList.add('rtl');
@@ -247,7 +247,7 @@ test('both at once, right to left @phone', async ({ as }) => {
 	const box = await notice(page).evaluate((el) => {
 		const range = document.createRange();
 		range.selectNodeContents(el.querySelector('strong'));
-		const [text, area] = [range.getBoundingClientRect(), el.querySelector('.buddy-extras-safety-text').getBoundingClientRect()];
+		const [text, area] = [range.getBoundingClientRect(), el.querySelector('.communitykit-safety-text').getBoundingClientRect()];
 		return { start: Math.round(area.right - text.right) < 20, inside: text.left >= 0 && area.right <= document.documentElement.clientWidth };
 	});
 	expect(box).toEqual({ start: true, inside: true });

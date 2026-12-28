@@ -3,17 +3,17 @@
  * Safety: every query on the table of warnings and suspensions.
  *
  * One row per warning or suspension. Nothing here checks permissions, prints,
- * or keeps the user meta in step: buddy_extras_lift_suspension(),
- * buddy_extras_acknowledge_warning() and their counterparts do, and are what
+ * or keeps the user meta in step: communitykit_lift_suspension(),
+ * communitykit_acknowledge_warning() and their counterparts do, and are what
  * other code calls to change something. Adding a row, and the queries of the
- * moderators' screens and of the cleanup, are Buddy Extras Pro's
- * (buddy_extras_warn_member(), buddy_extras_suspend_member(),
- * Buddy_Extras_Moderation_Records).
+ * moderators' screens and of the cleanup, are CommunityKit Pro's
+ * (communitykit_warn_member(), communitykit_suspend_member(),
+ * CommunityKit_Moderation_Records).
  *
  * Rows come back as objects with numbers as int and dates as UTC strings
  * ("2026-12-24 08:40:00") or null.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.7.0
  */
 
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.7.0
  */
-final class Buddy_Extras_Member_Actions {
+final class CommunityKit_Member_Actions {
 
 	/**
 	 * Kinds.
@@ -59,11 +59,11 @@ final class Buddy_Extras_Member_Actions {
 		global $wpdb;
 
 		$id = (int) $id;
-		if ( $id <= 0 || ! Buddy_Extras_Safety_Schema::ready() ) {
+		if ( $id <= 0 || ! CommunityKit_Safety_Schema::ready() ) {
 			return null;
 		}
 		if ( ! isset( self::$rows[ $id ] ) ) {
-			$table = Buddy_Extras_Safety_Schema::actions_table();
+			$table = CommunityKit_Safety_Schema::actions_table();
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Own table, kept in self::$rows for the request.
 			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ) );
 			if ( ! is_object( $row ) ) {
@@ -206,11 +206,11 @@ final class Buddy_Extras_Member_Actions {
 	private static function select( $where, array $values, $order, $per_page = 0, $page = 1 ) {
 		global $wpdb;
 
-		if ( ! Buddy_Extras_Safety_Schema::ready() ) {
+		if ( ! CommunityKit_Safety_Schema::ready() ) {
 			return array();
 		}
 		$sql = "SELECT * FROM %i WHERE {$where} ORDER BY {$order}";
-		array_unshift( $values, Buddy_Extras_Safety_Schema::actions_table() );
+		array_unshift( $values, CommunityKit_Safety_Schema::actions_table() );
 		if ( $per_page > 0 ) {
 			$sql     .= ' LIMIT %d OFFSET %d';
 			$values[] = (int) $per_page;
@@ -231,12 +231,12 @@ final class Buddy_Extras_Member_Actions {
 	private static function count( $where, array $values ) {
 		global $wpdb;
 
-		if ( ! Buddy_Extras_Safety_Schema::ready() ) {
+		if ( ! CommunityKit_Safety_Schema::ready() ) {
 			return 0;
 		}
 
 		$sql = "SELECT COUNT(*) FROM %i WHERE {$where}";
-		array_unshift( $values, Buddy_Extras_Safety_Schema::actions_table() );
+		array_unshift( $values, CommunityKit_Safety_Schema::actions_table() );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $where is a literal of this class's callers, with placeholders; every value goes through prepare().
 		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $values ) );
@@ -253,11 +253,11 @@ final class Buddy_Extras_Member_Actions {
 	private static function update( $set, $where, array $values ) {
 		global $wpdb;
 
-		if ( ! Buddy_Extras_Safety_Schema::ready() ) {
+		if ( ! CommunityKit_Safety_Schema::ready() ) {
 			return 0;
 		}
 		$sql = "UPDATE %i SET {$set} WHERE {$where}";
-		array_unshift( $values, Buddy_Extras_Safety_Schema::actions_table() );
+		array_unshift( $values, CommunityKit_Safety_Schema::actions_table() );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $set and $where are literals of this class's callers, with placeholders; every value goes through prepare().
 		$changed = (int) $wpdb->query( $wpdb->prepare( $sql, $values ) );
 		if ( $changed > 0 ) {

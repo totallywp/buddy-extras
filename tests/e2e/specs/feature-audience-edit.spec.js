@@ -44,7 +44,7 @@ let shut; // A private group of A.
 const tag = uniq('aude');
 
 const permalink = (id) => php('return bp_activity_get_permalink( (int) $args );', id);
-const level = (id) => php('return buddy_extras_get_activity_audience( (int) $args );', id);
+const level = (id) => php('return communitykit_get_activity_audience( (int) $args );', id);
 const stored = (id) => php('wp_cache_delete( (int) $args, "bp_activity" ); return wp_strip_all_tags( stripslashes( ( new BP_Activity_Activity( (int) $args ) )->content ) );', id);
 const mentions = (user, id) => php('return count( BP_Notifications_Notification::get( array( "user_id" => $args[0], "item_id" => $args[1], "component_action" => "new_at_mention" ) ) );', [user, id]);
 
@@ -53,8 +53,8 @@ function seed(text, audience = 'public', { group = 0, poll = null } = {}) {
 	return php(
 		`list( $user, $text, $level, $group, $poll ) = $args;
 		$id = $group ? groups_post_update( array( 'user_id' => $user, 'group_id' => $group, 'content' => $text ) ) : bp_activity_post_update( array( 'user_id' => $user, 'content' => $text ) );
-		if ( $poll ) { buddy_extras_polls_save( (int) $id, buddy_extras_polls_build( $poll ) ); }
-		if ( 'public' !== $level ) { buddy_extras_change_activity_audience( (int) $id, $level, array( 'force' => true ) ); }
+		if ( $poll ) { communitykit_polls_save( (int) $id, communitykit_polls_build( $poll ) ); }
+		if ( 'public' !== $level ) { communitykit_change_activity_audience( (int) $id, $level, array( 'force' => true ) ); }
 		return (int) $id;`,
 		[A.id, text, audience, group, poll]
 	);
@@ -66,10 +66,10 @@ const reply = (post, user, text = 'A reply') => php('return (int) bp_activity_ne
 async function openEdit(page, id) {
 	await page.goto(permalink(id));
 	const item = page.locator('#activity-' + id);
-	await item.locator('.buddy-extras-edit-button').first().click();
-	const form = item.locator('form.buddy-extras-edit-form');
+	await item.locator('.communitykit-edit-button').first().click();
+	const form = item.locator('form.communitykit-edit-form');
 	await expect(form).toBeVisible();
-	return { item, form, select: form.locator('select[name="buddy_extras_audience"]'), means: form.locator('[id$="-means"]'), warning: form.locator('[id$="-warning"]'), refused: form.locator('[id$="-refused"]'), save: form.locator('.buddy-extras-edit-form__save'), message: form.locator('.buddy-extras-edit-form__message') };
+	return { item, form, select: form.locator('select[name="communitykit_audience"]'), means: form.locator('[id$="-means"]'), warning: form.locator('[id$="-warning"]'), refused: form.locator('[id$="-refused"]'), save: form.locator('.communitykit-edit-form__save'), message: form.locator('.communitykit-edit-form__message') };
 }
 
 test.beforeAll(() => {
@@ -141,7 +141,7 @@ test('smaller in the edit form: its lines, the mention warning, saved with the t
 	await page.keyboard.press('Enter');
 	await expect(form).toHaveCount(0);
 	// The words after the time, without a reload.
-	await expect(item.locator('.activity-header .buddy-extras-audience-mark')).toContainText('My friends');
+	await expect(item.locator('.activity-header .communitykit-audience-mark')).toContainText('My friends');
 	await expect(item.locator('.activity-inner')).toContainText('with @' + S.login);
 	expect(level(id)).toBe('friends');
 	// Smaller was in force before the text: the stranger heard nothing.
@@ -165,8 +165,8 @@ test('bigger after a reply is not available, with the reason; a reply arriving m
 	await edit.save.click();
 	await expect(edit.message).toHaveText('Fay replied when only your friends could see this.');
 	// The list as it is now: the old choice, Everyone no longer available.
-	await expect(edit.form.locator('select[name="buddy_extras_audience"]')).toHaveValue('friends');
-	await expect(edit.form.locator('select[name="buddy_extras_audience"] option[value="public"]')).toBeDisabled();
+	await expect(edit.form.locator('select[name="communitykit_audience"]')).toHaveValue('friends');
+	await expect(edit.form.locator('select[name="communitykit_audience"] option[value="public"]')).toBeDisabled();
 	expect(stored(late)).toBe('New signs are up ' + tag);
 	expect(level(late)).toBe('friends');
 });
@@ -178,16 +178,16 @@ test('Cancel drops text and choice; a private group shows its sentence', async (
 	await select.selectOption('onlyme');
 	await form.locator('textarea').fill('Thrown away ' + tag);
 	// The fixtures accept "Discard your changes?".
-	await form.locator('.buddy-extras-edit-form__cancel').click();
+	await form.locator('.communitykit-edit-form__cancel').click();
 	await expect(form).toHaveCount(0);
-	await expect(item.locator('.activity-header .buddy-extras-audience-mark')).toContainText('My friends');
+	await expect(item.locator('.activity-header .communitykit-audience-mark')).toContainText('My friends');
 	expect(level(id)).toBe('friends');
 	expect(stored(id)).toBe('Book the cabin ' + tag);
 
 	const club = seed('Chapter nine ' + tag, 'grouponly', { group: shut });
 	const edit = await openEdit(page, club);
 	await expect(edit.select).toHaveCount(0);
-	await expect(edit.form.locator('.buddy-extras-audience-edit')).toHaveText(/is a private group: only its members can see this post\./);
+	await expect(edit.form.locator('.communitykit-audience-edit')).toHaveText(/is a private group: only its members can see this post\./);
 });
 
 test('with the Rich Text Editor: a post with photos keeps them @phone', async ({ as }) => {
@@ -198,15 +198,15 @@ test('with the Rich Text Editor: a post with photos keeps them @phone', async ({
 	addPhotos(id, A.id, 2, 'e2e-aude');
 	const page = await as(A);
 	const { item, form, select, warning, save } = await openEdit(page, id);
-	await expect(form.locator('.buddy-extras-rt-surface')).toBeVisible();
+	await expect(form.locator('.communitykit-rt-surface')).toBeVisible();
 	await select.selectOption('onlyme');
-	await form.locator('.buddy-extras-rt-surface').click();
+	await form.locator('.communitykit-rt-surface').click();
 	await page.keyboard.press('End');
 	await page.keyboard.type(' @' + S.login + ' ');
 	await expect(warning).toHaveText("Sam won't see this post or hear about it.");
 	await save.click();
 	await expect(form).toHaveCount(0);
-	await expect(item.locator('.activity-header .buddy-extras-audience-mark')).toContainText('Only me');
+	await expect(item.locator('.activity-header .communitykit-audience-mark')).toContainText('Only me');
 	await expect(item.locator('img[src*="e2e-aude-"]')).toHaveCount(2);
 	expect(level(id)).toBe('onlyme');
 	expect(photosOf(id)).toHaveLength(2);
@@ -221,9 +221,9 @@ test('with the Rich Text Editor: a post with a poll keeps it @phone', async ({ a
 	await edit.select.selectOption('public');
 	await edit.save.click();
 	await expect(edit.form).toHaveCount(0);
-	await expect(page.locator('#activity-' + poll + ' .activity-header .buddy-extras-audience-mark')).toHaveCount(0);
+	await expect(page.locator('#activity-' + poll + ' .activity-header .communitykit-audience-mark')).toHaveCount(0);
 	expect(level(poll)).toBe('public');
-	expect(php('return (bool) bp_activity_get_meta( (int) $args, BUDDY_EXTRAS_POLL_META );', poll)).toBe(true);
+	expect(php('return (bool) bp_activity_get_meta( (int) $args, COMMUNITYKIT_POLL_META );', poll)).toBe(true);
 });
 
 test('without Edit Activity: "Change who can see this" under the post, by keyboard @phone', async ({ as }) => {
@@ -237,7 +237,7 @@ test('without Edit Activity: "Change who can see this" under the post, by keyboa
 	await expect(action).toHaveCount(1);
 	await action.focus();
 	await page.keyboard.press('Enter');
-	const form = item.locator('form.buddy-extras-audience-change');
+	const form = item.locator('form.communitykit-audience-change');
 	const select = form.locator('select');
 	await expect(select).toBeFocused();
 	await expect(action).toHaveAttribute('aria-expanded', 'true');
@@ -245,18 +245,18 @@ test('without Edit Activity: "Change who can see this" under the post, by keyboa
 	await expect(form.locator('[id$="-refused"]')).toHaveText('You can’t choose Everyone or Logged-in members: Fay replied when only your friends could see this.');
 	await select.selectOption('onlyme');
 	await expect(form.locator('[id$="-means"]')).toContainText('Fay replied and will no longer see this post.');
-	await form.locator('.buddy-extras-audience-change__save').focus();
+	await form.locator('.communitykit-audience-change__save').focus();
 	await page.keyboard.press('Enter');
 	await expect(form).toHaveCount(0);
 	await expect(action).toBeFocused();
-	await expect(item.locator('.activity-header .buddy-extras-audience-mark')).toContainText('Only me');
+	await expect(item.locator('.activity-header .communitykit-audience-mark')).toContainText('Only me');
 	expect(level(id)).toBe('onlyme');
 
 	// Escape closes it, nothing changed.
 	await page.keyboard.press('Enter');
-	await expect(item.locator('form.buddy-extras-audience-change select')).toBeFocused();
+	await expect(item.locator('form.communitykit-audience-change select')).toBeFocused();
 	await page.keyboard.press('Escape');
-	await expect(item.locator('form.buddy-extras-audience-change')).toHaveCount(0);
+	await expect(item.locator('form.communitykit-audience-change')).toHaveCount(0);
 	await expect(action).toBeFocused();
 
 	// A refusal keeps the old choice.
@@ -264,11 +264,11 @@ test('without Edit Activity: "Change who can see this" under the post, by keyboa
 	await page.goto(permalink(late));
 	const lateItem = page.locator('#activity-' + late);
 	await lateItem.getByRole('button', { name: 'Change who can see this' }).click();
-	const lateForm = lateItem.locator('form.buddy-extras-audience-change');
+	const lateForm = lateItem.locator('form.communitykit-audience-change');
 	await lateForm.locator('select').selectOption('public');
 	reply(late, F.id, 'Coming!');
-	await lateForm.locator('.buddy-extras-audience-change__save').click();
-	await expect(lateForm.locator('.buddy-extras-audience-change__message')).toHaveText('Fay replied when only your friends could see this.');
+	await lateForm.locator('.communitykit-audience-change__save').click();
+	await expect(lateForm.locator('.communitykit-audience-change__message')).toHaveText('Fay replied when only your friends could see this.');
 	await expect(lateForm.locator('select')).toHaveValue('friends');
 	expect(level(late)).toBe('friends');
 
@@ -285,30 +285,30 @@ test('after Edit Activity\'s time limit the action is there instead of Edit', as
 	const page = await as(A);
 	await page.goto(permalink(id));
 	const item = page.locator('#activity-' + id);
-	await expect(item.locator('.buddy-extras-edit-button')).toHaveCount(0);
+	await expect(item.locator('.communitykit-edit-button')).toHaveCount(0);
 	await item.getByRole('button', { name: 'Change who can see this' }).click();
-	const form = item.locator('form.buddy-extras-audience-change');
+	const form = item.locator('form.communitykit-audience-change');
 	await form.locator('select').selectOption('friends');
-	await form.locator('.buddy-extras-audience-change__save').click();
-	await expect(item.locator('.activity-header .buddy-extras-audience-mark')).toContainText('My friends');
+	await form.locator('.communitykit-audience-change__save').click();
+	await expect(item.locator('.activity-header .communitykit-audience-mark')).toContainText('My friends');
 	expect(level(id)).toBe('friends');
 
 	// With Edit Activity available again the list is in its form only.
 	setExtrasModules({ edit_activity_timeout: 0 });
 	await page.reload();
 	await expect(item.getByRole('button', { name: 'Change who can see this' })).toHaveCount(0);
-	await expect(item.locator('.buddy-extras-edit-button')).toHaveCount(1);
+	await expect(item.locator('.communitykit-edit-button')).toHaveCount(1);
 });
 
 test('on a phone the list stays inside its column; Buddy Classic and narrow columns put the words in it', async ({ as }) => {
-	const flavour = php('return buddy_extras_ui_flavour();');
+	const flavour = php('return communitykit_ui_flavour();');
 	const id = seed('A narrow column ' + tag, 'friends');
 	const page = await as(A);
 	const directory = php('return bp_get_activity_directory_permalink();');
 
 	/** The list's edges against the post's column; the selected option's words. */
 	const measure = (item) => item.evaluate((el) => {
-		const select = el.querySelector('select[name="buddy_extras_audience"]');
+		const select = el.querySelector('select[name="communitykit_audience"]');
 		const column = (el.querySelector('.activity-content') || el).getBoundingClientRect();
 		const box = select.getBoundingClientRect();
 		return { inside: box.left >= column.left - 0.5 && box.right <= column.right + 0.5, words: select.options[select.selectedIndex].text, edges: [box.left, box.right, column.left, column.right] };
@@ -321,15 +321,15 @@ test('on a phone the list stays inside its column; Buddy Classic and narrow colu
 			for (const where of [permalink(id), directory]) {
 				await page.goto(where);
 				const item = page.locator('#activity-' + id);
-				await item.locator('edit' === kind ? '.buddy-extras-edit-button' : '[data-buddy-extras-action="audience"]').first().click();
-				const select = item.locator('select[name="buddy_extras_audience"]');
+				await item.locator('edit' === kind ? '.communitykit-edit-button' : '[data-communitykit-action="audience"]').first().click();
+				const select = item.locator('select[name="communitykit_audience"]');
 				await expect(select).toBeVisible();
 				const got = await measure(item);
 				expect(got.inside, `${kind} at ${width}px on ${where}: ${JSON.stringify(got.edges)}`).toBe(true);
 				if ('theme' === flavour) {
 					// As the post form on a phone, and as the approved design.
 					expect(got.words).toMatch(/^Seen by: /);
-					await expect(item.locator('.buddy-extras-audience label')).toHaveClass(/bp-screen-reader-text/);
+					await expect(item.locator('.communitykit-audience label')).toHaveClass(/bp-screen-reader-text/);
 				}
 			}
 		}

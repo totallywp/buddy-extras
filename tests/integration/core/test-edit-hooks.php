@@ -12,7 +12,7 @@
  * and posts and removes them at the end (also after
  * a fatal error); the settings are restored.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -43,13 +43,13 @@ function t_equals( $expected, $actual, $message ) {
 	}
 }
 
-if ( ! function_exists( 'buddy_extras_edit_activity_save' ) || ! bp_is_active( 'activity' ) ) {
-	WP_CLI::error( 'Buddy Extras must be active, with BuddyPress and its activity component.' );
+if ( ! function_exists( 'communitykit_edit_activity_save' ) || ! bp_is_active( 'activity' ) ) {
+	WP_CLI::error( 'CommunityKit must be active, with BuddyPress and its activity component.' );
 }
 require_once ABSPATH . 'wp-admin/includes/user.php';
 require_once dirname( __DIR__ ) . '/fixtures/edit-field-plugin.php';
 
-$teh_settings = get_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+$teh_settings = get_option( COMMUNITYKIT_SETTINGS_OPTION );
 $teh_made     = array(
 	'users'      => array(),
 	'activities' => array(),
@@ -71,7 +71,7 @@ function teh_restore() {
 	foreach ( $teh_made['users'] as $id ) {
 		wp_delete_user( $id );
 	}
-	update_option( BUDDY_EXTRAS_SETTINGS_OPTION, $teh_settings );
+	update_option( COMMUNITYKIT_SETTINGS_OPTION, $teh_settings );
 	$teh_made = null;
 }
 register_shutdown_function( 'teh_restore' );
@@ -81,9 +81,9 @@ register_shutdown_function( 'teh_restore' );
  */
 function teh_settings() {
 	update_option(
-		BUDDY_EXTRAS_SETTINGS_OPTION,
+		COMMUNITYKIT_SETTINGS_OPTION,
 		array_merge(
-			buddy_extras_default_settings(),
+			communitykit_default_settings(),
 			array(
 				'edit_activity' => true,
 			)
@@ -140,7 +140,7 @@ function teh_activity( $id ) {
  * @return array|WP_Error
  */
 function teh_save( $id, $text, $fields, $user ) {
-	return buddy_extras_edit_activity_save_edit(
+	return communitykit_edit_activity_save_edit(
 		$id,
 		array(
 			'text'    => $text,
@@ -176,7 +176,7 @@ try {
 	// What ran, in order, with the text stored at that moment.
 	foreach ( array( 'prepare', 'holds_content', 'store', 'stored' ) as $teh_step ) {
 		add_filter(
-			'buddy_extras_edit_activity_' . $teh_step,
+			'communitykit_edit_activity_' . $teh_step,
 			function ( $value ) use ( $teh_step, $teh_post ) {
 				global $wpdb, $teh_steps;
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Test reads the row as it is.
@@ -188,12 +188,12 @@ try {
 	}
 
 	WP_CLI::log( '1. The form' );
-	$teh_form = buddy_extras_edit_activity_form( teh_activity( $teh_post ) );
+	$teh_form = communitykit_edit_activity_form( teh_activity( $teh_post ) );
 	t_equals( true, false !== strpos( $teh_form, 'name="bx_test_place"' ), 'the field is in the form' );
-	t_equals( true, strpos( $teh_form, '</textarea>' ) < strpos( $teh_form, 'bx-test-place' ) && strpos( $teh_form, 'bx-test-place' ) < strpos( $teh_form, 'buddy-extras-edit-form__message' ), 'between the text and the message line' );
-	add_filter( 'buddy_extras_edit_activity_html', 'strrev' );
-	t_equals( strrev( 'With a place' ), buddy_extras_edit_activity_html( (object) array( 'id' => $teh_post, 'content' => 'With a place' ) ), 'the text can be filtered before editing' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- One line.
-	remove_filter( 'buddy_extras_edit_activity_html', 'strrev' );
+	t_equals( true, strpos( $teh_form, '</textarea>' ) < strpos( $teh_form, 'bx-test-place' ) && strpos( $teh_form, 'bx-test-place' ) < strpos( $teh_form, 'communitykit-edit-form__message' ), 'between the text and the message line' );
+	add_filter( 'communitykit_edit_activity_html', 'strrev' );
+	t_equals( strrev( 'With a place' ), communitykit_edit_activity_html( (object) array( 'id' => $teh_post, 'content' => 'With a place' ) ), 'the text can be filtered before editing' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- One line.
+	remove_filter( 'communitykit_edit_activity_html', 'strrev' );
 
 	WP_CLI::log( '2. Saving' );
 	$teh_result = teh_save( $teh_post, 'New text', array( 'bx_test_place' => 'Oslo <b>x</b>' ), $teh_ann );
@@ -216,26 +216,26 @@ try {
 	t_equals( array( 'New text', 'Oslo x' ), array( teh_activity( $teh_post )->content, (string) bp_activity_get_meta( $teh_post, 'bx_test_place' ) ), 'and nothing is saved' );
 
 	$teh_steps = array();
-	t_equals( 'buddy_extras_edit_forbidden', teh_code( teh_save( $teh_post, 'x', array( 'bx_test_place' => 'Rome' ), $teh_ben ) ), 'a member who may not edit it: refused' );
+	t_equals( 'communitykit_edit_forbidden', teh_code( teh_save( $teh_post, 'x', array( 'bx_test_place' => 'Rome' ), $teh_ben ) ), 'a member who may not edit it: refused' );
 	t_equals( array(), $teh_steps, 'and no hook saw what they sent' );
 
 	WP_CLI::log( '3. A post without text' );
 	t_equals( 'ok', teh_code( teh_save( $teh_post, '', array( 'bx_test_place' => 'Oslo' ), $teh_ann ) ), 'a post may lose its text while it has a place' );
 	t_equals( '', (string) teh_activity( $teh_post )->content, 'stored without text' );
-	t_equals( true, buddy_extras_edit_activity_user_can( teh_activity( $teh_post ), $teh_ann ), 'and can still be edited' );
+	t_equals( true, communitykit_edit_activity_user_can( teh_activity( $teh_post ), $teh_ann ), 'and can still be edited' );
 	$teh_result = teh_save( $teh_post, '', array( 'bx_test_place' => '' ), $teh_ann );
-	t_equals( 'buddy_extras_edit_empty', teh_code( $teh_result ), 'not without its place as well' );
+	t_equals( 'communitykit_edit_empty', teh_code( $teh_result ), 'not without its place as well' );
 	t_equals( 'Write something or add a place.', is_wp_error( $teh_result ) ? $teh_result->get_error_message() : '', 'the message is the plugin\'s' );
 	t_equals( 'Oslo', (string) bp_activity_get_meta( $teh_post, 'bx_test_place' ), 'the place is still there' );
-	t_equals( 'ok', teh_code( buddy_extras_edit_activity_save( $teh_post, 'From PHP', null, array(), $teh_ann ) ), 'a save from PHP, without fields' );
+	t_equals( 'ok', teh_code( communitykit_edit_activity_save( $teh_post, 'From PHP', null, array(), $teh_ann ) ), 'a save from PHP, without fields' );
 	t_equals( 'Oslo', (string) bp_activity_get_meta( $teh_post, 'bx_test_place' ), 'leaves the place alone' );
 
 	// Without any plugin the message speaks of text only.
-	$teh_hooks = $GLOBALS['wp_filter']['buddy_extras_edit_activity_empty_message'];
-	unset( $GLOBALS['wp_filter']['buddy_extras_edit_activity_empty_message'] );
+	$teh_hooks = $GLOBALS['wp_filter']['communitykit_edit_activity_empty_message'];
+	unset( $GLOBALS['wp_filter']['communitykit_edit_activity_empty_message'] );
 	$teh_result = teh_save( $teh_post, '', array( 'bx_test_place' => '' ), $teh_ann );
 	t_equals( 'Write something.', is_wp_error( $teh_result ) ? $teh_result->get_error_message() : '', 'no plugin: the message speaks of text only' );
-	$GLOBALS['wp_filter']['buddy_extras_edit_activity_empty_message'] = $teh_hooks; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Put back as it was.
+	$GLOBALS['wp_filter']['communitykit_edit_activity_empty_message'] = $teh_hooks; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Put back as it was.
 
 } catch ( Throwable $e ) {
 	$t_failures[] = 'exception: ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine();

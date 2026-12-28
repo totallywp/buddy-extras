@@ -1,10 +1,10 @@
-# Troubleshooting Buddy Extras
+# Troubleshooting CommunityKit
 
 This page is for site owners. It is grouped by what you see, and gives the message, the usual cause and what to do. Members who meet a problem can show their site owner the exact message.
 
 ## A feature says "Switched on, but not running"
 
-Open **Settings > Buddy Extras**. Under the feature, the settings page says "Needs … Until then it stays off." The words after "Needs" name what is missing. Several missing things are listed one after the other.
+Open **Settings > CommunityKit**. Under the feature, the settings page says "Needs … Until then it stays off." The words after "Needs" name what is missing. Several missing things are listed one after the other.
 
 | It says it needs | What to do |
 | --- | --- |
@@ -29,7 +29,7 @@ Each page saves only itself. Press **Save changes** on the page you edited, befo
 
 ### A feature's settings are not in the menu
 
-The menu of **Settings > Buddy Extras** lists only the features that are switched on. Switch the feature on under **Features** and save. Its settings are as you left them.
+The menu of **Settings > CommunityKit** lists only the features that are switched on. Switch the feature on under **Features** and save. Its settings are as you left them.
 
 ## Buttons say Favorite, not Like
 
@@ -46,11 +46,11 @@ With BuddyPress's default (Nouveau) templates, the profile's main tab also keeps
 
 ## Photos are gone
 
-Without Buddy Media, a site that has photos does not show them. Posts say "Photos in this post are not shown at the moment.", the **Photos** tab gives a 404, and wp-admin says "Your photos are safe, but not shown. Install Buddy Media to show them."
+Without MediaKit, a site that has photos does not show them. Posts say "Photos in this post are not shown at the moment.", the **Photos** tab gives a 404, and wp-admin says "Your photos are safe, but not shown. Install MediaKit to show them."
 
-Nothing was deleted. Photos is a plugin of its own now: install and activate Buddy Media, and the photos are back at the same addresses. See [Photos and the plugin Buddy Media](photos.md).
+Nothing was deleted. Photos is a plugin of its own now: install and activate MediaKit, and the photos are back at the same addresses. See [Photos and the plugin MediaKit](photos.md).
 
-If Buddy Media is active and photos are still not shown, open its settings page. It says what is missing.
+If MediaKit is active and photos are still not shown, open its settings page. It says what is missing.
 
 ## Edit is missing
 
@@ -63,18 +63,17 @@ If Buddy Media is active and photos are still not shown, open its settings page.
 
 ## The slideshow does not show
 
-- The slideshow is part of the Buddy Classic theme, from its version 1.4.0. Update the theme, and the slideshow is back with the slides you had. See [Slides and the homepage slideshow](slides.md).
-- With any other theme the slideshow does not show. A page with the shortcode `[buddy_extras_slides]` shows nothing in its place.
-- Your slides are kept. While nothing shows them, administrators see this notice on the Dashboard, the Plugins screen and **Settings > Buddy Extras**: "Slides are no longer part of Buddy Extras. Your slides are kept. The Buddy Classic theme, version 1.4.0 or newer, shows them." Each administrator can dismiss it.
+- The slideshow is part of the Buddy Classic theme. See [Slides and the homepage slideshow](slides.md).
+- With any other theme the slideshow does not show. Your slides are kept.
 
 ## Updates are not offered
 
 - Updates come from WordPress.org. Choose **Check again** under **Dashboard > Updates** to ask at once.
 - A version that needs a newer WordPress or PHP than the site has is not offered.
-- A site that ran a build from before the release on WordPress.org installs 1.0.0 once by hand, see [Updating Buddy Extras](updates.md).
+- A site that used Buddy Extras, the plugin's name before 1.1.0, does not get CommunityKit as an update, see [Updating CommunityKit](updates.md).
 
 ## Related
 
 - [The settings page and switching features on](settings-overview.md)
-- [Photos and the plugin Buddy Media](photos.md)
+- [Photos and the plugin MediaKit](photos.md)
 - [WP-CLI commands](wp-cli.md)

@@ -1,5 +1,5 @@
 /**
- * Buddy Extras: the emoji picker (includes/emoji/emoji.php).
+ * CommunityKit: the emoji picker (includes/emoji/emoji.php).
  *
  * One picker for the whole page, opened by:
  * - the "Add an emoji" tool of the post form (printed by the interface
@@ -7,7 +7,7 @@
  *   anew after every post, so clicks are delegated from the document);
  * - a small button this script adds next to the text field of reply forms
  *   (form.ac-form, cloned per entry by Nouveau) and of Edit Activity's edit
- *   box (form.buddy-extras-edit-form), when they appear.
+ *   box (form.communitykit-edit-form), when they appear.
  *
  * The picker is a non-modal dialog appended to the body (so its keys never
  * reach the form it writes into): a search field, the categories, and the
@@ -17,18 +17,18 @@
  * goes in at the caret, replacing any selection, and the caret stays after
  * it. Recently used emoji are kept in localStorage, per browser.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @license GPL-3.0-or-later
  */
 ( function ( window, document ) {
 	'use strict';
 
-	var settings = window.buddyExtrasEmoji || {},
+	var settings = window.communityKitEmoji || {},
 		strings = settings.strings || {},
 		labels = settings.categories || {},
 		where = settings.where || {},
 		COLS = 8,
-		RECENT_KEY = 'buddy_extras_emoji_recent',
+		RECENT_KEY = 'communitykit_emoji_recent',
 		RECENT_MAX = 24,
 		data = null, // [ { id, items: [ { e, n, k } ] } ]
 		loading = null,
@@ -64,8 +64,8 @@
 			done( true );
 			return;
 		}
-		if ( window.buddyExtrasEmojiData ) {
-			data = parse( window.buddyExtrasEmojiData );
+		if ( window.communityKitEmojiData ) {
+			data = parse( window.communityKitEmojiData );
 			done( true );
 			return;
 		}
@@ -80,7 +80,7 @@
 		script.onload = function () {
 			var waiting = loading;
 			loading = null;
-			data = window.buddyExtrasEmojiData ? parse( window.buddyExtrasEmojiData ) : null;
+			data = window.communityKitEmojiData ? parse( window.communityKitEmojiData ) : null;
 			waiting.forEach( function ( fn ) {
 				fn( !! data );
 			} );
@@ -166,33 +166,33 @@
 	}
 
 	function build() {
-		var searchId = 'buddy-extras-emoji-search',
+		var searchId = 'communitykit-emoji-search',
 			head,
 			close;
 
 		picker = {};
-		picker.root = el( 'div', { class: 'buddy-extras-emoji', role: 'dialog', 'aria-label': strings.dialog || 'Emoji', hidden: '' } );
-		head = el( 'div', { class: 'buddy-extras-emoji__head' } );
-		head.appendChild( el( 'label', { class: 'buddy-extras-emoji__sr', for: searchId }, strings.search ) );
-		picker.search = el( 'input', { type: 'search', id: searchId, class: 'buddy-extras-emoji__search', placeholder: strings.search, autocomplete: 'off', spellcheck: 'false' } );
+		picker.root = el( 'div', { class: 'communitykit-emoji', role: 'dialog', 'aria-label': strings.dialog || 'Emoji', hidden: '' } );
+		head = el( 'div', { class: 'communitykit-emoji__head' } );
+		head.appendChild( el( 'label', { class: 'communitykit-emoji__sr', for: searchId }, strings.search ) );
+		picker.search = el( 'input', { type: 'search', id: searchId, class: 'communitykit-emoji__search', placeholder: strings.search, autocomplete: 'off', spellcheck: 'false' } );
 		head.appendChild( picker.search );
-		close = el( 'button', { type: 'button', class: 'buddy-extras-emoji__close', 'aria-label': strings.close } );
+		close = el( 'button', { type: 'button', class: 'communitykit-emoji__close', 'aria-label': strings.close } );
 		close.appendChild( el( 'span', { 'aria-hidden': 'true' }, '×' ) );
 		head.appendChild( close );
 		picker.root.appendChild( head );
 
-		picker.cats = el( 'div', { class: 'buddy-extras-emoji__cats', role: 'group', 'aria-label': strings.dialog || 'Emoji' } );
+		picker.cats = el( 'div', { class: 'communitykit-emoji__cats', role: 'group', 'aria-label': strings.dialog || 'Emoji' } );
 		picker.root.appendChild( picker.cats );
 
-		picker.title = el( 'p', { class: 'buddy-extras-emoji__title', id: 'buddy-extras-emoji-title', 'aria-hidden': 'true' } );
+		picker.title = el( 'p', { class: 'communitykit-emoji__title', id: 'communitykit-emoji-title', 'aria-hidden': 'true' } );
 		picker.root.appendChild( picker.title );
-		picker.grid = el( 'div', { class: 'buddy-extras-emoji__grid', role: 'grid', 'aria-labelledby': 'buddy-extras-emoji-title' } );
+		picker.grid = el( 'div', { class: 'communitykit-emoji__grid', role: 'grid', 'aria-labelledby': 'communitykit-emoji-title' } );
 		picker.root.appendChild( picker.grid );
-		picker.empty = el( 'p', { class: 'buddy-extras-emoji__empty', hidden: '' }, strings.none );
+		picker.empty = el( 'p', { class: 'communitykit-emoji__empty', hidden: '' }, strings.none );
 		picker.root.appendChild( picker.empty );
 		document.body.appendChild( picker.root );
 		// Outside the picker: it is still heard once the picker has closed.
-		picker.status = el( 'div', { class: 'buddy-extras-emoji__sr', role: 'status', 'aria-live': 'polite' } );
+		picker.status = el( 'div', { class: 'communitykit-emoji__sr', role: 'status', 'aria-live': 'polite' } );
 		document.body.appendChild( picker.status );
 
 		close.addEventListener( 'click', function () {
@@ -233,7 +233,7 @@
 			if ( 'Escape' === e.key ) {
 				e.preventDefault();
 				// Only the picker's: not Buddy Classic's, which folds the form.
-				window.buddyExtras.composer.ownEscape( e );
+				window.communityKit.composer.ownEscape( e );
 				hide( true );
 			}
 		} );
@@ -272,9 +272,9 @@
 		picker.cats.textContent = '';
 		list.forEach( function ( cat ) {
 			var first = 'recent' === cat.id ? '\u{1F552}' : cat.items[ 0 ].e,
-				button = el( 'button', { type: 'button', class: 'buddy-extras-emoji__cat', 'data-category': cat.id, 'aria-pressed': String( ! state.query && cat.id === state.category ), title: labels[ cat.id ] || cat.id } );
+				button = el( 'button', { type: 'button', class: 'communitykit-emoji__cat', 'data-category': cat.id, 'aria-pressed': String( ! state.query && cat.id === state.category ), title: labels[ cat.id ] || cat.id } );
 			button.appendChild( el( 'span', { 'aria-hidden': 'true' }, first ) );
-			button.appendChild( el( 'span', { class: 'buddy-extras-emoji__sr' }, labels[ cat.id ] || cat.id ) );
+			button.appendChild( el( 'span', { class: 'communitykit-emoji__sr' }, labels[ cat.id ] || cat.id ) );
 			picker.cats.appendChild( button );
 		} );
 	}
@@ -304,11 +304,11 @@
 		list.forEach( function ( item, i ) {
 			var cell, button;
 			if ( 0 === i % COLS ) {
-				row = el( 'div', { role: 'row', class: 'buddy-extras-emoji__row' } );
+				row = el( 'div', { role: 'row', class: 'communitykit-emoji__row' } );
 				picker.grid.appendChild( row );
 			}
 			cell = el( 'span', { role: 'gridcell' } );
-			button = el( 'button', { type: 'button', class: 'buddy-extras-emoji__item', 'data-emoji': item.e, 'aria-label': item.n, title: item.n, tabindex: 0 === i ? '0' : '-1' }, item.e );
+			button = el( 'button', { type: 'button', class: 'communitykit-emoji__item', 'data-emoji': item.e, 'aria-label': item.n, title: item.n, tabindex: 0 === i ? '0' : '-1' }, item.e );
 			cell.appendChild( button );
 			row.appendChild( cell );
 		} );
@@ -380,14 +380,14 @@
 	}
 
 	/**
-	 * The text field of a textarea (buddyExtras.composer.field(): the plain
+	 * The text field of a textarea (communityKit.composer.field(): the plain
 	 * textarea, or the Rich Text Editor's surface over it).
 	 *
 	 * @param {HTMLElement} node Textarea (or an element in its form).
 	 * @return {?Object} Field.
 	 */
 	function textField( node ) {
-		var c = window.buddyExtras && window.buddyExtras.composer;
+		var c = window.communityKit && window.communityKit.composer;
 		return node && c && c.field ? c.field( node ) : null;
 	}
 
@@ -504,7 +504,7 @@
 		FORMS.push( 'form.ac-form textarea' );
 	}
 	if ( where.edit ) {
-		FORMS.push( 'form.buddy-extras-edit-form textarea' );
+		FORMS.push( 'form.communitykit-edit-form textarea' );
 	}
 
 	/**
@@ -515,14 +515,14 @@
 	function addButton( field ) {
 		var button, anchor;
 
-		if ( field.getAttribute( 'data-buddy-extras-emoji' ) ) {
+		if ( field.getAttribute( 'data-communitykit-emoji' ) ) {
 			return;
 		}
 		if ( ! field.id ) {
-			field.id = 'buddy-extras-emoji-field-' + ( ++uid );
+			field.id = 'communitykit-emoji-field-' + ( ++uid );
 		}
-		field.setAttribute( 'data-buddy-extras-emoji', '1' );
-		button = el( settings.link ? 'a' : 'button', { type: 'button', class: 'buddy-extras-emoji-button', 'aria-expanded': 'false', 'aria-label': strings.button, title: strings.button, 'data-buddy-extras-emoji-for': field.id } );
+		field.setAttribute( 'data-communitykit-emoji', '1' );
+		button = el( settings.link ? 'a' : 'button', { type: 'button', class: 'communitykit-emoji-button', 'aria-expanded': 'false', 'aria-label': strings.button, title: strings.button, 'data-communitykit-emoji-for': field.id } );
 		if ( settings.link ) {
 			button.removeAttribute( 'type' );
 			button.setAttribute( 'href', '#' );
@@ -557,16 +557,16 @@
 
 	function fieldFor( button ) {
 		var form, id;
-		if ( button.matches( '[data-buddy-extras-tool="emoji"]' ) ) {
+		if ( button.matches( '[data-communitykit-tool="emoji"]' ) ) {
 			form = button.closest( 'form' ) || document.getElementById( 'whats-new-form' );
 			return form ? form.querySelector( '#whats-new, textarea' ) : null;
 		}
-		id = button.getAttribute( 'data-buddy-extras-emoji-for' );
+		id = button.getAttribute( 'data-communitykit-emoji-for' );
 		return id ? document.getElementById( id ) : null;
 	}
 
 	document.addEventListener( 'click', function ( e ) {
-		var button = e.target.closest && e.target.closest( '[data-buddy-extras-tool="emoji"], .buddy-extras-emoji-button' ),
+		var button = e.target.closest && e.target.closest( '[data-communitykit-tool="emoji"], .communitykit-emoji-button' ),
 			field;
 		if ( ! button ) {
 			return;
@@ -580,7 +580,7 @@
 
 	// Reply forms show on focus in some setups; add the button then at the latest.
 	document.addEventListener( 'focusin', function ( e ) {
-		var ta = e.target && e.target.buddyExtrasTextarea ? e.target.buddyExtrasTextarea : e.target;
+		var ta = e.target && e.target.communityKitTextarea ? e.target.communityKitTextarea : e.target;
 		if ( FORMS.length && ta.matches && ta.matches( FORMS.join( ', ' ) ) ) {
 			addButton( ta );
 		}
@@ -595,7 +595,7 @@
 	 */
 	function mirrorThemeTool() {
 		var pic = document.getElementById( 'whats-new-pic' ),
-			tool = document.querySelector( '#whats-new-icons [data-buddy-extras-tool="emoji"]' ),
+			tool = document.querySelector( '#whats-new-icons [data-communitykit-tool="emoji"]' ),
 			look,
 			left;
 
@@ -604,7 +604,7 @@
 		}
 		look = window.getComputedStyle( pic );
 		left = 'left' === look.float;
-		tool.classList.add( 'buddy-extras-composer-tool--theme' );
+		tool.classList.add( 'communitykit-composer-tool--theme' );
 		[ 'color', 'backgroundColor', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft', 'borderRadius', 'boxShadow', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'textTransform', 'letterSpacing' ].forEach( function ( prop ) {
 			tool.style[ prop ] = look[ prop ];
 		} );
@@ -631,8 +631,8 @@
 			} ).observe( document.body, { childList: true, subtree: true } );
 		}
 		// The post form's toolbar is closed or rebuilt (Nouveau): close the picker.
-		if ( window.buddyExtras && window.buddyExtras.composer ) {
-			window.buddyExtras.composer.register( 'emoji', {
+		if ( window.communityKit && window.communityKit.composer ) {
+			window.communityKit.composer.register( 'emoji', {
 				onReset: function () {
 					if ( isOpen() && state.opener && ! document.documentElement.contains( state.opener ) ) {
 						hide( false );
@@ -648,6 +648,6 @@
 		start();
 	}
 
-	window.buddyExtras = window.buddyExtras || {};
-	window.buddyExtras.emoji = { open: show, close: hide };
+	window.communityKit = window.communityKit || {};
+	window.communityKit.emoji = { open: show, close: hide };
 }( window, document ) );

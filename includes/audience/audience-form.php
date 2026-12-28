@@ -7,7 +7,7 @@
  * The form's part is loaded only while the module is on; the words on posts
  * stay for as long as limited posts exist.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.6.0
  */
 
@@ -19,14 +19,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Nonce action of the question about mentioned members.
  */
-const BUDDY_EXTRAS_AUDIENCE_NONCE = 'buddy_extras_audience';
+const COMMUNITYKIT_AUDIENCE_NONCE = 'communitykit_audience';
 
 /**
  * How many of a member's groups the page is told about. "Post in" lists 100
  * (Nouveau searches all of them); for a group the page does not know, the
  * form offers its members only.
  */
-const BUDDY_EXTRAS_AUDIENCE_FORM_GROUPS = 500;
+const COMMUNITYKIT_AUDIENCE_FORM_GROUPS = 500;
 
 /**
  * Hooks the words on posts and, while the module is on, the form's part.
@@ -35,18 +35,18 @@ const BUDDY_EXTRAS_AUDIENCE_FORM_GROUPS = 500;
  *
  * @param bool $active Whether the module is on.
  */
-function buddy_extras_audience_form_setup( $active ) {
+function communitykit_audience_form_setup( $active ) {
 	// After the Wall and Photos, which write the line anew (10); before the
 	// "Pinned" label, which goes in front of it (20).
-	add_filter( 'bp_get_activity_action', 'buddy_extras_audience_mark', 15, 3 );
-	add_action( 'wp_enqueue_scripts', 'buddy_extras_audience_enqueue_style' );
+	add_filter( 'bp_get_activity_action', 'communitykit_audience_mark', 15, 3 );
+	add_action( 'wp_enqueue_scripts', 'communitykit_audience_enqueue_style' );
 
 	if ( ! $active ) {
 		return;
 	}
 	// After the toolbar (10).
-	add_action( 'bp_activity_post_form_options', 'buddy_extras_audience_print_form', 20 );
-	add_action( 'wp_ajax_buddy_extras_audience_mentions', 'buddy_extras_audience_ajax_mentions' );
+	add_action( 'bp_activity_post_form_options', 'communitykit_audience_print_form', 20 );
+	add_action( 'wp_ajax_communitykit_audience_mentions', 'communitykit_audience_ajax_mentions' );
 }
 
 /**
@@ -55,9 +55,9 @@ function buddy_extras_audience_form_setup( $active ) {
  *
  * @since 1.6.0
  */
-function buddy_extras_audience_enqueue_style() {
-	if ( is_user_logged_in() && buddy_extras_ui_is_screen() ) {
-		wp_enqueue_style( 'buddy_extras_audience', BUDDY_EXTRAS_URL . 'assets/css/audience.css', array(), BUDDY_EXTRAS_VERSION );
+function communitykit_audience_enqueue_style() {
+	if ( is_user_logged_in() && communitykit_ui_is_screen() ) {
+		wp_enqueue_style( 'communitykit_audience', COMMUNITYKIT_URL . 'assets/css/audience.css', array(), COMMUNITYKIT_VERSION );
 	}
 }
 
@@ -77,30 +77,30 @@ function buddy_extras_audience_enqueue_style() {
  * @param string $group  Name of the group, or ''.
  * @return string Plain text; '' for a post for everyone.
  */
-function buddy_extras_activity_audience_explain( $level, $author = '', $group = '' ) {
+function communitykit_activity_audience_explain( $level, $author = '', $group = '' ) {
 	switch ( $level ) {
 		case 'public':
 			return '';
 		case 'loggedin':
-			return __( 'Only logged-in members can see this', 'buddy-extras' );
+			return __( 'Only logged-in members can see this', 'communitykit-for-buddypress' );
 		case 'friends':
 			if ( '' === $author ) {
-				return __( 'Only your friends can see this', 'buddy-extras' );
+				return __( 'Only your friends can see this', 'communitykit-for-buddypress' );
 			}
 			/* translators: %s: name of a member. */
-			return sprintf( __( 'Only %s\'s friends can see this', 'buddy-extras' ), $author );
+			return sprintf( __( 'Only %s\'s friends can see this', 'communitykit-for-buddypress' ), $author );
 		case 'grouponly':
 			if ( '' === $group ) {
-				return __( 'Only members of this group can see this', 'buddy-extras' );
+				return __( 'Only members of this group can see this', 'communitykit-for-buddypress' );
 			}
 			/* translators: %s: name of a group. */
-			return sprintf( __( 'Only members of %s can see this', 'buddy-extras' ), $group );
+			return sprintf( __( 'Only members of %s can see this', 'communitykit-for-buddypress' ), $group );
 		default:
 			if ( '' === $author ) {
-				return __( 'Only you can see this', 'buddy-extras' );
+				return __( 'Only you can see this', 'communitykit-for-buddypress' );
 			}
 			/* translators: %s: name of a member. */
-			return sprintf( __( 'Only %s can see this', 'buddy-extras' ), $author );
+			return sprintf( __( 'Only %s can see this', 'communitykit-for-buddypress' ), $author );
 	}
 }
 
@@ -119,11 +119,11 @@ function buddy_extras_activity_audience_explain( $level, $author = '', $group = 
  * @param array<string, mixed> $args     Arguments of bp_get_activity_action().
  * @return string
  */
-function buddy_extras_audience_mark( $action, $activity = null, $args = array() ) {
+function communitykit_audience_mark( $action, $activity = null, $args = array() ) {
 	if ( ! is_object( $activity ) || empty( $activity->id ) || 'activity_comment' === $activity->type || ! empty( $args['no_timestamp'] ) || '' === trim( (string) $action ) ) {
 		return $action;
 	}
-	$mark = buddy_extras_audience_mark_html( $activity );
+	$mark = communitykit_audience_mark_html( $activity );
 	if ( '' === $mark ) {
 		return $action;
 	}
@@ -146,13 +146,13 @@ function buddy_extras_audience_mark( $action, $activity = null, $args = array() 
  * @param object $activity Post (id, user_id, component, item_id).
  * @return string HTML.
  */
-function buddy_extras_audience_mark_html( $activity ) {
-	if ( buddy_extras_activity_is_waiting( $activity ) ) {
+function communitykit_audience_mark_html( $activity ) {
+	if ( communitykit_activity_is_waiting( $activity ) ) {
 		// Not for "only me": for its author and the moderators, for now.
 		return '';
 	}
 
-	$level = buddy_extras_get_activity_audience( (int) $activity->id );
+	$level = communitykit_get_activity_audience( (int) $activity->id );
 	if ( 'public' === $level ) {
 		return '';
 	}
@@ -160,14 +160,14 @@ function buddy_extras_audience_mark_html( $activity ) {
 	$own    = get_current_user_id() === (int) $activity->user_id;
 	$author = $own ? '' : (string) bp_core_get_user_displayname( (int) $activity->user_id );
 	$group  = 'groups' === $activity->component && bp_is_active( 'groups' ) ? (string) groups_get_group( (int) $activity->item_id )->name : '';
-	$words  = buddy_extras_activity_audience_words();
-	$name   = 'friends' === $level && ! $own ? __( 'Friends', 'buddy-extras' ) : $words[ $level ]['name'];
-	$means  = buddy_extras_activity_audience_explain( $level, $author, $group );
+	$words  = communitykit_activity_audience_words();
+	$name   = 'friends' === $level && ! $own ? __( 'Friends', 'communitykit-for-buddypress' ) : $words[ $level ]['name'];
+	$means  = communitykit_activity_audience_explain( $level, $author, $group );
 
-	return '<span class="buddy-extras-audience-mark" data-buddy-extras-audience-level="' . esc_attr( $level ) . '" title="' . esc_attr( $means ) . '">'
+	return '<span class="communitykit-audience-mark" data-communitykit-audience-level="' . esc_attr( $level ) . '" title="' . esc_attr( $means ) . '">'
 		// bp_activity_action() (bp-legacy) keeps only classes: the dot stays
 		// with the words, which never break, by text alone.
-		. ' <span class="buddy-extras-audience-mark__words">·&nbsp;' . esc_html( $name ) . '</span>'
+		. ' <span class="communitykit-audience-mark__words">·&nbsp;' . esc_html( $name ) . '</span>'
 		. '<span class="bp-screen-reader-text">. ' . esc_html( $means ) . '.</span></span>';
 }
 
@@ -179,13 +179,13 @@ function buddy_extras_audience_mark_html( $activity ) {
 
 /**
  * The place the post form of this page posts to before anything is chosen in
- * "Post in", in the form of buddy_extras_activity_audience_levels().
+ * "Post in", in the form of communitykit_activity_audience_levels().
  *
  * @since 1.6.0
  *
  * @return array{group_id: int, wall_user_id: int}
  */
-function buddy_extras_audience_form_place() {
+function communitykit_audience_form_place() {
 	$group     = bp_is_active( 'groups' ) && bp_is_group() ? (int) bp_get_current_group_id() : 0;
 	$displayed = $group ? 0 : (int) bp_displayed_user_id();
 
@@ -205,11 +205,11 @@ function buddy_extras_audience_form_place() {
  * @param array<string, int> $place Place.
  * @return array{levels: string[], start: string, move: array<string, string>}
  */
-function buddy_extras_audience_form_answer( $place ) {
-	$offered = buddy_extras_activity_audience_levels( $place );
+function communitykit_audience_form_answer( $place ) {
+	$offered = communitykit_activity_audience_levels( $place );
 	$move    = array();
-	foreach ( array_keys( buddy_extras_activity_audience_words() ) as $level ) {
-		$move[ $level ] = buddy_extras_activity_audience_move( $level, $place )['level'];
+	foreach ( array_keys( communitykit_activity_audience_words() ) as $level ) {
+		$move[ $level ] = communitykit_activity_audience_move( $level, $place )['level'];
 	}
 
 	return array(
@@ -228,8 +228,8 @@ function buddy_extras_audience_form_answer( $place ) {
  *
  * @return array<string, mixed>
  */
-function buddy_extras_audience_form_data() {
-	$place  = buddy_extras_audience_form_place();
+function communitykit_audience_form_data() {
+	$place  = communitykit_audience_form_place();
 	$groups = array();
 	if ( $place['group_id'] > 0 ) {
 		$found = array( groups_get_group( $place['group_id'] ) );
@@ -240,7 +240,7 @@ function buddy_extras_audience_form_data() {
 				'show_hidden'       => true,
 				'orderby'           => 'name',
 				'order'             => 'ASC',
-				'per_page'          => BUDDY_EXTRAS_AUDIENCE_FORM_GROUPS,
+				'per_page'          => COMMUNITYKIT_AUDIENCE_FORM_GROUPS,
 				'page'              => 1,
 				'update_meta_cache' => false,
 			)
@@ -265,10 +265,10 @@ function buddy_extras_audience_form_data() {
 
 	return array(
 		'group'   => $place['group_id'],
-		'profile' => buddy_extras_audience_form_answer( $here ),
-		'open'    => $public ? buddy_extras_audience_form_answer( array( 'group_id' => $public ) ) : null,
+		'profile' => communitykit_audience_form_answer( $here ),
+		'open'    => $public ? communitykit_audience_form_answer( array( 'group_id' => $public ) ) : null,
 		'groups'  => (object) $groups,
-		'where'   => $place['wall_user_id'] ? (string) bp_core_get_user_displayname( $place['wall_user_id'] ) : __( 'My Profile', 'buddy-extras' ),
+		'where'   => $place['wall_user_id'] ? (string) bp_core_get_user_displayname( $place['wall_user_id'] ) : __( 'My Profile', 'communitykit-for-buddypress' ),
 	);
 }
 
@@ -280,47 +280,47 @@ function buddy_extras_audience_form_data() {
  *
  * @return array<string, mixed>
  */
-function buddy_extras_audience_script_data() {
+function communitykit_audience_script_data() {
 	$names = array();
-	foreach ( buddy_extras_activity_audience_words() as $level => $word ) {
+	foreach ( communitykit_activity_audience_words() as $level => $word ) {
 		$names[ $level ] = $word['name'];
 	}
 
 	return array(
 		'ajax'    => admin_url( 'admin-ajax.php', 'relative' ),
-		'nonce'   => wp_create_nonce( BUDDY_EXTRAS_AUDIENCE_NONCE ),
+		'nonce'   => wp_create_nonce( COMMUNITYKIT_AUDIENCE_NONCE ),
 		'names'   => $names,
 		'strings' => array(
 			/* translators: %s: a choice of who can see the post, e.g. My friends. Shown in a list without a label. */
-			'seenBy'     => __( 'Seen by: %s', 'buddy-extras' ),
-			'loggedin'   => __( 'Only logged-in members can see this post.', 'buddy-extras' ),
-			'friends'    => __( 'Only your friends can see this post.', 'buddy-extras' ),
-			'onlyme'     => __( 'Only you can see this post.', 'buddy-extras' ),
+			'seenBy'     => __( 'Seen by: %s', 'communitykit-for-buddypress' ),
+			'loggedin'   => __( 'Only logged-in members can see this post.', 'communitykit-for-buddypress' ),
+			'friends'    => __( 'Only your friends can see this post.', 'communitykit-for-buddypress' ),
+			'onlyme'     => __( 'Only you can see this post.', 'communitykit-for-buddypress' ),
 			/* translators: %s: name of a group. */
-			'grouponly'  => __( 'Only members of %s can see this post.', 'buddy-extras' ),
+			'grouponly'  => __( 'Only members of %s can see this post.', 'communitykit-for-buddypress' ),
 			/* translators: After "Only your friends can see this post." */
-			'adminFew'   => __( 'Site administrators can too.', 'buddy-extras' ),
+			'adminFew'   => __( 'Site administrators can too.', 'communitykit-for-buddypress' ),
 			/* translators: After "Only you can see this post." */
-			'adminMe'    => __( 'Site administrators can too, to keep the community safe.', 'buddy-extras' ),
+			'adminMe'    => __( 'Site administrators can too, to keep the community safe.', 'communitykit-for-buddypress' ),
 			/* translators: %s: name of a group. */
-			'private'    => __( '%s is a private group: only its members can see this post.', 'buddy-extras' ),
-			'anyGroup'   => __( 'Only the members of this group can see this post.', 'buddy-extras' ),
+			'private'    => __( '%s is a private group: only its members can see this post.', 'communitykit-for-buddypress' ),
+			'anyGroup'   => __( 'Only the members of this group can see this post.', 'communitykit-for-buddypress' ),
 			/* translators: 1: a choice of who can see the post, e.g. Only me. 2: where the post goes, e.g. the name of a group. 3: the new choice. */
-			'moved'      => __( '“%1$s” does not exist in %2$s. This post is now for %3$s.', 'buddy-extras' ),
+			'moved'      => __( '“%1$s” does not exist in %2$s. This post is now for %3$s.', 'communitykit-for-buddypress' ),
 			/* translators: 1: a member's name, or several names joined by the list separator, 2: the last name. */
-			'and'        => __( '%1$s and %2$s', 'buddy-extras' ),
-			'comma'      => _x( ', ', 'between names', 'buddy-extras' ),
+			'and'        => __( '%1$s and %2$s', 'communitykit-for-buddypress' ),
+			'comma'      => _x( ', ', 'between names', 'communitykit-for-buddypress' ),
 			/* translators: %s: one or more names of members. */
-			'wontSee'    => __( '%s won\'t see this post or hear about it.', 'buddy-extras' ),
+			'wontSee'    => __( '%s won\'t see this post or hear about it.', 'communitykit-for-buddypress' ),
 			/* translators: %1$s: name of a member (twice). */
-			'notFriend'  => __( '%1$s is not your friend, so %1$s won\'t see this post or hear about it.', 'buddy-extras' ),
+			'notFriend'  => __( '%1$s is not your friend, so %1$s won\'t see this post or hear about it.', 'communitykit-for-buddypress' ),
 			/* translators: %s: names of two or more members. */
-			'notFriends' => __( '%s are not your friends, so they won\'t see this post or hear about it.', 'buddy-extras' ),
+			'notFriends' => __( '%s are not your friends, so they won\'t see this post or hear about it.', 'communitykit-for-buddypress' ),
 			/* translators: 1: name of a member (twice). 2: name of a group. */
-			'notIn'      => __( '%1$s is not in %2$s, so %1$s won\'t see this post or hear about it.', 'buddy-extras' ),
+			'notIn'      => __( '%1$s is not in %2$s, so %1$s won\'t see this post or hear about it.', 'communitykit-for-buddypress' ),
 			/* translators: 1: names of two or more members. 2: name of a group. */
-			'notInMany'  => __( '%1$s are not in %2$s, so they won\'t see this post or hear about it.', 'buddy-extras' ),
-			'thisGroup'  => __( 'this group', 'buddy-extras' ),
+			'notInMany'  => __( '%1$s are not in %2$s, so they won\'t see this post or hear about it.', 'communitykit-for-buddypress' ),
+			'thisGroup'  => __( 'this group', 'communitykit-for-buddypress' ),
 		),
 	);
 }
@@ -335,29 +335,29 @@ function buddy_extras_audience_script_data() {
  *
  * @since 1.6.0
  */
-function buddy_extras_audience_print_form() {
+function communitykit_audience_print_form() {
 	if ( ! is_user_logged_in() ) {
 		return;
 	}
 
-	$flavour = buddy_extras_ui_flavour();
+	$flavour = communitykit_ui_flavour();
 	$nouveau = 'nouveau' === $flavour;
-	$offered = buddy_extras_activity_audience_levels( buddy_extras_audience_form_place() );
-	$levels  = $offered['locked'] ? array( 'grouponly' => buddy_extras_activity_audience_words()['grouponly'] ) : $offered['levels'];
-	$prefix  = $nouveau ? /* translators: %s: who can see the post, e.g. Everyone. */ __( 'Seen by: %s', 'buddy-extras' ) : '%s';
+	$offered = communitykit_activity_audience_levels( communitykit_audience_form_place() );
+	$levels  = $offered['locked'] ? array( 'grouponly' => communitykit_activity_audience_words()['grouponly'] ) : $offered['levels'];
+	$prefix  = $nouveau ? /* translators: %s: who can see the post, e.g. Everyone. */ __( 'Seen by: %s', 'communitykit-for-buddypress' ) : '%s';
 	?>
-	<div class="buddy-extras-audience buddy-extras-audience--<?php echo esc_attr( $flavour ); ?>"<?php echo $offered['locked'] ? ' hidden' : ''; ?>>
-		<label for="buddy-extras-audience"<?php echo $nouveau ? ' class="bp-screen-reader-text"' : ''; ?>><?php esc_html_e( 'Who can see it:', 'buddy-extras' ); ?></label>
-		<select id="buddy-extras-audience" name="buddy_extras_audience" autocomplete="off" aria-describedby="buddy-extras-audience-means buddy-extras-audience-warning">
+	<div class="communitykit-audience communitykit-audience--<?php echo esc_attr( $flavour ); ?>"<?php echo $offered['locked'] ? ' hidden' : ''; ?>>
+		<label for="communitykit-audience"<?php echo $nouveau ? ' class="bp-screen-reader-text"' : ''; ?>><?php esc_html_e( 'Who can see it:', 'communitykit-for-buddypress' ); ?></label>
+		<select id="communitykit-audience" name="communitykit_audience" autocomplete="off" aria-describedby="communitykit-audience-means communitykit-audience-warning">
 			<?php foreach ( $levels as $id => $level ) : ?>
 				<option value="<?php echo esc_attr( $id ); ?>" <?php selected( $offered['start'], $id ); ?>><?php echo esc_html( sprintf( $prefix, $level['name'] ) ); ?></option>
 			<?php endforeach; ?>
 		</select>
 	</div>
-	<p class="buddy-extras-audience-note" id="buddy-extras-audience-means"<?php echo $offered['locked'] ? '' : ' hidden'; ?>><?php echo esc_html( $offered['sentence'] ); ?></p>
-	<p class="buddy-extras-audience-note buddy-extras-audience-note--warning" id="buddy-extras-audience-warning" hidden></p>
+	<p class="communitykit-audience-note" id="communitykit-audience-means"<?php echo $offered['locked'] ? '' : ' hidden'; ?>><?php echo esc_html( $offered['sentence'] ); ?></p>
+	<p class="communitykit-audience-note communitykit-audience-note--warning" id="communitykit-audience-warning" hidden></p>
 	<?php
-	buddy_extras_audience_enqueue_script( true );
+	communitykit_audience_enqueue_script( true );
 }
 
 /**
@@ -368,16 +368,16 @@ function buddy_extras_audience_print_form() {
  *
  * @param bool $form Whether a post form is printed.
  */
-function buddy_extras_audience_enqueue_script( $form = false ) {
+function communitykit_audience_enqueue_script( $form = false ) {
 	static $with_form = false;
 
-	if ( ! wp_script_is( 'buddy_extras_audience', 'enqueued' ) ) {
-		wp_enqueue_script( 'buddy_extras_audience', BUDDY_EXTRAS_URL . 'assets/js/audience.js', array( 'jquery', 'wp-a11y', 'buddy_extras_composer' ), BUDDY_EXTRAS_VERSION, true );
-		wp_add_inline_script( 'buddy_extras_audience', 'window.buddyExtrasAudience = ' . wp_json_encode( buddy_extras_audience_script_data(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+	if ( ! wp_script_is( 'communitykit_audience', 'enqueued' ) ) {
+		wp_enqueue_script( 'communitykit_audience', COMMUNITYKIT_URL . 'assets/js/audience.js', array( 'jquery', 'wp-a11y', 'communitykit_composer' ), COMMUNITYKIT_VERSION, true );
+		wp_add_inline_script( 'communitykit_audience', 'window.communityKitAudience = ' . wp_json_encode( communitykit_audience_script_data(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	}
 	if ( $form && ! $with_form ) {
 		$with_form = true;
-		wp_add_inline_script( 'buddy_extras_audience', 'window.buddyExtrasAudienceForm = ' . wp_json_encode( buddy_extras_audience_form_data(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+		wp_add_inline_script( 'communitykit_audience', 'window.communityKitAudienceForm = ' . wp_json_encode( communitykit_audience_form_data(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	}
 }
 
@@ -394,7 +394,7 @@ function buddy_extras_audience_enqueue_script( $form = false ) {
  * @param int      $group_id Group, or 0.
  * @return array<string, array{name: string, first: string, friend: bool, member: bool}> By mention name.
  */
-function buddy_extras_audience_mentioned( $names, $group_id = 0 ) {
+function communitykit_audience_mentioned( $names, $group_id = 0 ) {
 	$me    = get_current_user_id();
 	$names = array_filter( array_slice( array_map( 'strval', $names ), 0, 20 ) );
 	$found = array();
@@ -404,15 +404,15 @@ function buddy_extras_audience_mentioned( $names, $group_id = 0 ) {
 
 	foreach ( (array) bp_activity_find_mentions( '@' . implode( ' @', $names ) . ' ' ) as $user_id => $name ) {
 		$user_id = (int) $user_id;
-		if ( $user_id <= 0 || $user_id === $me || buddy_extras_visibility_is_moderator( $user_id ) || ! buddy_extras_can_interact( $me, $user_id, 'mention' ) ) {
+		if ( $user_id <= 0 || $user_id === $me || communitykit_visibility_is_moderator( $user_id ) || ! communitykit_can_interact( $me, $user_id, 'mention' ) ) {
 			continue;
 		}
-		$full = html_entity_decode( (string) bp_core_get_user_displayname( $user_id ), ENT_QUOTES, 'UTF-8' );
+		$full                    = html_entity_decode( (string) bp_core_get_user_displayname( $user_id ), ENT_QUOTES, 'UTF-8' );
 		$found[ (string) $name ] = array(
 			'name'   => $full,
 			// As BuddyPress greets: "What's new, Alice?".
 			'first'  => (string) bp_get_user_firstname( $full ),
-			'friend' => buddy_extras_visibility_are_friends( $me, $user_id ),
+			'friend' => communitykit_visibility_are_friends( $me, $user_id ),
 			'member' => $group_id > 0 && (bool) groups_is_user_member( $user_id, $group_id ),
 		);
 	}
@@ -421,13 +421,13 @@ function buddy_extras_audience_mentioned( $names, $group_id = 0 ) {
 }
 
 /**
- * AJAX: buddy_extras_audience_mentioned(). For a group only for who can look
+ * AJAX: communitykit_audience_mentioned(). For a group only for who can look
  * up its members: anyone in a public group, else its own members.
  *
  * @since 1.6.0
  */
-function buddy_extras_audience_ajax_mentions() {
-	if ( ! check_ajax_referer( BUDDY_EXTRAS_AUDIENCE_NONCE, 'nonce', false ) || ! is_user_logged_in() ) {
+function communitykit_audience_ajax_mentions() {
+	if ( ! check_ajax_referer( COMMUNITYKIT_AUDIENCE_NONCE, 'nonce', false ) || ! is_user_logged_in() ) {
 		wp_send_json_error( null, 403 );
 	}
 
@@ -440,5 +440,5 @@ function buddy_extras_audience_ajax_mentions() {
 	}
 	$names = isset( $_POST['names'] ) && is_string( $_POST['names'] ) ? preg_split( '/[^A-Za-z0-9_.@-]+/', sanitize_text_field( wp_unslash( $_POST['names'] ) ), -1, PREG_SPLIT_NO_EMPTY ) : array();
 
-	wp_send_json_success( (object) buddy_extras_audience_mentioned( (array) $names, $group_id ) );
+	wp_send_json_success( (object) communitykit_audience_mentioned( (array) $names, $group_id ) );
 }

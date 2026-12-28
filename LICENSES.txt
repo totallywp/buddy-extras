@@ -1,6 +1,6 @@
 # Licences of bundled and loaded resources
 
-Buddy Extras is released under the GNU General Public License, version 3 or later (see `license.txt`). Its Wall code comes from the BuddyBoss 3.x theme, Copyright BuddyBoss.com, which was released under the same licence, by way of the Buddy Classic theme. Buddy Extras is not affiliated with or endorsed by BuddyBoss.
+CommunityKit is released under the GNU General Public License, version 3 or later (see `license.txt`). Its Wall code comes from the BuddyBoss 3.x theme, Copyright BuddyBoss.com, which was released under the same licence, by way of the Buddy Classic theme. CommunityKit is not affiliated with or endorsed by BuddyBoss.
 
 This file lists every third-party file in the plugin and every remote resource it loads, with its origin, version and licence. All of them are compatible with GPLv3.
 

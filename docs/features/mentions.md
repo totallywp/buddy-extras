@@ -26,7 +26,7 @@ forms and BuddyPress's script, so it behaves as `legacy`.
 | Phones | The list is positioned at the caret; on narrow screens At.js scrolls the document to the caret. Usable by touch. Options are about 30 px high. | Usable; the module's options are 44 px. |
 | Keyboard | Up, Down, Enter, Tab, Escape work. | Native, sufficient (kept). |
 | Screen readers | At.js's list is a plain `ul` in `.atwho-view`: no `role`, nothing on the field (`aria-expanded`, `aria-activedescendant`), nothing announced. A screen-reader user does not know a list opened. | **Insufficient** → combobox and listbox of our own (At.js has no options for ARIA). |
-| Notifications | BuddyPress's own (`new_at_mention`). Block and Mute removes blocked members from the mentioned users and stops the notification (`buddy_extras_privacy_mentioned_users()`, `buddy_extras_privacy_mention_notifications()`). | Native + Block and Mute: sufficient; proven by `test-mentions.php`. Left alone. |
+| Notifications | BuddyPress's own (`new_at_mention`). Block and Mute removes blocked members from the mentioned users and stops the notification (`communitykit_privacy_mentioned_users()`, `communitykit_privacy_mention_notifications()`). | Native + Block and Mute: sufficient; proven by `test-mentions.php`. Left alone. |
 
 An early commit of this branch ("Add the Mentions module …") says reply
 forms loaded later and group pages get no list. The measurement above shows
@@ -34,18 +34,18 @@ that is wrong for BuddyPress 14.5.7: they do. The table is the record.
 
 ## How it works
 
-- **Endpoint**: AJAX `buddy_extras_mentions` (GET, `wp_ajax_` only, nonce
-  `buddy_extras_mentions`, the member must be active: `bp_is_user_active()`).
+- **Endpoint**: AJAX `communitykit_mentions` (GET, `wp_ajax_` only, nonce
+  `communitykit_mentions`, the member must be active: `bp_is_user_active()`).
   Parameters `term`, `group_id`. Answers `[{ mention, name, avatar, group }]`;
   no user ids. A visitor gets WordPress's `0`.
-- **`buddy_extras_mentions_suggest( $viewer, $term, $args )`**: the sources
+- **`communitykit_mentions_suggest( $viewer, $term, $args )`**: the sources
   in order: `friends` (Friends component), `following` (Following module
   active), `group` (the form's group, only if public, or the viewer is a
   member, or a moderator: a hidden group's members are never revealed),
   `members` (everyone). Setting `mentions_pool = friends`: friends only (or
   everyone without the Friends component, as BuddyPress). The limit is
   shared: friends fill it first. Excluded always: the viewer, members
-  hidden by a block either way (`buddy_extras_hidden_member_ids( $viewer,
+  hidden by a block either way (`communitykit_hidden_member_ids( $viewer,
   array( 'mutes' => false ) )`), `user_status <> 0` (spammers, accounts not
   activated; also `spam`/`deleted` on multisite), deleted members.
 - **Matching**: the term folded (`remove_accents()`, lowercase) against the
@@ -60,11 +60,11 @@ that is wrong for BuddyPress 14.5.7: they do. The table is the record.
   accent, is found by an unaccented term only through the mention name;
   MySQL's usual collations ignore accents, so there it works.
 - **Script** (no library). `assets/js/suggestions.js` is the list for
-  whoever registers a source (`buddyExtras.suggestions.register()`, described
+  whoever registers a source (`communityKit.suggestions.register()`, described
   at the top of the file); `assets/js/mentions.js` is Mentions' source (the
   `@term`, the request, the groups, the pictures, removing At.js) and
   `assets/js/hashtags-suggestions.js` Hashtags'. Each source has its own
-  listbox (`buddy-extras-<id>-list`); one is open at a time, and the field's
+  listbox (`communitykit-<id>-list`); one is open at a time, and the field's
   `aria-controls` names it. Delegated `focusin`,
   `input` and a capture-phase `keydown` on the document, so fields that
   arrive later and Nouveau's rebuilt post form need nothing. A field is set
@@ -81,11 +81,11 @@ that is wrong for BuddyPress 14.5.7: they do. The table is the record.
   form or the edit box). A pause of 150 ms before a request; answers cached
   per group and term; stale answers ignored. Right-to-left the list ends at
   the caret instead of starting there.
-- **The text field.** Every field of the module's list (`buddyExtrasMentions.fields`, filter `buddy_extras_mentions_fields`) is read
+- **The text field.** Every field of the module's list (`communityKitMentions.fields`, filter `communitykit_mentions_fields`) is read
   and written through the interface layer's text field
-  (`buddyExtras.composer.field()`, `docs/foundation/ui.md`): the textarea
+  (`communityKit.composer.field()`, `docs/foundation/ui.md`): the textarea
   itself, or the Rich Text Editor's surface over it (an event on the
-  surface is mapped to its textarea through `data-buddy-extras-field`). The
+  surface is mapped to its textarea through `data-communitykit-field`). The
   `@term` is looked for in `field.textBeforeCaret( 64 )` on the field's
   change (`field.onChange()`, set up with the field); the list is placed
   under the caret (`field.caretRect()`, kept inside the window), not under
@@ -107,18 +107,18 @@ that is wrong for BuddyPress 14.5.7: they do. The table is the record.
   made reliable in both packs in the time. A typed `@name` still becomes a
   mention (link and notification) when BuddyPress saves the post. Tested in
   `feature-mentions.spec.js`, "with the Rich Text Editor on".
-- **Loading**: `buddy_extras_ui_enqueue_for()`, the interface layer's
+- **Loading**: `communitykit_ui_enqueue_for()`, the interface layer's
   screens (BuddyPress screens, logged-in members). Nothing with the module
   off or when BuddyPress's `bp_activity_do_mentions()` is false.
 - No stored data: no option of its own, no table, no meta, so no exporter,
-  eraser or uninstall entry. Settings in `bc_extras_settings`:
+  eraser or uninstall entry. Settings in `communitykit_settings`:
   `mentions_pool` (`grouped`|`friends`, default `grouped`),
   `mentions_min_chars` (1–3, default 1), `mentions_limit` (1–20, default 10).
 
 ## Hooks
 
-- Filter `buddy_extras_mentions_suggestions( $results, $viewer_id, $term, $args )`.
-- Filter `buddy_extras_mentions_fields( $selectors )`: the textareas taken over.
+- Filter `communitykit_mentions_suggestions( $results, $viewer_id, $term, $args )`.
+- Filter `communitykit_mentions_fields( $selectors )`: the textareas taken over.
 
 ## Decisions
 

@@ -5,7 +5,7 @@
  * BP_User_Query, so the work is done there, in SQL: pages stay full and
  * totals right. Loaded only while the module is active.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.6.0
  */
 
@@ -19,33 +19,33 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.6.0
  */
-function buddy_extras_member_privacy_lists_setup() {
+function communitykit_member_privacy_lists_setup() {
 	// After BuddyPress's profile field search (10), which it narrows.
-	add_filter( 'bp_user_query_uid_clauses', 'buddy_extras_member_privacy_user_query', 20, 2 );
+	add_filter( 'bp_user_query_uid_clauses', 'communitykit_member_privacy_user_query', 20, 2 );
 	// Last of all: the profile field query adds its clauses there (10).
-	add_action( 'bp_pre_user_query', 'buddy_extras_member_privacy_user_order', 1000 );
+	add_action( 'bp_pre_user_query', 'communitykit_member_privacy_user_order', 1000 );
 	// First, so that other plugins still filter what is counted.
-	add_filter( 'bp_found_user_query', 'buddy_extras_member_privacy_user_total', 1, 2 );
-	add_filter( 'bp_core_get_users', 'buddy_extras_member_privacy_users' );
-	add_filter( 'bp_groups_member_suggestions_query_args', 'buddy_extras_member_privacy_group_suggestions' );
-	add_filter( 'buddy_extras_mentions_where', 'buddy_extras_member_privacy_mentions_where', 10, 2 );
-	add_filter( 'bp_core_get_total_member_count', 'buddy_extras_member_privacy_total' );
-	add_filter( 'bp_core_get_active_member_count', 'buddy_extras_member_privacy_total' );
+	add_filter( 'bp_found_user_query', 'communitykit_member_privacy_user_total', 1, 2 );
+	add_filter( 'bp_core_get_users', 'communitykit_member_privacy_users' );
+	add_filter( 'bp_groups_member_suggestions_query_args', 'communitykit_member_privacy_group_suggestions' );
+	add_filter( 'communitykit_mentions_where', 'communitykit_member_privacy_mentions_where', 10, 2 );
+	add_filter( 'bp_core_get_total_member_count', 'communitykit_member_privacy_total' );
+	add_filter( 'bp_core_get_active_member_count', 'communitykit_member_privacy_total' );
 	// "Recently active members": the block, and the widget of the BP Classic plugin.
-	add_filter( 'bp_before_recently_active_members_widget_settings_parse_args', 'buddy_extras_member_privacy_recent_on' );
-	add_filter( 'widget_display_callback', 'buddy_extras_member_privacy_recent_widget', 10, 2 );
+	add_filter( 'bp_before_recently_active_members_widget_settings_parse_args', 'communitykit_member_privacy_recent_on' );
+	add_filter( 'widget_display_callback', 'communitykit_member_privacy_recent_widget', 10, 2 );
 	// Last active, wherever it is printed.
-	add_filter( 'bp_get_user_last_activity', 'buddy_extras_member_privacy_last_activity', 10, 2 );
-	add_filter( 'bp_get_last_activity', 'buddy_extras_member_privacy_last_activity', 10, 2 );
-	add_filter( 'bp_member_last_active', 'buddy_extras_member_privacy_loop_last_active' );
-	add_filter( 'bp_get_group_invite_user_last_active', 'buddy_extras_member_privacy_invite_last_active' );
-	add_filter( 'bp_members_render_members_block_output', 'buddy_extras_member_privacy_members_block' );
-	add_filter( 'bp_activity_get_where_conditions', 'buddy_extras_member_privacy_activity_where' );
+	add_filter( 'bp_get_user_last_activity', 'communitykit_member_privacy_last_activity', 10, 2 );
+	add_filter( 'bp_get_last_activity', 'communitykit_member_privacy_last_activity', 10, 2 );
+	add_filter( 'bp_member_last_active', 'communitykit_member_privacy_loop_last_active' );
+	add_filter( 'bp_get_group_invite_user_last_active', 'communitykit_member_privacy_invite_last_active' );
+	add_filter( 'bp_members_render_members_block_output', 'communitykit_member_privacy_members_block' );
+	add_filter( 'bp_activity_get_where_conditions', 'communitykit_member_privacy_activity_where' );
 	foreach ( array( 'added', 'updated', 'deleted' ) as $change ) {
-		add_action( $change . '_user_meta', 'buddy_extras_member_privacy_forget', 10, 3 );
+		add_action( $change . '_user_meta', 'communitykit_member_privacy_forget', 10, 3 );
 	}
 	// Friends and groups of a member whose profile is closed.
-	add_filter( 'bp_after_has_groups_parse_args', 'buddy_extras_member_privacy_groups_args' );
+	add_filter( 'bp_after_has_groups_parse_args', 'communitykit_member_privacy_groups_args' );
 }
 
 /**
@@ -58,7 +58,7 @@ function buddy_extras_member_privacy_lists_setup() {
  * @param bool|null $set New state, null to read.
  * @return bool
  */
-function buddy_extras_member_privacy_recent( $set = null ) {
+function communitykit_member_privacy_recent( $set = null ) {
 	static $on = false;
 	if ( null !== $set ) {
 		$on = $set;
@@ -76,8 +76,8 @@ function buddy_extras_member_privacy_recent( $set = null ) {
  * @param mixed $args Passed through.
  * @return mixed
  */
-function buddy_extras_member_privacy_recent_on( $args ) {
-	buddy_extras_member_privacy_recent( true );
+function communitykit_member_privacy_recent_on( $args ) {
+	communitykit_member_privacy_recent( true );
 
 	return $args;
 }
@@ -91,9 +91,9 @@ function buddy_extras_member_privacy_recent_on( $args ) {
  * @param WP_Widget $widget   Widget.
  * @return mixed
  */
-function buddy_extras_member_privacy_recent_widget( $instance, $widget ) {
+function communitykit_member_privacy_recent_widget( $instance, $widget ) {
 	if ( 'bp_core_recently_active_widget' === $widget->id_base ) {
-		buddy_extras_member_privacy_recent( true );
+		communitykit_member_privacy_recent( true );
 	}
 
 	return $instance;
@@ -101,7 +101,7 @@ function buddy_extras_member_privacy_recent_widget( $instance, $widget ) {
 
 /**
  * Member lists: leaves out who does not want to be found. For a list ordered
- * by last activity, see buddy_extras_member_privacy_user_order().
+ * by last activity, see communitykit_member_privacy_user_order().
  *
  * Not narrowed: a group's members (its moderators must reach everyone); the
  * members named by id on the viewer's own profile (friend requests, whom
@@ -113,40 +113,40 @@ function buddy_extras_member_privacy_recent_widget( $instance, $widget ) {
  * @param BP_User_Query        $query Query.
  * @return array<string, mixed>
  */
-function buddy_extras_member_privacy_user_query( $sql, $query ) {
+function communitykit_member_privacy_user_query( $sql, $query ) {
 	$vars   = $query->query_vars;
-	$recent = 'active' === $vars['type'] && buddy_extras_member_privacy_recent();
+	$recent = 'active' === $vars['type'] && communitykit_member_privacy_recent();
 	if ( $recent ) {
-		buddy_extras_member_privacy_recent( false );
+		communitykit_member_privacy_recent( false );
 	}
 
-	$viewer_id = buddy_extras_member_privacy_viewer();
+	$viewer_id = communitykit_member_privacy_viewer();
 	if ( null === $viewer_id ) {
 		return $sql;
 	}
 
 	// The friends of somebody whose profile is closed.
-	if ( ! empty( $vars['user_id'] ) && ! buddy_extras_member_can_open_profile( (int) $vars['user_id'], $viewer_id ) ) {
+	if ( ! empty( $vars['user_id'] ) && ! communitykit_member_can_open_profile( (int) $vars['user_id'], $viewer_id ) ) {
 		$sql['where'][] = '0 = 1';
 
 		return $sql;
 	}
 
 	$column = 'u.' . ( 'user_id' === $query->uid_name ? 'user_id' : 'ID' );
-	$group  = $query instanceof BP_Group_Member_Query && empty( $vars['buddy_extras_suggestions'] );
+	$group  = $query instanceof BP_Group_Member_Query && empty( $vars['communitykit_suggestions'] );
 	$own    = ! empty( $vars['include'] ) && bp_is_my_profile() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST );
 	if ( ! $group && ! $own ) {
-		$unlisted = buddy_extras_member_unlisted_sql( $column, $viewer_id );
+		$unlisted = communitykit_member_unlisted_sql( $column, $viewer_id );
 		if ( '' !== $unlisted ) {
 			$sql['where'][] = 'NOT ' . $unlisted;
 		}
 	}
 
-	$closed = buddy_extras_member_closed_sql( $column, $viewer_id );
+	$closed = communitykit_member_closed_sql( $column, $viewer_id );
 	if ( '' !== $closed ) {
 		// What a closed profile says is not found by it, its name is.
 		if ( ! empty( $vars['search_terms'] ) && isset( $sql['where']['search'] ) ) {
-			$sql['where'][] = '( NOT ' . $closed . ' OR ' . buddy_extras_member_privacy_name_sql( $column, $vars ) . ' )';
+			$sql['where'][] = '( NOT ' . $closed . ' OR ' . communitykit_member_privacy_name_sql( $column, $vars ) . ' )';
 		}
 		if ( ! empty( $vars['xprofile_query'] ) ) {
 			$sql['where'][] = 'NOT ' . $closed;
@@ -157,7 +157,7 @@ function buddy_extras_member_privacy_user_query( $sql, $query ) {
 	if ( ! in_array( $vars['type'], array( 'online', 'active', 'newest', 'random' ), true ) ) {
 		return $sql;
 	}
-	$hidden = buddy_extras_member_inactive_sql( $column, $viewer_id );
+	$hidden = communitykit_member_inactive_sql( $column, $viewer_id );
 	if ( '' === $hidden ) {
 		return $sql;
 	}
@@ -165,7 +165,7 @@ function buddy_extras_member_privacy_user_query( $sql, $query ) {
 		$sql['where'][] = 'NOT ' . $hidden;
 	} elseif ( 'active' === $vars['type'] ) {
 		// Put in order once all clauses are there.
-		$query->query_vars['buddy_extras_inactive'] = $hidden;
+		$query->query_vars['communitykit_inactive'] = $hidden;
 	}
 
 	return $sql;
@@ -189,10 +189,10 @@ function buddy_extras_member_privacy_user_query( $sql, $query ) {
  *
  * @param BP_User_Query $query Query.
  */
-function buddy_extras_member_privacy_user_order( $query ) {
+function communitykit_member_privacy_user_order( $query ) {
 	global $wpdb;
 
-	$hidden  = $query->query_vars['buddy_extras_inactive'] ?? '';
+	$hidden  = $query->query_vars['communitykit_inactive'] ?? '';
 	$clauses = $query->uid_clauses;
 	// Another order was asked for since: nothing to hide in it.
 	if ( '' === $hidden || 'ORDER BY u.date_recorded' !== $clauses['orderby'] || 'DESC' !== $clauses['order'] ) {
@@ -215,7 +215,7 @@ function buddy_extras_member_privacy_user_order( $query ) {
 	}
 
 	// The count BuddyPress would make, of everyone.
-	$query->query_vars['buddy_extras_total'] = "SELECT COUNT(u.{$query->uid_name}) {$from} {$clauses['where']}";
+	$query->query_vars['communitykit_total'] = "SELECT COUNT(u.{$query->uid_name}) {$from} {$clauses['where']}";
 	$query->uid_clauses['where']             = 'WHERE u.id IN ( ' . implode( ',', $rows ) . ' )';
 	$query->uid_clauses['orderby']           = 'ORDER BY u.date_recorded DESC, u.id';
 	$query->uid_clauses['limit']             = 'LIMIT 0, ' . count( $rows );
@@ -230,8 +230,8 @@ function buddy_extras_member_privacy_user_order( $query ) {
  * @param BP_User_Query $query Query.
  * @return string
  */
-function buddy_extras_member_privacy_user_total( $sql, $query ) {
-	return $query->query_vars['buddy_extras_total'] ?? $sql;
+function communitykit_member_privacy_user_total( $sql, $query ) {
+	return $query->query_vars['communitykit_total'] ?? $sql;
 }
 
 /**
@@ -245,7 +245,7 @@ function buddy_extras_member_privacy_user_total( $sql, $query ) {
  * @param array<string, mixed> $vars   The query's arguments.
  * @return string
  */
-function buddy_extras_member_privacy_name_sql( $column, $vars ) {
+function communitykit_member_privacy_name_sql( $column, $vars ) {
 	global $wpdb;
 
 	$term  = bp_esc_like( wp_kses_normalize_entities( $vars['search_terms'] ) );
@@ -254,7 +254,7 @@ function buddy_extras_member_privacy_name_sql( $column, $vars ) {
 	$like  = $start . $term . $end;
 	$word  = '% ' . $term . $end;
 
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The column is checked (buddy_extras_visibility_valid_column()) by the caller's condition.
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The column is checked (communitykit_visibility_valid_column()) by the caller's condition.
 	return $wpdb->prepare( "{$column} IN ( SELECT ID FROM {$wpdb->users} WHERE user_login LIKE %s OR user_nicename LIKE %s OR display_name LIKE %s OR display_name LIKE %s )", $like, $like, $like, $word );
 }
 
@@ -267,8 +267,8 @@ function buddy_extras_member_privacy_name_sql( $column, $vars ) {
  * @param array<string, mixed> $result users, total.
  * @return array<string, mixed>
  */
-function buddy_extras_member_privacy_users( $result ) {
-	$viewer_id = buddy_extras_member_privacy_viewer();
+function communitykit_member_privacy_users( $result ) {
+	$viewer_id = communitykit_member_privacy_viewer();
 	if ( null === $viewer_id || empty( $result['users'] ) ) {
 		return $result;
 	}
@@ -276,10 +276,10 @@ function buddy_extras_member_privacy_users( $result ) {
 	// One query for the whole page.
 	update_meta_cache( 'user', wp_list_pluck( $result['users'], 'ID' ) );
 	foreach ( $result['users'] as $user ) {
-		if ( isset( $user->last_activity ) && ! buddy_extras_member_shows_last_active( (int) $user->ID, $viewer_id ) ) {
+		if ( isset( $user->last_activity ) && ! communitykit_member_shows_last_active( (int) $user->ID, $viewer_id ) ) {
 			$user->last_activity = '';
 		}
-		if ( ! empty( $user->latest_update ) && ! buddy_extras_member_can_open_profile( (int) $user->ID, $viewer_id ) ) {
+		if ( ! empty( $user->latest_update ) && ! communitykit_member_can_open_profile( (int) $user->ID, $viewer_id ) ) {
 			$user->latest_update = '';
 		}
 	}
@@ -296,9 +296,9 @@ function buddy_extras_member_privacy_users( $result ) {
  * @param array<string, mixed>|WP_Error $args Query arguments.
  * @return array<string, mixed>|WP_Error
  */
-function buddy_extras_member_privacy_group_suggestions( $args ) {
+function communitykit_member_privacy_group_suggestions( $args ) {
 	if ( is_array( $args ) ) {
-		$args['buddy_extras_suggestions'] = true;
+		$args['communitykit_suggestions'] = true;
 	}
 
 	return $args;
@@ -313,8 +313,8 @@ function buddy_extras_member_privacy_group_suggestions( $args ) {
  * @param int    $viewer_id Who is typing.
  * @return string
  */
-function buddy_extras_member_privacy_mentions_where( $where, $viewer_id ) {
-	$unlisted = buddy_extras_visibility_is_moderator( $viewer_id ) ? '' : buddy_extras_member_unlisted_sql( 'ID', $viewer_id );
+function communitykit_member_privacy_mentions_where( $where, $viewer_id ) {
+	$unlisted = communitykit_visibility_is_moderator( $viewer_id ) ? '' : communitykit_member_unlisted_sql( 'ID', $viewer_id );
 	if ( '' === $unlisted ) {
 		return $where;
 	}
@@ -331,21 +331,21 @@ function buddy_extras_member_privacy_mentions_where( $where, $viewer_id ) {
  * @param int $count Count.
  * @return int
  */
-function buddy_extras_member_privacy_total( $count ) {
+function communitykit_member_privacy_total( $count ) {
 	global $wpdb;
 
-	$viewer_id = buddy_extras_member_privacy_viewer();
-	$sql       = null === $viewer_id ? '' : buddy_extras_member_unlisted_sql( 'u.user_id', $viewer_id );
+	$viewer_id = communitykit_member_privacy_viewer();
+	$sql       = null === $viewer_id ? '' : communitykit_member_unlisted_sql( 'u.user_id', $viewer_id );
 	if ( '' === $sql ) {
 		return $count;
 	}
 
-	$hidden = buddy_extras_member_privacy_memory( 'total:' . $sql );
+	$hidden = communitykit_member_privacy_memory( 'total:' . $sql );
 	if ( null === $hidden ) {
 		$table = bp_core_get_table_prefix() . 'bp_activity';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Kept for the request; $sql is the condition of buddy_extras_member_closed_sql() and friends, prepared where it is built.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Kept for the request; $sql is the condition of communitykit_member_closed_sql() and friends, prepared where it is built.
 		$hidden = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i u WHERE u.component = %s AND u.type = 'last_activity' AND {$sql}", $table, buddypress()->members->id ) );
-		buddy_extras_member_privacy_memory( 'total:' . $sql, $hidden );
+		communitykit_member_privacy_memory( 'total:' . $sql, $hidden );
 	}
 
 	return max( 0, (int) $count - $hidden );
@@ -361,10 +361,10 @@ function buddy_extras_member_privacy_total( $count ) {
  * @param int    $user_id Member.
  * @return string
  */
-function buddy_extras_member_privacy_last_activity( $value, $user_id ) {
-	$viewer_id = buddy_extras_member_privacy_viewer();
+function communitykit_member_privacy_last_activity( $value, $user_id ) {
+	$viewer_id = communitykit_member_privacy_viewer();
 
-	return null === $viewer_id || buddy_extras_member_shows_last_active( (int) $user_id, $viewer_id ) ? $value : '';
+	return null === $viewer_id || communitykit_member_shows_last_active( (int) $user_id, $viewer_id ) ? $value : '';
 }
 
 /**
@@ -376,10 +376,10 @@ function buddy_extras_member_privacy_last_activity( $value, $user_id ) {
  * @param string $value Text.
  * @return string
  */
-function buddy_extras_member_privacy_loop_last_active( $value ) {
+function communitykit_member_privacy_loop_last_active( $value ) {
 	global $members_template;
 
-	return isset( $members_template->member->ID ) ? buddy_extras_member_privacy_last_activity( $value, (int) $members_template->member->ID ) : $value;
+	return isset( $members_template->member->ID ) ? communitykit_member_privacy_last_activity( $value, (int) $members_template->member->ID ) : $value;
 }
 
 /**
@@ -390,10 +390,10 @@ function buddy_extras_member_privacy_loop_last_active( $value ) {
  * @param string $value Text.
  * @return string
  */
-function buddy_extras_member_privacy_invite_last_active( $value ) {
+function communitykit_member_privacy_invite_last_active( $value ) {
 	global $invites_template;
 
-	return isset( $invites_template->invite->user->id ) ? buddy_extras_member_privacy_last_activity( $value, (int) $invites_template->invite->user->id ) : $value;
+	return isset( $invites_template->invite->user->id ) ? communitykit_member_privacy_last_activity( $value, (int) $invites_template->invite->user->id ) : $value;
 }
 
 /**
@@ -405,7 +405,7 @@ function buddy_extras_member_privacy_invite_last_active( $value ) {
  * @param string $html Block.
  * @return string
  */
-function buddy_extras_member_privacy_members_block( $html ) {
+function communitykit_member_privacy_members_block( $html ) {
 	return (string) preg_replace( '#<time datetime="">[^<]*</time>#', '', (string) $html );
 }
 
@@ -419,16 +419,16 @@ function buddy_extras_member_privacy_members_block( $html ) {
  * @param string[] $where Conditions.
  * @return string[]
  */
-function buddy_extras_member_privacy_activity_where( $where ) {
+function communitykit_member_privacy_activity_where( $where ) {
 	// Every other stream: BuddyPress left those rows out itself.
 	if ( isset( $where['excluded_types'] ) && false !== strpos( $where['excluded_types'], "'last_activity'" ) ) {
 		return $where;
 	}
 
-	$viewer_id = buddy_extras_member_privacy_viewer();
-	$hidden    = null === $viewer_id ? '' : buddy_extras_member_inactive_sql( 'a.user_id', $viewer_id );
+	$viewer_id = communitykit_member_privacy_viewer();
+	$hidden    = null === $viewer_id ? '' : communitykit_member_inactive_sql( 'a.user_id', $viewer_id );
 	if ( '' !== $hidden ) {
-		$where['buddy_extras_member_privacy'] = "NOT ( a.type = 'last_activity' AND {$hidden} )";
+		$where['communitykit_member_privacy'] = "NOT ( a.type = 'last_activity' AND {$hidden} )";
 	}
 
 	return $where;
@@ -442,9 +442,9 @@ function buddy_extras_member_privacy_activity_where( $where ) {
  * @param array<string, mixed> $args bp_has_groups() arguments.
  * @return array<string, mixed>
  */
-function buddy_extras_member_privacy_groups_args( $args ) {
-	$viewer_id = buddy_extras_member_privacy_viewer();
-	if ( null !== $viewer_id && ! empty( $args['user_id'] ) && ! buddy_extras_member_can_open_profile( (int) $args['user_id'], $viewer_id ) ) {
+function communitykit_member_privacy_groups_args( $args ) {
+	$viewer_id = communitykit_member_privacy_viewer();
+	if ( null !== $viewer_id && ! empty( $args['user_id'] ) && ! communitykit_member_can_open_profile( (int) $args['user_id'], $viewer_id ) ) {
 		$args['include'] = array( 0 );
 	}
 

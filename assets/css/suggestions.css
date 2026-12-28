@@ -1,10 +1,10 @@
 /**
- * Buddy Extras: the suggestion list of the activity forms
+ * CommunityKit: the suggestion list of the activity forms
  * (assets/js/suggestions.js), for mentions and hashtags. Neutral, so it sits
  * under the caret in any theme; inherits the theme's font.
  */
 
-.buddy-extras-suggestions {
+.communitykit-suggestions {
 	position: absolute;
 	z-index: 100000;
 	box-sizing: border-box;
@@ -23,11 +23,11 @@
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.buddy-extras-suggestions[hidden] {
+.communitykit-suggestions[hidden] {
 	display: none;
 }
 
-.buddy-extras-suggestions__heading {
+.communitykit-suggestions__heading {
 	padding: 6px 12px 2px;
 	color: #50575e;
 	font-size: 12px;
@@ -36,7 +36,7 @@
 	letter-spacing: 0.03em;
 }
 
-.buddy-extras-suggestions__option {
+.communitykit-suggestions__option {
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -46,37 +46,37 @@
 	cursor: pointer;
 }
 
-.buddy-extras-suggestions__option[aria-selected="true"] {
+.communitykit-suggestions__option[aria-selected="true"] {
 	background: #f0f6fc;
 	border-left-color: #2271b1;
 	outline: 1px dotted #2271b1;
 	outline-offset: -2px;
 }
 
-.buddy-extras-suggestions__option:hover {
+.communitykit-suggestions__option:hover {
 	background: #f6f7f7;
 }
 
-.buddy-extras-suggestions__name {
+.communitykit-suggestions__name {
 	overflow: hidden;
 	font-weight: 600;
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
 
-.buddy-extras-suggestions__detail {
+.communitykit-suggestions__detail {
 	overflow: hidden;
 	color: #50575e;
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
 
-.buddy-extras-suggestions__empty {
+.communitykit-suggestions__empty {
 	padding: 8px 12px;
 	color: #50575e;
 }
 
-.buddy-extras-suggestions__sr {
+.communitykit-suggestions__sr {
 	position: absolute !important;
 	width: 1px;
 	height: 1px;
@@ -88,15 +88,15 @@
 	border: 0;
 }
 
-.rtl .buddy-extras-suggestions {
+.rtl .communitykit-suggestions {
 	text-align: right;
 }
 
-.rtl .buddy-extras-suggestions__option {
+.rtl .communitykit-suggestions__option {
 	border-right: 3px solid transparent;
 	border-left: 0;
 }
 
-.rtl .buddy-extras-suggestions__option[aria-selected="true"] {
+.rtl .communitykit-suggestions__option[aria-selected="true"] {
 	border-right-color: #2271b1;
 }

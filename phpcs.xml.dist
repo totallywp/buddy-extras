@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ruleset name="Buddy Extras">
-	<description>Coding standards for the Buddy Extras plugin.</description>
+<ruleset name="CommunityKit">
+	<description>Coding standards for the CommunityKit plugin.</description>
 
 	<file>.</file>
 
@@ -47,7 +47,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="buddy-extras"/>
+				<element value="communitykit-for-buddypress"/>
 			</property>
 		</properties>
 	</rule>
@@ -55,9 +55,9 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="buddy_extras"/>
-				<element value="Buddy_Extras"/>
-				<element value="BUDDY_EXTRAS"/>
+				<element value="communitykit"/>
+				<element value="CommunityKit"/>
+				<element value="COMMUNITYKIT"/>
 			</property>
 		</properties>
 	</rule>

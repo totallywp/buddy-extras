@@ -1,12 +1,12 @@
 <?php
 /**
  * For `wp --require=`: lets WordPress load other-plugin.php as an active
- * plugin of this one process, before or after Buddy Extras
- * (BX_PHOTOS_ELSEWHERE_ORDER), with every module of Buddy Extras on, and as
+ * plugin of this one process, before or after CommunityKit
+ * (BX_PHOTOS_ELSEWHERE_ORDER), with every module of CommunityKit on, and as
  * an AJAX request with BX_PHOTOS_ELSEWHERE_AJAX. Nothing is stored or
  * installed.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 if ( ! class_exists( 'WP_CLI' ) ) {
@@ -31,7 +31,7 @@ WP_CLI::add_wp_hook(
 );
 
 WP_CLI::add_wp_hook(
-	'option_bc_extras_settings',
+	'option_communitykit_settings',
 	function ( $settings ) {
 		foreach ( glob( dirname( __DIR__, 4 ) . '/includes/*/module.php' ) as $file ) {
 			$settings[ str_replace( '-', '_', basename( dirname( $file ) ) ) ] = true;

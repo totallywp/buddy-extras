@@ -27,11 +27,11 @@ Click **Cancel**, or press Escape. If you changed the text, your browser asks "D
 
 ### Photos
 
-When your site shows photos with the plugin Buddy Media and you may add them, the form has an area for the post's photos. You can add photos and remove them there. If you remove all the photos, the post needs text. If photos are still uploading when you click **Save**, the form asks you to wait.
+When your site shows photos with the plugin MediaKit and you may add them, the form has an area for the post's photos. You can add photos and remove them there. If you remove all the photos, the post needs text. If photos are still uploading when you click **Save**, the form asks you to wait.
 
 If you try to save an empty post, you see "Write something." or, where you can add photos, "Write something or add a photo."
 
-While the site does not show photos, you can still change the text of a post that has some. Its photos stay as they are. See [Photos and the plugin Buddy Media](photos.md).
+While the site does not show photos, you can still change the text of a post that has some. Its photos stay as they are. See [Photos and the plugin MediaKit](photos.md).
 
 ### Mentions added in an edit
 
@@ -53,7 +53,7 @@ An edited post or reply shows **Edited** and how long ago, for example "Edited 5
 - **Only admins edit.** The site owner can allow only administrators to edit. Then members do not see **Edit**.
 - **Wall posts.** You can edit a post you wrote on a friend's Wall. Your friend, whose Wall it is, cannot.
 - **Administrators.** Site administrators can edit any post or reply. Group admins and moderators have no extra right.
-- **Your posts need approval.** While a moderator looks at your posts first, you can edit a post that waits, but not one that is already visible or was not approved. You can delete it. This is with the add-on [Buddy Extras Pro](pro.md).
+- **Your posts need approval.** While a moderator looks at your posts first, you can edit a post that waits, but not one that is already visible or was not approved. You can delete it. This is with the add-on [CommunityKit Pro](pro.md).
 - **Your role.** The site owner can give editing to some user roles only.
 - **Your account is suspended.** The notice at the top of the page says why, and until when.
 - **Spam.** Posts marked as spam, and members marked as spammers, cannot edit.
@@ -64,4 +64,4 @@ If something goes wrong, you see one of these messages: "Something went wrong. P
 
 - [Your Wall and News Feed](wall-and-news-feed.md)
 - [Who can see a post](who-can-see-a-post.md)
-- [Photos and the plugin Buddy Media](photos.md)
+- [Photos and the plugin MediaKit](photos.md)

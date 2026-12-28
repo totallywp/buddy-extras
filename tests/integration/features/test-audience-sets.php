@@ -14,7 +14,7 @@
  *
  * The expected answers are written out, not taken from the code.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals, WordPress.WP.GlobalVariablesOverride, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL -- Test script run by wp eval-file, not plugin code.
@@ -31,8 +31,8 @@ $tas_created  = array(
 	'users'      => array(),
 	'activities' => array(),
 );
-$tas_settings = get_option( BUDDY_EXTRAS_SETTINGS_OPTION, null );
-$tas_state    = get_option( BUDDY_EXTRAS_AUDIENCE_OPTION, null );
+$tas_settings = get_option( COMMUNITYKIT_SETTINGS_OPTION, null );
+$tas_state    = get_option( COMMUNITYKIT_AUDIENCE_OPTION, null );
 
 // Friends and groups nobody else on the site has: ids far above any real one.
 const TAS_FIRST = 900000000;
@@ -192,8 +192,8 @@ function tas_restore() {
 		'activities' => array(),
 	);
 	foreach ( array(
-		BUDDY_EXTRAS_SETTINGS_OPTION => $tas_settings,
-		BUDDY_EXTRAS_AUDIENCE_OPTION => $tas_state,
+		COMMUNITYKIT_SETTINGS_OPTION => $tas_settings,
+		COMMUNITYKIT_AUDIENCE_OPTION => $tas_state,
 	) as $option => $value ) {
 		if ( null === $value ) {
 			delete_option( $option );
@@ -208,10 +208,10 @@ register_shutdown_function( 'tas_restore' );
 add_filter( 'bp_loggedin_user_id', 'get_current_user_id' );
 add_filter( 'pre_wp_mail', '__return_true' );
 // WP-CLI is exempt from the list rule: the test asks as a page would.
-add_filter( 'buddy_extras_audience_list_exempt', '__return_false', 99 );
+add_filter( 'communitykit_audience_list_exempt', '__return_false', 99 );
 
 update_option(
-	BUDDY_EXTRAS_SETTINGS_OPTION,
+	COMMUNITYKIT_SETTINGS_OPTION,
 	array_merge(
 		(array) $tas_settings,
 		array(
@@ -226,14 +226,14 @@ update_option(
 	)
 );
 foreach ( array(
-	'audience'       => 'buddy_extras_audience_setup',
-	'member_privacy' => 'buddy_extras_member_privacy_lists_setup',
+	'audience'       => 'communitykit_audience_setup',
+	'member_privacy' => 'communitykit_member_privacy_lists_setup',
 ) as $name => $loaded ) {
 	if ( ! function_exists( $loaded ) ) {
-		call_user_func( buddy_extras_get_module( $name )['load'], true );
+		call_user_func( communitykit_get_module( $name )['load'], true );
 	}
 }
-tas_equals( true, buddy_extras_activity_audience_enforced(), 'the rule is on' );
+tas_equals( true, communitykit_activity_audience_enforced(), 'the rule is on' );
 
 $viewer = tas_user( 'viewer' );
 $lone   = tas_user( 'lone' );
@@ -277,18 +277,18 @@ foreach ( array( 'a few friends', '5,000 friends' ) as $round ) {
 	}
 	foreach ( $expected as $who => $seen ) {
 		tas_as( $who );
-		$sql = buddy_extras_activity_audience_sql( 'a', $who );
+		$sql = communitykit_activity_audience_sql( 'a', $who );
 		tas_equals( $seen, tas_seen( $sql, $posts ), "$round, viewer $who: SQL" );
 		$php = array();
 		foreach ( $posts as $id ) {
-			if ( buddy_extras_user_can_see_activity( $id, $who ) ) {
+			if ( communitykit_user_can_see_activity( $id, $who ) ) {
 				$php[] = $id;
 			}
 		}
 		tas_equals( $seen, $php, "$round, viewer $who: PHP" );
 		$length[ $who ][ $round ] = strlen( $sql );
 	}
-	$sql = buddy_extras_visibility_sql( 'a.privacy', 'a.user_id', $viewer );
+	$sql = communitykit_visibility_sql( 'a.privacy', 'a.user_id', $viewer );
 	tas_equals( $expected[ $viewer ], tas_seen( $sql, $posts ), "$round: the general rule" );
 }
 tas_equals( $length[ $viewer ]['a few friends'], $length[ $viewer ]['5,000 friends'], 'the statement does not grow with the friends' );
@@ -317,7 +317,7 @@ foreach ( array(
 	);
 }
 $is = static function ( $group, $user_id ) use ( $wpdb ) {
-	$sql = buddy_extras_visibility_group_member_sql( 'x.g', $user_id );
+	$sql = communitykit_visibility_group_member_sql( 'x.g', $user_id );
 	return (int) $wpdb->get_var( "SELECT CASE WHEN {$sql} THEN 1 ELSE 0 END FROM ( SELECT {$group} AS g ) x" );
 };
 tas_equals( 1, $is( TAS_FIRST + 1, $viewer ), 'a member of the group' );
@@ -343,9 +343,9 @@ $reply   = tas_post(
 $hidden  = tas_post( $asked, 'public', array( 'hide_sitewide' => 1 ) );
 $open    = tas_post( $asked, 'public' );
 $five    = array( $limited, $before, $reply, $hidden, $open );
-tas_equals( array( $limited, $before, $reply, $open ), tas_seen( buddy_extras_activity_audience_unhidden_sql( 'a' ), $five ), 'nothing hidden before' );
-bp_activity_update_meta( $before, BUDDY_EXTRAS_AUDIENCE_HIDDEN_META, 1 );
-tas_equals( array( $limited, $open ), tas_seen( buddy_extras_activity_audience_unhidden_sql( 'a' ), $five ), 'hidden before: the post and its reply stay hidden' );
+tas_equals( array( $limited, $before, $reply, $open ), tas_seen( communitykit_activity_audience_unhidden_sql( 'a' ), $five ), 'nothing hidden before' );
+bp_activity_update_meta( $before, COMMUNITYKIT_AUDIENCE_HIDDEN_META, 1 );
+tas_equals( array( $limited, $open ), tas_seen( communitykit_activity_audience_unhidden_sql( 'a' ), $five ), 'hidden before: the post and its reply stay hidden' );
 
 /*
  * A stream without replies, and one that has them.
@@ -362,8 +362,8 @@ $answer = tas_post(
 );
 $two    = array( $limited, $answer );
 $stream = static function ( $where ) {
-	$where = buddy_extras_audience_where( $where );
-	return $where['buddy_extras_audience'];
+	$where = communitykit_audience_where( $where );
+	return $where['communitykit_audience'];
 };
 tas_equals( $two, tas_seen( $stream( array() ), $two ), 'a list with replies shows them' );
 tas_equals( array( $limited ), tas_seen( $stream( array( 'excluded_types' => "a.type NOT IN ('activity_comment', 'last_activity')" ) ), $two ), 'a list without replies shows none, whatever is added after it' );
@@ -393,10 +393,10 @@ foreach ( array(
 	0       => array( $three[1] ),
 ) as $who => $seen ) {
 	tas_as( $who );
-	tas_equals( $seen, tas_seen( buddy_extras_activity_audience_sql( 'a', $who ), $three ), "replies, viewer $who: SQL" );
+	tas_equals( $seen, tas_seen( communitykit_activity_audience_sql( 'a', $who ), $three ), "replies, viewer $who: SQL" );
 	$php = array();
 	foreach ( $three as $id ) {
-		if ( buddy_extras_user_can_see_activity( $id, $who ) ) {
+		if ( communitykit_user_can_see_activity( $id, $who ) ) {
 			$php[] = $id;
 		}
 	}
@@ -408,7 +408,7 @@ tas_as( $viewer );
 /*
  * The post rule of photos.
  */
-if ( function_exists( 'buddy_extras_audience_photos_post_sql' ) ) {
+if ( function_exists( 'communitykit_audience_photos_post_sql' ) ) {
 	$gone  = (int) $wpdb->get_var( 'SELECT MAX( id ) FROM ' . buddypress()->activity->table_name ) + 1000;
 	$only  = tas_post( $asked, 'onlyme' );
 	$deep  = tas_post(
@@ -421,7 +421,7 @@ if ( function_exists( 'buddy_extras_audience_photos_post_sql' ) ) {
 		)
 	);
 	$photo = static function ( $activity_id, $who ) use ( $wpdb ) {
-		$sql = buddy_extras_audience_photos_post_sql( 'x.activity_id', $who );
+		$sql = communitykit_audience_photos_post_sql( 'x.activity_id', $who );
 		return '' === $sql ? 1 : (int) $wpdb->get_var( "SELECT CASE WHEN {$sql} THEN 1 ELSE 0 END FROM ( SELECT {$activity_id} AS activity_id ) x" );
 	};
 	foreach ( array(
@@ -447,44 +447,44 @@ if ( function_exists( 'buddy_extras_audience_photos_post_sql' ) ) {
  */
 $everybody = array( $asked, $asks, $waits, $none );
 $asks_for  = array( array( 'listed', 'nobody' ), array( 'active', 'nobody' ) );
-$possible  = buddy_extras_member_privacy_answers();
+$possible  = communitykit_member_privacy_answers();
 foreach ( $asks_for as $i => $ask ) {
 	$asks_for[ $i ][1] = end( $possible[ $ask[0] ] );
 }
 $named = static function ( $sql ) use ( $wpdb, $everybody ) {
 	return '' === $sql ? array() : array_map( 'intval', $wpdb->get_col( "SELECT u.ID FROM {$wpdb->users} u WHERE u.ID IN ( " . implode( ', ', $everybody ) . " ) AND {$sql} ORDER BY u.ID" ) );
 };
-$given = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $wpdb->esc_like( BUDDY_EXTRAS_MEMBER_PRIVACY_META ) . '%' ) );
+$given = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $wpdb->esc_like( COMMUNITYKIT_MEMBER_PRIVACY_META ) . '%' ) );
 if ( 0 === $given ) {
-	buddy_extras_member_privacy_answers_sql( 'u.ID', $asks_for, $viewer );
+	communitykit_member_privacy_answers_sql( 'u.ID', $asks_for, $viewer );
 	$queries = $wpdb->num_queries;
-	tas_equals( '', buddy_extras_member_privacy_answers_sql( 'u.ID', $asks_for, $viewer ), 'nobody answered: no condition' );
+	tas_equals( '', communitykit_member_privacy_answers_sql( 'u.ID', $asks_for, $viewer ), 'nobody answered: no condition' );
 	tas_equals( $queries, $wpdb->num_queries, 'nobody answered: asked once for the request' );
 }
-buddy_extras_member_privacy_set( $asked, $asks_for[0][0], $asks_for[0][1] );
-tas_equals( array( $asked ), $named( buddy_extras_member_privacy_answers_sql( 'u.ID', $asks_for, $viewer ) ), 'the first answer of all counts in the same request' );
-buddy_extras_member_privacy_set( $none, $asks_for[1][0], $asks_for[1][1] );
-tas_equals( array( $asked, $none ), $named( buddy_extras_member_privacy_answers_sql( 'u.ID', $asks_for, $viewer ) ), 'two questions: the members of both' );
-tas_equals( array( $asked ), $named( buddy_extras_member_privacy_answers_sql( 'u.ID', $asks_for, $none ) ), 'the viewer is left out' );
-buddy_extras_member_privacy_set( $asked, $asks_for[0][0], $possible[ $asks_for[0][0] ][0] );
-tas_equals( array( $none ), $named( buddy_extras_member_privacy_answers_sql( 'u.ID', $asks_for, $viewer ) ), 'an answer taken back' );
+communitykit_member_privacy_set( $asked, $asks_for[0][0], $asks_for[0][1] );
+tas_equals( array( $asked ), $named( communitykit_member_privacy_answers_sql( 'u.ID', $asks_for, $viewer ) ), 'the first answer of all counts in the same request' );
+communitykit_member_privacy_set( $none, $asks_for[1][0], $asks_for[1][1] );
+tas_equals( array( $asked, $none ), $named( communitykit_member_privacy_answers_sql( 'u.ID', $asks_for, $viewer ) ), 'two questions: the members of both' );
+tas_equals( array( $asked ), $named( communitykit_member_privacy_answers_sql( 'u.ID', $asks_for, $none ) ), 'the viewer is left out' );
+communitykit_member_privacy_set( $asked, $asks_for[0][0], $possible[ $asks_for[0][0] ][0] );
+tas_equals( array( $none ), $named( communitykit_member_privacy_answers_sql( 'u.ID', $asks_for, $viewer ) ), 'an answer taken back' );
 
 /*
  * Saved: queries for 4 and for 40 posts by as many members' worth of rows.
  */
-if ( function_exists( 'buddy_extras_bookmarks_visible_ids' ) ) {
-	buddy_extras_bookmarks_register_type();
+if ( function_exists( 'communitykit_bookmarks_visible_ids' ) ) {
+	communitykit_bookmarks_register_type();
 	$count = array();
 	$shown = array();
 	foreach ( array( 4, 36 ) as $n ) {
 		for ( $i = 0; $i < $n; $i++ ) {
 			$id = tas_post( $i % 2 ? $asked : $asks, $i % 4 ? 'friends' : 'public' );
-			buddy_extras_content_relation_set( $viewer, 'activity', $id, 'bookmark' );
+			communitykit_content_relation_set( $viewer, 'activity', $id, 'bookmark' );
 		}
 		wp_cache_flush();
 		tas_as( $viewer );
 		$queries     = $wpdb->num_queries;
-		$visible     = buddy_extras_bookmarks_visible_ids( $viewer );
+		$visible     = communitykit_bookmarks_visible_ids( $viewer );
 		$count[ $n ] = $wpdb->num_queries - $queries;
 		$shown[ $n ] = count( $visible );
 	}

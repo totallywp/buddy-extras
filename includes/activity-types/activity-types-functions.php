@@ -2,7 +2,7 @@
 /**
  * Activity Announcements (roadmap ACT-06): which automatic activity types are
  * published. Loaded whenever BuddyPress is; hooks only through
- * buddy_extras_activity_types_setup(), while the module is active.
+ * communitykit_activity_types_setup(), while the module is active.
  *
  * A switched-off type is not recorded from then on (its new entries are
  * refused on `bp_activity_before_save`, the one place every component, bbPress
@@ -11,7 +11,7 @@
  * type on again shows them. Single-entry pages (asked for by id) still show
  * an entry a link points to.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -24,18 +24,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The option holding the switched-off types (a list of type names; also in
  * the registration's `options`).
  */
-const BUDDY_EXTRAS_ACTIVITY_TYPES_OPTION = 'buddy_extras_activity_types_off';
+const COMMUNITYKIT_ACTIVITY_TYPES_OPTION = 'communitykit_activity_types_off';
 
 /**
  * Hooks the filters (module active).
  *
  * @since 1.5.0
  */
-function buddy_extras_activity_types_setup() {
-	add_action( 'bp_activity_before_save', 'buddy_extras_activity_types_before_save', 1 );
-	add_filter( 'bp_activity_get_where_conditions', 'buddy_extras_activity_types_where', 10, 2 );
-	add_filter( 'bp_get_activity_show_filters_options', 'buddy_extras_activity_types_show_filters' );
-	add_filter( 'buddy_extras_wall_ids_where', 'buddy_extras_activity_types_wall_where' );
+function communitykit_activity_types_setup() {
+	add_action( 'bp_activity_before_save', 'communitykit_activity_types_before_save', 1 );
+	add_filter( 'bp_activity_get_where_conditions', 'communitykit_activity_types_where', 10, 2 );
+	add_filter( 'bp_get_activity_show_filters_options', 'communitykit_activity_types_show_filters' );
+	add_filter( 'communitykit_wall_ids_where', 'communitykit_activity_types_wall_where' );
 }
 
 /**
@@ -46,7 +46,7 @@ function buddy_extras_activity_types_setup() {
  *
  * @return string[]
  */
-function buddy_extras_activity_types_protected() {
+function communitykit_activity_types_protected() {
 	/**
 	 * Filters the activity types that are always published. Photo posts are
 	 * `activity_update` entries, so they are covered.
@@ -55,7 +55,7 @@ function buddy_extras_activity_types_protected() {
 	 *
 	 * @param string[] $types Type names.
 	 */
-	$types = (array) apply_filters( 'buddy_extras_activity_types_protected', array( 'activity_update', 'activity_comment' ) );
+	$types = (array) apply_filters( 'communitykit_activity_types_protected', array( 'activity_update', 'activity_comment' ) );
 
 	return array_values( array_unique( array_merge( array( 'activity_update', 'activity_comment' ), array_map( 'strval', $types ) ) ) );
 }
@@ -68,8 +68,8 @@ function buddy_extras_activity_types_protected() {
  *
  * @return array<string, array<string, array{label: string, protected: bool}>> Component => type => data.
  */
-function buddy_extras_activity_types_registered() {
-	$protected = buddy_extras_activity_types_protected();
+function communitykit_activity_types_registered() {
+	$protected = communitykit_activity_types_protected();
 	$list      = array();
 	if ( ! function_exists( 'bp_activity_get_actions' ) ) {
 		return $list;
@@ -107,11 +107,11 @@ function buddy_extras_activity_types_registered() {
  *
  * @return string[]
  */
-function buddy_extras_activity_types_off() {
-	$off = get_option( BUDDY_EXTRAS_ACTIVITY_TYPES_OPTION, array() );
+function communitykit_activity_types_off() {
+	$off = get_option( COMMUNITYKIT_ACTIVITY_TYPES_OPTION, array() );
 	$off = is_array( $off ) ? array_map( 'strval', $off ) : array();
 
-	return array_values( array_diff( array_filter( $off, 'buddy_extras_activity_types_valid_name' ), buddy_extras_activity_types_protected() ) );
+	return array_values( array_diff( array_filter( $off, 'communitykit_activity_types_valid_name' ), communitykit_activity_types_protected() ) );
 }
 
 /**
@@ -122,7 +122,7 @@ function buddy_extras_activity_types_off() {
  * @param mixed $type Type.
  * @return bool
  */
-function buddy_extras_activity_types_valid_name( $type ) {
+function communitykit_activity_types_valid_name( $type ) {
 	return is_string( $type ) && (bool) preg_match( '/^[A-Za-z0-9_\-]{1,75}$/', $type );
 }
 
@@ -134,8 +134,8 @@ function buddy_extras_activity_types_valid_name( $type ) {
  * @param string $type Type.
  * @return bool
  */
-function buddy_extras_activity_type_published( $type ) {
-	return ! in_array( (string) $type, buddy_extras_activity_types_off(), true );
+function communitykit_activity_type_published( $type ) {
+	return ! in_array( (string) $type, communitykit_activity_types_off(), true );
 }
 
 /**
@@ -148,10 +148,10 @@ function buddy_extras_activity_type_published( $type ) {
  * @param string[] $published Types to publish.
  * @return string[] The switched-off types stored.
  */
-function buddy_extras_activity_types_save( $published ) {
+function communitykit_activity_types_save( $published ) {
 	$published  = array_map( 'strval', (array) $published );
 	$registered = array();
-	foreach ( buddy_extras_activity_types_registered() as $types ) {
+	foreach ( communitykit_activity_types_registered() as $types ) {
 		foreach ( $types as $type => $data ) {
 			if ( ! $data['protected'] ) {
 				$registered[] = (string) $type;
@@ -160,10 +160,10 @@ function buddy_extras_activity_types_save( $published ) {
 	}
 
 	$off = array_diff( $registered, $published );
-	$off = array_merge( $off, array_diff( buddy_extras_activity_types_off(), $registered ) );
-	$off = array_values( array_unique( array_diff( array_filter( $off, 'buddy_extras_activity_types_valid_name' ), buddy_extras_activity_types_protected() ) ) );
+	$off = array_merge( $off, array_diff( communitykit_activity_types_off(), $registered ) );
+	$off = array_values( array_unique( array_diff( array_filter( $off, 'communitykit_activity_types_valid_name' ), communitykit_activity_types_protected() ) ) );
 	sort( $off );
-	update_option( BUDDY_EXTRAS_ACTIVITY_TYPES_OPTION, $off, true );
+	update_option( COMMUNITYKIT_ACTIVITY_TYPES_OPTION, $off, true );
 
 	return $off;
 }
@@ -177,11 +177,11 @@ function buddy_extras_activity_types_save( $published ) {
  *
  * @param BP_Activity_Activity $activity The entry about to be saved.
  */
-function buddy_extras_activity_types_before_save( $activity ) {
+function communitykit_activity_types_before_save( $activity ) {
 	if ( ! empty( $activity->id ) || empty( $activity->type ) ) {
 		return;
 	}
-	if ( buddy_extras_activity_type_published( (string) $activity->type ) ) {
+	if ( communitykit_activity_type_published( (string) $activity->type ) ) {
 		return;
 	}
 
@@ -193,7 +193,7 @@ function buddy_extras_activity_types_before_save( $activity ) {
 	 * @param string               $type     The type.
 	 * @param BP_Activity_Activity $activity The entry (not saved).
 	 */
-	do_action( 'buddy_extras_activity_type_not_recorded', (string) $activity->type, $activity );
+	do_action( 'communitykit_activity_type_not_recorded', (string) $activity->type, $activity );
 
 	$activity->type = '';
 }
@@ -210,13 +210,13 @@ function buddy_extras_activity_types_before_save( $activity ) {
  * @param array $r     The query's arguments.
  * @return array
  */
-function buddy_extras_activity_types_where( $where, $r = array() ) {
-	$off = buddy_extras_activity_types_off();
+function communitykit_activity_types_where( $where, $r = array() ) {
+	$off = communitykit_activity_types_off();
 	if ( ! $off || ! empty( $r['in'] ) ) {
 		return $where;
 	}
 
-	$where['buddy_extras_activity_types'] = "a.type NOT IN ('" . implode( "','", array_map( 'esc_sql', $off ) ) . "')";
+	$where['communitykit_activity_types'] = "a.type NOT IN ('" . implode( "','", array_map( 'esc_sql', $off ) ) . "')";
 
 	return $where;
 }
@@ -230,8 +230,8 @@ function buddy_extras_activity_types_where( $where, $r = array() ) {
  * @param string $sql WHERE fragment (unaliased columns).
  * @return string
  */
-function buddy_extras_activity_types_wall_where( $sql ) {
-	$off = buddy_extras_activity_types_off();
+function communitykit_activity_types_wall_where( $sql ) {
+	$off = communitykit_activity_types_off();
 	if ( ! $off ) {
 		return $sql;
 	}
@@ -248,8 +248,8 @@ function buddy_extras_activity_types_wall_where( $sql ) {
  * @param array $filters Option value (one type or several, comma-separated) => label.
  * @return array
  */
-function buddy_extras_activity_types_show_filters( $filters ) {
-	$off = buddy_extras_activity_types_off();
+function communitykit_activity_types_show_filters( $filters ) {
+	$off = communitykit_activity_types_off();
 	if ( ! $off ) {
 		return $filters;
 	}

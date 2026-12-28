@@ -18,7 +18,7 @@
  *   takes the row with it (bp_activity_remove_user_favorite), whether or not
  *   the module is on.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -31,21 +31,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Option holding the site's reaction types: their order, which are offered
  * and their labels.
  */
-const BUDDY_EXTRAS_REACTIONS_OPTION = 'buddy_extras_reactions_types';
+const COMMUNITYKIT_REACTIONS_OPTION = 'communitykit_reactions_types';
 
-if ( function_exists( 'buddy_extras_register_relation_type' ) ) {
-	buddy_extras_register_relation_type(
+if ( function_exists( 'communitykit_register_relation_type' ) ) {
+	communitykit_register_relation_type(
 		'content',
 		'reaction',
 		array(
-			'label'          => 'buddy_extras_reactions_relation_label',
+			'label'          => 'communitykit_reactions_relation_label',
 			'object_types'   => array( 'activity', 'activity_comment' ),
 			'sanitize_value' => 'sanitize_key',
 		)
 	);
 }
 
-add_action( 'bp_activity_remove_user_favorite', 'buddy_extras_reactions_favorite_removed', 10, 2 );
+add_action( 'bp_activity_remove_user_favorite', 'communitykit_reactions_favorite_removed', 10, 2 );
 
 /**
  * The label of the relation type (personal data export).
@@ -54,8 +54,8 @@ add_action( 'bp_activity_remove_user_favorite', 'buddy_extras_reactions_favorite
  *
  * @return string
  */
-function buddy_extras_reactions_relation_label() {
-	return __( 'Reactions', 'buddy-extras' );
+function communitykit_reactions_relation_label() {
+	return __( 'Reactions', 'communitykit-for-buddypress' );
 }
 
 /**
@@ -66,31 +66,31 @@ function buddy_extras_reactions_relation_label() {
  *
  * @return array<string, array{emoji: string, label: string}>
  */
-function buddy_extras_reactions_known_types() {
+function communitykit_reactions_known_types() {
 	$types = array(
 		'like'  => array(
 			'emoji' => "\u{1F44D}",
-			'label' => __( 'Like', 'buddy-extras' ),
+			'label' => __( 'Like', 'communitykit-for-buddypress' ),
 		),
 		'love'  => array(
 			'emoji' => "\u{2764}\u{FE0F}",
-			'label' => __( 'Love', 'buddy-extras' ),
+			'label' => __( 'Love', 'communitykit-for-buddypress' ),
 		),
 		'haha'  => array(
 			'emoji' => "\u{1F602}",
-			'label' => __( 'Haha', 'buddy-extras' ),
+			'label' => __( 'Haha', 'communitykit-for-buddypress' ),
 		),
 		'wow'   => array(
 			'emoji' => "\u{1F62E}",
-			'label' => __( 'Wow', 'buddy-extras' ),
+			'label' => __( 'Wow', 'communitykit-for-buddypress' ),
 		),
 		'sad'   => array(
 			'emoji' => "\u{1F622}",
-			'label' => __( 'Sad', 'buddy-extras' ),
+			'label' => __( 'Sad', 'communitykit-for-buddypress' ),
 		),
 		'angry' => array(
 			'emoji' => "\u{1F621}",
-			'label' => __( 'Angry', 'buddy-extras' ),
+			'label' => __( 'Angry', 'communitykit-for-buddypress' ),
 		),
 	);
 
@@ -103,7 +103,7 @@ function buddy_extras_reactions_known_types() {
 	 *
 	 * @param array $types Key => array( 'emoji' => string, 'label' => string ).
 	 */
-	$filtered = (array) apply_filters( 'buddy_extras_reactions_known_types', $types );
+	$filtered = (array) apply_filters( 'communitykit_reactions_known_types', $types );
 	$known    = array( 'like' => $types['like'] );
 	foreach ( $filtered as $key => $type ) {
 		$key = sanitize_key( (string) $key );
@@ -128,9 +128,9 @@ function buddy_extras_reactions_known_types() {
  * @param bool $offered_only Only the types members can choose.
  * @return array<string, array{emoji: string, label: string, enabled: bool}>
  */
-function buddy_extras_reactions_types( $offered_only = false ) {
-	$known  = buddy_extras_reactions_known_types();
-	$stored = get_option( BUDDY_EXTRAS_REACTIONS_OPTION, array() );
+function communitykit_reactions_types( $offered_only = false ) {
+	$known  = communitykit_reactions_known_types();
+	$stored = get_option( COMMUNITYKIT_REACTIONS_OPTION, array() );
 	$stored = is_array( $stored ) ? $stored : array();
 	$order  = isset( $stored['order'] ) && is_array( $stored['order'] ) ? array_map( 'strval', $stored['order'] ) : array();
 	$on     = isset( $stored['enabled'] ) && is_array( $stored['enabled'] ) ? array_map( 'strval', $stored['enabled'] ) : array_keys( $known );
@@ -164,8 +164,8 @@ function buddy_extras_reactions_types( $offered_only = false ) {
  * @param string $key Reaction key.
  * @return array{key: string, emoji: string, label: string, enabled: bool}
  */
-function buddy_extras_reactions_type( $key ) {
-	$types = buddy_extras_reactions_types();
+function communitykit_reactions_type( $key ) {
+	$types = communitykit_reactions_types();
 	$key   = isset( $types[ $key ] ) ? $key : 'like';
 
 	return array( 'key' => $key ) + $types[ $key ];
@@ -180,8 +180,8 @@ function buddy_extras_reactions_type( $key ) {
  * @param mixed $value Raw value: order (keys), enabled (keys), labels (key => text).
  * @return array{order: string[], enabled: string[], labels: array<string, string>}
  */
-function buddy_extras_reactions_sanitize_types( $value ) {
-	$known = array_keys( buddy_extras_reactions_known_types() );
+function communitykit_reactions_sanitize_types( $value ) {
+	$known = array_keys( communitykit_reactions_known_types() );
 	$value = is_array( $value ) ? $value : array();
 	$clean = array(
 		'order'   => array(),
@@ -223,7 +223,7 @@ function buddy_extras_reactions_sanitize_types( $value ) {
  * @param object|null $activity Activity item (needs `type`).
  * @return string
  */
-function buddy_extras_reactions_object_type( $activity ) {
+function communitykit_reactions_object_type( $activity ) {
 	return is_object( $activity ) && isset( $activity->type ) && 'activity_comment' === $activity->type ? 'activity_comment' : 'activity';
 }
 
@@ -235,7 +235,7 @@ function buddy_extras_reactions_object_type( $activity ) {
  * @param int $activity_id Activity id.
  * @return BP_Activity_Activity|null
  */
-function buddy_extras_reactions_activity( $activity_id ) {
+function communitykit_reactions_activity( $activity_id ) {
 	$activity_id = (int) $activity_id;
 	if ( $activity_id <= 0 || ! class_exists( 'BP_Activity_Activity' ) ) {
 		return null;
@@ -254,7 +254,7 @@ function buddy_extras_reactions_activity( $activity_id ) {
  * @param int $activity_id Activity id.
  * @return bool
  */
-function buddy_extras_reactions_is_favorite( $user_id, $activity_id ) {
+function communitykit_reactions_is_favorite( $user_id, $activity_id ) {
 	if ( (int) $user_id <= 0 ) {
 		return false;
 	}
@@ -273,15 +273,15 @@ function buddy_extras_reactions_is_favorite( $user_id, $activity_id ) {
  * @param object|int $activity Activity item or id.
  * @return string
  */
-function buddy_extras_reactions_get( $user_id, $activity ) {
+function communitykit_reactions_get( $user_id, $activity ) {
 	if ( ! is_object( $activity ) ) {
-		$activity = buddy_extras_reactions_activity( (int) $activity );
+		$activity = communitykit_reactions_activity( (int) $activity );
 	}
-	if ( ! $activity || ! buddy_extras_reactions_is_favorite( (int) $user_id, (int) $activity->id ) ) {
+	if ( ! $activity || ! communitykit_reactions_is_favorite( (int) $user_id, (int) $activity->id ) ) {
 		return '';
 	}
-	$value = function_exists( 'buddy_extras_content_relation_get' )
-		? buddy_extras_content_relation_get( (int) $user_id, buddy_extras_reactions_object_type( $activity ), (int) $activity->id, 'reaction' )
+	$value = function_exists( 'communitykit_content_relation_get' )
+		? communitykit_content_relation_get( (int) $user_id, communitykit_reactions_object_type( $activity ), (int) $activity->id, 'reaction' )
 		: null;
 
 	return is_string( $value ) && '' !== $value ? $value : 'like';
@@ -299,18 +299,18 @@ function buddy_extras_reactions_get( $user_id, $activity ) {
  * @param string     $reaction A reaction key, or '' to remove.
  * @return true|WP_Error
  */
-function buddy_extras_reactions_react( $user_id, $activity, $reaction ) {
+function communitykit_reactions_react( $user_id, $activity, $reaction ) {
 	$user_id = (int) $user_id;
 	if ( ! is_object( $activity ) ) {
-		$activity = buddy_extras_reactions_activity( (int) $activity );
+		$activity = communitykit_reactions_activity( (int) $activity );
 	}
 	if ( $user_id <= 0 || ! $activity ) {
-		return new WP_Error( 'buddy_extras_reactions_item', __( 'This post does not exist any more.', 'buddy-extras' ) );
+		return new WP_Error( 'communitykit_reactions_item', __( 'This post does not exist any more.', 'communitykit-for-buddypress' ) );
 	}
 
 	$activity_id = (int) $activity->id;
-	$object_type = buddy_extras_reactions_object_type( $activity );
-	$current     = buddy_extras_reactions_get( $user_id, $activity );
+	$object_type = communitykit_reactions_object_type( $activity );
+	$current     = communitykit_reactions_get( $user_id, $activity );
 	$reaction    = (string) $reaction;
 
 	if ( '' === $reaction ) {
@@ -318,36 +318,36 @@ function buddy_extras_reactions_react( $user_id, $activity, $reaction ) {
 			bp_activity_remove_user_favorite( $activity_id, $user_id );
 		}
 		// Also a row left by an older path; the listener removed it otherwise.
-		buddy_extras_content_relation_remove( $user_id, $object_type, $activity_id, 'reaction' );
+		communitykit_content_relation_remove( $user_id, $object_type, $activity_id, 'reaction' );
 
 		return true;
 	}
 
-	$waiting = buddy_extras_activity_waiting_refusal( $activity, $user_id );
+	$waiting = communitykit_activity_waiting_refusal( $activity, $user_id );
 	if ( '' !== $waiting ) {
-		return new WP_Error( 'buddy_extras_reactions_refused', $waiting );
+		return new WP_Error( 'communitykit_reactions_refused', $waiting );
 	}
-	if ( buddy_extras_activity_is_waiting( $activity ) ) {
+	if ( communitykit_activity_is_waiting( $activity ) ) {
 		// They may not see it: the answer above for what does not exist.
-		return new WP_Error( 'buddy_extras_reactions_item', __( 'This post does not exist any more.', 'buddy-extras' ) );
+		return new WP_Error( 'communitykit_reactions_item', __( 'This post does not exist any more.', 'communitykit-for-buddypress' ) );
 	}
 
-	$offered = buddy_extras_reactions_types( true );
+	$offered = communitykit_reactions_types( true );
 	if ( $reaction !== $current && ! isset( $offered[ $reaction ] ) ) {
-		return new WP_Error( 'buddy_extras_reactions_type', __( 'This reaction is not available.', 'buddy-extras' ) );
+		return new WP_Error( 'communitykit_reactions_type', __( 'This reaction is not available.', 'communitykit-for-buddypress' ) );
 	}
 
 	// The row before the favorite: the favorite's notification reads it.
 	if ( 'like' === $reaction ) {
-		buddy_extras_content_relation_remove( $user_id, $object_type, $activity_id, 'reaction' );
-	} elseif ( ! buddy_extras_content_relation_set( $user_id, $object_type, $activity_id, 'reaction', $reaction ) ) {
-		return new WP_Error( 'buddy_extras_reactions_refused', __( 'Your reaction could not be saved.', 'buddy-extras' ) );
+		communitykit_content_relation_remove( $user_id, $object_type, $activity_id, 'reaction' );
+	} elseif ( ! communitykit_content_relation_set( $user_id, $object_type, $activity_id, 'reaction', $reaction ) ) {
+		return new WP_Error( 'communitykit_reactions_refused', __( 'Your reaction could not be saved.', 'communitykit-for-buddypress' ) );
 	}
 
 	if ( '' === $current && ! bp_activity_add_user_favorite( $activity_id, $user_id ) ) {
-		buddy_extras_content_relation_remove( $user_id, $object_type, $activity_id, 'reaction' );
+		communitykit_content_relation_remove( $user_id, $object_type, $activity_id, 'reaction' );
 
-		return new WP_Error( 'buddy_extras_reactions_refused', __( 'Your reaction could not be saved.', 'buddy-extras' ) );
+		return new WP_Error( 'communitykit_reactions_refused', __( 'Your reaction could not be saved.', 'communitykit-for-buddypress' ) );
 	}
 
 	/**
@@ -360,7 +360,7 @@ function buddy_extras_reactions_react( $user_id, $activity, $reaction ) {
 	 * @param string $reaction    The new reaction.
 	 * @param string $previous    The reaction before ('' for none).
 	 */
-	do_action( 'buddy_extras_reaction_set', $user_id, $activity_id, $reaction, $current );
+	do_action( 'communitykit_reaction_set', $user_id, $activity_id, $reaction, $current );
 
 	return true;
 }
@@ -373,12 +373,12 @@ function buddy_extras_reactions_react( $user_id, $activity, $reaction ) {
  * @param int $activity_id Activity id.
  * @param int $user_id     Member.
  */
-function buddy_extras_reactions_favorite_removed( $activity_id, $user_id ) {
-	if ( ! function_exists( 'buddy_extras_content_relation_remove' ) ) {
+function communitykit_reactions_favorite_removed( $activity_id, $user_id ) {
+	if ( ! function_exists( 'communitykit_content_relation_remove' ) ) {
 		return;
 	}
 	foreach ( array( 'activity', 'activity_comment' ) as $object_type ) {
-		buddy_extras_content_relation_remove( (int) $user_id, $object_type, (int) $activity_id, 'reaction' );
+		communitykit_content_relation_remove( (int) $user_id, $object_type, (int) $activity_id, 'reaction' );
 	}
 }
 
@@ -394,9 +394,9 @@ function buddy_extras_reactions_favorite_removed( $activity_id, $user_id ) {
  * @param int|null   $viewer_id Viewer; null for the current member.
  * @return array{total: int, counts: array<string, int>, mine: string}
  */
-function buddy_extras_reactions_summary( $activity, $viewer_id = null ) {
+function communitykit_reactions_summary( $activity, $viewer_id = null ) {
 	if ( ! is_object( $activity ) ) {
-		$activity = buddy_extras_reactions_activity( (int) $activity );
+		$activity = communitykit_reactions_activity( (int) $activity );
 	}
 	$summary = array(
 		'total'  => 0,
@@ -409,20 +409,20 @@ function buddy_extras_reactions_summary( $activity, $viewer_id = null ) {
 
 	$viewer_id   = null === $viewer_id ? (int) get_current_user_id() : (int) $viewer_id;
 	$activity_id = (int) $activity->id;
-	$object_type = buddy_extras_reactions_object_type( $activity );
+	$object_type = communitykit_reactions_object_type( $activity );
 	$total       = max( 0, (int) bp_activity_get_meta( $activity_id, 'favorite_count' ) );
 	$counts      = array();
 
-	foreach ( (array) buddy_extras_content_relation_counts( $object_type, $activity_id, 'reaction' ) as $key => $count ) {
-		$type = buddy_extras_reactions_type( (string) $key );
+	foreach ( (array) communitykit_content_relation_counts( $object_type, $activity_id, 'reaction' ) as $key => $count ) {
+		$type = communitykit_reactions_type( (string) $key );
 		if ( 'like' !== $type['key'] ) {
 			$counts[ $type['key'] ] = ( $counts[ $type['key'] ] ?? 0 ) + (int) $count;
 		}
 	}
 
-	$hidden = function_exists( 'buddy_extras_hidden_member_ids' ) && $viewer_id > 0 ? buddy_extras_hidden_member_ids( $viewer_id ) : array();
+	$hidden = function_exists( 'communitykit_hidden_member_ids' ) && $viewer_id > 0 ? communitykit_hidden_member_ids( $viewer_id ) : array();
 	foreach ( $hidden as $hidden_id ) {
-		$theirs = buddy_extras_reactions_get( (int) $hidden_id, $activity );
+		$theirs = communitykit_reactions_get( (int) $hidden_id, $activity );
 		if ( '' === $theirs ) {
 			continue;
 		}
@@ -433,7 +433,7 @@ function buddy_extras_reactions_summary( $activity, $viewer_id = null ) {
 	}
 
 	$counts['like'] = max( 0, $total - array_sum( $counts ) );
-	$order          = array_flip( array_keys( buddy_extras_reactions_types() ) );
+	$order          = array_flip( array_keys( communitykit_reactions_types() ) );
 	$counts         = array_filter( $counts );
 	uksort(
 		$counts,
@@ -444,7 +444,7 @@ function buddy_extras_reactions_summary( $activity, $viewer_id = null ) {
 
 	$summary['total']  = max( 0, $total );
 	$summary['counts'] = $counts;
-	$summary['mine']   = $viewer_id > 0 ? buddy_extras_reactions_get( $viewer_id, $activity ) : '';
+	$summary['mine']   = $viewer_id > 0 ? communitykit_reactions_get( $viewer_id, $activity ) : '';
 
 	return $summary;
 }
@@ -461,9 +461,9 @@ function buddy_extras_reactions_summary( $activity, $viewer_id = null ) {
  * @param array      $args      type ('' for all), page (1), per_page (20).
  * @return array{members: array<int, array{id: int, reaction: string}>, total: int, more: bool}
  */
-function buddy_extras_reactions_members( $activity, $viewer_id = null, $args = array() ) {
+function communitykit_reactions_members( $activity, $viewer_id = null, $args = array() ) {
 	if ( ! is_object( $activity ) ) {
-		$activity = buddy_extras_reactions_activity( (int) $activity );
+		$activity = communitykit_reactions_activity( (int) $activity );
 	}
 	$result = array(
 		'members' => array(),
@@ -479,13 +479,13 @@ function buddy_extras_reactions_members( $activity, $viewer_id = null, $args = a
 	$page        = max( 1, isset( $args['page'] ) ? (int) $args['page'] : 1 );
 	$per_page    = max( 1, min( 100, isset( $args['per_page'] ) ? (int) $args['per_page'] : 20 ) );
 	$activity_id = (int) $activity->id;
-	$object_type = buddy_extras_reactions_object_type( $activity );
-	$hidden      = function_exists( 'buddy_extras_hidden_member_ids' ) && $viewer_id > 0 ? buddy_extras_hidden_member_ids( $viewer_id ) : array();
+	$object_type = communitykit_reactions_object_type( $activity );
+	$hidden      = function_exists( 'communitykit_hidden_member_ids' ) && $viewer_id > 0 ? communitykit_hidden_member_ids( $viewer_id ) : array();
 
-	$users  = array_map( 'intval', (array) buddy_extras_content_relation_users( $object_type, $activity_id, 'like', array( 'per_page' => 0 ) ) );
+	$users  = array_map( 'intval', (array) communitykit_content_relation_users( $object_type, $activity_id, 'like', array( 'per_page' => 0 ) ) );
 	$values = array();
-	foreach ( array_keys( (array) buddy_extras_content_relation_counts( $object_type, $activity_id, 'reaction' ) ) as $key ) {
-		foreach ( (array) buddy_extras_content_relation_users(
+	foreach ( array_keys( (array) communitykit_content_relation_counts( $object_type, $activity_id, 'reaction' ) ) as $key ) {
+		foreach ( (array) communitykit_content_relation_users(
 			$object_type,
 			$activity_id,
 			'reaction',
@@ -494,7 +494,7 @@ function buddy_extras_reactions_members( $activity, $viewer_id = null, $args = a
 				'per_page' => 0,
 			)
 		) as $user_id ) {
-			$values[ (int) $user_id ] = buddy_extras_reactions_type( (string) $key )['key'];
+			$values[ (int) $user_id ] = communitykit_reactions_type( (string) $key )['key'];
 		}
 	}
 
@@ -522,20 +522,20 @@ function buddy_extras_reactions_members( $activity, $viewer_id = null, $args = a
 /**
  * Where reaction rows and favorites disagree: rows whose member has not
  * favorited the item (any longer). Together with the likes mirror
- * (buddy_extras_relations_likes_differences()) this proves the model.
+ * (communitykit_relations_likes_differences()) this proves the model.
  *
  * @since 1.5.0
  *
  * @param int[]|null $user_ids Members to check; null for everyone.
  * @return array<int, int[]> Member => activity ids of orphan rows.
  */
-function buddy_extras_reactions_orphans( $user_ids = null ) {
+function communitykit_reactions_orphans( $user_ids = null ) {
 	global $wpdb;
 
-	if ( ! class_exists( 'Buddy_Extras_Relations_Schema' ) || ! Buddy_Extras_Relations_Schema::ready() ) {
+	if ( ! class_exists( 'CommunityKit_Relations_Schema' ) || ! CommunityKit_Relations_Schema::ready() ) {
 		return array();
 	}
-	$table = Buddy_Extras_Relations_Schema::content_table();
+	$table = CommunityKit_Relations_Schema::content_table();
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A diagnostic, never on a page.
 	$rows    = $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, object_id FROM %i WHERE type = %s', $table, 'reaction' ) );
 	$filter  = null === $user_ids ? null : array_map( 'intval', (array) $user_ids );
@@ -545,7 +545,7 @@ function buddy_extras_reactions_orphans( $user_ids = null ) {
 		if ( null !== $filter && ! in_array( $user_id, $filter, true ) ) {
 			continue;
 		}
-		if ( ! buddy_extras_reactions_is_favorite( $user_id, (int) $row->object_id ) ) {
+		if ( ! communitykit_reactions_is_favorite( $user_id, (int) $row->object_id ) ) {
 			$orphans[ $user_id ][] = (int) $row->object_id;
 		}
 	}
@@ -562,14 +562,14 @@ function buddy_extras_reactions_orphans( $user_ids = null ) {
  * @param int[]|null $user_ids Members to check; null for everyone.
  * @return bool
  */
-function buddy_extras_reactions_in_sync( $user_ids = null ) {
-	$likes = function_exists( 'buddy_extras_relations_likes_in_sync' ) ? buddy_extras_relations_likes_in_sync( $user_ids ) : true;
+function communitykit_reactions_in_sync( $user_ids = null ) {
+	$likes = function_exists( 'communitykit_relations_likes_in_sync' ) ? communitykit_relations_likes_in_sync( $user_ids ) : true;
 
-	return $likes && ! buddy_extras_reactions_orphans( $user_ids );
+	return $likes && ! communitykit_reactions_orphans( $user_ids );
 }
 
-add_filter( 'bp_activity_set_favorites_scope_args', 'buddy_extras_reactions_favorites_scope_without_replies', 20, 2 );
-add_filter( 'bp_get_total_favorite_count_for_user', 'buddy_extras_reactions_favorite_count_without_replies', 10, 2 );
+add_filter( 'bp_activity_set_favorites_scope_args', 'communitykit_reactions_favorites_scope_without_replies', 20, 2 );
+add_filter( 'bp_get_total_favorite_count_for_user', 'communitykit_reactions_favorite_count_without_replies', 10, 2 );
 
 /**
  * The replies among a member's favorites (replies are favorited only by
@@ -580,7 +580,7 @@ add_filter( 'bp_get_total_favorite_count_for_user', 'buddy_extras_reactions_favo
  * @param int $user_id Member.
  * @return int[]
  */
-function buddy_extras_reactions_favorite_reply_ids( $user_id ) {
+function communitykit_reactions_favorite_reply_ids( $user_id ) {
 	global $wpdb;
 
 	$favorites = bp_get_user_meta( (int) $user_id, 'bp_favorite_activities', true );
@@ -590,7 +590,7 @@ function buddy_extras_reactions_favorite_reply_ids( $user_id ) {
 	}
 
 	$cache_key = 'replies_' . md5( implode( ',', $favorites ) );
-	$cached    = wp_cache_get( $cache_key, 'buddy_extras_reactions' );
+	$cached    = wp_cache_get( $cache_key, 'communitykit_reactions' );
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
@@ -598,7 +598,7 @@ function buddy_extras_reactions_favorite_reply_ids( $user_id ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Cached below.
 	$replies = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE type = %s AND id IN ( ' . implode( ', ', array_fill( 0, count( $favorites ), '%d' ) ) . ' )', array_merge( array( buddypress()->activity->table_name, 'activity_comment' ), $favorites ) ) );
 	$replies = array_map( 'intval', (array) $replies );
-	wp_cache_set( $cache_key, $replies, 'buddy_extras_reactions', 300 );
+	wp_cache_set( $cache_key, $replies, 'communitykit_reactions', 300 );
 
 	return $replies;
 }
@@ -614,14 +614,14 @@ function buddy_extras_reactions_favorite_reply_ids( $user_id ) {
  * @param array $filter The stream's filter.
  * @return mixed
  */
-function buddy_extras_reactions_favorites_scope_without_replies( $retval, $filter = array() ) {
+function communitykit_reactions_favorites_scope_without_replies( $retval, $filter = array() ) {
 	if ( ! is_array( $retval ) ) {
 		return $retval;
 	}
 	$user_id = ! empty( $filter['filter']['user_id'] ) ? (int) $filter['filter']['user_id'] : ( ! empty( $filter['user_id'] ) ? (int) $filter['user_id'] : (int) ( bp_displayed_user_id() ? bp_displayed_user_id() : bp_loggedin_user_id() ) );
-	$replies = buddy_extras_reactions_favorite_reply_ids( $user_id );
+	$replies = communitykit_reactions_favorite_reply_ids( $user_id );
 
-	return $replies ? buddy_extras_reactions_scope_without( $retval, $replies ) : $retval;
+	return $replies ? communitykit_reactions_scope_without( $retval, $replies ) : $retval;
 }
 
 /**
@@ -635,7 +635,7 @@ function buddy_extras_reactions_favorites_scope_without_replies( $retval, $filte
  * @param int[] $ids     Ids to take out.
  * @return array
  */
-function buddy_extras_reactions_scope_without( array $clauses, array $ids ) {
+function communitykit_reactions_scope_without( array $clauses, array $ids ) {
 	foreach ( $clauses as $key => $clause ) {
 		if ( 'override' === $key || ! is_array( $clause ) ) {
 			continue;
@@ -644,7 +644,7 @@ function buddy_extras_reactions_scope_without( array $clauses, array $ids ) {
 			$left                     = array_values( array_diff( array_map( 'intval', $clause['value'] ), $ids ) );
 			$clauses[ $key ]['value'] = $left ? $left : array( 0 );
 		} else {
-			$clauses[ $key ] = buddy_extras_reactions_scope_without( $clause, $ids );
+			$clauses[ $key ] = communitykit_reactions_scope_without( $clause, $ids );
 		}
 	}
 
@@ -660,11 +660,11 @@ function buddy_extras_reactions_scope_without( array $clauses, array $ids ) {
  * @param int      $user_id Member.
  * @return int|bool
  */
-function buddy_extras_reactions_favorite_count_without_replies( $count, $user_id = 0 ) {
+function communitykit_reactions_favorite_count_without_replies( $count, $user_id = 0 ) {
 	if ( ! $count ) {
 		return $count;
 	}
 	$user_id = $user_id ? (int) $user_id : (int) ( bp_displayed_user_id() ? bp_displayed_user_id() : bp_loggedin_user_id() );
 
-	return max( 0, (int) $count - count( buddy_extras_reactions_favorite_reply_ids( $user_id ) ) );
+	return max( 0, (int) $count - count( communitykit_reactions_favorite_reply_ids( $user_id ) ) );
 }

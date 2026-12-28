@@ -1,6 +1,6 @@
-# Updating Buddy Extras
+# Updating CommunityKit
 
-Buddy Extras updates from WordPress.org, like any other plugin there.
+CommunityKit updates from WordPress.org, like any other plugin there.
 
 ## How updates reach your site
 
@@ -11,9 +11,13 @@ WordPress checks for new versions twice a day. A new version appears:
 
 You update it there with the usual **Update now** link, or in bulk. To let WordPress install new versions by itself, choose **Enable auto-updates** in the plugin's row on the Plugins screen.
 
-## Sites that ran an earlier build
+## Sites that used Buddy Extras
 
-Before its release on WordPress.org, Buddy Extras was installed from private builds that had their own updater, with an **Updates** page under **Settings > Buddy Extras** and **Check for updates** and **Releases on GitHub** links on the Plugins screen. Such a site installs 1.0.0 once by hand: download the zip from the plugin's page on WordPress.org, go to **Plugins > Add Plugin > Upload Plugin**, upload it, and choose **Replace current with uploaded**. WordPress may say that the uploaded version is older; replace it anyway. From then on its updates come from WordPress.org, and the Updates page and those links are gone. Nothing else changes: your settings and content stay as they are.
+CommunityKit was called Buddy Extras before version 1.1.0. WordPress sees CommunityKit as another plugin, so it does not come as an update, and it does not read the settings and records Buddy Extras stored. Only sites of the maker had them.
+
+A developer moves such a site by hand, with the list of every stored name, old and new, in [the plugin's repository](https://github.com/totallywp/communitykit-for-buddypress/blob/main/docs/stored-names.md). To start afresh instead, deactivate Buddy Extras, install CommunityKit and choose your features. Posts, replies and likes are BuddyPress's own and are there either way.
+
+> **Important:** Without that move, posts that members limited to some people are no longer protected, and suspended members can take part again.
 
 ## A copy installed with git
 
@@ -21,10 +25,10 @@ A copy whose folder is a git checkout is a developer's copy. Update it with git,
 
 ## After an update
 
-When an update brings more to copy from older BuddyBoss 3.x and Buddy Classic setups, Buddy Extras runs its data copy once by itself after the update. It only copies what is missing and deletes nothing. Your settings stay as they were, and features that were off stay off. The result is under **Settings > Buddy Extras > Tools**, see [Moving from BuddyBoss 3.x and its add-on plugins](moving-from-buddyboss.md).
+When an update brings more to copy from older BuddyBoss 3.x and Buddy Classic setups, CommunityKit runs its data copy once by itself after the update. It only copies what is missing and deletes nothing. Your settings stay as they were, and features that were off stay off. The result is under **Settings > CommunityKit > Tools**, see [Moving from BuddyBoss 3.x and its add-on plugins](moving-from-buddyboss.md).
 
 ## Related
 
-- [Installing Buddy Extras](installation.md)
+- [Installing CommunityKit](installation.md)
 - [The settings page and switching features on](settings-overview.md)
-- [Troubleshooting Buddy Extras](troubleshooting.md)
+- [Troubleshooting CommunityKit](troubleshooting.md)

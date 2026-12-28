@@ -36,7 +36,7 @@ const BASE_REF = arg('--base') || 'origin/main';
 const ALL = process.argv.includes('--all');
 const DRY = process.argv.includes('--dry-run');
 
-// The nine modules of Buddy Extras Pro are in its own repository, with their
+// The nine modules of CommunityKit Pro are in its own repository, with their
 // tests (docs/pro.md).
 //
 // Feature modules that stand on their own. A key is the folder in includes/;
@@ -60,7 +60,7 @@ const FEATURES = {
 
 // What other features build on or are checked against: a change here runs
 // everything. So does any path that nothing in this file matches.
-const SHARED = /^(buddy-extras\.php|uninstall\.php|includes\/[^/]+\.php|includes\/(core|wall|audience|privacy|member-privacy|photo-safety)\/|templates\/|tests\/e2e\/(lib|fixtures)\/|tests\/e2e\/[^/]+\.js$|tests\/integration\/(run\.sh|fixtures\/|[^/]+\.php$)|tests\/integration\/core\/)/;
+const SHARED = /^(communitykit-for-buddypress\.php|uninstall\.php|includes\/[^/]+\.php|includes\/(core|wall|audience|privacy|member-privacy|photo-safety)\/|templates\/|tests\/e2e\/(lib|fixtures)\/|tests\/e2e\/[^/]+\.js$|tests\/integration\/(run\.sh|fixtures\/|[^/]+\.php$)|tests\/integration\/core\/)/;
 
 // Paths that ship nothing and test nothing.
 const NOTHING = /^(docs\/|languages\/|bin\/|\.github\/workflows\/|[^/]+\.(md|txt|json|lock|neon|dist)$|\.[^/]+$|tests\/phpstan\/|tests\/e2e\/(snapshots\/|timings\.json$|changed\.mjs$))/;

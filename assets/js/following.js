@@ -1,5 +1,5 @@
 /**
- * Buddy Extras: Following. The Follow / Following button without a page
+ * CommunityKit: Following. The Follow / Following button without a page
  * reload, in every pack (the button is a link to the no-JavaScript action,
  * so this only takes over the click), "Unfollow" on hover and focus, and the
  * counts of the profile header.
@@ -12,11 +12,11 @@
 ( function () {
 	'use strict';
 
-	var config = window.buddyExtrasFollowing || {};
+	var config = window.communityKitFollowing || {};
 	var texts = config.texts || { follow: 'Follow', following: 'Following', unfollow: 'Unfollow' };
 
 	function buttonOf( target ) {
-		return target && target.closest ? target.closest( 'a.buddy-extras-follow-button' ) : null;
+		return target && target.closest ? target.closest( 'a.communitykit-follow-button' ) : null;
 	}
 
 	function isFollowing( button ) {
@@ -46,9 +46,9 @@
 	// The member may not follow (any more): the button was only there to
 	// unfollow, and goes once they did.
 	function undone( button ) {
-		var item = button.closest( '.buddy-extras-follow' ) || button;
+		var item = button.closest( '.communitykit-follow' ) || button;
 		var next;
-		if ( isFollowing( button ) || ! button.hasAttribute( 'data-buddy-extras-undo' ) ) {
+		if ( isFollowing( button ) || ! button.hasAttribute( 'data-communitykit-undo' ) ) {
 			return;
 		}
 		if ( button === document.activeElement ) {
@@ -62,9 +62,9 @@
 	}
 
 	function updateCounts( memberId, data ) {
-		document.querySelectorAll( '[data-buddy-extras-counts="' + memberId + '"]' ).forEach( function ( line ) {
-			var followers = line.querySelector( '.buddy-extras-followers-count' );
-			var following = line.querySelector( '.buddy-extras-following-count' );
+		document.querySelectorAll( '[data-communitykit-counts="' + memberId + '"]' ).forEach( function ( line ) {
+			var followers = line.querySelector( '.communitykit-followers-count' );
+			var following = line.querySelector( '.communitykit-following-count' );
 			if ( followers && data.counts ) {
 				followers.textContent = data.counts.followers;
 			}
@@ -75,7 +75,7 @@
 	}
 
 	function send( button ) {
-		var memberId = button.getAttribute( 'data-buddy-extras-follow' );
+		var memberId = button.getAttribute( 'data-communitykit-follow' );
 		var following = isFollowing( button );
 		var body = new URLSearchParams();
 
@@ -83,7 +83,7 @@
 			return;
 		}
 		button.setAttribute( 'aria-busy', 'true' );
-		body.append( 'action', 'buddy_extras_follow' );
+		body.append( 'action', 'communitykit_follow' );
 		body.append( 'member', memberId );
 		body.append( 'do', following ? 'unfollow' : 'follow' );
 		body.append( 'nonce', button.getAttribute( 'data-nonce' ) || '' );
@@ -99,7 +99,7 @@
 				var data = json && json.data ? json.data : {};
 				if ( json && json.success ) {
 					// Every button for this member on the page.
-					document.querySelectorAll( 'a.buddy-extras-follow-button[data-buddy-extras-follow="' + memberId + '"]' ).forEach( function ( other ) {
+					document.querySelectorAll( 'a.communitykit-follow-button[data-communitykit-follow="' + memberId + '"]' ).forEach( function ( other ) {
 						setState( other, !! data.following, data.href );
 						undone( other );
 					} );
@@ -154,7 +154,7 @@
 	// the directory it thinks it is on; the profile tabs' lists are plain
 	// pages.
 	function plainPagination() {
-		document.querySelectorAll( '.buddy-extras-following-list .pagination' ).forEach( function ( pagination ) {
+		document.querySelectorAll( '.communitykit-following-list .pagination' ).forEach( function ( pagination ) {
 			pagination.classList.add( 'no-ajax' );
 		} );
 	}

@@ -1,10 +1,11 @@
-// Buddy Extras with a theme that does not integrate it (a default
+// CommunityKit with a theme that does not integrate it (a default
 // WordPress theme, OTHER_THEME, default twentytwentyfour): the plugin prints
 // its own Wall form on a friend's profile.
 
 import { test, expect } from '../lib/fixtures.js';
 import { createMembers, deleteUsers, php, setExtrasModules, uniq } from '../lib/wp.js';
 import { makeFriends } from '../lib/data.js';
+import { NOT_BUDDY_CLASSIC } from '../lib/pack.js';
 import { activateTheme, restoreState } from '../lib/state.js';
 
 const THEME = process.env.OTHER_THEME || 'twentytwentyfour';
@@ -15,11 +16,12 @@ const tag = uniq('o');
 
 test.beforeAll(() => {
 	test.skip(!php('return wp_get_theme( $args )->exists();', THEME), THEME + ' is not installed');
+	test.skip(THEME === 'buddy-classic', NOT_BUDDY_CLASSIC);
 	[A, B] = createMembers(2, 'e2eo');
 	makeFriends(A.id, B.id);
 	setExtrasModules({ wall: true });
 	activateTheme(THEME);
-	expect(php('return array( get_stylesheet(), buddy_extras_theme_integration() );')).toEqual([THEME, false]);
+	expect(php('return array( get_stylesheet(), communitykit_theme_integration() );')).toEqual([THEME, false]);
 });
 
 test.afterAll(() => {
@@ -43,7 +45,7 @@ test('Wall form on a friend\'s profile, like and unlike', async ({ as }) => {
 	await expect(page.locator('body')).toHaveClass(/\bwall-active\b/);
 	await expect(page.locator('#whats-new-form')).toHaveCount(1);
 	const id = await postUpdate(page, 'Wall post ' + tag);
-	expect(php('return bp_activity_get_meta( (int) $args, "buddy_classic_wall_action" );', id)).toMatch(/wrote on/);
+	expect(php('return bp_activity_get_meta( (int) $args, "communitykit_wall_action" );', id)).toMatch(/wrote on/);
 
 	// B finds it on their own profile and likes it.
 	const pageB = await as(B);

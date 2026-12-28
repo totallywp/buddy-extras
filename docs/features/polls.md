@@ -1,6 +1,6 @@
 # Polls (`CMP-08`)
 
-> **Moved.** This module is in Buddy Extras Pro (`totallywp/buddy-extras-pro`) since the split ([`../pro.md`](../pro.md)), and
+> **Moved.** This module is in CommunityKit Pro (`totallywp/communitykit-pro`) since the split ([`../pro.md`](../pro.md)), and
 > its notes are kept up there. This copy is not.
 
 Developer notes for the Polls module (`includes/polls/`, since 1.5.0,
@@ -18,11 +18,11 @@ the post vote; everyone who can see it sees the results.
 | `includes/polls/polls-display.php` | Loaded while active: the hooks, the markup under a post, the priming, the assets, the entry action and the composer tool. |
 | `includes/polls/polls-actions.php` | Loaded while active: creating with a post, AJAX and no-JavaScript voting and closing, the Edit Activity integration. |
 | `includes/polls/polls-settings.php` | Loaded always (`load_always`): the settings page. |
-| `assets/js/polls.js`, `assets/css/polls.css` | Handles `buddy_extras_polls` (script, footer, jQuery) and `buddy_extras_polls` (style). |
+| `assets/js/polls.js`, `assets/css/polls.css` | Handles `communitykit_polls` (script, footer, jQuery) and `communitykit_polls` (style). |
 
 ## Stored data
 
-- **Activity meta `buddy_extras_poll`** on the post (`activity_update`):
+- **Activity meta `communitykit_poll`** on the post (`activity_update`):
   `version` (1), `options` (list of `id` + `label`; ids are 8 random
   lowercase letters and digits, stable, unique in the poll), `multiple`
   (bool), `results` (`after` or `always`), `closes` (GMT timestamp, 0 =
@@ -31,20 +31,20 @@ the post vote; everyone who can see it sees the results.
 - **Votes**: content relations (`includes/core/relations/`) of type `vote`
   on object type `activity`, value = option id, one row per chosen option.
   The type is registered `multiple` (several values per member and post)
-  with the label "Poll votes"; `buddy_extras_polls_vote()` keeps a
+  with the label "Poll votes"; `communitykit_polls_vote()` keeps a
   single-choice poll at one row per member (adds the new choice, then
   removes the others).
 - No option, no table, no capability, no notification event.
 
 ## How it works, and the decisions
 
-**Creating.** The composer tool `poll` (order 30, after Buddy Media's photo button) opens
+**Creating.** The composer tool `poll` (order 30, after MediaKit's photo button) opens
 a form inside the post form (built by `polls.js` in `onOpen`, each time
 with Nouveau). Its fields have no `name`, so neither pack sends them by
-itself; `onSubmit` sends the poll as one JSON field `buddy_extras_poll`
-with `post_update`. On the server `buddy_extras_polls_check_post_update()`
+itself; `onSubmit` sends the poll as one JSON field `communitykit_poll`
+with `post_update`. On the server `communitykit_polls_check_post_update()`
 runs at `wp_ajax_post_update` priority 0, before BuddyPress's handler (and
-the Wall's and Buddy Media's at 1), and refuses the whole post in the pack's
+the Wall's and MediaKit's at 1), and refuses the whole post in the pack's
 format (Legacy `-1<div id="message">…`, Nouveau `success: false`) when the
 poll is bad. *Why*: a refused poll after the post was saved would leave a
 post without its poll. The poll is stored on `bp_activity_posted_update` /
@@ -53,19 +53,19 @@ in an AJAX request and only for the current member. `onReset` replaces the
 panel with a fresh one, so a half-built poll never rides along with the
 next post.
 
-**Rules.** `buddy_extras_polls_vote_refusal()`: module active, post has a
+**Rules.** `communitykit_polls_vote_refusal()`: module active, post has a
 poll, voter logged in, voter can see the post
-(`buddy_extras_polls_user_can_see()`: BuddyPress's group rules for private
+(`communitykit_polls_user_can_see()`: BuddyPress's group rules for private
 and hidden groups and bans, spam, `hide_sitewide`, moderators see all, then
-`buddy_extras_member_hides( $voter, $author )`; filter
-`buddy_extras_polls_user_can_see`), `buddy_extras_can_interact( $voter,
+`communitykit_member_hides( $voter, $author )`; filter
+`communitykit_polls_user_can_see`), `communitykit_can_interact( $voter,
 $author, 'poll' )`, poll open. The relations layer's veto filter applies
 too. Closed polls refuse server-side, whatever the page shows.
 
 **Results** are whole percentages of all votes (choices), rounded with the
 largest-remainder method so they add up to exactly 100 (ties to the
 earlier option). A multiple-choice poll shows "N votes from M members"
-(M from `buddy_extras_content_relation_users()`). *Decision*: share of
+(M from `communitykit_content_relation_users()`). *Decision*: share of
 votes rather than share of voters, so the bars always add up.
 
 **Who sees results**: after voting, once closed, with "results before
@@ -86,11 +86,11 @@ results after a vote. Numbers use tabular figures in a fixed-width column
 chosen option is marked by text ("Your vote") and a thicker border, not
 colour alone.
 
-**Voting** without a reload: `admin-ajax.php?action=buddy_extras_poll_vote`
+**Voting** without a reload: `admin-ajax.php?action=communitykit_poll_vote`
 answers the poll's new inside and the announcement; focus moves to the
 poll. Without JavaScript the same form posts to `admin-post.php` and
-redirects back to the page (`#buddy-extras-poll-ID`) with a BuddyPress
-message. Nonce: `buddy_extras_poll_{activity_id}`. *Decision*: no
+redirects back to the page (`#communitykit-poll-ID`) with a BuddyPress
+message. Nonce: `communitykit_poll_{activity_id}`. *Decision*: no
 JavaScript fallback for creating a poll (Legacy's no-JS form posts without
 it; Nouveau's form needs JavaScript anyway).
 
@@ -98,12 +98,12 @@ it; Nouveau's form needs JavaScript anyway).
 module `polls`, shown to the author and moderators while open); its
 `href` is a nonce'd `admin-post.php` link for no-JavaScript use.
 
-**Editing** (Edit Activity): `buddy_extras_edit_activity_form` gets the
+**Editing** (Edit Activity): `communitykit_edit_activity_form` gets the
 option fields before the first vote and a note after it; Edit Activity
 sends them with every other named field of its form (no script of Polls
-takes part); `wp_ajax_buddy_extras_edit_activity_save`
+takes part); `wp_ajax_communitykit_edit_activity_save`
 priority 1 refuses an empty text or changed options once there is a vote;
-`buddy_extras_activity_edited` saves changed options (ids kept for options
+`communitykit_activity_edited` saves changed options (ids kept for options
 that stay).
 
 **Module off**: the data files still load (relation type, personal data,
@@ -112,11 +112,11 @@ the votes stay. The post reads as a normal post.
 
 ## Hooks
 
-- Actions: `buddy_extras_poll_created( $activity_id, $poll )`,
-  `buddy_extras_poll_voted( $activity_id, $user_id, $choices, $before )`,
-  `buddy_extras_poll_closed( $activity_id, $user_id )`.
-- Filters: `buddy_extras_polls_user_can_see( $can, $activity, $user_id )`,
-  `buddy_extras_polls_body_html( $html, $activity, $user_id, $poll )`.
+- Actions: `communitykit_poll_created( $activity_id, $poll )`,
+  `communitykit_poll_voted( $activity_id, $user_id, $choices, $before )`,
+  `communitykit_poll_closed( $activity_id, $user_id )`.
+- Filters: `communitykit_polls_user_can_see( $can, $activity, $user_id )`,
+  `communitykit_polls_body_html( $html, $activity, $user_id, $poll )`.
 
 ## Left out
 
@@ -142,6 +142,6 @@ the votes stay. The post reads as a normal post.
 
 ## Who may see a post (1.6.0)
 
-`buddy_extras_polls_user_can_see()` asks `buddy_extras_user_can_see_activity()`
-and `buddy_extras_activity_is_hidden()`: the poll, its results, voting and
+`communitykit_polls_user_can_see()` asks `communitykit_user_can_see_activity()`
+and `communitykit_activity_is_hidden()`: the poll, its results, voting and
 the AJAX answers follow who may see the post.

@@ -5,9 +5,9 @@
  *
  * Always on, whatever module is: the formatting is part of the stored post.
  * Until 2.0.0 the Rich Text Editor loaded this while it was on; that editor is
- * in Buddy Extras Pro now (docs/pro.md) and loads nothing of its own for it.
+ * in CommunityKit Pro now (docs/pro.md) and loads nothing of its own for it.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 3.0.0
  */
 
@@ -16,10 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_action( 'wp_enqueue_scripts', 'buddy_extras_activity_content_assets', 20 );
+add_action( 'wp_enqueue_scripts', 'communitykit_activity_content_assets', 20 );
 // A page that turns out to show entries: a block, a widget, another plugin's
 // loop. The style is printed with the footer's then.
-add_action( 'bp_before_activity_entry', 'buddy_extras_activity_content_style' );
+add_action( 'bp_before_activity_entry', 'communitykit_activity_content_style' );
 
 /**
  * Whether this page shows posts, or gets them afterwards (Nouveau's stream
@@ -30,9 +30,9 @@ add_action( 'bp_before_activity_entry', 'buddy_extras_activity_content_style' );
  *
  * @return bool
  */
-function buddy_extras_activity_content_is_screen() {
+function communitykit_activity_content_is_screen() {
 	if ( ! is_buddypress() ) {
-		return buddy_extras_ui_is_screen();
+		return communitykit_ui_is_screen();
 	}
 
 	return bp_is_active( 'activity' ) && ( bp_is_activity_component() || bp_is_group_activity() );
@@ -43,10 +43,10 @@ function buddy_extras_activity_content_is_screen() {
  *
  * @since 3.0.0
  */
-function buddy_extras_activity_content_assets() {
-	wp_register_style( 'buddy_extras_activity_content', BUDDY_EXTRAS_URL . 'assets/css/activity-content.css', array(), BUDDY_EXTRAS_VERSION );
-	if ( buddy_extras_activity_content_is_screen() ) {
-		buddy_extras_activity_content_style();
+function communitykit_activity_content_assets() {
+	wp_register_style( 'communitykit_activity_content', COMMUNITYKIT_URL . 'assets/css/activity-content.css', array(), COMMUNITYKIT_VERSION );
+	if ( communitykit_activity_content_is_screen() ) {
+		communitykit_activity_content_style();
 	}
 }
 
@@ -55,6 +55,6 @@ function buddy_extras_activity_content_assets() {
  *
  * @since 3.0.0
  */
-function buddy_extras_activity_content_style() {
-	wp_enqueue_style( 'buddy_extras_activity_content' );
+function communitykit_activity_content_style() {
+	wp_enqueue_style( 'communitykit_activity_content' );
 }

@@ -12,7 +12,7 @@
  * posts and removes them at the end (also after a fatal error); the settings
  * are restored.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -178,7 +178,7 @@ function tw_view( $displayed, $viewer, $action ) {
 	$tw_displayed = $displayed;
 	$tw_action    = $action;
 	wp_set_current_user( $viewer );
-	Buddy_Extras_Wall::$ajax_qs = false;
+	CommunityKit_Wall::$ajax_qs = false;
 }
 
 /**
@@ -218,7 +218,7 @@ function tw_ids( $ids ) {
  * @return int[]
  */
 function tw_loop_ids() {
-	$qs  = buddy_extras_wall_qs_filter( '' );
+	$qs  = communitykit_wall_qs_filter( '' );
 	$ids = array();
 	if ( bp_has_activities( $qs ) ) {
 		while ( bp_activities() ) {
@@ -226,12 +226,12 @@ function tw_loop_ids() {
 			$ids[] = (int) bp_get_activity_id();
 		}
 	}
-	remove_filter( 'bp_has_activities', 'buddy_extras_wall_no_activities' );
+	remove_filter( 'bp_has_activities', 'communitykit_wall_no_activities' );
 	return $ids;
 }
 
-if ( ! function_exists( 'buddy_extras_wall_qs_filter' ) || ! buddy_extras_wall() || ! bp_is_active( 'groups' ) || ! bp_is_active( 'friends' ) ) {
-	WP_CLI::error( 'Buddy Extras must be active with the Wall switched on, with BuddyPress and its activity, friends and groups components.' );
+if ( ! function_exists( 'communitykit_wall_qs_filter' ) || ! communitykit_wall() || ! bp_is_active( 'groups' ) || ! bp_is_active( 'friends' ) ) {
+	WP_CLI::error( 'CommunityKit must be active with the Wall switched on, with BuddyPress and its activity, friends and groups components.' );
 }
 require_once ABSPATH . 'wp-admin/includes/user.php';
 
@@ -253,7 +253,7 @@ $t_created  = array(
 	'activities' => array(),
 );
 $t_restored = false;
-foreach ( array( BUDDY_EXTRAS_SETTINGS_OPTION ) as $t_name ) {
+foreach ( array( COMMUNITYKIT_SETTINGS_OPTION ) as $t_name ) {
 	$t_backup[ $t_name ] = t_option( $t_name );
 }
 
@@ -290,7 +290,7 @@ function t_restore() {
 register_shutdown_function( 't_restore' );
 
 try {
-	$wall = buddy_extras_wall();
+	$wall = communitykit_wall();
 
 	$ann    = tw_user( 'bcx-wall-ann', 'Ann Walltest' );
 	$ben    = tw_user( 'bcx-wall-ben', 'Ben Walltest' );
@@ -352,11 +352,11 @@ try {
 
 	// The "Show:" filter keeps to the same items.
 	tw_view( $ann, $ann, 'news-feed' );
-	Buddy_Extras_Wall::$ajax_qs = 'action=activity_update';
+	CommunityKit_Wall::$ajax_qs = 'action=activity_update';
 	$filtered                   = tw_ids( $wall->get_feed_activities( 1 ) );
 	t_assert( in_array( $ben_post, $filtered, true ) && in_array( $cleo_public, $filtered, true ) && in_array( $cleo_hidden, $filtered, true ), 'filter: friends\' and group updates' );
 	t_assert( ! in_array( $cleo_other, $filtered, true ) && ! in_array( $ben_in_secret, $filtered, true ), 'filter: nothing of groups the member is not in' );
-	Buddy_Extras_Wall::$ajax_qs = 'action=friendship_created';
+	CommunityKit_Wall::$ajax_qs = 'action=friendship_created';
 	t_equals( array(), tw_ids( $wall->get_feed_activities( 1 ) ), 'filter: a type with no items in the feed gives nothing' );
 
 	// No friends, but a group.
@@ -380,8 +380,8 @@ try {
 		t_assert( in_array( $cleo_public, $feed, true ), 'feed of someone else, ' . $label . ': public group items' );
 		$loop = tw_loop_ids();
 		t_assert( ! in_array( $cleo_private, $loop, true ) && ! in_array( $cleo_hidden, $loop, true ), 'feed loop of someone else, ' . $label . ': no item of a private or hidden group' );
-		t_assert( false === strpos( buddy_extras_wall_qs_filter( '' ), 'show_hidden' ), 'feed of someone else, ' . $label . ': BuddyPress keeps hiding hidden items' );
-		remove_filter( 'bp_has_activities', 'buddy_extras_wall_no_activities' );
+		t_assert( false === strpos( communitykit_wall_qs_filter( '' ), 'show_hidden' ), 'feed of someone else, ' . $label . ': BuddyPress keeps hiding hidden items' );
+		remove_filter( 'bp_has_activities', 'communitykit_wall_no_activities' );
 	}
 
 	/*
@@ -414,7 +414,7 @@ try {
 		)
 	);
 	$t_created['activities'][] = $one;
-	$stored                    = wp_strip_all_tags( (string) bp_activity_get_meta( $one, BUDDY_EXTRAS_WALL_ACTION_META ) );
+	$stored                    = wp_strip_all_tags( (string) bp_activity_get_meta( $one, COMMUNITYKIT_WALL_ACTION_META ) );
 	t_equals( 'Ann Walltest mentioned @' . $name . ' in a public message', $stored, 'one mention: the poster once, the name BuddyPress uses' );
 
 	$several                   = (int) bp_activity_post_update(
@@ -424,7 +424,7 @@ try {
 		)
 	);
 	$t_created['activities'][] = $several;
-	$stored                    = wp_strip_all_tags( (string) bp_activity_get_meta( $several, BUDDY_EXTRAS_WALL_ACTION_META ) );
+	$stored                    = wp_strip_all_tags( (string) bp_activity_get_meta( $several, COMMUNITYKIT_WALL_ACTION_META ) );
 	t_equals( 'Ann Walltest mentioned 3 people in a public message', $stored, 'several mentions: the poster\'s name once' );
 } catch ( Throwable $e ) {
 	t_assert( false, 'exception: ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine() );
@@ -436,7 +436,7 @@ try {
  * ---------------------------------------------------------------------------
  */
 t_restore();
-t_equals( $t_backup[ BUDDY_EXTRAS_SETTINGS_OPTION ], t_option( BUDDY_EXTRAS_SETTINGS_OPTION ), 'cleanup: settings restored' );
+t_equals( $t_backup[ COMMUNITYKIT_SETTINGS_OPTION ], t_option( COMMUNITYKIT_SETTINGS_OPTION ), 'cleanup: settings restored' );
 
 // @phpstan-ignore if.alwaysFalse ($t_failures is filled by t_assert() through a global.)
 if ( $t_failures ) {

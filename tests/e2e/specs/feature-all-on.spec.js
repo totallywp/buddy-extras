@@ -3,12 +3,12 @@
 // others mostly off; this spec checks that together they still load cleanly
 // (the fixtures fail a test on a console error, a failed request or a new
 // PHP notice): the activity page, a profile, a group, the member's Settings
-// screens and every tab of Settings > Buddy Extras, desktop and phone; that
+// screens and every tab of Settings > CommunityKit, desktop and phone; that
 // the buttons under a post do not overlap; that a post can be made, answered
 // and liked; that the post of a new member waits; and that a moderator can
 // open every view of Moderation. The safety tools have switches of their own
 // on their pages, which are on here too. Waiting, warning and Moderation are in
-// Buddy Extras Pro: without it those parts are left out, and the rest is the
+// CommunityKit Pro: without it those parts are left out, and the rest is the
 // same with the modules of this plugin alone.
 
 import { test, expect } from '../lib/fixtures.js';
@@ -25,14 +25,14 @@ let group;
 let post;
 let waiting; // C's post.
 let since; // Since when the site has rules for new members.
-let pro; // Whether the modules of Buddy Extras Pro are on too.
+let pro; // Whether the modules of CommunityKit Pro are on too.
 let before; // Newest lines of the safety tables before this spec.
 const tag = uniq('allon');
 
 test.beforeAll(() => {
 	test.skip(!php('return function_exists( "bp_is_active" ) && bp_is_active( "activity" );'), 'needs BuddyPress with Activity');
 	pro = proRuns();
-	const ids = php('return array_keys( buddy_extras_registered_modules() );');
+	const ids = php('return array_keys( communitykit_registered_modules() );');
 	const on = Object.fromEntries(ids.map((id) => [id, true]));
 	// The GIF Picker shows its tool only with a key; nothing here opens it.
 	on.gifs_api_key = 'E2eTestKey';
@@ -43,14 +43,14 @@ test.beforeAll(() => {
 		new_members_enabled: true, new_member_days: 7, new_member_no_links: true, new_member_no_photos: true, new_member_no_mentions: true, new_member_no_messages: true, new_member_no_groups: true, new_member_requests: 5,
 		fast_posting_enabled: true,
 	});
-	since = getOption('buddy_extras_posting_rules_since');
+	since = getOption('communitykit_posting_rules_since');
 	setExtrasModules(on);
-	setOptions({ buddy_extras_posting_rules_since: Math.floor(Date.now() / 1000) - 400 * 86400 });
+	setOptions({ communitykit_posting_rules_since: Math.floor(Date.now() / 1000) - 400 * 86400 });
 	[A, B, C] = createMembers(3, 'e2eall');
 	before = php(
-		`global $wpdb; if ( class_exists( 'Buddy_Extras_Reports' ) ) { Buddy_Extras_Reports::maybe_install(); } Buddy_Extras_Safety_Schema::maybe_install();
+		`global $wpdb; if ( class_exists( 'CommunityKit_Reports' ) ) { CommunityKit_Reports::maybe_install(); } CommunityKit_Safety_Schema::maybe_install();
 		foreach ( array( $args[0], $args[1] ) as $id ) { $wpdb->update( $wpdb->users, array( 'user_registered' => '2024-01-01 00:00:00' ), array( 'ID' => (int) $id ) ); clean_user_cache( (int) $id ); }
-		return array( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i', Buddy_Extras_Safety_Schema::log_table() ) ), (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i', Buddy_Extras_Safety_Schema::actions_table() ) ) );`,
+		return array( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i', CommunityKit_Safety_Schema::log_table() ) ), (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i', CommunityKit_Safety_Schema::actions_table() ) ) );`,
 		[A.id, B.id]
 	);
 	makeFriends(A.id, B.id);
@@ -60,13 +60,13 @@ test.beforeAll(() => {
 		return;
 	}
 	waiting = php(
-		`add_filter( 'buddy_extras_posting_rules_apply', '__return_true' ); wp_set_current_user( (int) $args[0] );
+		`add_filter( 'communitykit_posting_rules_apply', '__return_true' ); wp_set_current_user( (int) $args[0] );
 		return (int) bp_activity_post_update( array( 'user_id' => (int) $args[0], 'content' => $args[1] ) );`,
 		[C.id, 'From somebody new ' + tag]
 	);
 	expect(
 		php(
-			`$r = array( buddy_extras_activity_is_waiting( (int) $args[3] ), buddy_extras_moderation_report( (int) $args[0], 'activity', (int) $args[2], 'spam', 'Please look' ), buddy_extras_warn_member( (int) $args[1], array( 'reason' => 'spam', 'message' => 'No adverts, please.', 'by' => 1 ) ) );
+			`$r = array( communitykit_activity_is_waiting( (int) $args[3] ), communitykit_moderation_report( (int) $args[0], 'activity', (int) $args[2], 'spam', 'Please look' ), communitykit_warn_member( (int) $args[1], array( 'reason' => 'spam', 'message' => 'No adverts, please.', 'by' => 1 ) ) );
 			return array_map( function ( $x ) { return is_wp_error( $x ) ? $x->get_error_message() : (bool) $x; }, $r );`,
 			[A.id, C.id, post, waiting]
 		)
@@ -79,10 +79,10 @@ test.afterAll(() => {
 	}
 	if (A) {
 		php(
-			`foreach ( class_exists( 'Buddy_Extras_Reports' ) ? Buddy_Extras_Reports::query( array() ) : array() as $r ) {
+			`foreach ( class_exists( 'CommunityKit_Reports' ) ? CommunityKit_Reports::query( array() ) : array() as $r ) {
 				if ( in_array( (int) $r->reporter_id, $args, true ) ) {
-					buddy_extras_notification_delete( 'moderation_report', array( 'item_id' => $r->id ) );
-					Buddy_Extras_Reports::delete( array( 'ids' => array( $r->id ) ) );
+					communitykit_notification_delete( 'moderation_report', array( 'item_id' => $r->id ) );
+					CommunityKit_Reports::delete( array( 'ids' => array( $r->id ) ) );
 				}
 			}
 			return true;`,
@@ -99,12 +99,12 @@ test.afterAll(() => {
 	if (before) {
 		php(
 			`global $wpdb;
-			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id > %d', Buddy_Extras_Safety_Schema::log_table(), $args[0] ) );
-			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id > %d', Buddy_Extras_Safety_Schema::actions_table(), $args[1] ) );
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id > %d', CommunityKit_Safety_Schema::log_table(), $args[0] ) );
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id > %d', CommunityKit_Safety_Schema::actions_table(), $args[1] ) );
 			return true;`,
 			before
 		);
-		setOptions({ buddy_extras_posting_rules_since: since });
+		setOptions({ communitykit_posting_rules_since: since });
 	}
 	restoreState();
 });
@@ -151,8 +151,8 @@ test('the activity page with every module on: buttons side by side, and a post',
 
 	// With the Rich Text Editor on, the member types into its surface (the
 	// textarea is hidden and only holds what is sent).
-	if (php('return buddy_extras_is_module_active( "rich_text" );')) {
-		const editor = page.locator('#whats-new-form .buddy-extras-rt-surface');
+	if (php('return communitykit_is_module_active( "rich_text" );')) {
+		const editor = page.locator('#whats-new-form .communitykit-rt-surface');
 		await expect(editor).toBeVisible();
 		await editor.click();
 		await page.keyboard.type('All on post ' + tag);
@@ -164,7 +164,7 @@ test('the activity page with every module on: buttons side by side, and a post',
 	await page.locator('#whats-new-form').screenshot({ path: test.info().outputPath('post-form.png') });
 	// The tools' icons are drawn with the icon font (Buddy Classic's phone
 	// styles force a text font on every element, not on ::before).
-	const fonts = await page.locator('#whats-new-form .buddy-extras-composer-tool .dashicons').evaluateAll((icons) => icons.map((i) => window.getComputedStyle(i, '::before').fontFamily));
+	const fonts = await page.locator('#whats-new-form .communitykit-composer-tool .dashicons').evaluateAll((icons) => icons.map((i) => window.getComputedStyle(i, '::before').fontFamily));
 	for (const font of fonts) {
 		expect(font).toContain('dashicons');
 	}
@@ -200,14 +200,14 @@ test('an ordinary member answers and likes a post; somebody new sees that theirs
 	await expect(entry).toBeVisible();
 	await entry.locator('#acomment-comment-' + post).click();
 	const form = page.locator('#ac-form-' + post);
-	await form.locator(pro ? '.buddy-extras-rt-surface' : 'textarea').first().click();
+	await form.locator(pro ? '.communitykit-rt-surface' : 'textarea').first().click();
 	await page.keyboard.type('All on reply ' + tag);
 	await form.locator('[name="ac_form_submit"]').click();
 	await expect(page.locator('[id^="acomment-"]').filter({ hasText: 'All on reply ' + tag }).first()).toBeVisible();
 
 	await entry.locator('.activity-meta').first().locator('a.fav').click();
 	await expect(entry.locator('.activity-meta').first().locator('a.unfav')).toHaveCount(1);
-	await expect.poll(() => php('wp_cache_flush(); return buddy_extras_reactions_get( (int) $args[0], (int) $args[1] );', [A.id, post])).toBe('like');
+	await expect.poll(() => php('wp_cache_flush(); return communitykit_reactions_get( (int) $args[0], (int) $args[1] );', [A.id, post])).toBe('like');
 	if (!pro) {
 		return; // Nothing waits without Posting Rules.
 	}
@@ -217,13 +217,13 @@ test('an ordinary member answers and likes a post; somebody new sees that theirs
 	const fresh = await as(C);
 	await fresh.goto(C.url + '/activity/just-me/');
 	await expect(fresh.locator('#activity-' + waiting)).toContainText('Waiting for approval');
-	await expect(fresh.locator('.buddy-extras-safety-notice').first()).toContainText('A moderator sent you a warning.');
+	await expect(fresh.locator('.communitykit-safety-notice').first()).toContainText('A moderator sent you a warning.');
 });
 
 test('a moderator opens every view of Moderation with every module on', { tag: '@phone' }, async ({ as }) => {
 	test.skip(!pro, NO_PRO);
 	const admin = await as(1);
-	const base = '/wp-admin/options-general.php?page=buddy-extras-moderation';
+	const base = '/wp-admin/options-general.php?page=communitykit-moderation';
 	for (const [view, text] of [
 		['', 'Every module on ' + tag],
 		['&view=waiting', 'From somebody new ' + tag],
@@ -239,17 +239,17 @@ test('a moderator opens every view of Moderation with every module on', { tag: '
 
 // In three parts, so that each stays well inside the time limit.
 for (const part of [0, 1, 2]) {
-	test(`every page of Settings > Buddy Extras with every module on, part ${part + 1} of 3`, async ({ as }) => {
+	test(`every page of Settings > CommunityKit with every module on, part ${part + 1} of 3`, async ({ as }) => {
 		const admin = await as(1);
-		await admin.goto('/wp-admin/options-general.php?page=buddy-extras');
-		const tabs = await admin.locator('.buddy-extras-admin-nav a').evaluateAll((links) => links.map((a) => a.href));
+		await admin.goto('/wp-admin/options-general.php?page=communitykit');
+		const tabs = await admin.locator('.communitykit-admin-nav a').evaluateAll((links) => links.map((a) => a.href));
 		expect(tabs.length).toBeGreaterThan(pro ? 20 : 14);
 		for (const href of tabs.filter((tab, i) => i % 3 === part)) {
 			const response = await admin.goto(href);
 			expect(response.status(), href).toBe(200);
 			// The page's own content, not Features in its place: its entry is the current one.
-			await expect(admin.locator('.buddy-extras-admin-nav a[aria-current]'), href).toHaveJSProperty('href', href);
-			await expect(admin.locator('.buddy-extras-admin-content').getByRole('heading').first(), href).toBeVisible();
+			await expect(admin.locator('.communitykit-admin-nav a[aria-current]'), href).toHaveJSProperty('href', href);
+			await expect(admin.locator('.communitykit-admin-content').getByRole('heading').first(), href).toBeVisible();
 		}
 	});
 }

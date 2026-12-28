@@ -3,7 +3,7 @@
  * Link Previews: reading a page's title, description, site name and picture
  * (Open Graph, Twitter card, then <title> and the meta description).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param int    $length Characters.
  * @return string
  */
-function buddy_extras_link_previews_plain( $text, $length ) {
+function communitykit_link_previews_plain( $text, $length ) {
 	$text = html_entity_decode( (string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	$text = wp_strip_all_tags( $text, true );
 	$text = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
@@ -44,7 +44,7 @@ function buddy_extras_link_previews_plain( $text, $length ) {
  * @param string $url  The page's URL (for relative picture addresses and the site name).
  * @return array|WP_Error `url`, `title`, `description`, `site`, `image` (absolute http(s) URL or '').
  */
-function buddy_extras_link_previews_parse( $html, $url ) {
+function communitykit_link_previews_parse( $html, $url ) {
 	$html = (string) $html;
 	// Only the head matters; a page without one is read up to its body.
 	$end = stripos( $html, '</head>' );
@@ -86,9 +86,9 @@ function buddy_extras_link_previews_parse( $html, $url ) {
 
 	$result = array(
 		'url'         => (string) $url,
-		'title'       => buddy_extras_link_previews_plain( '' !== $pick( array( 'og:title', 'twitter:title' ) ) ? $pick( array( 'og:title', 'twitter:title' ) ) : $title, 200 ),
-		'description' => buddy_extras_link_previews_plain( $pick( array( 'og:description', 'twitter:description', 'description' ) ), 300 ),
-		'site'        => buddy_extras_link_previews_plain( $pick( array( 'og:site_name', 'application-name' ) ), 80 ),
+		'title'       => communitykit_link_previews_plain( '' !== $pick( array( 'og:title', 'twitter:title' ) ) ? $pick( array( 'og:title', 'twitter:title' ) ) : $title, 200 ),
+		'description' => communitykit_link_previews_plain( $pick( array( 'og:description', 'twitter:description', 'description' ) ), 300 ),
+		'site'        => communitykit_link_previews_plain( $pick( array( 'og:site_name', 'application-name' ) ), 80 ),
 		'image'       => '',
 	);
 	if ( '' === $result['site'] ) {
@@ -105,7 +105,7 @@ function buddy_extras_link_previews_parse( $html, $url ) {
 	}
 
 	if ( '' === $result['title'] ) {
-		return new WP_Error( 'buddy_extras_preview_empty', 'The page has no title.' );
+		return new WP_Error( 'communitykit_preview_empty', 'The page has no title.' );
 	}
 
 	/**
@@ -116,5 +116,5 @@ function buddy_extras_link_previews_parse( $html, $url ) {
 	 * @param array  $result `url`, `title`, `description`, `site`, `image`.
 	 * @param string $html   The page's head.
 	 */
-	return apply_filters( 'buddy_extras_link_previews_parsed', $result, $html );
+	return apply_filters( 'communitykit_link_previews_parsed', $result, $html );
 }

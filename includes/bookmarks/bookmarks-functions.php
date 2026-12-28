@@ -7,7 +7,7 @@
  * notification, and the Saved list exists only on the member's own profile.
  * Developer notes: docs/features/bookmarks.md.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -19,25 +19,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The relation type, the Saved tab's slug and scope.
  */
-const BUDDY_EXTRAS_BOOKMARK_TYPE  = 'bookmark';
-const BUDDY_EXTRAS_BOOKMARKS_SLUG = 'saved';
+const COMMUNITYKIT_BOOKMARK_TYPE  = 'bookmark';
+const COMMUNITYKIT_BOOKMARKS_SLUG = 'saved';
 
 /**
  * Registers the `bookmark` content relation type.
  *
  * @since 1.5.0
  */
-function buddy_extras_bookmarks_register_type() {
-	if ( ! function_exists( 'buddy_extras_register_relation_type' ) || buddy_extras_get_relation_type( 'content', BUDDY_EXTRAS_BOOKMARK_TYPE ) ) {
+function communitykit_bookmarks_register_type() {
+	if ( ! function_exists( 'communitykit_register_relation_type' ) || communitykit_get_relation_type( 'content', COMMUNITYKIT_BOOKMARK_TYPE ) ) {
 		return;
 	}
 
-	buddy_extras_register_relation_type(
+	communitykit_register_relation_type(
 		'content',
-		BUDDY_EXTRAS_BOOKMARK_TYPE,
+		COMMUNITYKIT_BOOKMARK_TYPE,
 		array(
 			'label'        => function () {
-				return __( 'Saved posts', 'buddy-extras' );
+				return __( 'Saved posts', 'communitykit-for-buddypress' );
 			},
 			'object_types' => array( 'activity' ),
 		)
@@ -49,24 +49,24 @@ function buddy_extras_bookmarks_register_type() {
  *
  * @since 1.5.0
  */
-function buddy_extras_bookmarks_setup() {
-	add_action( 'wp_enqueue_scripts', 'buddy_extras_bookmarks_register_assets', 5 );
-	add_action( 'bp_setup_nav', 'buddy_extras_bookmarks_setup_nav', 100 );
-	add_filter( 'bp_activity_set_' . BUDDY_EXTRAS_BOOKMARKS_SLUG . '_scope_args', 'buddy_extras_bookmarks_scope_args', 10, 2 );
-	add_filter( 'bp_activity_paged_activities_sql', 'buddy_extras_bookmarks_order_sql', 10, 2 );
-	add_action( 'wp_ajax_buddy_extras_bookmark', 'buddy_extras_bookmarks_ajax' );
-	add_action( 'bp_actions', 'buddy_extras_bookmarks_link_action' );
+function communitykit_bookmarks_setup() {
+	add_action( 'wp_enqueue_scripts', 'communitykit_bookmarks_register_assets', 5 );
+	add_action( 'bp_setup_nav', 'communitykit_bookmarks_setup_nav', 100 );
+	add_filter( 'bp_activity_set_' . COMMUNITYKIT_BOOKMARKS_SLUG . '_scope_args', 'communitykit_bookmarks_scope_args', 10, 2 );
+	add_filter( 'bp_activity_paged_activities_sql', 'communitykit_bookmarks_order_sql', 10, 2 );
+	add_action( 'wp_ajax_communitykit_bookmark', 'communitykit_bookmarks_ajax' );
+	add_action( 'bp_actions', 'communitykit_bookmarks_link_action' );
 
-	if ( function_exists( 'buddy_extras_register_entry_action' ) ) {
-		buddy_extras_register_entry_action(
+	if ( function_exists( 'communitykit_register_entry_action' ) ) {
+		communitykit_register_entry_action(
 			'bookmark',
 			array(
 				// Callables: this runs before init, too early to translate.
 				'label'         => function () {
-					return __( 'Save', 'buddy-extras' );
+					return __( 'Save', 'communitykit-for-buddypress' );
 				},
 				'label_pressed' => function () {
-					return __( 'Saved', 'buddy-extras' );
+					return __( 'Saved', 'communitykit-for-buddypress' );
 				},
 				'icon'          => 'book-alt',
 				'where'         => 'activity',
@@ -75,17 +75,17 @@ function buddy_extras_bookmarks_setup() {
 				// Tag 30). 40 here, Pin 45, and room above 50 for Report.
 				'order'         => 40,
 				'module'        => 'bookmarks',
-				'show'          => 'buddy_extras_bookmarks_can_save',
+				'show'          => 'communitykit_bookmarks_can_save',
 				// Who may not save (any more) can still unsave.
 				'undo'          => function ( $activity, $user_id ) {
-					return buddy_extras_bookmarks_has( $user_id, (int) $activity->id );
+					return communitykit_bookmarks_has( $user_id, (int) $activity->id );
 				},
 				'pressed'       => function ( $activity, $user_id ) {
-					return buddy_extras_bookmarks_has( $user_id, (int) $activity->id );
+					return communitykit_bookmarks_has( $user_id, (int) $activity->id );
 				},
-				'attributes'    => 'buddy_extras_bookmarks_button_attributes',
-				'script'        => 'buddy_extras_bookmarks',
-				'style'         => 'buddy_extras_bookmarks',
+				'attributes'    => 'communitykit_bookmarks_button_attributes',
+				'script'        => 'communitykit_bookmarks',
+				'style'         => 'communitykit_bookmarks',
 			)
 		);
 	}
@@ -97,17 +97,17 @@ function buddy_extras_bookmarks_setup() {
  *
  * @since 1.5.0
  */
-function buddy_extras_bookmarks_register_assets() {
-	wp_register_script( 'buddy_extras_bookmarks', BUDDY_EXTRAS_URL . 'assets/js/bookmarks.js', array( 'buddy_extras_entry_actions' ), BUDDY_EXTRAS_VERSION, true );
+function communitykit_bookmarks_register_assets() {
+	wp_register_script( 'communitykit_bookmarks', COMMUNITYKIT_URL . 'assets/js/bookmarks.js', array( 'communitykit_entry_actions' ), COMMUNITYKIT_VERSION, true );
 	wp_localize_script(
-		'buddy_extras_bookmarks',
-		'buddyExtrasBookmarks',
+		'communitykit_bookmarks',
+		'communityKitBookmarks',
 		array(
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-			'error'   => __( 'The post could not be saved. Please try again.', 'buddy-extras' ),
+			'error'   => __( 'The post could not be saved. Please try again.', 'communitykit-for-buddypress' ),
 		)
 	);
-	wp_register_style( 'buddy_extras_bookmarks', BUDDY_EXTRAS_URL . 'assets/css/bookmarks.css', array( 'buddy_extras_ui' ), BUDDY_EXTRAS_VERSION );
+	wp_register_style( 'communitykit_bookmarks', COMMUNITYKIT_URL . 'assets/css/bookmarks.css', array( 'communitykit_ui' ), COMMUNITYKIT_VERSION );
 }
 
 /*
@@ -125,12 +125,12 @@ function buddy_extras_bookmarks_register_assets() {
  * @param int $activity_id Activity id.
  * @return bool
  */
-function buddy_extras_bookmarks_has( $user_id, $activity_id ) {
-	if ( (int) $user_id <= 0 || (int) $activity_id <= 0 || ! function_exists( 'buddy_extras_content_relation_get' ) ) {
+function communitykit_bookmarks_has( $user_id, $activity_id ) {
+	if ( (int) $user_id <= 0 || (int) $activity_id <= 0 || ! function_exists( 'communitykit_content_relation_get' ) ) {
 		return false;
 	}
 
-	return null !== buddy_extras_content_relation_get( (int) $user_id, 'activity', (int) $activity_id, BUDDY_EXTRAS_BOOKMARK_TYPE );
+	return null !== communitykit_content_relation_get( (int) $user_id, 'activity', (int) $activity_id, COMMUNITYKIT_BOOKMARK_TYPE );
 }
 
 /**
@@ -139,7 +139,7 @@ function buddy_extras_bookmarks_has( $user_id, $activity_id ) {
  * see the group's posts; a post hidden from the site's streams
  * (hide_sitewide, outside a group, for another reason than its audience)
  * only for its author; a post for less than everyone only for those its
- * audience lets in (buddy_extras_user_can_see_activity()); and nothing by a
+ * audience lets in (communitykit_user_can_see_activity()); and nothing by a
  * member hidden from them (block or mute). Moderators see everything but
  * spam.
  *
@@ -149,7 +149,7 @@ function buddy_extras_bookmarks_has( $user_id, $activity_id ) {
  * @param int        $user_id  Member (0 = logged out).
  * @return bool
  */
-function buddy_extras_bookmarks_user_can_see( $activity, $user_id ) {
+function communitykit_bookmarks_user_can_see( $activity, $user_id ) {
 	if ( ! is_object( $activity ) ) {
 		$activity = new BP_Activity_Activity( (int) $activity );
 	}
@@ -163,24 +163,24 @@ function buddy_extras_bookmarks_user_can_see( $activity, $user_id ) {
 	if ( $user_id > 0 && $user_id === $author_id ) {
 		return true;
 	}
-	if ( function_exists( 'buddy_extras_visibility_is_moderator' ) && buddy_extras_visibility_is_moderator( $user_id ) ) {
+	if ( function_exists( 'communitykit_visibility_is_moderator' ) && communitykit_visibility_is_moderator( $user_id ) ) {
 		return true;
 	}
-	if ( function_exists( 'buddy_extras_member_hides' ) && $user_id > 0 && buddy_extras_member_hides( $user_id, $author_id ) ) {
+	if ( function_exists( 'communitykit_member_hides' ) && $user_id > 0 && communitykit_member_hides( $user_id, $author_id ) ) {
 		return false;
 	}
 	// Who the author chose (1.6.0); answers yes while no audience counts.
-	if ( function_exists( 'buddy_extras_user_can_see_activity' ) && ! buddy_extras_user_can_see_activity( $activity, $user_id ) ) {
+	if ( function_exists( 'communitykit_user_can_see_activity' ) && ! communitykit_user_can_see_activity( $activity, $user_id ) ) {
 		return false;
 	}
 	if ( 'groups' === $activity->component ) {
-		return function_exists( 'buddy_extras_visibility_group_allows' )
-			? buddy_extras_visibility_group_allows( $user_id, (int) $activity->item_id )
+		return function_exists( 'communitykit_visibility_group_allows' )
+			? communitykit_visibility_group_allows( $user_id, (int) $activity->item_id )
 			: empty( $activity->hide_sitewide );
 	}
 
 	// A limited post carries hide_sitewide = 1 for its audience only.
-	return function_exists( 'buddy_extras_activity_is_hidden' ) ? ! buddy_extras_activity_is_hidden( $activity ) : empty( $activity->hide_sitewide );
+	return function_exists( 'communitykit_activity_is_hidden' ) ? ! communitykit_activity_is_hidden( $activity ) : empty( $activity->hide_sitewide );
 }
 
 /**
@@ -193,8 +193,8 @@ function buddy_extras_bookmarks_user_can_see( $activity, $user_id ) {
  * @param int    $user_id  Viewer.
  * @return bool
  */
-function buddy_extras_bookmarks_can_save( $activity, $user_id ) {
-	$can = (int) $user_id > 0 && is_object( $activity ) && buddy_extras_bookmarks_user_can_see( $activity, (int) $user_id );
+function communitykit_bookmarks_can_save( $activity, $user_id ) {
+	$can = (int) $user_id > 0 && is_object( $activity ) && communitykit_bookmarks_user_can_see( $activity, (int) $user_id );
 
 	/**
 	 * Filters whether a member may save a post.
@@ -205,7 +205,7 @@ function buddy_extras_bookmarks_can_save( $activity, $user_id ) {
 	 * @param object $activity Activity item.
 	 * @param int    $user_id  Member.
 	 */
-	return (bool) apply_filters( 'buddy_extras_bookmarks_can_save', $can, $activity, (int) $user_id );
+	return (bool) apply_filters( 'communitykit_bookmarks_can_save', $can, $activity, (int) $user_id );
 }
 
 /**
@@ -219,34 +219,34 @@ function buddy_extras_bookmarks_can_save( $activity, $user_id ) {
  * @param bool $save        True to save, false to unsave.
  * @return bool|WP_Error Whether the post is saved afterwards, or an error.
  */
-function buddy_extras_bookmarks_set( $user_id, $activity_id, $save ) {
+function communitykit_bookmarks_set( $user_id, $activity_id, $save ) {
 	$user_id     = (int) $user_id;
 	$activity_id = (int) $activity_id;
 
 	if ( $user_id <= 0 || $activity_id <= 0 ) {
-		return new WP_Error( 'buddy_extras_bookmark_invalid', __( 'The post could not be saved.', 'buddy-extras' ) );
+		return new WP_Error( 'communitykit_bookmark_invalid', __( 'The post could not be saved.', 'communitykit-for-buddypress' ) );
 	}
 
 	if ( ! $save ) {
-		buddy_extras_content_relation_remove( $user_id, 'activity', $activity_id, BUDDY_EXTRAS_BOOKMARK_TYPE );
+		communitykit_content_relation_remove( $user_id, 'activity', $activity_id, COMMUNITYKIT_BOOKMARK_TYPE );
 
-		return buddy_extras_bookmarks_has( $user_id, $activity_id );
+		return communitykit_bookmarks_has( $user_id, $activity_id );
 	}
 
 	$activity = new BP_Activity_Activity( $activity_id );
-	if ( ! buddy_extras_bookmarks_can_save( $activity, $user_id ) ) {
-		$waiting = buddy_extras_activity_waiting_refusal( $activity, $user_id );
+	if ( ! communitykit_bookmarks_can_save( $activity, $user_id ) ) {
+		$waiting = communitykit_activity_waiting_refusal( $activity, $user_id );
 
-		return new WP_Error( 'buddy_extras_bookmark_forbidden', '' !== $waiting ? $waiting : __( 'This post cannot be saved.', 'buddy-extras' ) );
+		return new WP_Error( 'communitykit_bookmark_forbidden', '' !== $waiting ? $waiting : __( 'This post cannot be saved.', 'communitykit-for-buddypress' ) );
 	}
 
-	buddy_extras_content_relation_set( $user_id, 'activity', $activity_id, BUDDY_EXTRAS_BOOKMARK_TYPE );
+	communitykit_content_relation_set( $user_id, 'activity', $activity_id, COMMUNITYKIT_BOOKMARK_TYPE );
 
-	return buddy_extras_bookmarks_has( $user_id, $activity_id );
+	return communitykit_bookmarks_has( $user_id, $activity_id );
 }
 
 /**
- * Loads what buddy_extras_bookmarks_user_can_see() asks about each post of a
+ * Loads what communitykit_bookmarks_user_can_see() asks about each post of a
  * list at once: the authors (moderators are never hidden), the groups, and
  * the meta of hidden posts (a limited post that was hidden before).
  *
@@ -255,7 +255,7 @@ function buddy_extras_bookmarks_set( $user_id, $activity_id, $save ) {
  *
  * @param object[] $rows Activity rows.
  */
-function buddy_extras_bookmarks_prime( $rows ) {
+function communitykit_bookmarks_prime( $rows ) {
 	$authors = array();
 	$groups  = array();
 	$hidden  = array();
@@ -299,15 +299,15 @@ function buddy_extras_bookmarks_prime( $rows ) {
  * @param int $user_id Member.
  * @return int[]
  */
-function buddy_extras_bookmarks_visible_ids( $user_id ) {
+function communitykit_bookmarks_visible_ids( $user_id ) {
 	global $wpdb;
 
 	$user_id = (int) $user_id;
-	if ( $user_id <= 0 || ! function_exists( 'buddy_extras_content_relation_objects' ) ) {
+	if ( $user_id <= 0 || ! function_exists( 'communitykit_content_relation_objects' ) ) {
 		return array();
 	}
 
-	$ids = array_map( 'intval', buddy_extras_content_relation_objects( $user_id, 'activity', BUDDY_EXTRAS_BOOKMARK_TYPE, array( 'per_page' => 0 ) ) );
+	$ids = array_map( 'intval', communitykit_content_relation_objects( $user_id, 'activity', COMMUNITYKIT_BOOKMARK_TYPE, array( 'per_page' => 0 ) ) );
 	if ( ! $ids ) {
 		return array();
 	}
@@ -323,14 +323,14 @@ function buddy_extras_bookmarks_visible_ids( $user_id ) {
 	}
 
 	// One query for the audiences of the whole list, not one per post.
-	if ( function_exists( 'buddy_extras_prime_activity_audiences' ) ) {
-		buddy_extras_prime_activity_audiences( array_keys( $rows ) );
+	if ( function_exists( 'communitykit_prime_activity_audiences' ) ) {
+		communitykit_prime_activity_audiences( array_keys( $rows ) );
 	}
-	buddy_extras_bookmarks_prime( $rows );
+	communitykit_bookmarks_prime( $rows );
 
 	$visible = array();
 	foreach ( $ids as $id ) {
-		if ( isset( $rows[ $id ] ) && buddy_extras_bookmarks_user_can_see( $rows[ $id ], $user_id ) ) {
+		if ( isset( $rows[ $id ] ) && communitykit_bookmarks_user_can_see( $rows[ $id ], $user_id ) ) {
 			$visible[] = $id;
 		}
 	}
@@ -343,7 +343,7 @@ function buddy_extras_bookmarks_visible_ids( $user_id ) {
 	 * @param int[] $visible Activity ids.
 	 * @param int   $user_id Member.
 	 */
-	return array_values( array_map( 'intval', (array) apply_filters( 'buddy_extras_bookmarks_visible_ids', $visible, $user_id ) ) );
+	return array_values( array_map( 'intval', (array) apply_filters( 'communitykit_bookmarks_visible_ids', $visible, $user_id ) ) );
 }
 
 /*
@@ -358,18 +358,18 @@ function buddy_extras_bookmarks_visible_ids( $user_id ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_bookmarks_setup_nav() {
+function communitykit_bookmarks_setup_nav() {
 	if ( ! is_user_logged_in() || ! bp_is_my_profile() || ! bp_is_active( 'activity' ) ) {
 		return;
 	}
 
 	bp_core_new_subnav_item(
 		array(
-			'name'            => __( 'Saved', 'buddy-extras' ),
-			'slug'            => BUDDY_EXTRAS_BOOKMARKS_SLUG,
+			'name'            => __( 'Saved', 'communitykit-for-buddypress' ),
+			'slug'            => COMMUNITYKIT_BOOKMARKS_SLUG,
 			'parent_url'      => trailingslashit( bp_members_get_user_url( bp_loggedin_user_id(), bp_members_get_path_chunks( array( bp_get_activity_slug() ) ) ) ),
 			'parent_slug'     => bp_get_activity_slug(),
-			'screen_function' => 'buddy_extras_bookmarks_screen',
+			'screen_function' => 'communitykit_bookmarks_screen',
 			'position'        => 45,
 			'user_has_access' => bp_is_my_profile(),
 		),
@@ -383,13 +383,13 @@ function buddy_extras_bookmarks_setup_nav() {
  *
  * @since 1.5.0
  */
-function buddy_extras_bookmarks_screen() {
+function communitykit_bookmarks_screen() {
 	/**
 	 * Fires when the Saved screen loads.
 	 *
 	 * @since 1.5.0
 	 */
-	do_action( 'buddy_extras_bookmarks_screen' );
+	do_action( 'communitykit_bookmarks_screen' );
 
 	bp_core_load_template( array( 'members/single/home' ) );
 }
@@ -403,8 +403,8 @@ function buddy_extras_bookmarks_screen() {
  *
  * @return bool
  */
-function buddy_extras_bookmarks_is_saved_screen() {
-	return is_user_logged_in() && bp_is_my_profile() && bp_is_activity_component() && bp_is_current_action( BUDDY_EXTRAS_BOOKMARKS_SLUG );
+function communitykit_bookmarks_is_saved_screen() {
+	return is_user_logged_in() && bp_is_my_profile() && bp_is_activity_component() && bp_is_current_action( COMMUNITYKIT_BOOKMARKS_SLUG );
 }
 
 /**
@@ -417,7 +417,7 @@ function buddy_extras_bookmarks_is_saved_screen() {
  * @param int[]|null $set Ids to keep, or null to read.
  * @return int[]
  */
-function buddy_extras_bookmarks_order( $set = null ) {
+function communitykit_bookmarks_order( $set = null ) {
 	static $ids = array();
 	if ( null !== $set ) {
 		$ids = array_map( 'intval', $set );
@@ -438,17 +438,17 @@ function buddy_extras_bookmarks_order( $set = null ) {
  * @param array $filter The query's filter.
  * @return array
  */
-function buddy_extras_bookmarks_scope_args( $retval = array(), $filter = array() ) {
+function communitykit_bookmarks_scope_args( $retval = array(), $filter = array() ) {
 	$viewer = (int) bp_loggedin_user_id();
 	$owner  = ! empty( $filter['user_id'] ) ? (int) $filter['user_id'] : (int) bp_displayed_user_id();
-	$ids    = $viewer > 0 && $owner === $viewer ? buddy_extras_bookmarks_visible_ids( $viewer ) : array();
+	$ids    = $viewer > 0 && $owner === $viewer ? communitykit_bookmarks_visible_ids( $viewer ) : array();
 
-	buddy_extras_bookmarks_order( $ids );
+	communitykit_bookmarks_order( $ids );
 
 	// The empty state speaks of saved posts (both packs print BuddyPress's
 	// "no activity found" text after this query).
-	if ( ! has_filter( 'gettext', 'buddy_extras_bookmarks_empty_text' ) ) {
-		add_filter( 'gettext', 'buddy_extras_bookmarks_empty_text', 10, 3 );
+	if ( ! has_filter( 'gettext', 'communitykit_bookmarks_empty_text' ) ) {
+		add_filter( 'gettext', 'communitykit_bookmarks_empty_text', 10, 3 );
 	}
 
 	return array(
@@ -478,9 +478,9 @@ function buddy_extras_bookmarks_scope_args( $retval = array(), $filter = array()
  * @param string $domain      Text domain.
  * @return string
  */
-function buddy_extras_bookmarks_empty_text( $translation, $text, $domain ) {
+function communitykit_bookmarks_empty_text( $translation, $text, $domain ) {
 	if ( 'buddypress' === $domain && 'Sorry, there was no activity found. Please try a different filter.' === $text ) {
-		return __( 'You have not saved any posts yet. Choose "Save" under a post to keep it here; only you can see this list.', 'buddy-extras' );
+		return __( 'You have not saved any posts yet. Choose "Save" under a post to keep it here; only you can see this list.', 'communitykit-for-buddypress' );
 	}
 
 	return $translation;
@@ -497,13 +497,13 @@ function buddy_extras_bookmarks_empty_text( $translation, $text, $domain ) {
  * @param array  $r   Query arguments.
  * @return string
  */
-function buddy_extras_bookmarks_order_sql( $sql, $r ) {
+function communitykit_bookmarks_order_sql( $sql, $r ) {
 	$scope = isset( $r['scope'] ) ? $r['scope'] : '';
 	if ( is_array( $scope ) ) {
 		$scope = implode( ',', $scope );
 	}
-	$ids = buddy_extras_bookmarks_order();
-	if ( BUDDY_EXTRAS_BOOKMARKS_SLUG !== $scope || ! $ids ) {
+	$ids = communitykit_bookmarks_order();
+	if ( COMMUNITYKIT_BOOKMARKS_SLUG !== $scope || ! $ids ) {
 		return $sql;
 	}
 
@@ -532,12 +532,12 @@ function buddy_extras_bookmarks_order_sql( $sql, $r ) {
  * @param bool $save        Whether the link saves (true) or unsaves.
  * @return string
  */
-function buddy_extras_bookmarks_link( $activity_id, $save ) {
+function communitykit_bookmarks_link( $activity_id, $save ) {
 	return add_query_arg(
 		array(
-			'buddy_extras_bookmark' => (int) $activity_id,
-			'buddy_extras_save'     => $save ? 1 : 0,
-			'_wpnonce'              => wp_create_nonce( 'buddy_extras_bookmark_' . (int) $activity_id ),
+			'communitykit_bookmark' => (int) $activity_id,
+			'communitykit_save'     => $save ? 1 : 0,
+			'_wpnonce'              => wp_create_nonce( 'communitykit_bookmark_' . (int) $activity_id ),
 		),
 		bp_get_activity_directory_permalink()
 	);
@@ -552,12 +552,12 @@ function buddy_extras_bookmarks_link( $activity_id, $save ) {
  * @param int    $user_id  Viewer.
  * @return array<string, string>
  */
-function buddy_extras_bookmarks_button_attributes( $activity, $user_id ) {
-	$saved = buddy_extras_bookmarks_has( $user_id, (int) $activity->id );
+function communitykit_bookmarks_button_attributes( $activity, $user_id ) {
+	$saved = communitykit_bookmarks_has( $user_id, (int) $activity->id );
 
 	return array(
-		'href'       => buddy_extras_bookmarks_link( (int) $activity->id, ! $saved ),
-		'data-nonce' => wp_create_nonce( 'buddy_extras_bookmark_' . (int) $activity->id ),
+		'href'       => communitykit_bookmarks_link( (int) $activity->id, ! $saved ),
+		'data-nonce' => wp_create_nonce( 'communitykit_bookmark_' . (int) $activity->id ),
 	);
 }
 
@@ -566,13 +566,13 @@ function buddy_extras_bookmarks_button_attributes( $activity, $user_id ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_bookmarks_ajax() {
+function communitykit_bookmarks_ajax() {
 	$activity_id = isset( $_POST['activity_id'] ) ? absint( $_POST['activity_id'] ) : 0;
-	if ( ! $activity_id || ! check_ajax_referer( 'buddy_extras_bookmark_' . $activity_id, 'nonce', false ) ) {
-		wp_send_json_error( array( 'message' => __( 'The link has expired. Reload the page and try again.', 'buddy-extras' ) ), 403 );
+	if ( ! $activity_id || ! check_ajax_referer( 'communitykit_bookmark_' . $activity_id, 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'The link has expired. Reload the page and try again.', 'communitykit-for-buddypress' ) ), 403 );
 	}
 
-	$result = buddy_extras_bookmarks_set( get_current_user_id(), $activity_id, ! empty( $_POST['save'] ) );
+	$result = communitykit_bookmarks_set( get_current_user_id(), $activity_id, ! empty( $_POST['save'] ) );
 	if ( is_wp_error( $result ) ) {
 		wp_send_json_error( array( 'message' => $result->get_error_message() ), 403 );
 	}
@@ -585,19 +585,19 @@ function buddy_extras_bookmarks_ajax() {
  *
  * @since 1.5.0
  */
-function buddy_extras_bookmarks_link_action() {
-	if ( ! isset( $_GET['buddy_extras_bookmark'] ) || ! is_user_logged_in() ) {
+function communitykit_bookmarks_link_action() {
+	if ( ! isset( $_GET['communitykit_bookmark'] ) || ! is_user_logged_in() ) {
 		return;
 	}
 
-	$activity_id = absint( $_GET['buddy_extras_bookmark'] );
-	check_admin_referer( 'buddy_extras_bookmark_' . $activity_id );
+	$activity_id = absint( $_GET['communitykit_bookmark'] );
+	check_admin_referer( 'communitykit_bookmark_' . $activity_id );
 
-	$result = buddy_extras_bookmarks_set( get_current_user_id(), $activity_id, ! empty( $_GET['buddy_extras_save'] ) );
+	$result = communitykit_bookmarks_set( get_current_user_id(), $activity_id, ! empty( $_GET['communitykit_save'] ) );
 	if ( is_wp_error( $result ) ) {
 		bp_core_add_message( $result->get_error_message(), 'error' );
 	} else {
-		bp_core_add_message( $result ? __( 'Post saved.', 'buddy-extras' ) : __( 'Post removed from your saved posts.', 'buddy-extras' ) );
+		bp_core_add_message( $result ? __( 'Post saved.', 'communitykit-for-buddypress' ) : __( 'Post removed from your saved posts.', 'communitykit-for-buddypress' ) );
 	}
 
 	$back = wp_get_referer();

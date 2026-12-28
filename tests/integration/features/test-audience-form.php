@@ -5,14 +5,14 @@
  * form" and "On a post"):
  * - the list in the post form: its choices and start, the script's answers
  *   for the profile, the Wall, public and private groups;
- * - a moved post never reaches more people (buddy_extras_activity_audience_move());
+ * - a moved post never reaches more people (communitykit_activity_audience_move());
  * - the question about mentioned members tells only friendship and group
  *   membership, and is refused without its nonce or for a closed group;
  * - the words after the time: per level and viewer, inside BuddyPress's
  *   paragraph, nothing for everyone or replies, no query per post, and
  *   still there with the module off while limited posts exist.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals, WordPress.WP.GlobalVariablesOverride, WordPress.DB.DirectDatabaseQuery, WordPress.Security.NonceVerification -- Test script run by wp eval-file, not plugin code.
@@ -30,11 +30,11 @@ $taf_created  = array(
 	'activities' => array(),
 	'groups'     => array(),
 );
-$taf_settings = get_option( BUDDY_EXTRAS_SETTINGS_OPTION, null );
-$taf_state    = get_option( BUDDY_EXTRAS_AUDIENCE_OPTION, null );
+$taf_settings = get_option( COMMUNITYKIT_SETTINGS_OPTION, null );
+$taf_state    = get_option( COMMUNITYKIT_AUDIENCE_OPTION, null );
 
 if ( ! function_exists( 'bp_is_active' ) || ! bp_is_active( 'activity' ) || ! bp_is_active( 'groups' ) || ! bp_is_active( 'friends' ) ) {
-	WP_CLI::error( 'Buddy Extras must be active, with BuddyPress and its activity, groups and friends components.' );
+	WP_CLI::error( 'CommunityKit must be active, with BuddyPress and its activity, groups and friends components.' );
 }
 
 /**
@@ -161,7 +161,7 @@ function taf_lines( $ids, &$queries = 0 ) {
  * @return string
  */
 function taf_words( $line ) {
-	return preg_match( '#buddy-extras-audience-mark__words">·&nbsp;([^<]*)<#', $line, $m ) ? $m[1] : '';
+	return preg_match( '#communitykit-audience-mark__words">·&nbsp;([^<]*)<#', $line, $m ) ? $m[1] : '';
 }
 
 /**
@@ -202,7 +202,7 @@ function taf_ajax( $handler, $post ) {
  * @param array<string, mixed> $values Values.
  */
 function taf_settings( $values ) {
-	update_option( BUDDY_EXTRAS_SETTINGS_OPTION, array_merge( (array) get_option( BUDDY_EXTRAS_SETTINGS_OPTION, array() ), $values ) );
+	update_option( COMMUNITYKIT_SETTINGS_OPTION, array_merge( (array) get_option( COMMUNITYKIT_SETTINGS_OPTION, array() ), $values ) );
 }
 
 /**
@@ -229,12 +229,12 @@ function taf_restore() {
 		'groups'     => array(),
 	);
 	if ( null === $taf_settings ) {
-		delete_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+		delete_option( COMMUNITYKIT_SETTINGS_OPTION );
 	} else {
-		update_option( BUDDY_EXTRAS_SETTINGS_OPTION, $taf_settings );
+		update_option( COMMUNITYKIT_SETTINGS_OPTION, $taf_settings );
 	}
 	if ( null !== $taf_state ) {
-		update_option( BUDDY_EXTRAS_AUDIENCE_OPTION, $taf_state );
+		update_option( COMMUNITYKIT_AUDIENCE_OPTION, $taf_state );
 	}
 }
 register_shutdown_function( 'taf_restore' );
@@ -242,7 +242,7 @@ register_shutdown_function( 'taf_restore' );
 $_SERVER['HTTP_HOST'] = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 add_filter( 'bp_loggedin_user_id', 'get_current_user_id' );
 // WP-CLI is exempt from the list rule: the test asks as a page would.
-add_filter( 'buddy_extras_audience_list_exempt', '__return_false' );
+add_filter( 'communitykit_audience_list_exempt', '__return_false' );
 
 try {
 	taf_settings(
@@ -252,10 +252,10 @@ try {
 			'privacy'          => false,
 		)
 	);
-	call_user_func( buddy_extras_get_module( 'audience' )['load'], true );
-	taf_assert( function_exists( 'buddy_extras_audience_print_form' ), 'on: the form part is loaded' );
-	taf_equals( 20, has_action( 'bp_activity_post_form_options', 'buddy_extras_audience_print_form' ), 'after the toolbar in the form' );
-	taf_equals( 15, has_filter( 'bp_get_activity_action', 'buddy_extras_audience_mark' ), 'the words after the time' );
+	call_user_func( communitykit_get_module( 'audience' )['load'], true );
+	taf_assert( function_exists( 'communitykit_audience_print_form' ), 'on: the form part is loaded' );
+	taf_equals( 20, has_action( 'bp_activity_post_form_options', 'communitykit_audience_print_form' ), 'after the toolbar in the form' );
+	taf_equals( 15, has_filter( 'bp_get_activity_action', 'communitykit_audience_mark' ), 'the words after the time' );
 
 	$ann   = taf_user( 'Ann' );
 	$bea   = taf_user( 'Bea' );
@@ -292,15 +292,15 @@ try {
 	taf_as( $ann );
 	taf_settings( array( 'audience_default' => 'friends' ) );
 	ob_start();
-	buddy_extras_audience_print_form();
+	communitykit_audience_print_form();
 	$html = (string) ob_get_clean();
 	preg_match_all( '#<option value="([a-z]+)"\s*(selected=.selected.)?#', $html, $m );
 	taf_equals( array( 'public', 'loggedin', 'friends', 'onlyme' ), $m[1], 'the own profile: four choices in order' );
 	taf_equals( 'friends', $m[1][ (int) array_search( "selected='selected'", $m[2], true ) ], 'starting with the site\'s default' );
-	taf_assert( false !== strpos( $html, 'name="buddy_extras_audience"' ) && false !== strpos( $html, 'aria-describedby="buddy-extras-audience-means buddy-extras-audience-warning"' ), 'the field, described by its lines' );
+	taf_assert( false !== strpos( $html, 'name="communitykit_audience"' ) && false !== strpos( $html, 'aria-describedby="communitykit-audience-means communitykit-audience-warning"' ), 'the field, described by its lines' );
 	taf_assert( false !== strpos( $html, 'Who can see it:' ), 'its label' );
 
-	$data           = buddy_extras_audience_form_data();
+	$data           = communitykit_audience_form_data();
 	$data['groups'] = (array) $data['groups'];
 	taf_equals( array( 'public', 'loggedin', 'friends', 'onlyme' ), $data['profile']['levels'], 'the profile\'s answer' );
 	taf_equals( array( 'public', 'loggedin', 'grouponly' ), $data['open']['levels'], 'the answer for public groups' );
@@ -318,9 +318,9 @@ try {
 
 	// The Wall of a friend and of somebody else.
 	taf_show( $bea );
-	taf_equals( array( 'public', 'loggedin', 'friends' ), buddy_extras_audience_form_data()['profile']['levels'], 'a friend\'s Wall: no Only me' );
+	taf_equals( array( 'public', 'loggedin', 'friends' ), communitykit_audience_form_data()['profile']['levels'], 'a friend\'s Wall: no Only me' );
 	taf_show( $cas );
-	$wall = buddy_extras_audience_form_data();
+	$wall = communitykit_audience_form_data();
 	taf_equals( array( array( 'public', 'loggedin' ), 'Cas' ), array( $wall['profile']['levels'], $wall['where'] ), 'another member\'s Wall: no My friends either, and its name' );
 	taf_equals( 'loggedin', $wall['profile']['move']['grouponly'], 'Group members there becomes the smallest it has' );
 	taf_show( 0 );
@@ -334,18 +334,18 @@ try {
 		return 'friends' === $component ? false : $active;
 	};
 	add_filter( 'bp_is_active', $no_friends, 10, 2 );
-	$moved = buddy_extras_activity_audience_move( 'grouponly', array( 'user_id' => $ann ) );
+	$moved = communitykit_activity_audience_move( 'grouponly', array( 'user_id' => $ann ) );
 	remove_filter( 'bp_is_active', $no_friends, 10 );
 	taf_equals( array( 'onlyme', true ), array( $moved['level'], $moved['changed'] ), 'without friends, Group members on the profile becomes Only me, not Logged-in members' );
-	taf_equals( 'grouponly', buddy_extras_activity_audience_move( 'onlyme', array( 'group_id' => $open ) )['level'], 'Only me in a group still becomes its members (as approved)' );
-	taf_equals( 'loggedin', buddy_extras_activity_audience_move( 'loggedin', array( 'group_id' => $open ) )['level'], 'a choice the place has stays' );
+	taf_equals( 'grouponly', communitykit_activity_audience_move( 'onlyme', array( 'group_id' => $open ) )['level'], 'Only me in a group still becomes its members (as approved)' );
+	taf_equals( 'loggedin', communitykit_activity_audience_move( 'loggedin', array( 'group_id' => $open ) )['level'], 'a choice the place has stays' );
 
 	/*
 	 * -----------------------------------------------------------------------
 	 * Mentioned members.
 	 * -----------------------------------------------------------------------
 	 */
-	$found = buddy_extras_audience_mentioned( array( 'bxaudfbea', 'bxaudfcas', 'bxaudfgus', 'bxaudfann', 'nobody-here' ), $open );
+	$found = communitykit_audience_mentioned( array( 'bxaudfbea', 'bxaudfcas', 'bxaudfgus', 'bxaudfann', 'nobody-here' ), $open );
 	taf_equals( array( 'bxaudfbea', 'bxaudfcas' ), array_keys( $found ), 'only members who are no moderator, not oneself, and exist' );
 	taf_equals(
 		array(
@@ -360,20 +360,20 @@ try {
 	taf_equals( array( false, true ), array( $found['bxaudfcas']['friend'], $found['bxaudfcas']['member'] ), 'a group member who is no friend' );
 	taf_user( 'Dan', 'Dave Smith' );
 	taf_user( 'Dov', 'Dave Jones' );
-	$found = buddy_extras_audience_mentioned( array( 'bxaudfdan', 'bxaudfdov' ) );
+	$found = communitykit_audience_mentioned( array( 'bxaudfdan', 'bxaudfdov' ) );
 	taf_equals(
 		array( array( 'Dave Smith', 'Dave' ), array( 'Dave Jones', 'Dave' ) ),
 		array( array( $found['bxaudfdan']['name'], $found['bxaudfdan']['first'] ), array( $found['bxaudfdov']['name'], $found['bxaudfdov']['first'] ) ),
 		'the full name and the first name, as BuddyPress greets (the script uses the full one when two share it)'
 	);
 	taf_settings( array( 'privacy' => true ) );
-	buddy_extras_member_relation_add( $hater, $ann, 'block' );
-	taf_equals( array(), buddy_extras_audience_mentioned( array( 'bxaudfhal' ) ), 'somebody who blocked the writer is left out, as if unknown' );
+	communitykit_member_relation_add( $hater, $ann, 'block' );
+	taf_equals( array(), communitykit_audience_mentioned( array( 'bxaudfhal' ) ), 'somebody who blocked the writer is left out, as if unknown' );
 	taf_settings( array( 'privacy' => false ) );
 
-	$nonce  = wp_create_nonce( BUDDY_EXTRAS_AUDIENCE_NONCE );
+	$nonce  = wp_create_nonce( COMMUNITYKIT_AUDIENCE_NONCE );
 	$answer = taf_ajax(
-		'buddy_extras_audience_ajax_mentions',
+		'communitykit_audience_ajax_mentions',
 		array(
 			'nonce' => $nonce,
 			'group' => (string) $open,
@@ -381,12 +381,12 @@ try {
 		)
 	);
 	taf_equals( array( true, array( 'bxaudfbea', 'bxaudfcas' ) ), array( $answer['success'] ?? null, array_keys( (array) ( $answer['data'] ?? array() ) ) ), 'the AJAX answer' );
-	taf_equals( false, taf_ajax( 'buddy_extras_audience_ajax_mentions', array( 'names' => 'bxaudfbea' ) )['success'] ?? null, 'refused without the nonce' );
+	taf_equals( false, taf_ajax( 'communitykit_audience_ajax_mentions', array( 'names' => 'bxaudfbea' ) )['success'] ?? null, 'refused without the nonce' );
 	taf_as( $cas );
 	$closed = taf_ajax(
-		'buddy_extras_audience_ajax_mentions',
+		'communitykit_audience_ajax_mentions',
 		array(
-			'nonce' => wp_create_nonce( BUDDY_EXTRAS_AUDIENCE_NONCE ),
+			'nonce' => wp_create_nonce( COMMUNITYKIT_AUDIENCE_NONCE ),
 			'group' => (string) $shut,
 			'names' => 'bxaudfbea',
 		)
@@ -408,7 +408,7 @@ try {
 			)
 		);
 		if ( 'public' !== $level ) {
-			buddy_extras_set_activity_audience( $posts[ $level ], $level );
+			communitykit_set_activity_audience( $posts[ $level ], $level );
 		}
 	}
 	$posts['grouponly'] = (int) groups_post_update(
@@ -418,7 +418,7 @@ try {
 			'content'  => 'Words grouponly',
 		)
 	);
-	buddy_extras_set_activity_audience( $posts['grouponly'], 'grouponly' );
+	communitykit_set_activity_audience( $posts['grouponly'], 'grouponly' );
 	$reply                     = (int) bp_activity_new_comment(
 		array(
 			'activity_id' => $posts['friends'],

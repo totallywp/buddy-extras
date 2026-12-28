@@ -8,8 +8,8 @@
 
 	var log = ( window.bcE2ECoreUi = { open: 0, openWithTool: 0, submit: 0, posted: 0, postedState: [], reset: 0, clicks: [], stored: [] } );
 
-	window.buddyExtras.entryActions.on( 'e2e-toggle', function ( button, activityId, context ) {
-		var pressed = window.buddyExtras.entryActions.toggle( button );
+	window.communityKit.entryActions.on( 'e2e-toggle', function ( button, activityId, context ) {
+		var pressed = window.communityKit.entryActions.toggle( button );
 
 		log.clicks.push( activityId + ':' + context + ':' + pressed );
 		window.fetch( window.bcE2ECoreUiAjax, {
@@ -23,7 +23,7 @@
 		} );
 	} );
 
-	window.buddyExtras.composer.register( 'e2e-tool', {
+	window.communityKit.composer.register( 'e2e-tool', {
 		onOpen: function ( ctx ) {
 			log.open++;
 			if ( ctx.tool ) {

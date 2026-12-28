@@ -59,12 +59,12 @@ test('a member edits their update in place by keyboard; CJK, emoji and a new men
 
 	await expect(item.locator('.activity-inner')).toContainText('After 漢字テスト 😀👍🏽 “quoted” &'); // wptexturize
 	await expect(item.locator('.activity-inner a', { hasText: '@' + B.login })).toHaveAttribute('href', new RegExp('/members/' + B.login + '/'));
-	await expect(item.locator('.buddy-extras-edited time')).toContainText(/^Edited /);
+	await expect(item.locator('.communitykit-edited time')).toContainText(/^Edited /);
 	await expect(item.getByRole('button', { name: 'Edit', exact: true })).toBeFocused();
 	await expect(item.getByRole('button', { name: 'Edit', exact: true })).toHaveAttribute('aria-expanded', 'false');
 	await expect(page.getByRole('status').filter({ hasText: 'Your changes were saved.' })).toHaveCount(1);
 	expect(stored(id)).toContain('After 漢字テスト');
-	expect(php('return (int) bp_activity_get_meta( (int) $args, "bc_extras_edited_by" );', id)).toBe(A.id);
+	expect(php('return (int) bp_activity_get_meta( (int) $args, "communitykit_edited_by" );', id)).toBe(A.id);
 	expect(php('return count( BP_Notifications_Notification::get( array( "user_id" => $args[0], "item_id" => $args[1], "component_action" => "new_at_mention" ) ) );', [B.id, id])).toBe(1);
 
 	// After a reload the edit box has the text as written (the mention as @name).
@@ -75,7 +75,7 @@ test('a member edits their update in place by keyboard; CJK, emoji and a new men
 	// Escape cancels (after confirming the changes are dropped), the text is back.
 	await item.getByRole('textbox', { name: 'Edit your update' }).fill('Thrown away');
 	await page.keyboard.press('Escape');
-	await expect(item.locator('form.buddy-extras-edit-form')).toHaveCount(0);
+	await expect(item.locator('form.communitykit-edit-form')).toHaveCount(0);
 	await expect(item.locator('.activity-inner')).toContainText('After 漢字テスト');
 	await expect(item.getByRole('button', { name: 'Edit', exact: true })).toBeFocused();
 	expect(stored(id)).not.toContain('Thrown away');
@@ -89,14 +89,14 @@ test('a member edits their reply in place', { tag: '@phone' }, async ({ as }) =>
 	const item = page.locator('#acomment-' + reply);
 	await expect(item).toBeVisible();
 	// Only B's own reply has an Edit button for B.
-	await expect(page.locator('#activity-' + post + ' > .activity-content .buddy-extras-edit-button')).toHaveCount(0);
+	await expect(page.locator('#activity-' + post + ' > .activity-content .communitykit-edit-button')).toHaveCount(0);
 	await item.getByRole('button', { name: 'Edit', exact: true }).click();
 	const box = item.getByRole('textbox', { name: 'Edit your reply' });
 	await expect(box).toHaveValue('Reply before ' + tag);
 	await box.fill('Reply after ' + tag + ' 中文');
 	await item.getByRole('button', { name: 'Save' }).click();
 	await expect(item.locator(':scope > .acomment-content')).toContainText('Reply after ' + tag + ' 中文');
-	await expect(item.locator(':scope > .acomment-content .buddy-extras-edited')).toBeVisible();
+	await expect(item.locator(':scope > .acomment-content .communitykit-edited')).toBeVisible();
 	await expect(item.locator('form')).toHaveCount(0);
 	expect(stored(reply)).toContain('Reply after ' + tag + ' 中文');
 });
@@ -110,19 +110,19 @@ test('photos are removed and added while editing', { tag: '@phone' }, async ({ a
 	const page = await as(A);
 	await page.goto(permalink(id));
 	const item = page.locator('#activity-' + id);
-	await expect(item.locator('.buddy-extras-photo-grid a[data-buddy-extras-photo]')).toHaveCount(2);
+	await expect(item.locator('.mediakit-bp-photo-grid a[data-mediakit-bp-photo]')).toHaveCount(2);
 	await item.getByRole('button', { name: 'Edit', exact: true }).click();
 
-	const form = item.locator('form.buddy-extras-edit-form');
-	const existing = form.locator('.buddy-extras-uploader li.is-existing');
+	const form = item.locator('form.communitykit-edit-form');
+	const existing = form.locator('.mediakit-bp-uploader li.is-existing');
 	await expect(existing).toHaveCount(2);
 	// The form looks finished in both packs: the thumbnail fills its box
 	// (bp-legacy's item-list padding does not reach it), the remove button is
 	// the round one (not Nouveau's plain button) and, with Nouveau, the text
 	// box uses the page's font, not the browser's monospace.
 	const look = await form.evaluate((f) => {
-		const item = f.querySelector('.buddy-extras-uploader li.is-existing');
-		const remove = getComputedStyle(item.querySelector('.buddy-extras-uploader__remove'));
+		const item = f.querySelector('.mediakit-bp-uploader li.is-existing');
+		const remove = getComputedStyle(item.querySelector('.mediakit-bp-uploader__remove'));
 		return {
 			padding: getComputedStyle(item).paddingTop,
 			fill: item.querySelector('img').getBoundingClientRect().height === item.getBoundingClientRect().height,
@@ -139,21 +139,21 @@ test('photos are removed and added while editing', { tag: '@phone' }, async ({ a
 	await existing.first().getByRole('button', { name: /^Remove / }).focus();
 	await page.keyboard.press('Enter');
 	await expect(existing).toHaveCount(1);
-	await expect(form.locator('.buddy-extras-uploader :focus')).toHaveCount(1);
+	await expect(form.locator('.mediakit-bp-uploader :focus')).toHaveCount(1);
 	// Add one.
-	await form.locator('.buddy-extras-uploader input[type=file]').first().setInputFiles([photoFile('e2e-ed-new-' + tag + '.jpg')]);
-	await expect(form.locator('.buddy-extras-uploader__item.is-done:not(.is-existing)')).toHaveCount(1);
+	await form.locator('.mediakit-bp-uploader input[type=file]').first().setInputFiles([photoFile('e2e-ed-new-' + tag + '.jpg')]);
+	await expect(form.locator('.mediakit-bp-uploader__item.is-done:not(.is-existing)')).toHaveCount(1);
 	await form.getByRole('textbox', { name: 'Edit your update' }).fill('One old, one new ' + tag);
 	await form.getByRole('button', { name: 'Save' }).click();
 
 	await expect(item.locator('.activity-inner')).toContainText('One old, one new ' + tag);
-	await expect(item.locator('.buddy-extras-photo-grid a[data-buddy-extras-photo]')).toHaveCount(2);
+	await expect(item.locator('.mediakit-bp-photo-grid a[data-mediakit-bp-photo]')).toHaveCount(2);
 	const after = photosOf(id);
 	expect(after[0]).toBe(before[1]);
 	expect(after[1]).toBe('e2e-ed-new-' + tag + '.jpg');
 
 	// The viewer opens the new photo.
-	await item.locator('.buddy-extras-photo-grid a[data-buddy-extras-photo]').nth(1).click();
+	await item.locator('.mediakit-bp-photo-grid a[data-mediakit-bp-photo]').nth(1).click();
 	await expect(page.getByRole('dialog')).toBeVisible();
 	await page.keyboard.press('Escape');
 });
@@ -163,11 +163,11 @@ test('others get no Edit button; the time limit and the server rules hold', { ta
 	const pageB = await as(B);
 	await pageB.goto(permalink(id));
 	await expect(pageB.locator('#activity-' + id)).toBeVisible();
-	await expect(pageB.locator('#activity-' + id + ' .buddy-extras-edit-button')).toHaveCount(0);
+	await expect(pageB.locator('#activity-' + id + ' .communitykit-edit-button')).toHaveCount(0);
 
 	// B forges a save of A's post with a valid nonce of their own.
 	const forged = await pageB.evaluate(async (activityId) => {
-		const body = new URLSearchParams({ action: 'buddy_extras_edit_activity_save', activity_id: String(activityId), nonce: window.BuddyExtrasEditActivity ? window.BuddyExtrasEditActivity.nonce : '', content: 'Forged' });
+		const body = new URLSearchParams({ action: 'communitykit_edit_activity_save', activity_id: String(activityId), nonce: window.CommunityKitEditActivity ? window.CommunityKitEditActivity.nonce : '', content: 'Forged' });
 		const res = await fetch('/wp-admin/admin-ajax.php', { method: 'POST', body, credentials: 'same-origin' });
 		return res.status;
 	}, id);
@@ -181,7 +181,7 @@ test('others get no Edit button; the time limit and the server rules hold', { ta
 		const pageA = await as(A);
 		await pageA.goto(permalink(id));
 		await expect(pageA.locator('#activity-' + id)).toBeVisible();
-		await expect(pageA.locator('#activity-' + id + ' .buddy-extras-edit-button')).toHaveCount(0);
+		await expect(pageA.locator('#activity-' + id + ' .communitykit-edit-button')).toHaveCount(0);
 	} finally {
 		setExtrasModules({ edit_activity_timeout: 0 });
 	}

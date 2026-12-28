@@ -1,4 +1,4 @@
-# Builds buddy-extras.zip and update.json and publishes a GitHub release when a version tag is pushed.
+# Builds communitykit-for-buddypress.zip and update.json and publishes a GitHub release when a version tag is pushed.
 # Installs of 3.0.0 and older read update.json with their GitHub updater and move to this release; later
 # versions update from WordPress.org (AGENTS.md, "Leaving the GitHub updater").
 #
@@ -39,16 +39,16 @@ jobs:
       - name: Check PHP syntax
         run: composer lint
 
-      # Fails when the tag doesn't match every version string (plugin header, BUDDY_EXTRAS_VERSION,
+      # Fails when the tag doesn't match every version string (plugin header, COMMUNITYKIT_VERSION,
       # readme.txt Stable tag), readme.txt has no changelog entry for it, or the zip isn't the plugin.
-      - name: Build buddy-extras.zip, update.json and the release notes
+      - name: Build communitykit-for-buddypress.zip, update.json and the release notes
         run: .github/scripts/build.sh "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY"
 
       - name: Show the release
         run: |
           cat build/notes.md
           cat build/update.json
-          unzip -l build/buddy-extras.zip
+          unzip -l build/communitykit-for-buddypress.zip
 
       - name: Publish the release
         env:
@@ -57,7 +57,7 @@ jobs:
           set -euo pipefail
           FLAGS=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then FLAGS=(--prerelease); fi
-          ASSETS=(build/buddy-extras.zip build/update.json)
+          ASSETS=(build/communitykit-for-buddypress.zip build/update.json)
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             # A release drafted by hand for this tag: keep its notes, attach the files (replacing old ones) and publish it.
             gh release upload "$GITHUB_REF_NAME" "${ASSETS[@]}" --clobber

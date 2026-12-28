@@ -4,7 +4,7 @@
  * author may change a post to (docs/features/audience.md). The words and
  * rules are those of the approved design.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.6.0
  */
 
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param string $level Level.
  * @return int 4 (everyone) to 1 (only me, and anything unknown).
  */
-function buddy_extras_activity_audience_size( $level ) {
+function communitykit_activity_audience_size( $level ) {
 	$sizes = array(
 		'public'    => 4,
 		'loggedin'  => 3,
@@ -40,7 +40,7 @@ function buddy_extras_activity_audience_size( $level ) {
  *
  * @return bool
  */
-function buddy_extras_activity_audience_members_only() {
+function communitykit_activity_audience_members_only() {
 	return function_exists( 'bp_get_community_visibility' ) && 'members' === bp_get_community_visibility( 'activity' );
 }
 
@@ -51,36 +51,36 @@ function buddy_extras_activity_audience_members_only() {
  *
  * @return array<string, array{id: string, name: string, explanation: string, icon: string}>
  */
-function buddy_extras_activity_audience_words() {
+function communitykit_activity_audience_words() {
 	return array(
 		'public'    => array(
 			'id'          => 'public',
-			'name'        => __( 'Everyone', 'buddy-extras' ),
-			'explanation' => buddy_extras_activity_audience_members_only() ? __( 'Anyone who is logged in', 'buddy-extras' ) : __( 'Anyone, also people who are not logged in', 'buddy-extras' ),
+			'name'        => __( 'Everyone', 'communitykit-for-buddypress' ),
+			'explanation' => communitykit_activity_audience_members_only() ? __( 'Anyone who is logged in', 'communitykit-for-buddypress' ) : __( 'Anyone, also people who are not logged in', 'communitykit-for-buddypress' ),
 			'icon'        => 'everyone',
 		),
 		'loggedin'  => array(
 			'id'          => 'loggedin',
-			'name'        => __( 'Logged-in members', 'buddy-extras' ),
-			'explanation' => __( 'Anyone who is logged in', 'buddy-extras' ),
+			'name'        => __( 'Logged-in members', 'communitykit-for-buddypress' ),
+			'explanation' => __( 'Anyone who is logged in', 'communitykit-for-buddypress' ),
 			'icon'        => 'members',
 		),
 		'friends'   => array(
 			'id'          => 'friends',
-			'name'        => __( 'My friends', 'buddy-extras' ),
-			'explanation' => __( 'Only your friends', 'buddy-extras' ),
+			'name'        => __( 'My friends', 'communitykit-for-buddypress' ),
+			'explanation' => __( 'Only your friends', 'communitykit-for-buddypress' ),
 			'icon'        => 'friends',
 		),
 		'grouponly' => array(
 			'id'          => 'grouponly',
-			'name'        => __( 'Group members', 'buddy-extras' ),
-			'explanation' => __( 'Only the members of this group', 'buddy-extras' ),
+			'name'        => __( 'Group members', 'communitykit-for-buddypress' ),
+			'explanation' => __( 'Only the members of this group', 'communitykit-for-buddypress' ),
 			'icon'        => 'group',
 		),
 		'onlyme'    => array(
 			'id'          => 'onlyme',
-			'name'        => __( 'Only me', 'buddy-extras' ),
-			'explanation' => __( 'Nobody else', 'buddy-extras' ),
+			'name'        => __( 'Only me', 'communitykit-for-buddypress' ),
+			'explanation' => __( 'Nobody else', 'communitykit-for-buddypress' ),
 			'icon'        => 'onlyme',
 		),
 	);
@@ -106,7 +106,7 @@ function buddy_extras_activity_audience_words() {
  * }
  * @return array{levels: array<string, array{id: string, name: string, explanation: string, icon: string}>, start: string, locked: bool, sentence: string}
  */
-function buddy_extras_activity_audience_levels( $args = array() ) {
+function communitykit_activity_audience_levels( $args = array() ) {
 	$user_id  = isset( $args['user_id'] ) ? (int) $args['user_id'] : (int) get_current_user_id();
 	$group_id = isset( $args['group_id'] ) ? (int) $args['group_id'] : 0;
 	$wall_id  = isset( $args['wall_user_id'] ) ? (int) $args['wall_user_id'] : 0;
@@ -124,30 +124,30 @@ function buddy_extras_activity_audience_levels( $args = array() ) {
 			$result['locked']   = true;
 			$result['sentence'] = $group && ! empty( $group->id )
 				/* translators: %s: name of a group. */
-				? sprintf( __( '%s is a private group: only its members can see this post.', 'buddy-extras' ), $group->name )
-				: __( 'Only the members of this group can see this post.', 'buddy-extras' );
+				? sprintf( __( '%s is a private group: only its members can see this post.', 'communitykit-for-buddypress' ), $group->name )
+				: __( 'Only the members of this group can see this post.', 'communitykit-for-buddypress' );
 
 			return $result;
 		}
 		$ids = array( 'public', 'loggedin', 'grouponly' );
 	} else {
 		$ids = array( 'public', 'loggedin' );
-		if ( bp_is_active( 'friends' ) && ( $wall_id <= 0 || $wall_id === $user_id || buddy_extras_visibility_are_friends( $user_id, $wall_id ) ) ) {
+		if ( bp_is_active( 'friends' ) && ( $wall_id <= 0 || $wall_id === $user_id || communitykit_visibility_are_friends( $user_id, $wall_id ) ) ) {
 			$ids[] = 'friends';
 		}
 		if ( $wall_id <= 0 || $wall_id === $user_id ) {
 			$ids[] = 'onlyme';
 		}
 	}
-	if ( buddy_extras_activity_audience_members_only() ) {
+	if ( communitykit_activity_audience_members_only() ) {
 		$ids = array_diff( $ids, array( 'loggedin' ) );
 	}
 
-	$words = buddy_extras_activity_audience_words();
+	$words = communitykit_activity_audience_words();
 	foreach ( $ids as $id ) {
 		$result['levels'][ $id ] = $words[ $id ];
 	}
-	$result['start'] = buddy_extras_activity_audience_fit( (string) buddy_extras_get_settings()['audience_default'], $result );
+	$result['start'] = communitykit_activity_audience_fit( (string) communitykit_get_settings()['audience_default'], $result );
 
 	return $result;
 }
@@ -160,18 +160,18 @@ function buddy_extras_activity_audience_levels( $args = array() ) {
  * @since 1.6.0
  *
  * @param string                                            $level   Level; anything unknown counts as onlyme.
- * @param array{levels: array<string, mixed>, locked: bool} $offered Result of buddy_extras_activity_audience_levels().
+ * @param array{levels: array<string, mixed>, locked: bool} $offered Result of communitykit_activity_audience_levels().
  * @return string
  */
-function buddy_extras_activity_audience_fit( $level, $offered ) {
-	$level = buddy_extras_visibility_sanitize( $level, 'activity' );
+function communitykit_activity_audience_fit( $level, $offered ) {
+	$level = communitykit_visibility_sanitize( $level, 'activity' );
 	if ( $offered['locked'] ) {
 		return 'public' === $level ? 'public' : 'grouponly';
 	}
 	if ( isset( $offered['levels'][ $level ] ) ) {
 		return $level;
 	}
-	if ( 'loggedin' === $level && buddy_extras_activity_audience_members_only() ) {
+	if ( 'loggedin' === $level && communitykit_activity_audience_members_only() ) {
 		// Not offered there because it says the same as Everyone; it still
 		// holds when the site opens up later.
 		return 'loggedin';
@@ -179,7 +179,7 @@ function buddy_extras_activity_audience_fit( $level, $offered ) {
 
 	$narrowest = 'public';
 	foreach ( array_keys( $offered['levels'] ) as $id ) {
-		if ( buddy_extras_activity_audience_size( $id ) < buddy_extras_activity_audience_size( $narrowest ) ) {
+		if ( communitykit_activity_audience_size( $id ) < communitykit_activity_audience_size( $narrowest ) ) {
 			$narrowest = $id;
 		}
 	}
@@ -191,16 +191,16 @@ function buddy_extras_activity_audience_fit( $level, $offered ) {
  * The choice after a member moved the post they are writing to another place
  * ("Post in"), with the words for them when it had to change. Only for the
  * form: they see it and can still choose. What a request may store is
- * decided by buddy_extras_activity_audience_fit().
+ * decided by communitykit_activity_audience_fit().
  *
  * @since 1.6.0
  *
  * @param string             $level Level chosen so far.
- * @param array<string, int> $place The new place, see buddy_extras_activity_audience_levels().
+ * @param array<string, int> $place The new place, see communitykit_activity_audience_levels().
  * @return array{level: string, changed: bool, message: string}
  */
-function buddy_extras_activity_audience_move( $level, $place ) {
-	$offered = buddy_extras_activity_audience_levels( $place );
+function communitykit_activity_audience_move( $level, $place ) {
+	$offered = communitykit_activity_audience_levels( $place );
 	if ( $offered['locked'] ) {
 		return array(
 			'level'   => $offered['start'],
@@ -223,13 +223,13 @@ function buddy_extras_activity_audience_move( $level, $place ) {
 			$next = $id;
 		}
 	}
-	if ( 'onlyme' !== $level && buddy_extras_activity_audience_size( $next ) > buddy_extras_activity_audience_size( $level ) ) {
+	if ( 'onlyme' !== $level && communitykit_activity_audience_size( $next ) > communitykit_activity_audience_size( $level ) ) {
 		// Never to more people (no friends on this site, or a Wall of someone
 		// who is no friend): the smallest the place has.
-		$next = buddy_extras_activity_audience_fit( $level, $offered );
+		$next = communitykit_activity_audience_fit( $level, $offered );
 	}
-	$words = buddy_extras_activity_audience_words();
-	$where = __( 'My Profile', 'buddy-extras' );
+	$words = communitykit_activity_audience_words();
+	$where = __( 'My Profile', 'communitykit-for-buddypress' );
 	if ( ! empty( $place['group_id'] ) ) {
 		$where = groups_get_group( (int) $place['group_id'] )->name;
 	} elseif ( ! empty( $place['wall_user_id'] ) ) {
@@ -241,7 +241,7 @@ function buddy_extras_activity_audience_move( $level, $place ) {
 		'changed' => true,
 		'message' => sprintf(
 			/* translators: 1: a choice of who can see the post, e.g. Only me. 2: where the post goes, e.g. the name of a group. 3: the new choice. */
-			__( '“%1$s” does not exist in %2$s. This post is now for %3$s.', 'buddy-extras' ),
+			__( '“%1$s” does not exist in %2$s. This post is now for %3$s.', 'communitykit-for-buddypress' ),
 			isset( $words[ $level ] ) ? $words[ $level ]['name'] : $level,
 			$where,
 			$words[ $next ]['name']
@@ -251,7 +251,7 @@ function buddy_extras_activity_audience_move( $level, $place ) {
 
 /**
  * Where a stored post is, in the form of
- * buddy_extras_activity_audience_levels(). The member whose Wall it was
+ * communitykit_activity_audience_levels(). The member whose Wall it was
  * written on is known for posts made since the module exists.
  *
  * @since 1.6.0
@@ -259,11 +259,11 @@ function buddy_extras_activity_audience_move( $level, $place ) {
  * @param object $row Row of a post.
  * @return array{user_id: int, group_id: int, wall_user_id: int}
  */
-function buddy_extras_activity_audience_place( $row ) {
+function communitykit_activity_audience_place( $row ) {
 	return array(
 		'user_id'      => (int) $row->user_id,
 		'group_id'     => 'groups' === $row->component ? (int) $row->item_id : 0,
-		'wall_user_id' => (int) bp_activity_get_meta( (int) $row->id, BUDDY_EXTRAS_AUDIENCE_WALL_META ),
+		'wall_user_id' => (int) bp_activity_get_meta( (int) $row->id, COMMUNITYKIT_AUDIENCE_WALL_META ),
 	);
 }
 
@@ -278,12 +278,12 @@ function buddy_extras_activity_audience_place( $row ) {
  * @param int[] $user_ids Members.
  * @return string Plain text.
  */
-function buddy_extras_activity_audience_names( $user_ids ) {
+function communitykit_activity_audience_names( $user_ids ) {
 	$full  = array();
 	$first = array();
 	foreach ( $user_ids as $user_id ) {
 		$name    = html_entity_decode( (string) bp_core_get_user_displayname( $user_id ), ENT_QUOTES, 'UTF-8' );
-		$name    = '' !== $name ? $name : __( 'A member', 'buddy-extras' );
+		$name    = '' !== $name ? $name : __( 'A member', 'communitykit-for-buddypress' );
 		$full[]  = $name;
 		$first[] = (string) bp_get_user_firstname( $name );
 	}
@@ -298,14 +298,14 @@ function buddy_extras_activity_audience_names( $user_ids ) {
 	$last = array_pop( $names );
 
 	/* translators: 1: a member's name, or several names joined by the list separator, 2: the last name. */
-	return sprintf( __( '%1$s and %2$s', 'buddy-extras' ), implode( _x( ', ', 'between names', 'buddy-extras' ), $names ), $last );
+	return sprintf( __( '%1$s and %2$s', 'communitykit-for-buddypress' ), implode( _x( ', ', 'between names', 'communitykit-for-buddypress' ), $names ), $last );
 }
 
 /**
  * The activity meta of a reply: the audience its post had when it was
  * written. Only kept when that was not everyone.
  */
-const BUDDY_EXTRAS_AUDIENCE_WRITTEN_META = 'buddy_extras_audience_written';
+const COMMUNITYKIT_AUDIENCE_WRITTEN_META = 'communitykit_audience_written';
 
 /**
  * The replies of other members under a post, with the audience each was
@@ -316,27 +316,27 @@ const BUDDY_EXTRAS_AUDIENCE_WRITTEN_META = 'buddy_extras_audience_written';
  * @param object $post Row of the post.
  * @return array<int, array{user_id: int, written: string}> Reply id => facts.
  */
-function buddy_extras_activity_audience_replies( $post ) {
+function communitykit_activity_audience_replies( $post ) {
 	global $wpdb;
 
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, user_id, privacy FROM %i WHERE type = 'activity_comment' AND item_id = %d AND user_id <> %d AND is_spam = 0 ORDER BY id", Buddy_Extras_Activity_Audience_Column::table(), $post->id, $post->user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Asked when an author opens or makes a change; must be the present state.
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, user_id, privacy FROM %i WHERE type = 'activity_comment' AND item_id = %d AND user_id <> %d AND is_spam = 0 ORDER BY id", CommunityKit_Activity_Audience_Column::table(), $post->id, $post->user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Asked when an author opens or makes a change; must be the present state.
 	if ( ! $rows ) {
 		return array();
 	}
 
 	bp_activity_update_meta_cache( wp_list_pluck( $rows, 'id' ) );
-	$now     = Buddy_Extras_Activity_Audience_Column::level( $post );
+	$now     = CommunityKit_Activity_Audience_Column::level( $post );
 	$replies = array();
 	foreach ( $rows as $row ) {
-		$written = (string) bp_activity_get_meta( (int) $row->id, BUDDY_EXTRAS_AUDIENCE_WRITTEN_META );
+		$written = (string) bp_activity_get_meta( (int) $row->id, COMMUNITYKIT_AUDIENCE_WRITTEN_META );
 		if ( '' === $written ) {
 			// A reply that does not carry its post's level was written while the
 			// plugin was off, under the level the post has.
-			$written = Buddy_Extras_Activity_Audience_Column::level( $row ) !== $now ? $now : 'public';
+			$written = CommunityKit_Activity_Audience_Column::level( $row ) !== $now ? $now : 'public';
 		}
 		$replies[ (int) $row->id ] = array(
 			'user_id' => (int) $row->user_id,
-			'written' => buddy_extras_visibility_sanitize( $written, 'activity' ),
+			'written' => communitykit_visibility_sanitize( $written, 'activity' ),
 		);
 	}
 
@@ -358,23 +358,23 @@ function buddy_extras_activity_audience_replies( $post ) {
  * @return array<string, array{id: string, name: string, explanation: string, icon: string, current: bool, allowed: bool, reason: string, note: string, lost: int[]}>
  *         Level => row; empty when there is nothing to choose: not the member's own post, a reply, another kind of activity, or a private group.
  */
-function buddy_extras_activity_audience_change_rules( $activity_id, $user_id ) {
-	$post = Buddy_Extras_Activity_Audience_Column::row( $activity_id );
+function communitykit_activity_audience_change_rules( $activity_id, $user_id ) {
+	$post = CommunityKit_Activity_Audience_Column::row( $activity_id );
 	if ( ! $post || 'activity_update' !== $post->type || (int) $user_id <= 0 || (int) $post->user_id !== (int) $user_id ) {
 		return array();
 	}
 
-	$now     = buddy_extras_activity_audience_chosen( $post );
-	$place   = buddy_extras_activity_audience_place( $post );
-	$offered = 'groups' === $post->component && $place['group_id'] <= 0 ? array() : buddy_extras_activity_audience_levels( $place )['levels'];
+	$now     = communitykit_activity_audience_chosen( $post );
+	$place   = communitykit_activity_audience_place( $post );
+	$offered = 'groups' === $post->component && $place['group_id'] <= 0 ? array() : communitykit_activity_audience_levels( $place )['levels'];
 	if ( ! $offered ) {
 		return array();
 	}
-	$words           = buddy_extras_activity_audience_words();
+	$words           = communitykit_activity_audience_words();
 	$offered[ $now ] = $words[ $now ];
 
 	$group   = $place['group_id'] > 0 ? groups_get_group( $place['group_id'] )->name : '';
-	$replies = buddy_extras_activity_audience_replies( $post );
+	$replies = communitykit_activity_audience_replies( $post );
 	$rows    = array();
 	foreach ( array_keys( $words ) as $level ) {
 		if ( ! isset( $offered[ $level ] ) ) {
@@ -391,29 +391,29 @@ function buddy_extras_activity_audience_change_rules( $activity_id, $user_id ) {
 			)
 		);
 
-		$size  = buddy_extras_activity_audience_size( $level );
+		$size  = communitykit_activity_audience_size( $level );
 		$wrote = array();
 		$under = '';
 		foreach ( $replies as $reply ) {
 			// Friends and group members are as many, but other people.
-			$other = buddy_extras_activity_audience_size( $reply['written'] ) === $size && $reply['written'] !== $level;
-			if ( $level !== $now && ( $other || buddy_extras_activity_audience_size( $reply['written'] ) < $size ) ) {
+			$other = communitykit_activity_audience_size( $reply['written'] ) === $size && $reply['written'] !== $level;
+			if ( $level !== $now && ( $other || communitykit_activity_audience_size( $reply['written'] ) < $size ) ) {
 				$wrote[] = $reply['user_id'];
 				$under   = '' === $under ? $reply['written'] : $under;
 			}
 		}
-		if ( $wrote && $size >= buddy_extras_activity_audience_size( $now ) ) {
+		if ( $wrote && $size >= communitykit_activity_audience_size( $now ) ) {
 			$row['allowed'] = false;
-			$row['reason']  = buddy_extras_activity_audience_refusal( array_values( array_unique( $wrote ) ), $under, $group );
-		} elseif ( $size < buddy_extras_activity_audience_size( $now ) ) {
+			$row['reason']  = communitykit_activity_audience_refusal( array_values( array_unique( $wrote ) ), $under, $group );
+		} elseif ( $size < communitykit_activity_audience_size( $now ) ) {
 			foreach ( array_unique( wp_list_pluck( $replies, 'user_id' ) ) as $replier ) {
-				if ( buddy_extras_user_can_see_activity( $post, $replier ) && ! buddy_extras_activity_audience_allows( $level, $post, $replier ) ) {
+				if ( communitykit_user_can_see_activity( $post, $replier ) && ! communitykit_activity_audience_allows( $level, $post, $replier ) ) {
 					$row['lost'][] = (int) $replier;
 				}
 			}
 			if ( $row['lost'] ) {
 				/* translators: %s: one or more names of members. */
-				$row['note'] = sprintf( __( '%s replied and will no longer see this post.', 'buddy-extras' ), buddy_extras_activity_audience_names( $row['lost'] ) );
+				$row['note'] = sprintf( __( '%s replied and will no longer see this post.', 'communitykit-for-buddypress' ), communitykit_activity_audience_names( $row['lost'] ) );
 			}
 		}
 		$rows[ $level ] = $row;
@@ -433,24 +433,24 @@ function buddy_extras_activity_audience_change_rules( $activity_id, $user_id ) {
  * @param string $group    The group's name, or ''.
  * @return string
  */
-function buddy_extras_activity_audience_refusal( $user_ids, $level, $group ) {
-	$names = buddy_extras_activity_audience_names( $user_ids );
+function communitykit_activity_audience_refusal( $user_ids, $level, $group ) {
+	$names = communitykit_activity_audience_names( $user_ids );
 	switch ( $level ) {
 		case 'loggedin':
 			/* translators: %s: one or more names of members. */
-			return sprintf( __( '%s replied when only logged-in members could see this.', 'buddy-extras' ), $names );
+			return sprintf( __( '%s replied when only logged-in members could see this.', 'communitykit-for-buddypress' ), $names );
 		case 'friends':
 			/* translators: %s: one or more names of members. */
-			return sprintf( __( '%s replied when only your friends could see this.', 'buddy-extras' ), $names );
+			return sprintf( __( '%s replied when only your friends could see this.', 'communitykit-for-buddypress' ), $names );
 		case 'grouponly':
 			if ( '' === $group ) {
 				/* translators: %s: one or more names of members. */
-				return sprintf( __( '%s replied when only members of the group could see this.', 'buddy-extras' ), $names );
+				return sprintf( __( '%s replied when only members of the group could see this.', 'communitykit-for-buddypress' ), $names );
 			}
 			/* translators: 1: one or more names of members. 2: name of a group. */
-			return sprintf( __( '%1$s replied when only members of %2$s could see this.', 'buddy-extras' ), $names, $group );
+			return sprintf( __( '%1$s replied when only members of %2$s could see this.', 'communitykit-for-buddypress' ), $names, $group );
 		default:
 			/* translators: %s: one or more names of members. */
-			return sprintf( __( '%s replied when only you could see this.', 'buddy-extras' ), $names );
+			return sprintf( __( '%s replied when only you could see this.', 'communitykit-for-buddypress' ), $names );
 	}
 }

@@ -6,7 +6,7 @@
  * Loaded by the registry (includes/core/modules/registry.php) on its first
  * read, also from uninstall.php without the plugin: only callables here.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -15,17 +15,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-buddy_extras_register_module(
+communitykit_register_module(
 	'feed',
 	array(
 		'label'        => function () {
-			return __( 'Activity Feed', 'buddy-extras' );
+			return __( 'Activity Feed', 'communitykit-for-buddypress' );
 		},
 		'description'  => function () {
-			return __( 'A better activity stream: more posts load as members scroll, a clear "new posts" bar, and a My Feed tab with the posts of their friends, groups and the members they follow.', 'buddy-extras' );
+			return __( 'A better activity stream: more posts load as members scroll, a clear "new posts" bar, and a My Feed tab with the posts of their friends, groups and the members they follow.', 'communitykit-for-buddypress' );
 		},
 		'summary'      => function () {
-			return __( 'More posts load as members scroll, with a "new posts" bar and a My Feed tab.', 'buddy-extras' );
+			return __( 'More posts load as members scroll, with a "new posts" bar and a My Feed tab.', 'communitykit-for-buddypress' );
 		},
 		'group'        => 'stream',
 		'group_order'  => 20,
@@ -34,7 +34,7 @@ buddy_extras_register_module(
 		'experimental' => true,
 		'since'        => '1.5.0',
 		'requires'     => function () {
-			return buddy_extras_module_bp_requirements( array( 'activity' ) );
+			return communitykit_module_bp_requirements( array( 'activity' ) );
 		},
 		'settings'     => array(
 			'feed_infinite'       => array( 'default' => true ),
@@ -54,7 +54,7 @@ buddy_extras_register_module(
 		'tab'          => array(
 			'id'     => 'feed',
 			'order'  => 60,
-			'render' => 'buddy_extras_feed_render_settings_tab',
+			'render' => 'communitykit_feed_render_settings_tab',
 		),
 		// The member's preference screen is loaded whenever BuddyPress is
 		// active (it hooks itself only while the module is on); the
@@ -62,29 +62,29 @@ buddy_extras_register_module(
 		// personal data handlers are in feed-common.php (load_always), so
 		// the privacy tools find them with the module off too.
 		'load'         => function ( $active ) {
-			require_once BUDDY_EXTRAS_DIR . 'includes/feed/feed-preferences.php';
+			require_once COMMUNITYKIT_DIR . 'includes/feed/feed-preferences.php';
 			if ( $active ) {
-				require_once BUDDY_EXTRAS_DIR . 'includes/feed/feed-scope.php';
-				require_once BUDDY_EXTRAS_DIR . 'includes/feed/feed-refresh.php';
-				require_once BUDDY_EXTRAS_DIR . 'includes/feed/feed-assets.php';
-				buddy_extras_feed_setup();
+				require_once COMMUNITYKIT_DIR . 'includes/feed/feed-scope.php';
+				require_once COMMUNITYKIT_DIR . 'includes/feed/feed-refresh.php';
+				require_once COMMUNITYKIT_DIR . 'includes/feed/feed-assets.php';
+				communitykit_feed_setup();
 			}
 		},
 		'load_always'  => function () {
-			require_once BUDDY_EXTRAS_DIR . 'includes/feed/feed-common.php';
+			require_once COMMUNITYKIT_DIR . 'includes/feed/feed-common.php';
 		},
 		// After Following (50): the personal feed asks for its scope.
 		'load_order'   => 60,
 		'exporters'    => array(
-			'buddy-extras-feed' => array(
-				'exporter_friendly_name' => 'Buddy Extras Activity Feed',
-				'callback'               => 'buddy_extras_feed_export_personal_data',
+			'communitykit-feed' => array(
+				'exporter_friendly_name' => 'CommunityKit Activity Feed',
+				'callback'               => 'communitykit_feed_export_personal_data',
 			),
 		),
 		'erasers'      => array(
-			'buddy-extras-feed' => array(
-				'eraser_friendly_name' => 'Buddy Extras Activity Feed',
-				'callback'             => 'buddy_extras_feed_erase_personal_data',
+			'communitykit-feed' => array(
+				'eraser_friendly_name' => 'CommunityKit Activity Feed',
+				'callback'             => 'communitykit_feed_erase_personal_data',
 			),
 		),
 	)

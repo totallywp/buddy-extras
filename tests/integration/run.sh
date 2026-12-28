@@ -9,8 +9,8 @@
 # Updates card's memory of the last release found, and uninstall.php.
 #
 # Runs against a real WordPress site through WP-CLI (no Docker, no test database):
-# Buddy Extras and BuddyPress (activity, groups and friends components)
-# must be active. The tests of photos need the photos table, which Buddy Media
+# CommunityKit and BuddyPress (activity, groups and friends components)
+# must be active. The tests of photos need the photos table, which MediaKit
 # makes; while it is active they run in processes without it. The tests seed their own data and restore everything they touch.
 #
 # Usage: tests/integration/run.sh            (uses `wp` from PATH)
@@ -45,15 +45,15 @@ forget_deleted_forums
 # end, also after a failure. Each test switches on what it needs; a module
 # that is on when a test's process starts cannot be unloaded, so its "off"
 # checks would be skipped.
-SAVED_SETTINGS=$("$WP" option get bc_extras_settings --format=json 2>/dev/null || echo '')
+SAVED_SETTINGS=$("$WP" option get communitykit_settings --format=json 2>/dev/null || echo '')
 restore_settings() {
 	if [ -n "$SAVED_SETTINGS" ]; then
-		"$WP" option update bc_extras_settings "$SAVED_SETTINGS" --format=json > /dev/null && echo "== Module switches put back as the site had them"
+		"$WP" option update communitykit_settings "$SAVED_SETTINGS" --format=json > /dev/null && echo "== Module switches put back as the site had them"
 	fi
 }
 trap restore_settings EXIT
 trap 'exit 1' INT TERM
-"$WP" eval '$s = get_option( "bc_extras_settings", array() ); $s = is_array( $s ) ? $s : array(); foreach ( array_diff( array_keys( buddy_extras_registered_modules() ), buddy_extras_builtin_module_ids() ) as $id ) { $s[ $id ] = false; } update_option( "bc_extras_settings", $s );'
+"$WP" eval '$s = get_option( "communitykit_settings", array() ); $s = is_array( $s ) ? $s : array(); foreach ( array_diff( array_keys( communitykit_registered_modules() ), communitykit_builtin_module_ids() ) as $id ) { $s[ $id ] = false; } update_option( "communitykit_settings", $s );'
 
 if want test-migration; then
 	echo "== Migration"
@@ -78,11 +78,6 @@ fi
 if want test-photos-library-admin; then
 	echo "== Photos in wp-admin's Media Library (lists, one image, featured images, galleries, comments, XML-RPC, an export; per viewer)"
 	"$WP" eval-file "$DIR/test-photos-library-admin.php"
-fi
-
-if want test-slides-gone; then
-	echo "== Without Slides (nothing loaded, the stored switch, the shortcodes, the notice)"
-	"$WP" eval-file "$DIR/test-slides-gone.php"
 fi
 
 if want test-settings-tabs; then

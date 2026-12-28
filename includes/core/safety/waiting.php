@@ -9,13 +9,13 @@
  * it, likes, saves or pins it. The marks and buttons are in waiting-front.php.
  *
  * Making posts wait, and approving or refusing them, is Posting Rules, a
- * module of Buddy Extras Pro. Without Pro nothing new waits; what waits
+ * module of CommunityKit Pro. Without Pro nothing new waits; what waits
  * already stays as it is, and its author or an administrator can delete it.
  *
  * In this plugin since 3.0.0; before, part of Posting Rules, whose function
  * names it keeps.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 3.0.0
  */
 
@@ -31,13 +31,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * hidden from site-wide streams anyway), `edited` (unix time, 0 = never) and
  * `poll` (whether its poll closes a time after the post appears).
  */
-const BUDDY_EXTRAS_WAITING_META = 'buddy_extras_waiting';
+const COMMUNITYKIT_WAITING_META = 'communitykit_waiting';
 
 /**
  * Activity meta of what a moderator refused: an array with `reason`,
  * `message`, `by` and `time`. The row goes on waiting.
  */
-const BUDDY_EXTRAS_REFUSED_META = 'buddy_extras_refused';
+const COMMUNITYKIT_REFUSED_META = 'communitykit_refused';
 
 /**
  * Hooks what cannot be done to what waits, on a site where something can
@@ -46,31 +46,31 @@ const BUDDY_EXTRAS_REFUSED_META = 'buddy_extras_refused';
  * @since 3.0.0
  * @access private
  */
-function buddy_extras_waiting_setup() {
-	if ( ! bp_is_active( 'activity' ) || ! buddy_extras_activity_audience_enforced() ) {
+function communitykit_waiting_setup() {
+	if ( ! bp_is_active( 'activity' ) || ! communitykit_activity_audience_enforced() ) {
 		return;
 	}
 
 	// After every refusal, the mentions (10) and the audience (90).
-	add_action( 'bp_activity_before_save', 'buddy_extras_approval_before_save_existing', 92 );
+	add_action( 'bp_activity_before_save', 'communitykit_approval_before_save_existing', 92 );
 	// Before anything else looks at the row (the audience writes at 1).
-	add_action( 'bp_activity_after_save', 'buddy_extras_approval_after_save_existing', 0 );
+	add_action( 'bp_activity_after_save', 'communitykit_approval_after_save_existing', 0 );
 
-	add_action( 'bp_activity_before_save', 'buddy_extras_approval_refuse_reply', 1 );
-	add_filter( 'bp_rest_activity_create_item_permissions_check', 'buddy_extras_approval_rest_create', 30, 2 );
-	add_filter( 'bp_rest_activity_update_item_permissions_check', 'buddy_extras_approval_rest_update', 30, 2 );
-	add_filter( 'bp_rest_activity_update_favorite_permissions_check', 'buddy_extras_approval_rest_favorite', 30, 2 );
+	add_action( 'bp_activity_before_save', 'communitykit_approval_refuse_reply', 1 );
+	add_filter( 'bp_rest_activity_create_item_permissions_check', 'communitykit_approval_rest_create', 30, 2 );
+	add_filter( 'bp_rest_activity_update_item_permissions_check', 'communitykit_approval_rest_update', 30, 2 );
+	add_filter( 'bp_rest_activity_update_favorite_permissions_check', 'communitykit_approval_rest_favorite', 30, 2 );
 	// After BuddyPress's own filter at 10, which drops the answer it was given.
-	add_filter( 'update_user_metadata', 'buddy_extras_approval_refuse_favorite', 99, 4 );
-	add_filter( 'update_activity_metadata', 'buddy_extras_approval_refuse_favorite_count', 10, 3 );
-	add_filter( 'buddy_extras_content_relation_allowed', 'buddy_extras_approval_refuse_relation', 20, 7 );
-	add_filter( 'buddy_extras_bookmarks_can_save', 'buddy_extras_approval_can_mark', 20, 2 );
-	add_filter( 'buddy_extras_pinned_posts_can_pin', 'buddy_extras_approval_can_mark', 20, 2 );
-	add_filter( 'buddy_extras_edit_activity_user_can', 'buddy_extras_approval_can_edit', 20, 3 );
+	add_filter( 'update_user_metadata', 'communitykit_approval_refuse_favorite', 99, 4 );
+	add_filter( 'update_activity_metadata', 'communitykit_approval_refuse_favorite_count', 10, 3 );
+	add_filter( 'communitykit_content_relation_allowed', 'communitykit_approval_refuse_relation', 20, 7 );
+	add_filter( 'communitykit_bookmarks_can_save', 'communitykit_approval_can_mark', 20, 2 );
+	add_filter( 'communitykit_pinned_posts_can_pin', 'communitykit_approval_can_mark', 20, 2 );
+	add_filter( 'communitykit_edit_activity_user_can', 'communitykit_approval_can_edit', 20, 3 );
 
-	buddy_extras_waiting_front_setup();
+	communitykit_waiting_front_setup();
 }
-add_action( 'bp_include', 'buddy_extras_waiting_setup', 9 );
+add_action( 'bp_include', 'communitykit_waiting_setup', 9 );
 
 /*
  * ---------------------------------------------------------------------------
@@ -79,7 +79,7 @@ add_action( 'bp_include', 'buddy_extras_waiting_setup', 9 );
  */
 
 /**
- * What is kept about a post or reply that waits (BUDDY_EXTRAS_WAITING_META).
+ * What is kept about a post or reply that waits (COMMUNITYKIT_WAITING_META).
  * Without it (the row was made to wait by other code) the audience is only
  * its author: the safe answer.
  *
@@ -88,12 +88,12 @@ add_action( 'bp_include', 'buddy_extras_waiting_setup', 9 );
  * @param int $activity_id Post or reply.
  * @return array{audience: string, written: int, why: string, hidden: bool, edited: int, poll: bool}
  */
-function buddy_extras_waiting_details( $activity_id ) {
-	$stored = bp_activity_get_meta( (int) $activity_id, BUDDY_EXTRAS_WAITING_META, true );
+function communitykit_waiting_details( $activity_id ) {
+	$stored = bp_activity_get_meta( (int) $activity_id, COMMUNITYKIT_WAITING_META, true );
 	$stored = is_array( $stored ) ? $stored : array();
 
 	return array(
-		'audience' => buddy_extras_visibility_sanitize( $stored['audience'] ?? 'onlyme', 'activity' ),
+		'audience' => communitykit_visibility_sanitize( $stored['audience'] ?? 'onlyme', 'activity' ),
 		'written'  => (int) ( $stored['written'] ?? 0 ),
 		'why'      => (string) ( $stored['why'] ?? '' ),
 		'hidden'   => ! empty( $stored['hidden'] ),
@@ -110,8 +110,8 @@ function buddy_extras_waiting_details( $activity_id ) {
  * @param int $activity_id Post.
  * @return string Level.
  */
-function buddy_extras_waiting_audience( $activity_id ) {
-	return buddy_extras_waiting_details( $activity_id )['audience'];
+function communitykit_waiting_audience( $activity_id ) {
+	return communitykit_waiting_details( $activity_id )['audience'];
 }
 
 /**
@@ -124,8 +124,8 @@ function buddy_extras_waiting_audience( $activity_id ) {
  * @param int    $activity_id Post.
  * @param string $level       Level, checked by the caller.
  */
-function buddy_extras_waiting_set_audience( $activity_id, $level ) {
-	buddy_extras_waiting_update( $activity_id, array( 'audience' => buddy_extras_visibility_sanitize( $level, 'activity' ) ) );
+function communitykit_waiting_set_audience( $activity_id, $level ) {
+	communitykit_waiting_update( $activity_id, array( 'audience' => communitykit_visibility_sanitize( $level, 'activity' ) ) );
 }
 
 /**
@@ -137,8 +137,8 @@ function buddy_extras_waiting_set_audience( $activity_id, $level ) {
  * @param int                  $activity_id Post or reply.
  * @param array<string, mixed> $changes     Key => value.
  */
-function buddy_extras_waiting_update( $activity_id, $changes ) {
-	bp_activity_update_meta( (int) $activity_id, BUDDY_EXTRAS_WAITING_META, array_merge( buddy_extras_waiting_details( $activity_id ), $changes ) );
+function communitykit_waiting_update( $activity_id, $changes ) {
+	bp_activity_update_meta( (int) $activity_id, COMMUNITYKIT_WAITING_META, array_merge( communitykit_waiting_details( $activity_id ), $changes ) );
 }
 
 /**
@@ -148,10 +148,10 @@ function buddy_extras_waiting_update( $activity_id, $changes ) {
  * @since 1.7.0
  *
  * @param int $activity_id Post or reply.
- * @return array{reason: string, message: string, by: int, time: int}|null `reason` is a key of buddy_extras_moderation_reasons().
+ * @return array{reason: string, message: string, by: int, time: int}|null `reason` is a key of communitykit_moderation_reasons().
  */
-function buddy_extras_refused_details( $activity_id ) {
-	$stored = bp_activity_get_meta( (int) $activity_id, BUDDY_EXTRAS_REFUSED_META, true );
+function communitykit_refused_details( $activity_id ) {
+	$stored = bp_activity_get_meta( (int) $activity_id, COMMUNITYKIT_REFUSED_META, true );
 	if ( ! is_array( $stored ) ) {
 		return null;
 	}
@@ -174,7 +174,7 @@ function buddy_extras_refused_details( $activity_id ) {
  * @param array<string, mixed>|null|false $set      New value, null to forget; false to read.
  * @return array<string, mixed>|null
  */
-function buddy_extras_approval_pending( $activity, $set = false ) {
+function communitykit_approval_pending( $activity, $set = false ) {
 	static $pending = array();
 
 	// The object is kept with it, so its key is never another object's.
@@ -196,12 +196,12 @@ function buddy_extras_approval_pending( $activity, $set = false ) {
  *
  * @param BP_Activity_Activity $activity About to be saved.
  */
-function buddy_extras_approval_close( $activity ) {
+function communitykit_approval_close( $activity ) {
 	$activity->hide_sitewide = 1;
 	unset( buddypress()->activity->mentioned_users );
 	if ( property_exists( 'BP_Activity_Activity', 'privacy' ) ) {
 		// A later BuddyPress that keeps the level itself (#9327) writes the object's.
-		$activity->privacy = Buddy_Extras_Activity_Audience_Column::WAITING; // @phpstan-ignore property.notFound (a later BuddyPress)
+		$activity->privacy = CommunityKit_Activity_Audience_Column::WAITING; // @phpstan-ignore property.notFound (a later BuddyPress)
 	}
 }
 
@@ -220,32 +220,32 @@ function buddy_extras_approval_close( $activity ) {
  *
  * @param BP_Activity_Activity $activity About to be saved.
  */
-function buddy_extras_approval_before_save_existing( $activity ) {
+function communitykit_approval_before_save_existing( $activity ) {
 	if ( empty( $activity->id ) ) {
 		return;
 	}
-	buddy_extras_approval_pending( $activity, null );
+	communitykit_approval_pending( $activity, null );
 	if ( empty( $activity->component ) || empty( $activity->type ) || $activity->errors->has_errors() ) {
 		return;
 	}
-	$row = Buddy_Extras_Activity_Audience_Column::row( (int) $activity->id );
-	if ( ! $row || ! Buddy_Extras_Activity_Audience_Column::is_waiting( $row ) ) {
+	$row = CommunityKit_Activity_Audience_Column::row( (int) $activity->id );
+	if ( ! $row || ! CommunityKit_Activity_Audience_Column::is_waiting( $row ) ) {
 		return;
 	}
 
-	buddy_extras_audience_pending( $activity, null );
-	buddy_extras_approval_close( $activity );
+	communitykit_audience_pending( $activity, null );
+	communitykit_approval_close( $activity );
 
 	$pending = array(
 		'new'    => false,
 		'edited' => (string) $row->content !== (string) $activity->content,
 	);
 	$moved   = $row->component !== $activity->component || ( 'groups' === $row->component && (int) $row->item_id !== (int) $activity->item_id );
-	if ( $moved && 'activity_comment' !== $row->type && ( 'grouponly' === buddy_extras_waiting_audience( (int) $row->id ) || buddy_extras_activity_audience_in_closed_group( $row ) ) ) {
-		// As buddy_extras_audience_before_save_existing() has it for a post that is visible.
+	if ( $moved && 'activity_comment' !== $row->type && ( 'grouponly' === communitykit_waiting_audience( (int) $row->id ) || communitykit_activity_audience_in_closed_group( $row ) ) ) {
+		// As communitykit_audience_before_save_existing() has it for a post that is visible.
 		$pending['audience'] = 'onlyme';
 	}
-	buddy_extras_approval_pending( $activity, $pending );
+	communitykit_approval_pending( $activity, $pending );
 }
 
 /**
@@ -255,19 +255,19 @@ function buddy_extras_approval_before_save_existing( $activity ) {
  *
  * @param BP_Activity_Activity $activity Saved activity.
  */
-function buddy_extras_approval_after_save_existing( $activity ) {
-	$pending = buddy_extras_approval_pending( $activity );
+function communitykit_approval_after_save_existing( $activity ) {
+	$pending = communitykit_approval_pending( $activity );
 	if ( null === $pending || $pending['new'] || empty( $activity->id ) ) {
 		return;
 	}
-	buddy_extras_approval_pending( $activity, null );
+	communitykit_approval_pending( $activity, null );
 
 	$changes = isset( $pending['audience'] ) ? array( 'audience' => $pending['audience'] ) : array();
 	if ( $pending['edited'] ) {
 		$changes['edited'] = time();
 	}
 	if ( $changes ) {
-		buddy_extras_waiting_update( (int) $activity->id, $changes );
+		communitykit_waiting_update( (int) $activity->id, $changes );
 	}
 }
 
@@ -284,13 +284,13 @@ function buddy_extras_approval_after_save_existing( $activity ) {
  *
  * @param BP_Activity_Activity $activity About to be saved.
  */
-function buddy_extras_approval_refuse_reply( $activity ) {
+function communitykit_approval_refuse_reply( $activity ) {
 	if ( 'activity_comment' !== $activity->type || ! empty( $activity->id ) ) {
 		return;
 	}
-	$error = buddy_extras_approval_reply_refusal( (int) $activity->user_id, (int) $activity->item_id, (int) $activity->secondary_item_id );
+	$error = communitykit_approval_reply_refusal( (int) $activity->user_id, (int) $activity->item_id, (int) $activity->secondary_item_id );
 	if ( $error ) {
-		buddy_extras_approval_stop_save( $activity, $error );
+		communitykit_approval_stop_save( $activity, $error );
 	}
 }
 
@@ -303,7 +303,7 @@ function buddy_extras_approval_refuse_reply( $activity ) {
  * @param BP_Activity_Activity $activity About to be saved.
  * @param WP_Error             $error    Why.
  */
-function buddy_extras_approval_stop_save( $activity, $error ) {
+function communitykit_approval_stop_save( $activity, $error ) {
 	if ( 'wp_error' === $activity->error_type ) {
 		$activity->errors->add( $error->get_error_code(), $error->get_error_message() );
 		return;
@@ -327,14 +327,14 @@ function buddy_extras_approval_stop_save( $activity, $error ) {
  * @param int $parent_id Reply that is answered, or the post.
  * @return WP_Error|null Null when nothing waits.
  */
-function buddy_extras_approval_reply_refusal( $user_id, $post_id, $parent_id ) {
+function communitykit_approval_reply_refusal( $user_id, $post_id, $parent_id ) {
 	foreach ( array_unique( array_filter( array( $post_id, $parent_id ) ) ) as $id ) {
-		if ( buddy_extras_activity_is_waiting( $id ) ) {
-			$sentence = buddy_extras_activity_waiting_refusal( $id, $user_id );
+		if ( communitykit_activity_is_waiting( $id ) ) {
+			$sentence = communitykit_activity_waiting_refusal( $id, $user_id );
 
 			// Who may not see it gets the words BuddyPress uses for something
 			// that does not exist: anything else would give it away.
-			return '' !== $sentence ? new WP_Error( 'buddy_extras_waiting', $sentence ) : new WP_Error( 'missing_activity', __( 'The item you were replying to no longer exists.', 'buddy-extras' ) );
+			return '' !== $sentence ? new WP_Error( 'communitykit_waiting', $sentence ) : new WP_Error( 'missing_activity', __( 'The item you were replying to no longer exists.', 'communitykit-for-buddypress' ) );
 		}
 	}
 
@@ -350,14 +350,14 @@ function buddy_extras_approval_reply_refusal( $user_id, $post_id, $parent_id ) {
  * @param WP_REST_Request $request Request.
  * @return true|WP_Error
  */
-function buddy_extras_approval_rest_create( $retval, $request ) {
+function communitykit_approval_rest_create( $retval, $request ) {
 	if ( true !== $retval || 'activity_comment' !== $request->get_param( 'type' ) ) {
 		return $retval;
 	}
-	$error = buddy_extras_approval_reply_refusal( get_current_user_id(), (int) $request->get_param( 'primary_item_id' ), (int) $request->get_param( 'secondary_item_id' ) );
+	$error = communitykit_approval_reply_refusal( get_current_user_id(), (int) $request->get_param( 'primary_item_id' ), (int) $request->get_param( 'secondary_item_id' ) );
 
 	// Who may not see it gets BuddyPress's answer when it is not saved.
-	return $error && 'missing_activity' !== $error->get_error_code() ? buddy_extras_approval_rest_refusal( $error->get_error_message() ) : $retval;
+	return $error && 'missing_activity' !== $error->get_error_code() ? communitykit_approval_rest_refusal( $error->get_error_message() ) : $retval;
 }
 
 /**
@@ -369,8 +369,8 @@ function buddy_extras_approval_rest_create( $retval, $request ) {
  * @param string $sentence Plain text.
  * @return WP_Error
  */
-function buddy_extras_approval_rest_refusal( $sentence ) {
-	return new WP_Error( 'buddy_extras_waiting', $sentence, array( 'status' => 403 ) );
+function communitykit_approval_rest_refusal( $sentence ) {
+	return new WP_Error( 'communitykit_waiting', $sentence, array( 'status' => 403 ) );
 }
 
 /**
@@ -385,13 +385,13 @@ function buddy_extras_approval_rest_refusal( $sentence ) {
  * @param int    $user_id  Who edits.
  * @return string The sentence, '' when they may.
  */
-function buddy_extras_approval_edit_refusal( $activity, $user_id ) {
-	if ( buddy_extras_activity_is_waiting( $activity ) ) {
+function communitykit_approval_edit_refusal( $activity, $user_id ) {
+	if ( communitykit_activity_is_waiting( $activity ) ) {
 		if ( (int) $activity->user_id !== (int) $user_id ) {
-			return __( 'This post is waiting for approval.', 'buddy-extras' );
+			return __( 'This post is waiting for approval.', 'communitykit-for-buddypress' );
 		}
-		if ( null !== buddy_extras_refused_details( (int) $activity->id ) ) {
-			return __( 'This post was not approved. You can only delete it.', 'buddy-extras' );
+		if ( null !== communitykit_refused_details( (int) $activity->id ) ) {
+			return __( 'This post was not approved. You can only delete it.', 'communitykit-for-buddypress' );
 		}
 
 		return '';
@@ -407,7 +407,7 @@ function buddy_extras_approval_edit_refusal( $activity, $user_id ) {
 	 * @param object $activity Post or reply (its id, type and user_id count).
 	 * @param int    $user_id  Who edits.
 	 */
-	return (string) apply_filters( 'buddy_extras_approval_edit_refusal', '', $activity, (int) $user_id );
+	return (string) apply_filters( 'communitykit_approval_edit_refusal', '', $activity, (int) $user_id );
 }
 
 /**
@@ -420,8 +420,8 @@ function buddy_extras_approval_edit_refusal( $activity, $user_id ) {
  * @param int    $user_id  Member.
  * @return bool
  */
-function buddy_extras_approval_can_edit( $can, $activity, $user_id ) {
-	return $can && is_object( $activity ) && '' === buddy_extras_approval_edit_refusal( $activity, (int) $user_id );
+function communitykit_approval_can_edit( $can, $activity, $user_id ) {
+	return $can && is_object( $activity ) && '' === communitykit_approval_edit_refusal( $activity, (int) $user_id );
 }
 
 /**
@@ -433,17 +433,17 @@ function buddy_extras_approval_can_edit( $can, $activity, $user_id ) {
  * @param WP_REST_Request $request Request.
  * @return true|WP_Error
  */
-function buddy_extras_approval_rest_update( $retval, $request ) {
+function communitykit_approval_rest_update( $retval, $request ) {
 	if ( true !== $retval ) {
 		return $retval;
 	}
-	$row = Buddy_Extras_Activity_Audience_Column::row( (int) $request->get_param( 'id' ) );
+	$row = CommunityKit_Activity_Audience_Column::row( (int) $request->get_param( 'id' ) );
 	if ( ! $row ) {
 		return $retval;
 	}
-	$sentence = buddy_extras_approval_edit_refusal( $row, get_current_user_id() );
+	$sentence = communitykit_approval_edit_refusal( $row, get_current_user_id() );
 
-	return '' !== $sentence ? buddy_extras_approval_rest_refusal( $sentence ) : $retval;
+	return '' !== $sentence ? communitykit_approval_rest_refusal( $sentence ) : $retval;
 }
 
 /**
@@ -455,10 +455,10 @@ function buddy_extras_approval_rest_update( $retval, $request ) {
  * @param WP_REST_Request $request Request.
  * @return true|WP_Error
  */
-function buddy_extras_approval_rest_favorite( $retval, $request ) {
-	$sentence = true === $retval ? buddy_extras_activity_waiting_refusal( (int) $request->get_param( 'id' ) ) : '';
+function communitykit_approval_rest_favorite( $retval, $request ) {
+	$sentence = true === $retval ? communitykit_activity_waiting_refusal( (int) $request->get_param( 'id' ) ) : '';
 
-	return '' !== $sentence ? buddy_extras_approval_rest_refusal( $sentence ) : $retval;
+	return '' !== $sentence ? communitykit_approval_rest_refusal( $sentence ) : $retval;
 }
 
 /**
@@ -473,15 +473,15 @@ function buddy_extras_approval_rest_favorite( $retval, $request ) {
  * @param mixed  $value    New list.
  * @return mixed False to refuse.
  */
-function buddy_extras_approval_refuse_favorite( $check, $user_id, $meta_key, $value ) {
+function communitykit_approval_refuse_favorite( $check, $user_id, $meta_key, $value ) {
 	if ( null !== $check || false === strpos( (string) $meta_key, 'bp_favorite_activities' ) || ! is_array( $value ) ) {
 		return $check;
 	}
 
 	$new = array_diff( array_map( 'intval', $value ), array_map( 'intval', array_filter( (array) get_user_meta( $user_id, $meta_key, true ), 'is_scalar' ) ) );
 	foreach ( $new as $activity_id ) {
-		if ( buddy_extras_activity_is_waiting( $activity_id ) ) {
-			buddy_extras_approval_refused_favorite( $activity_id );
+		if ( communitykit_activity_is_waiting( $activity_id ) ) {
+			communitykit_approval_refused_favorite( $activity_id );
 			return false;
 		}
 	}
@@ -499,7 +499,7 @@ function buddy_extras_approval_refuse_favorite( $check, $user_id, $meta_key, $va
  * @param int $set The new answer.
  * @return int The answer before, 0 for none.
  */
-function buddy_extras_approval_refused_favorite( $set ) {
+function communitykit_approval_refused_favorite( $set ) {
 	static $refused = 0;
 
 	$was     = $refused;
@@ -518,8 +518,8 @@ function buddy_extras_approval_refused_favorite( $set ) {
  * @param string $meta_key    Key.
  * @return mixed False to refuse.
  */
-function buddy_extras_approval_refuse_favorite_count( $check, $activity_id, $meta_key ) {
-	return 'favorite_count' === $meta_key && buddy_extras_approval_refused_favorite( 0 ) === (int) $activity_id ? false : $check;
+function communitykit_approval_refuse_favorite_count( $check, $activity_id, $meta_key ) {
+	return 'favorite_count' === $meta_key && communitykit_approval_refused_favorite( 0 ) === (int) $activity_id ? false : $check;
 }
 
 /**
@@ -537,10 +537,10 @@ function buddy_extras_approval_refuse_favorite_count( $check, $activity_id, $met
  * @param string      $action      set or remove.
  * @return bool
  */
-function buddy_extras_approval_refuse_relation( $allowed, $user_id, $object_type, $object_id, $type, $value, $action ) {
+function communitykit_approval_refuse_relation( $allowed, $user_id, $object_type, $object_id, $type, $value, $action ) {
 	unset( $user_id, $type, $value );
 
-	return $allowed && ( 'remove' === $action || ! in_array( $object_type, array( 'activity', 'activity_comment' ), true ) || ! buddy_extras_activity_is_waiting( (int) $object_id ) );
+	return $allowed && ( 'remove' === $action || ! in_array( $object_type, array( 'activity', 'activity_comment' ), true ) || ! communitykit_activity_is_waiting( (int) $object_id ) );
 }
 
 /**
@@ -552,6 +552,6 @@ function buddy_extras_approval_refuse_relation( $allowed, $user_id, $object_type
  * @param object|null $activity Post.
  * @return bool
  */
-function buddy_extras_approval_can_mark( $can, $activity ) {
-	return $can && ! ( is_object( $activity ) && buddy_extras_activity_is_waiting( $activity ) );
+function communitykit_approval_can_mark( $can, $activity ) {
+	return $can && ! ( is_object( $activity ) && communitykit_activity_is_waiting( $activity ) );
 }

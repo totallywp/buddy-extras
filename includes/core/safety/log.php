@@ -5,10 +5,10 @@
  * Who did what to whom, as ids; names are looked up when a line is shown.
  * Refusals of a limit are not logged: one script could write thousands of
  * lines. Reading the log, and deleting old lines by the setting "Keep the log
- * for", are Buddy Extras Pro's (Reporting and Moderation); export and erasure
+ * for", are CommunityKit Pro's (Reporting and Moderation); export and erasure
  * of a member's lines are here (personal-data.php).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.7.0
  */
 
@@ -18,10 +18,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Cron event of the daily cleanup, which Buddy Extras Pro schedules and runs
- * (Buddy_Extras_Plugin::deactivate() and uninstall.php stop it).
+ * Cron event of the daily cleanup, which CommunityKit Pro schedules and runs
+ * (CommunityKit_Plugin::deactivate() and uninstall.php stop it).
  */
-const BUDDY_EXTRAS_LOG_CLEANUP_HOOK = 'buddy_extras_log_cleanup';
+const COMMUNITYKIT_LOG_CLEANUP_HOOK = 'communitykit_log_cleanup';
 
 /**
  * Every event, with its label, in the order the log's filter shows them.
@@ -30,29 +30,29 @@ const BUDDY_EXTRAS_LOG_CLEANUP_HOOK = 'buddy_extras_log_cleanup';
  *
  * @return array<string, string> Key (stored) => label.
  */
-function buddy_extras_moderation_log_events() {
+function communitykit_moderation_log_events() {
 	return array(
-		'warned'            => __( 'Warned', 'buddy-extras' ),
-		'suspended'         => __( 'Suspended', 'buddy-extras' ),
-		'suspension_lifted' => __( 'Lifted the suspension', 'buddy-extras' ),
-		'suspension_ended'  => __( 'Suspension ended', 'buddy-extras' ),
-		'post_approved'     => __( 'Approved a post', 'buddy-extras' ),
-		'post_refused'      => __( 'Refused a post', 'buddy-extras' ),
-		'approval_on'       => __( 'Put on approval', 'buddy-extras' ),
-		'approval_off'      => __( 'Took off approval', 'buddy-extras' ),
-		'trusted'           => __( 'Trusted early', 'buddy-extras' ),
-		'reports_resolved'  => __( 'Resolved reports', 'buddy-extras' ),
-		'reports_dismissed' => __( 'Dismissed reports', 'buddy-extras' ),
-		'reports_closed'    => __( 'Closed reports: deleted', 'buddy-extras' ),
-		'post_deleted'      => __( 'Deleted a post', 'buddy-extras' ),
-		'post_spammed'      => __( 'Marked as spam', 'buddy-extras' ),
-		'post_held'         => __( 'Held a post', 'buddy-extras' ),
+		'warned'            => __( 'Warned', 'communitykit-for-buddypress' ),
+		'suspended'         => __( 'Suspended', 'communitykit-for-buddypress' ),
+		'suspension_lifted' => __( 'Lifted the suspension', 'communitykit-for-buddypress' ),
+		'suspension_ended'  => __( 'Suspension ended', 'communitykit-for-buddypress' ),
+		'post_approved'     => __( 'Approved a post', 'communitykit-for-buddypress' ),
+		'post_refused'      => __( 'Refused a post', 'communitykit-for-buddypress' ),
+		'approval_on'       => __( 'Put on approval', 'communitykit-for-buddypress' ),
+		'approval_off'      => __( 'Took off approval', 'communitykit-for-buddypress' ),
+		'trusted'           => __( 'Trusted early', 'communitykit-for-buddypress' ),
+		'reports_resolved'  => __( 'Resolved reports', 'communitykit-for-buddypress' ),
+		'reports_dismissed' => __( 'Dismissed reports', 'communitykit-for-buddypress' ),
+		'reports_closed'    => __( 'Closed reports: deleted', 'communitykit-for-buddypress' ),
+		'post_deleted'      => __( 'Deleted a post', 'communitykit-for-buddypress' ),
+		'post_spammed'      => __( 'Marked as spam', 'communitykit-for-buddypress' ),
+		'post_held'         => __( 'Held a post', 'communitykit-for-buddypress' ),
 	);
 }
 
 /**
- * Whether the log is written. The one place that decides. Without Buddy
- * Extras Pro it is: the only lines are then those of what happens here (a
+ * Whether the log is written. The one place that decides. Without CommunityKit
+ *  Pro it is: the only lines are then those of what happens here (a
  * suspension lifted or ended, posts published). Pro writes it while members
  * can be warned or suspended, or Posting Rules is on.
  *
@@ -61,7 +61,7 @@ function buddy_extras_moderation_log_events() {
  *
  * @return bool
  */
-function buddy_extras_moderation_log_enabled() {
+function communitykit_moderation_log_enabled() {
 	/**
 	 * Filters whether the moderation log is written.
 	 *
@@ -69,7 +69,7 @@ function buddy_extras_moderation_log_enabled() {
 	 *
 	 * @param bool $enabled Default true.
 	 */
-	return (bool) apply_filters( 'buddy_extras_moderation_log_enabled', true );
+	return (bool) apply_filters( 'communitykit_moderation_log_enabled', true );
 }
 
 /**
@@ -77,7 +77,7 @@ function buddy_extras_moderation_log_enabled() {
  *
  * @since 1.7.0
  *
- * @param string $event One of buddy_extras_moderation_log_events().
+ * @param string $event One of communitykit_moderation_log_events().
  * @param array  $args {
  *     The line.
  *
@@ -91,8 +91,8 @@ function buddy_extras_moderation_log_enabled() {
  * }
  * @return int Line id; 0 when nothing was written.
  */
-function buddy_extras_moderation_log( $event, $args = array() ) {
-	if ( ! array_key_exists( (string) $event, buddy_extras_moderation_log_events() ) || ! buddy_extras_moderation_log_enabled() ) {
+function communitykit_moderation_log( $event, $args = array() ) {
+	if ( ! array_key_exists( (string) $event, communitykit_moderation_log_events() ) || ! communitykit_moderation_log_enabled() ) {
 		return 0;
 	}
 
@@ -109,7 +109,7 @@ function buddy_extras_moderation_log( $event, $args = array() ) {
 		)
 	);
 
-	$id = Buddy_Extras_Moderation_Log::add(
+	$id = CommunityKit_Moderation_Log::add(
 		array(
 			'actor_id'      => (int) $args['actor_id'],
 			'event'         => (string) $event,
@@ -118,7 +118,7 @@ function buddy_extras_moderation_log( $event, $args = array() ) {
 			'object_id'     => (int) $args['object_id'],
 			'related_id'    => (int) $args['related_id'],
 			'note'          => trim( sanitize_textarea_field( (string) $args['note'] ) ),
-			'date_recorded' => buddy_extras_moderation_log_utc( $args['date'] ),
+			'date_recorded' => communitykit_moderation_log_utc( $args['date'] ),
 		)
 	);
 	if ( $id > 0 ) {
@@ -130,7 +130,7 @@ function buddy_extras_moderation_log( $event, $args = array() ) {
 		 * @param int    $id    Line id.
 		 * @param string $event Event key.
 		 */
-		do_action( 'buddy_extras_moderation_logged', $id, (string) $event );
+		do_action( 'communitykit_moderation_logged', $id, (string) $event );
 	}
 
 	return $id;
@@ -145,6 +145,6 @@ function buddy_extras_moderation_log( $event, $args = array() ) {
  * @param int|string $date Unix time or a UTC date.
  * @return string
  */
-function buddy_extras_moderation_log_utc( $date ) {
+function communitykit_moderation_log_utc( $date ) {
 	return is_numeric( $date ) ? gmdate( 'Y-m-d H:i:s', (int) $date ) : (string) $date;
 }

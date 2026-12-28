@@ -6,7 +6,7 @@
  * Loaded by the registry (includes/core/modules/registry.php) on its first
  * read, also from uninstall.php without the plugin: only callables here.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -15,17 +15,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-buddy_extras_register_module(
+communitykit_register_module(
 	'mentions',
 	array(
 		'label'        => function () {
-			return __( 'Mentions', 'buddy-extras' );
+			return __( 'Mentions', 'communitykit-for-buddypress' );
 		},
 		'description'  => function () {
-			return __( 'Better @mention suggestions in posts, replies and the edit box: friends first, then the members you follow and the group\'s members, matched on names with or without accents, and usable with the keyboard and a screen reader.', 'buddy-extras' );
+			return __( 'Better @mention suggestions in posts, replies and the edit box: friends first, then the members you follow and the group\'s members, matched on names with or without accents, and usable with the keyboard and a screen reader.', 'communitykit-for-buddypress' );
 		},
 		'summary'      => function () {
-			return __( 'Better @mention suggestions in posts and replies, with friends first.', 'buddy-extras' );
+			return __( 'Better @mention suggestions in posts and replies, with friends first.', 'communitykit-for-buddypress' );
 		},
 		'group'        => 'posting',
 		'group_order'  => 60,
@@ -34,7 +34,7 @@ buddy_extras_register_module(
 		'experimental' => true,
 		'since'        => '1.5.0',
 		'requires'     => function () {
-			return buddy_extras_module_bp_requirements( array( 'activity' ) );
+			return communitykit_module_bp_requirements( array( 'activity' ) );
 		},
 		'settings'     => array(
 			// Whom the list offers: `grouped` (friends, followed members, the
@@ -69,14 +69,14 @@ buddy_extras_register_module(
 			'id'     => 'mentions',
 			'order'  => 60,
 			'render' => function ( $module ) {
-				require_once BUDDY_EXTRAS_DIR . 'includes/mentions/mentions-functions.php';
-				buddy_extras_mentions_render_tab( $module );
+				require_once COMMUNITYKIT_DIR . 'includes/mentions/mentions-functions.php';
+				communitykit_mentions_render_tab( $module );
 			},
 		),
 		'load'         => function ( $active ) {
-			require_once BUDDY_EXTRAS_DIR . 'includes/mentions/mentions-functions.php';
+			require_once COMMUNITYKIT_DIR . 'includes/mentions/mentions-functions.php';
 			if ( $active ) {
-				buddy_extras_mentions_setup();
+				communitykit_mentions_setup();
 			}
 		},
 		'load_order'   => 112,

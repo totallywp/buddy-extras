@@ -12,7 +12,7 @@
  * its own members, groups and posts and removes them at the end (also
  * after a fatal error); the settings are restored.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -96,7 +96,7 @@ function tfeed_user( $name ) {
 function tfeed_settings( $changes = array() ) {
 	global $t_backup;
 	$settings = is_array( $t_backup['settings'] ) ? $t_backup['settings'] : array();
-	update_option( BUDDY_EXTRAS_SETTINGS_OPTION, array_merge( $settings, array( 'feed' => true ), $changes ) );
+	update_option( COMMUNITYKIT_SETTINGS_OPTION, array_merge( $settings, array( 'feed' => true ), $changes ) );
 }
 
 /**
@@ -134,10 +134,10 @@ function tfeed_post( $user_id, $text, $group_id = 0, $age = 0 ) {
  * @param string $scope   Scope.
  * @return int[]
  */
-function tfeed_stream( $user_id, $scope = 'buddy_extras_feed' ) {
+function tfeed_stream( $user_id, $scope = 'communitykit_feed' ) {
 	wp_set_current_user( $user_id );
-	if ( function_exists( 'buddy_extras_visibility_flush_members' ) ) {
-		buddy_extras_visibility_flush_members();
+	if ( function_exists( 'communitykit_visibility_flush_members' ) ) {
+		communitykit_visibility_flush_members();
 	}
 	$result = bp_activity_get(
 		array(
@@ -193,13 +193,13 @@ function t_restore() {
 	foreach ( $t_created['users'] as $id ) {
 		wp_delete_user( $id );
 	}
-	update_option( BUDDY_EXTRAS_SETTINGS_OPTION, $t_backup['settings'] );
+	update_option( COMMUNITYKIT_SETTINGS_OPTION, $t_backup['settings'] );
 	wp_set_current_user( 0 );
 	remove_filter( 'bp_loggedin_user_id', 'get_current_user_id' );
 }
 
 $t_backup = array(
-	'settings' => get_option( BUDDY_EXTRAS_SETTINGS_OPTION, array() ),
+	'settings' => get_option( COMMUNITYKIT_SETTINGS_OPTION, array() ),
 );
 register_shutdown_function( 't_restore' );
 // BuddyPress's logged-in member follows wp_set_current_user() (the scopes ask).
@@ -216,35 +216,35 @@ try {
 	/*
 	 * Registration.
 	 */
-	$module = buddy_extras_get_module( 'feed' );
+	$module = communitykit_get_module( 'feed' );
 	t_assert( is_array( $module ), 'registration: the module is registered' );
 	t_equals( false, $module['default'], 'registration: off by default' );
 	t_equals( true, $module['experimental'], 'registration: experimental' );
 	t_equals( array( 'feed_infinite', 'feed_autoload_limit', 'feed_refresh', 'feed_title_count', 'feed_personal', 'feed_default_tab', 'feed_top' ), array_keys( $module['settings'] ), 'registration: a setting per part' );
 	t_equals( array(), $module['options'], 'registration: no option of its own (the preference is user meta)' );
 	t_equals( null, $module['tables'], 'registration: no table of its own' );
-	t_assert( isset( $module['exporters']['buddy-extras-feed'], $module['erasers']['buddy-extras-feed'] ), 'registration: the preference\'s exporter and eraser' );
-	$defaults = buddy_extras_default_settings();
+	t_assert( isset( $module['exporters']['communitykit-feed'], $module['erasers']['communitykit-feed'] ), 'registration: the preference\'s exporter and eraser' );
+	$defaults = communitykit_default_settings();
 	t_equals( false, $defaults['feed'], 'registration: the switch defaults to off' );
 	t_equals( 3, $defaults['feed_autoload_limit'], 'registration: three automatic loads by default' );
 	t_equals( false, $defaults['feed_top'], 'registration: Top is off by default' );
 	t_equals( false, $defaults['feed_default_tab'], 'registration: All Members stays the first tab by default' );
-	t_equals( 20, buddy_extras_sanitize_setting( 'feed_autoload_limit', '99' ), 'settings: the limit is at most 20' );
-	t_equals( 3, buddy_extras_sanitize_setting( 'feed_autoload_limit', 'x' ), 'settings: a bad limit is the default' );
+	t_equals( 20, communitykit_sanitize_setting( 'feed_autoload_limit', '99' ), 'settings: the limit is at most 20' );
+	t_equals( 3, communitykit_sanitize_setting( 'feed_autoload_limit', 'x' ), 'settings: a bad limit is the default' );
 
 	/*
 	 * The module off: nothing.
 	 */
-	$loaded_active = function_exists( 'buddy_extras_feed_setup' );
+	$loaded_active = function_exists( 'communitykit_feed_setup' );
 	tfeed_settings( array( 'feed' => false ) );
-	t_equals( false, buddy_extras_is_module_active( 'feed' ), 'off: not active' );
+	t_equals( false, communitykit_is_module_active( 'feed' ), 'off: not active' );
 	if ( ! $loaded_active ) {
-		t_equals( false, has_filter( 'bp_activity_set_buddy_extras_feed_scope_args' ), 'off: no scope' );
-		t_equals( false, has_action( 'bp_before_activity_type_tab_friends', 'buddy_extras_feed_legacy_tabs' ), 'off: no tab' );
-		t_equals( false, has_action( 'wp_enqueue_scripts', 'buddy_extras_feed_enqueue' ), 'off: no script' );
-		require_once BUDDY_EXTRAS_DIR . 'includes/feed/feed-scope.php';
-		require_once BUDDY_EXTRAS_DIR . 'includes/feed/feed-refresh.php';
-		require_once BUDDY_EXTRAS_DIR . 'includes/feed/feed-assets.php';
+		t_equals( false, has_filter( 'bp_activity_set_communitykit_feed_scope_args' ), 'off: no scope' );
+		t_equals( false, has_action( 'bp_before_activity_type_tab_friends', 'communitykit_feed_legacy_tabs' ), 'off: no tab' );
+		t_equals( false, has_action( 'wp_enqueue_scripts', 'communitykit_feed_enqueue' ), 'off: no script' );
+		require_once COMMUNITYKIT_DIR . 'includes/feed/feed-scope.php';
+		require_once COMMUNITYKIT_DIR . 'includes/feed/feed-refresh.php';
+		require_once COMMUNITYKIT_DIR . 'includes/feed/feed-assets.php';
 	}
 
 	// The module on, every part on (Following on too, for its part, and
@@ -264,26 +264,26 @@ try {
 			'privacy'             => true,
 		)
 	);
-	t_equals( true, buddy_extras_is_module_active( 'feed' ), 'on: active' );
+	t_equals( true, communitykit_is_module_active( 'feed' ), 'on: active' );
 	// Block and Mute was off when WordPress loaded: its "off" filter, which
 	// empties the block and mute lists, goes as it would on a load with it on.
-	remove_filter( 'buddy_extras_visibility_member_relations', 'buddy_extras_privacy_relations_off', 1 );
-	if ( function_exists( 'buddy_extras_visibility_flush_members' ) ) {
-		buddy_extras_visibility_flush_members();
+	remove_filter( 'communitykit_visibility_member_relations', 'communitykit_privacy_relations_off', 1 );
+	if ( function_exists( 'communitykit_visibility_flush_members' ) ) {
+		communitykit_visibility_flush_members();
 	}
 	if ( ! $loaded_active ) {
-		buddy_extras_feed_setup();
+		communitykit_feed_setup();
 	} else {
 		// Loaded on with the site's own settings (every module on, say): the
 		// scope hooks were added for the parts that were on then, so add them
 		// for the parts switched on above (adding a hook twice is a no-op).
-		buddy_extras_feed_scope_setup();
+		communitykit_feed_scope_setup();
 	}
-	if ( ! function_exists( 'buddy_extras_following_scope_args' ) && buddy_extras_is_module_active( 'following' ) ) {
-		require_once BUDDY_EXTRAS_DIR . 'includes/following/following-buttons.php';
-		require_once BUDDY_EXTRAS_DIR . 'includes/following/following-profile.php';
-		require_once BUDDY_EXTRAS_DIR . 'includes/following/following-activity.php';
-		buddy_extras_following_setup();
+	if ( ! function_exists( 'communitykit_following_scope_args' ) && communitykit_is_module_active( 'following' ) ) {
+		require_once COMMUNITYKIT_DIR . 'includes/following/following-buttons.php';
+		require_once COMMUNITYKIT_DIR . 'includes/following/following-profile.php';
+		require_once COMMUNITYKIT_DIR . 'includes/following/following-activity.php';
+		communitykit_following_setup();
 	}
 
 	/*
@@ -302,9 +302,9 @@ try {
 	foreach ( array( $fri, $blk, $mut, $out ) as $friend ) {
 		friends_add_friend( $rea, $friend, true );
 	}
-	$following_on = function_exists( 'buddy_extras_following_follow' ) && buddy_extras_is_module_active( 'following' );
+	$following_on = function_exists( 'communitykit_following_follow' ) && communitykit_is_module_active( 'following' );
 	if ( $following_on ) {
-		buddy_extras_following_follow( $rea, $fol );
+		communitykit_following_follow( $rea, $fol );
 	}
 
 	$public_in     = tfeed_group( $str, 'public' );
@@ -338,9 +338,9 @@ try {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Test data.
 		$wpdb->update( $table, array( 'content' => 'Hi <a href="#">@' . bp_activity_get_user_mentionname( $rea ) . '</a>' ), array( 'id' => $p[ $key ] ) );
 	}
-	buddy_extras_member_relation_add( $rea, $blk, 'block' );
-	buddy_extras_member_relation_add( $rea, $mut, 'mute' );
-	buddy_extras_member_relation_add( $out, $rea, 'block' );
+	communitykit_member_relation_add( $rea, $blk, 'block' );
+	communitykit_member_relation_add( $rea, $mut, 'mute' );
+	communitykit_member_relation_add( $out, $rea, 'block' );
 
 	/*
 	 * The personal feed's contents.
@@ -413,10 +413,10 @@ try {
 	}
 	bp_activity_update_meta( $top_c, 'favorite_count', 2 );
 	// A: 21 x 16 = 336; C: 3 x 50 = 150; B: 1 x 100 = 100; D: outside the 7 days.
-	t_equals( array( $top_a, $top_c, $top_b ), tfeed_stream( $new, 'buddy_extras_feed_top' ), 'top: ranked by the score, the last 7 days only' );
+	t_equals( array( $top_a, $top_c, $top_b ), tfeed_stream( $new, 'communitykit_feed_top' ), 'top: ranked by the score, the last 7 days only' );
 	t_equals( array( $top_b, $top_c, $top_a, $top_d ), tfeed_stream( $new ), 'top: My Feed stays newest first' );
-	t_equals( 'scope=buddy_extras_feed_top&page=2', buddy_extras_feed_top_querystring( 'scope=buddy_extras_feed_top&offset_lower=123&page=2', 'activity' ), 'top: bp-legacy\'s offset_lower is left out' );
-	t_equals( 'scope=all&offset_lower=123', buddy_extras_feed_top_querystring( 'scope=all&offset_lower=123', 'activity' ), 'top: other streams keep offset_lower' );
+	t_equals( 'scope=communitykit_feed_top&page=2', communitykit_feed_top_querystring( 'scope=communitykit_feed_top&offset_lower=123&page=2', 'activity' ), 'top: bp-legacy\'s offset_lower is left out' );
+	t_equals( 'scope=all&offset_lower=123', communitykit_feed_top_querystring( 'scope=all&offset_lower=123', 'activity' ), 'top: other streams keep offset_lower' );
 
 	/*
 	 * New posts on profiles and in the Wall's feeds (feed-refresh.php):
@@ -468,8 +468,8 @@ try {
 			);
 		}
 		wp_set_current_user( $viewer );
-		if ( function_exists( 'buddy_extras_visibility_flush_members' ) ) {
-			buddy_extras_visibility_flush_members();
+		if ( function_exists( 'communitykit_visibility_flush_members' ) ) {
+			communitykit_visibility_flush_members();
 		}
 		buddypress()->members->nav->add_nav(
 			array(
@@ -483,10 +483,10 @@ try {
 	};
 	// Asks as the page's script does; the ids of the posts in the answer.
 	$tfeed_ask = function ( $since, $changes = array() ) use ( &$tfeed_page ) {
-		$answer = buddy_extras_feed_heartbeat(
+		$answer = communitykit_feed_heartbeat(
 			array(),
 			array(
-				'buddy_extras_feed' => array_merge(
+				'communitykit_feed' => array_merge(
 					array(
 						'user'   => $tfeed_page['user'],
 						'stream' => $tfeed_page['action'],
@@ -497,12 +497,12 @@ try {
 				),
 			)
 		);
-		if ( empty( $answer['buddy_extras_feed'] ) ) {
+		if ( empty( $answer['communitykit_feed'] ) ) {
 			return array();
 		}
-		preg_match_all( '/<li class="[^"]*activity-item[^"]*" id="activity-(\d+)"/', $answer['buddy_extras_feed']['html'], $m );
+		preg_match_all( '/<li class="[^"]*activity-item[^"]*" id="activity-(\d+)"/', $answer['communitykit_feed']['html'], $m );
 		$ids = array_map( 'intval', $m[1] );
-		t_equals( count( $ids ), $answer['buddy_extras_feed']['count'], 'refresh: the count is the number of posts' );
+		t_equals( count( $ids ), $answer['communitykit_feed']['count'], 'refresh: the count is the number of posts' );
 		sort( $ids );
 		return $ids;
 	};
@@ -514,13 +514,13 @@ try {
 			'privacy'      => true,
 		)
 	);
-	if ( ! function_exists( 'buddy_extras_privacy_activity_where' ) ) {
-		require_once BUDDY_EXTRAS_DIR . 'includes/privacy/privacy-enforce.php';
+	if ( ! function_exists( 'communitykit_privacy_activity_where' ) ) {
+		require_once COMMUNITYKIT_DIR . 'includes/privacy/privacy-enforce.php';
 	}
-	add_filter( 'bp_before_has_activities_parse_args', 'buddy_extras_privacy_display_on' );
-	add_filter( 'bp_has_activities', 'buddy_extras_privacy_display_off' );
-	add_filter( 'bp_activity_get_where_conditions', 'buddy_extras_privacy_activity_where' );
-	add_filter( 'buddy_extras_wall_ids_where', 'buddy_extras_privacy_wall_where', 10, 2 );
+	add_filter( 'bp_before_has_activities_parse_args', 'communitykit_privacy_display_on' );
+	add_filter( 'bp_has_activities', 'communitykit_privacy_display_off' );
+	add_filter( 'bp_activity_get_where_conditions', 'communitykit_privacy_activity_where' );
+	add_filter( 'communitykit_wall_ids_where', 'communitykit_privacy_wall_where', 10, 2 );
 
 	// Posts of a minute from now, so nothing made above counts as new.
 	$since = time() + 30;
@@ -553,8 +553,8 @@ try {
 	};
 
 	// The sub-tabs BuddyPress has (the Wall off).
-	$wall_on = has_filter( 'bp_ajax_querystring', 'buddy_extras_wall_qs_filter' );
-	remove_filter( 'bp_ajax_querystring', 'buddy_extras_wall_qs_filter', 111 );
+	$wall_on = has_filter( 'bp_ajax_querystring', 'communitykit_wall_qs_filter' );
+	remove_filter( 'bp_ajax_querystring', 'communitykit_wall_qs_filter', 111 );
 	$tfeed_open( $fri, $rea, 'just-me' );
 	t_equals( $tfeed_ids( array( 'fri' ) ), $tfeed_ask( $since ), 'refresh: Personal has the member\'s new post, not those in groups the reader is not in' );
 	t_equals( array(), $tfeed_ask( $since + 60 ), 'refresh: nothing newer, no answer' );
@@ -580,7 +580,7 @@ try {
 	$tfeed_open( $blk, $rea, 'just-me' );
 	t_equals( array(), $tfeed_ask( $since ), 'refresh: nothing from a blocked member\'s profile' );
 	$tfeed_open( $rea, $rea, 'favorites' );
-	t_equals( '', buddy_extras_feed_profile_stream(), 'refresh: Favorites announces nothing' );
+	t_equals( '', communitykit_feed_profile_stream(), 'refresh: Favorites announces nothing' );
 	t_equals( array(), $tfeed_ask( $since ), 'refresh: Favorites is not answered' );
 	$tfeed_open( $fri, 0, 'just-me' );
 	t_equals( array(), $tfeed_ask( $since ), 'refresh: a visitor gets nothing' );
@@ -613,8 +613,8 @@ try {
 	remove_filter( 'query', $counter );
 
 	// The Wall's own lists.
-	if ( false !== $wall_on && function_exists( 'buddy_extras_wall' ) && buddy_extras_wall() ) {
-		add_filter( 'bp_ajax_querystring', 'buddy_extras_wall_qs_filter', 111 );
+	if ( false !== $wall_on && function_exists( 'communitykit_wall' ) && communitykit_wall() ) {
+		add_filter( 'bp_ajax_querystring', 'communitykit_wall_qs_filter', 111 );
 		$tfeed_open( $rea, $rea, 'just-me' );
 		t_equals( $tfeed_ids( array( 'mention' ) ), $tfeed_ask( $since ), 'refresh: the Wall, a post that mentions the member, not their own' );
 		$tfeed_open( $fri, $rea, 'just-me' );
@@ -625,10 +625,10 @@ try {
 		t_equals( array(), $tfeed_ask( $since + 60 ), 'refresh: the Wall, nothing newer' );
 		remove_filter( 'query', $counter );
 		t_equals( 1, $queries, 'refresh: one activity query on the Wall when nothing is new' );
-		t_equals( false, has_filter( 'bp_has_activities', 'buddy_extras_wall_no_activities' ), 'refresh: the Wall\'s "nothing here" does not stay behind' );
+		t_equals( false, has_filter( 'bp_has_activities', 'communitykit_wall_no_activities' ), 'refresh: the Wall\'s "nothing here" does not stay behind' );
 		$tfeed_open( $rea, $rea, 'news-feed' );
 		$expect = array( 'fri', 'in_public', 'in_hidden' );
-		if ( $following_on && has_filter( 'buddy_extras_wall_feed_member_ids', 'buddy_extras_following_wall_feed_ids' ) && buddy_extras_get_setting( 'following_news_feed' ) ) {
+		if ( $following_on && has_filter( 'communitykit_wall_feed_member_ids', 'communitykit_following_wall_feed_ids' ) && communitykit_get_setting( 'following_news_feed' ) ) {
 			$expect[] = 'fol';
 		}
 		t_equals( $tfeed_ids( $expect ), $tfeed_ask( $since ), 'refresh: the News Feed, friends and own groups, no blocked or muted member, no hidden group the member is not in' );
@@ -638,12 +638,12 @@ try {
 
 	// The page: what the script is told, and the entries' dates.
 	$tfeed_open( $fri, $rea, 'just-me' );
-	$config = buddy_extras_feed_script_config();
+	$config = communitykit_feed_script_config();
 	t_equals( true, $config['refresh'], 'refresh: the bar is on for a profile' );
 	t_equals( $fri, $config['stream']['user'], 'refresh: the script is told whose profile' );
 	t_equals( 'just-me', $config['stream']['name'], 'refresh: and which stream' );
 	wp_set_current_user( 0 );
-	t_equals( false, buddy_extras_feed_script_config()['refresh'], 'refresh: no bar for a visitor' );
+	t_equals( false, communitykit_feed_script_config()['refresh'], 'refresh: no bar for a visitor' );
 
 	remove_filter( 'bp_displayed_user_id', $tfeed_shown );
 	remove_filter( 'bp_current_action', $tfeed_action );
@@ -652,21 +652,21 @@ try {
 	$tfeed_copy( 'loggedin_user', $tfeed_viewer );
 	buddypress()->members->nav = new BP_Core_Nav();
 	if ( false !== $wall_on ) {
-		add_filter( 'bp_ajax_querystring', 'buddy_extras_wall_qs_filter', 111 );
+		add_filter( 'bp_ajax_querystring', 'communitykit_wall_qs_filter', 111 );
 	}
-	remove_filter( 'bp_has_activities', 'buddy_extras_wall_no_activities' );
+	remove_filter( 'bp_has_activities', 'communitykit_wall_no_activities' );
 
 	// Top has no "newer": BuddyPress's own check stays out of it.
-	$tfeed_scope = 'buddy_extras_feed_top';
+	$tfeed_scope = 'communitykit_feed_top';
 	$tfeed_qs    = function () use ( &$tfeed_scope ) {
 		return 'scope=' . $tfeed_scope;
 	};
 	$bp_check    = array( 'bp_activity_last_recorded' => time() );
 	wp_set_current_user( $rea );
 	add_filter( 'bp_ajax_querystring', $tfeed_qs, 999 );
-	foreach ( array( 'buddy_extras_feed_top' => false, 'trending' => false, 'buddy_extras_feed' => 10, 'all' => 10 ) as $tfeed_scope => $left ) { // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Test.
+	foreach ( array( 'communitykit_feed_top' => false, 'trending' => false, 'communitykit_feed' => 10, 'all' => 10 ) as $tfeed_scope => $left ) { // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Test.
 		add_filter( 'heartbeat_received', 'bp_activity_heartbeat_last_recorded', 10, 2 );
-		buddy_extras_feed_heartbeat( array(), $bp_check );
+		communitykit_feed_heartbeat( array(), $bp_check );
 		t_equals( $left, has_filter( 'heartbeat_received', 'bp_activity_heartbeat_last_recorded' ), 'refresh: BuddyPress\'s check in the scope ' . $tfeed_scope );
 	}
 	remove_filter( 'bp_ajax_querystring', $tfeed_qs, 999 );
@@ -677,72 +677,72 @@ try {
 	 * The tabs.
 	 */
 	wp_set_current_user( $rea );
-	$items = buddy_extras_feed_nouveau_tabs( array() );
-	t_equals( array( 'buddy_extras_feed', 'buddy_extras_feed_top' ), array_keys( $items ), 'tabs: Nouveau, My Feed and Top' );
-	t_equals( 'My Feed', $items['buddy_extras_feed']['text'], 'tabs: the label' );
+	$items = communitykit_feed_nouveau_tabs( array() );
+	t_equals( array( 'communitykit_feed', 'communitykit_feed_top' ), array_keys( $items ), 'tabs: Nouveau, My Feed and Top' );
+	t_equals( 'My Feed', $items['communitykit_feed']['text'], 'tabs: the label' );
 	ob_start();
-	buddy_extras_feed_legacy_tabs();
+	communitykit_feed_legacy_tabs();
 	$html = (string) ob_get_clean();
-	t_assert( false !== strpos( $html, 'id="activity-buddy_extras_feed"' ) && false !== strpos( $html, 'buddy_extras_scope=feed' ), 'tabs: bp-legacy, id and address' );
+	t_assert( false !== strpos( $html, 'id="activity-communitykit_feed"' ) && false !== strpos( $html, 'communitykit_scope=feed' ), 'tabs: bp-legacy, id and address' );
 	// The tab says what the "New posts" bar does: at the very top the posts
 	// move down to make room for it (it said nothing ever moved).
 	ob_start();
-	buddy_extras_feed_render_settings_tab( 'feed' );
+	communitykit_feed_render_settings_tab( 'feed' );
 	$tfeed_tab = (string) ob_get_clean();
 	t_assert( false !== strpos( $tfeed_tab, 'At the very top of the stream the posts move down to make room for it' ) && false === strpos( $tfeed_tab, 'Nothing moves while the member reads' ), 'tab: the "New posts" bar description is true at the top of the stream' );
 	tfeed_settings( array( 'feed_top' => false ) );
-	t_equals( array( 'buddy_extras_feed' ), array_keys( buddy_extras_feed_nouveau_tabs( array() ) ), 'tabs: no Top with its setting off' );
+	t_equals( array( 'communitykit_feed' ), array_keys( communitykit_feed_nouveau_tabs( array() ) ), 'tabs: no Top with its setting off' );
 	wp_set_current_user( 0 );
-	t_equals( array(), buddy_extras_feed_nouveau_tabs( array() ), 'tabs: none for visitors' );
+	t_equals( array(), communitykit_feed_nouveau_tabs( array() ), 'tabs: none for visitors' );
 	ob_start();
-	buddy_extras_feed_legacy_tabs();
+	communitykit_feed_legacy_tabs();
 	t_equals( '', (string) ob_get_clean(), 'tabs: none for visitors (bp-legacy)' );
 
 	/*
 	 * The member's preference and the parts' switches.
 	 */
 	tfeed_settings( array( 'feed_infinite' => true ) );
-	t_equals( true, buddy_extras_feed_autoload_enabled( $rea ), 'preference: on by default' );
-	update_user_meta( $rea, BUDDY_EXTRAS_FEED_AUTOLOAD_META, 'no' );
-	t_equals( false, buddy_extras_feed_autoload_enabled( $rea ), 'preference: off when the member says no' );
-	t_equals( true, buddy_extras_feed_autoload_enabled( $fri ), 'preference: other members unaffected' );
+	t_equals( true, communitykit_feed_autoload_enabled( $rea ), 'preference: on by default' );
+	update_user_meta( $rea, COMMUNITYKIT_FEED_AUTOLOAD_META, 'no' );
+	t_equals( false, communitykit_feed_autoload_enabled( $rea ), 'preference: off when the member says no' );
+	t_equals( true, communitykit_feed_autoload_enabled( $fri ), 'preference: other members unaffected' );
 	tfeed_settings( array( 'feed_infinite' => false ) );
-	t_equals( false, buddy_extras_feed_autoload_enabled( $fri ), 'parts: scrolling off for everyone' );
+	t_equals( false, communitykit_feed_autoload_enabled( $fri ), 'parts: scrolling off for everyone' );
 	wp_set_current_user( $fri );
-	$config = buddy_extras_feed_script_config();
+	$config = communitykit_feed_script_config();
 	t_equals( false, $config['infinite'], 'parts: the script is told scrolling is off' );
 	tfeed_settings( array( 'feed_refresh' => false ) );
-	t_equals( false, buddy_extras_feed_script_config()['refresh'], 'parts: the bar off' );
-	t_equals( false, buddy_extras_feed_script_config()['titleCount'], 'parts: no title count without the bar' );
+	t_equals( false, communitykit_feed_script_config()['refresh'], 'parts: the bar off' );
+	t_equals( false, communitykit_feed_script_config()['titleCount'], 'parts: no title count without the bar' );
 	tfeed_settings( array( 'feed_personal' => false ) );
-	remove_filter( 'bp_activity_set_buddy_extras_feed_scope_args', 'buddy_extras_feed_scope_args', 10 );
-	remove_filter( 'bp_nouveau_get_activity_directory_nav_items', 'buddy_extras_feed_nouveau_tabs' );
-	buddy_extras_feed_scope_setup();
-	t_equals( false, has_filter( 'bp_activity_set_buddy_extras_feed_scope_args', 'buddy_extras_feed_scope_args' ), 'parts: no scope with My Feed off' );
-	t_equals( false, has_filter( 'bp_nouveau_get_activity_directory_nav_items', 'buddy_extras_feed_nouveau_tabs' ), 'parts: no tab with My Feed off' );
+	remove_filter( 'bp_activity_set_communitykit_feed_scope_args', 'communitykit_feed_scope_args', 10 );
+	remove_filter( 'bp_nouveau_get_activity_directory_nav_items', 'communitykit_feed_nouveau_tabs' );
+	communitykit_feed_scope_setup();
+	t_equals( false, has_filter( 'bp_activity_set_communitykit_feed_scope_args', 'communitykit_feed_scope_args' ), 'parts: no scope with My Feed off' );
+	t_equals( false, has_filter( 'bp_nouveau_get_activity_directory_nav_items', 'communitykit_feed_nouveau_tabs' ), 'parts: no tab with My Feed off' );
 	tfeed_settings( array( 'feed_personal' => true ) );
-	buddy_extras_feed_scope_setup();
+	communitykit_feed_scope_setup();
 
 	/*
 	 * Personal data, and a deleted member.
 	 */
-	$export = buddy_extras_feed_export_personal_data( get_userdata( $rea )->user_email );
+	$export = communitykit_feed_export_personal_data( get_userdata( $rea )->user_email );
 	t_equals( 1, count( $export['data'] ), 'export: the preference' );
 	t_equals( 'No', $export['data'][0]['data'][0]['value'], 'export: its value' );
-	t_equals( array(), buddy_extras_feed_export_personal_data( get_userdata( $fri )->user_email )['data'], 'export: nothing without a preference' );
-	$erase = buddy_extras_feed_erase_personal_data( get_userdata( $rea )->user_email );
+	t_equals( array(), communitykit_feed_export_personal_data( get_userdata( $fri )->user_email )['data'], 'export: nothing without a preference' );
+	$erase = communitykit_feed_erase_personal_data( get_userdata( $rea )->user_email );
 	t_equals( true, $erase['items_removed'], 'erase: removed' );
-	t_equals( '', get_user_meta( $rea, BUDDY_EXTRAS_FEED_AUTOLOAD_META, true ), 'erase: gone' );
-	update_user_meta( $out, BUDDY_EXTRAS_FEED_AUTOLOAD_META, 'no' );
+	t_equals( '', get_user_meta( $rea, COMMUNITYKIT_FEED_AUTOLOAD_META, true ), 'erase: gone' );
+	update_user_meta( $out, COMMUNITYKIT_FEED_AUTOLOAD_META, 'no' );
 	wp_delete_user( $out );
-	t_equals( array(), get_user_meta( $out, BUDDY_EXTRAS_FEED_AUTOLOAD_META ), 'deleted member: the preference goes with them' );
+	t_equals( array(), get_user_meta( $out, COMMUNITYKIT_FEED_AUTOLOAD_META ), 'deleted member: the preference goes with them' );
 	t_assert( ! in_array( $p['blocker'], tfeed_stream( $rea ), true ), 'deleted member: their posts are gone from the feed' );
 } catch ( Throwable $e ) {
 	t_assert( false, 'exception: ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine() );
 }
 
 t_restore();
-t_equals( $t_backup['settings'], get_option( BUDDY_EXTRAS_SETTINGS_OPTION, array() ), 'cleanup: settings restored' );
+t_equals( $t_backup['settings'], get_option( COMMUNITYKIT_SETTINGS_OPTION, array() ), 'cleanup: settings restored' );
 
 // @phpstan-ignore if.alwaysFalse ($t_failures is filled by t_assert() through a global.)
 if ( $t_failures ) {

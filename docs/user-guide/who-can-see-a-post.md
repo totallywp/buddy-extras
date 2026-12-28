@@ -2,7 +2,7 @@
 
 Choose, for each post, who can see it: everyone, logged-in members, your friends, the members of a group, or only you. Replies, photos, notifications and every other feature keep to that choice.
 
-> **Note:** Post Audience is an experimental module and is off on a new site. A site owner switches it on under **Settings > Buddy Extras > Features**, with the **Post Audience** switch. See [For the site owner](#for-the-site-owner) below.
+> **Note:** Post Audience is an experimental module and is off on a new site. A site owner switches it on under **Settings > CommunityKit > Features**, with the **Post Audience** switch. See [For the site owner](#for-the-site-owner) below.
 
 ## The choices
 
@@ -72,15 +72,15 @@ Posts in private and hidden groups cannot be changed: they stay with the group. 
 
 ## What only a post for everyone can do
 
-- Only a post for **Everyone** can be shared (with [Buddy Extras Pro](pro.md)). A share is always for everyone, so a post for fewer people has no **Share** button.
-- Only a post for **Everyone** can be among the trending posts of Buddy Extras Pro, or be [pinned](pinned-posts.md) to the top of the site's activity. You can pin a post for fewer people to your own profile; only the people who may see it see it there.
+- Only a post for **Everyone** can be shared (with [CommunityKit Pro](pro.md)). A share is always for everyone, so a post for fewer people has no **Share** button.
+- Only a post for **Everyone** can be among the trending posts of CommunityKit Pro, or be [pinned](pinned-posts.md) to the top of the site's activity. You can pin a post for fewer people to your own profile; only the people who may see it see it there.
 - Your latest update, shown under your name in the members list and on your profile, is always your newest post for **Everyone**.
 
-[Saved posts](bookmarks.md), and the hashtag pages and polls of Buddy Extras Pro, only show a post to the people who may see it. A saved post that becomes visible to fewer people disappears from the Saved list of those who lost it, and comes back if it opens again.
+[Saved posts](bookmarks.md), and the hashtag pages and polls of CommunityKit Pro, only show a post to the people who may see it. A saved post that becomes visible to fewer people disappears from the Saved list of those who lost it, and comes back if it opens again.
 
 ## Photos in a post
 
-Photos are shown by the plugin Buddy Media. A photo in a post is seen only by the people who may see the post, and only when its album allows it too. That holds everywhere photos show. Without Buddy Media, nobody sees them; see [Photos and the plugin Buddy Media](photos.md).
+Photos are shown by the plugin MediaKit. A photo in a post is seen only by the people who may see the post, and only when its album allows it too. That holds everywhere photos show. Without MediaKit, nobody sees them; see [Photos and the plugin MediaKit](photos.md).
 
 Friends tagged in a photo who may not see the post are not shown as tagged, and get no notification.
 
@@ -91,7 +91,7 @@ Friends tagged in a photo who may not see the post are not shown as tagged, and 
 
 ## For the site owner
 
-Switch the module on under **Settings > Buddy Extras > Features** with the **Post Audience** switch. Its page, **Settings > Buddy Extras > Post Audience**, has one setting:
+Switch the module on under **Settings > CommunityKit > Features** with the **Post Audience** switch. Its page, **Settings > CommunityKit > Post Audience**, has one setting:
 
 | Setting | What it does | Default |
 | --- | --- | --- |
@@ -102,11 +102,11 @@ Switch the module on under **Settings > Buddy Extras > Features** with the **Pos
 - Administrators see every post. The **Activity** screen in wp-admin has a column **Who can see it**.
 - A member's personal data export lists who could see each post.
 - **Switching it off again:** members can no longer choose, but the posts they limited before stay limited, for the same people. The tab then says so. New posts are for everyone.
-- **Deactivating or deleting Buddy Extras:** posts for fewer people stay out of every stream and list, but BuddyPress itself does not know who may see them: anyone who has the address of such a post can open it. Deleting the plugin with **Delete data** ticked keeps who can see each post, so switching Post Audience on again later restores it. See [Uninstalling, your data and privacy requests](uninstalling-and-data.md).
+- **Deactivating or deleting CommunityKit:** posts for fewer people stay out of every stream and list, but BuddyPress itself does not know who may see them: anyone who has the address of such a post can open it. Deleting the plugin with **Delete data** ticked keeps who can see each post, so switching Post Audience on again later restores it. See [Uninstalling, your data and privacy requests](uninstalling-and-data.md).
 
 ## Related
 
-- [Photos and the plugin Buddy Media](photos.md)
+- [Photos and the plugin MediaKit](photos.md)
 - [Editing your posts and replies](editing-posts.md)
 - [Your privacy settings](your-privacy-settings.md)
 - [Mentions](mentions.md)

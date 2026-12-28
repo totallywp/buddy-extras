@@ -13,7 +13,7 @@
  *
  * Deleting a site touches nothing (the tables belong to the network).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -22,8 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_action( 'deleted_user', 'buddy_extras_relations_user_deleted', 10, 1 );
-add_action( 'bp_activity_deleted_activities', 'buddy_extras_relations_activities_deleted' );
+add_action( 'deleted_user', 'communitykit_relations_user_deleted', 10, 1 );
+add_action( 'bp_activity_deleted_activities', 'communitykit_relations_activities_deleted' );
 
 /**
  * Removes a deleted member's rows.
@@ -32,11 +32,11 @@ add_action( 'bp_activity_deleted_activities', 'buddy_extras_relations_activities
  *
  * @param int $user_id User id.
  */
-function buddy_extras_relations_user_deleted( $user_id ) {
+function communitykit_relations_user_deleted( $user_id ) {
 	global $wpdb;
 
 	$user_id = (int) $user_id;
-	if ( $user_id <= 0 || ! Buddy_Extras_Relations_Schema::ready() ) {
+	if ( $user_id <= 0 || ! CommunityKit_Relations_Schema::ready() ) {
 		return;
 	}
 
@@ -49,7 +49,7 @@ function buddy_extras_relations_user_deleted( $user_id ) {
 		}
 	}
 
-	Buddy_Extras_Relations::delete_member_rows( $user_id );
+	CommunityKit_Relations::delete_member_rows( $user_id );
 }
 
 /**
@@ -59,10 +59,10 @@ function buddy_extras_relations_user_deleted( $user_id ) {
  *
  * @param int[] $activity_ids Deleted activity ids (items and comments).
  */
-function buddy_extras_relations_activities_deleted( $activity_ids ) {
-	if ( ! Buddy_Extras_Relations_Schema::ready() ) {
+function communitykit_relations_activities_deleted( $activity_ids ) {
+	if ( ! CommunityKit_Relations_Schema::ready() ) {
 		return;
 	}
 
-	Buddy_Extras_Relations::delete_object_rows( array( 'activity', 'activity_comment' ), (array) $activity_ids );
+	CommunityKit_Relations::delete_object_rows( array( 'activity', 'activity_comment' ), (array) $activity_ids );
 }

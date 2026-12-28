@@ -19,7 +19,7 @@
  * a new process with every module on, then puts the settings back. Creates
  * its own members, groups, posts and forum, and deletes them.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Test script run by wp eval-file, not plugin code.
@@ -36,16 +36,16 @@ require_once __DIR__ . '/../fixtures/member-actions.php';
 bx_note_site();
 
 if ( ! getenv( 'BX_GATE_CHILD' ) ) {
-	$tg_settings = get_option( 'bc_extras_settings' );
+	$tg_settings = get_option( 'communitykit_settings' );
 	$tg_on       = (array) $tg_settings;
-	foreach ( array_keys( buddy_extras_registered_modules() ) as $tg_id ) {
+	foreach ( array_keys( communitykit_registered_modules() ) as $tg_id ) {
 		$tg_on[ $tg_id ] = true;
 	}
 	$tg_on = array_merge( $tg_on, array( 'suspensions_enabled' => true, 'suspensions_who' => 'all', 'suspension_longest' => 0, 'moderation_roles' => 'editor', 'pinned_posts_profile' => true ) );
-	update_option( 'bc_extras_settings', $tg_on );
+	update_option( 'communitykit_settings', $tg_on );
 	putenv( 'BX_GATE_CHILD=1' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_putenv -- Only for the child process below.
 	$tg_child = WP_CLI::runcommand( 'eval-file ' . escapeshellarg( __FILE__ ), array( 'launch' => true, 'exit_error' => false, 'return' => 'all' ) );
-	update_option( 'bc_extras_settings', $tg_settings );
+	update_option( 'communitykit_settings', $tg_settings );
 	bx_put_site_back(); // What loading every module, or a child that died, left.
 	echo $tg_child->stdout; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
 	if ( $tg_child->stderr ) {
@@ -65,8 +65,8 @@ $tg_users    = array();
 $tg_groups   = array();
 $tg_posts    = array();
 $tg_first    = array(
-	'actions' => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i', Buddy_Extras_Safety_Schema::actions_table() ) ),
-	'log'     => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i', Buddy_Extras_Safety_Schema::log_table() ) ),
+	'actions' => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i', CommunityKit_Safety_Schema::actions_table() ) ),
+	'log'     => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i', CommunityKit_Safety_Schema::log_table() ) ),
 );
 
 /**
@@ -112,7 +112,7 @@ function tg_user( $name, $role = 'subscriber' ) {
 }
 
 /**
- * Suspends a member: with Buddy Extras Pro as a moderator does it; without it,
+ * Suspends a member: with CommunityKit Pro as a moderator does it; without it,
  * when nobody can suspend, what a site has from before Pro was switched off.
  *
  * @param int    $user_id Member.
@@ -121,11 +121,11 @@ function tg_user( $name, $role = 'subscriber' ) {
  * @return int|WP_Error The suspension.
  */
 function tg_suspend( $user_id, $message, $until ) {
-	if ( function_exists( 'buddy_extras_suspend_member' ) ) {
-		return buddy_extras_suspend_member( $user_id, array( 'reason' => 'spam', 'message' => $message, 'until' => $until ) );
+	if ( function_exists( 'communitykit_suspend_member' ) ) {
+		return communitykit_suspend_member( $user_id, array( 'reason' => 'spam', 'message' => $message, 'until' => $until ) );
 	}
-	$id = bx_add_member_action( array( 'user_id' => $user_id, 'kind' => Buddy_Extras_Member_Actions::SUSPENSION, 'reason' => 'spam', 'message' => $message, 'created_by' => get_current_user_id(), 'date_end' => $until > 0 ? gmdate( 'Y-m-d H:i:s', $until ) : null ) );
-	buddy_extras_sync_suspension( $user_id, get_current_user_id() );
+	$id = bx_add_member_action( array( 'user_id' => $user_id, 'kind' => CommunityKit_Member_Actions::SUSPENSION, 'reason' => 'spam', 'message' => $message, 'created_by' => get_current_user_id(), 'date_end' => $until > 0 ? gmdate( 'Y-m-d H:i:s', $until ) : null ) );
+	communitykit_sync_suspension( $user_id, get_current_user_id() );
 
 	return $id;
 }
@@ -139,7 +139,7 @@ function tg_as( $user_id ) {
 	wp_set_current_user( $user_id );
 	$GLOBALS['bp']->loggedin_user->id             = $user_id;
 	$GLOBALS['bp']->loggedin_user->is_super_admin = false;
-	buddy_extras_visibility_flush_members();
+	communitykit_visibility_flush_members();
 }
 
 /**
@@ -212,15 +212,15 @@ function tg_ajax( $action, $post = array(), $prefix = 'wp_ajax_' ) {
 		$pagenow = 'admin-post.php';
 	}
 
-	buddy_extras_gate_admin();
+	communitykit_gate_admin();
 	// Only the gate runs; its look at the owners of the hook is answered first.
 	$result = tg_request(
 		function () use ( $hook ) {
 			global $wp_current_filter;
-			if ( has_action( $hook, 'buddy_extras_gate_ajax' ) ) {
+			if ( has_action( $hook, 'communitykit_gate_ajax' ) ) {
 				$wp_current_filter[] = $hook;
 				try {
-					buddy_extras_gate_ajax();
+					communitykit_gate_ajax();
 				} finally {
 					array_pop( $wp_current_filter );
 				}
@@ -263,7 +263,7 @@ function tg_page( $component, $action = '', $vars = array(), $get = array(), $po
 	$_SERVER['HTTP_REFERER']   = home_url( '/came-from/?_wpnonce=old&x=1' );
 	$bp->displayed_user->id    = in_array( $component, array( '', 'groups', 'activity' ), true ) ? 0 : get_current_user_id();
 	$bp->template_message      = '';
-	$result                    = tg_request( 'buddy_extras_gate_page' ) + array( 'message' => (string) $bp->template_message );
+	$result                    = tg_request( 'communitykit_gate_page' ) + array( 'message' => (string) $bp->template_message );
 	$bp->current_component     = '';
 	$bp->current_action        = '';
 	$bp->action_variables      = array();
@@ -344,8 +344,8 @@ function tg_restore() {
 	bx_put_site_back( $tg_users );
 	update_option( 'date_format', $tg_date );
 	$tg_users = array();
-	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id > %d', Buddy_Extras_Safety_Schema::actions_table(), $tg_first['actions'] ) );
-	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id > %d', Buddy_Extras_Safety_Schema::log_table(), $tg_first['log'] ) );
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id > %d', CommunityKit_Safety_Schema::actions_table(), $tg_first['actions'] ) );
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id > %d', CommunityKit_Safety_Schema::log_table(), $tg_first['log'] ) );
 }
 register_shutdown_function( 'tg_restore' );
 
@@ -357,18 +357,18 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
  * The members: Sue is suspended, Fay is not. Ann writes, Pat asks both to be
  * friends, Mia is a moderator. Everything exists before the suspension.
  */
-// With Buddy Extras Pro also what its modules add: the test runs either way.
-$pro = class_exists( 'Buddy_Extras_Pro' ) && Buddy_Extras_Pro::is_supported();
-$ann    = tg_user( 'ann' );
-$pat    = tg_user( 'pat' );
-$tom    = tg_user( 'tom' );
-// The moderators' role is a setting of Reporting and Moderation; without Buddy
-// Extras Pro the moderators are the administrators.
+// With CommunityKit Pro also what its modules add: the test runs either way.
+$pro = class_exists( 'CommunityKit_Pro' ) && CommunityKit_Pro::is_supported();
+$ann = tg_user( 'ann' );
+$pat = tg_user( 'pat' );
+$tom = tg_user( 'tom' );
+// The moderators' role is a setting of Reporting and Moderation; without CommunityKit
+//  Pro the moderators are the administrators.
 $moderators = $pro ? 'editor' : 'administrator';
 $mia        = tg_user( 'mia', $moderators );
-$sue    = tg_user( 'sue' );
-$fay    = tg_user( 'fay' );
-$things = array();
+$sue        = tg_user( 'sue' );
+$fay        = tg_user( 'fay' );
+$things     = array();
 
 $group = function ( $name, $status, $owner ) use ( &$tg_groups ) {
 	$id          = (int) groups_create_group( array( 'creator_id' => $owner, 'name' => 'Gate ' . $name, 'description' => 'x', 'status' => $status, 'enable_forum' => 0 ) );
@@ -384,7 +384,7 @@ $closed  = $group( 'invited', 'private', $ann );
 $post    = (int) bp_activity_post_update( array( 'user_id' => $ann, 'content' => 'Gate: a post of Ann' ) );
 $poll    = (int) bp_activity_post_update( array( 'user_id' => $ann, 'content' => 'Gate: a poll' ) );
 if ( $pro ) {
-	buddy_extras_polls_save( $poll, array( 'question' => 'Q', 'options' => array( array( 'id' => 'aaaaaaaa', 'label' => 'A' ), array( 'id' => 'bbbbbbbb', 'label' => 'B' ) ), 'multiple' => false, 'closes' => 0, 'closed' => 0 ) );
+	communitykit_polls_save( $poll, array( 'question' => 'Q', 'options' => array( array( 'id' => 'aaaaaaaa', 'label' => 'A' ), array( 'id' => 'bbbbbbbb', 'label' => 'B' ) ), 'multiple' => false, 'closes' => 0, 'closed' => 0 ) );
 }
 $blog       = (int) wp_insert_post( array( 'post_title' => 'Gate blog', 'post_content' => 'x', 'post_status' => 'publish', 'post_author' => $ann, 'comment_status' => 'open' ) );
 $tg_posts[] = $blog;
@@ -422,27 +422,27 @@ foreach ( array( $sue, $fay ) as $me ) {
 $until = time() + 3 * DAY_IN_SECONDS;
 tg_as( $mia );
 $done = tg_suspend( $sue, 'Gate test', $until );
-tg_assert( is_int( $done ) && buddy_extras_is_suspended( $sue ) && ! buddy_extras_is_suspended( $fay ), 'Sue is suspended, Fay is not', $done );
-$sentence = buddy_extras_suspension_sentence( $sue );
-tg_assert( 'Your account is suspended until ' . buddy_extras_safety_date( $until, true ) . '.' === $sentence, 'The sentence says until when', $sentence );
-tg_assert( '' === buddy_extras_suspension_sentence( $fay ), 'No sentence for a member who is not suspended' );
+tg_assert( is_int( $done ) && communitykit_is_suspended( $sue ) && ! communitykit_is_suspended( $fay ), 'Sue is suspended, Fay is not', $done );
+$sentence = communitykit_suspension_sentence( $sue );
+tg_assert( 'Your account is suspended until ' . communitykit_safety_date( $until, true ) . '.' === $sentence, 'The sentence says until when', $sentence );
+tg_assert( '' === communitykit_suspension_sentence( $fay ), 'No sentence for a member who is not suspended' );
 
 // The lines in the place of a form, in the site's own date format.
 tg_as( $sue );
 $format = get_option( 'date_format' );
 foreach ( array( 'j F Y' => 'j F', 'F j, Y' => 'F j', 'd/m/Y' => 'd/m/Y', 'Y-m-d' => 'Y-m-d', 'j \\d\\e F \\d\\e Y' => 'j \\d\\e F \\d\\e Y' ) as $site => $short ) {
 	update_option( 'date_format', $site );
-	tg_assert( 'You can post again on ' . wp_date( $short, $until ) . '.' === buddy_extras_gate_ui_line( 'post' ), 'The line for posts with the date format ' . $site, buddy_extras_gate_ui_line( 'post' ) );
+	tg_assert( 'You can post again on ' . wp_date( $short, $until ) . '.' === communitykit_gate_ui_line( 'post' ), 'The line for posts with the date format ' . $site, communitykit_gate_ui_line( 'post' ) );
 }
 update_option( 'date_format', 'j F Y' );
-tg_assert( 'You can change your profile again on ' . wp_date( 'j F', $until ) . '.' === buddy_extras_gate_ui_line( 'profile' ), 'The line for the profile' );
+tg_assert( 'You can change your profile again on ' . wp_date( 'j F', $until ) . '.' === communitykit_gate_ui_line( 'profile' ), 'The line for the profile' );
 $next = time() + YEAR_IN_SECONDS;
-$day  = buddy_extras_gate_ui_day( $next );
+$day  = communitykit_gate_ui_day( $next );
 tg_assert( 0 === strcmp( $day, wp_date( 'j F Y', $next ) ), 'A day next year has its year' );
 update_option( 'date_format', $format );
-tg_assert( buddy_extras_gate_ui_line( 'account' ) === $sentence, 'Elsewhere the sentence about the account' );
+tg_assert( communitykit_gate_ui_line( 'account' ) === $sentence, 'Elsewhere the sentence about the account' );
 tg_as( $fay );
-tg_assert( '' === buddy_extras_gate_ui_line( 'post' ), 'No line for a member who is not suspended' );
+tg_assert( '' === communitykit_gate_ui_line( 'post' ), 'No line for a member who is not suspended' );
 
 /*
  * ---------------------------------------------------------------------------
@@ -479,7 +479,7 @@ $writes    = array(
 		return 'Gate: changed' === tg_activity( $mine['post2'] )->content;
 	},
 	'may edit an own post'      => function ( $me, $mine ) {
-		return buddy_extras_edit_activity_user_can( new BP_Activity_Activity( $mine['post2'] ), $me );
+		return communitykit_edit_activity_user_can( new BP_Activity_Activity( $mine['post2'] ), $me );
 	},
 	'like'                      => function ( $me ) use ( $post, $favorites ) {
 		$count = (int) bp_activity_get_meta( $post, 'favorite_count' );
@@ -490,25 +490,25 @@ $writes    = array(
 		return $listed;
 	},
 	'react'                     => function ( $me ) use ( $poll ) {
-		buddy_extras_reactions_react( $me, new BP_Activity_Activity( $poll ), 'love' );
-		return null !== buddy_extras_content_relation_get( $me, 'activity', $poll, 'reaction' ) && '' !== (string) buddy_extras_content_relation_get( $me, 'activity', $poll, 'reaction' );
+		communitykit_reactions_react( $me, new BP_Activity_Activity( $poll ), 'love' );
+		return null !== communitykit_content_relation_get( $me, 'activity', $poll, 'reaction' ) && '' !== (string) communitykit_content_relation_get( $me, 'activity', $poll, 'reaction' );
 	},
 	'follow'                    => function ( $me ) use ( $ann ) {
-		buddy_extras_following_follow( $me, $ann );
-		return buddy_extras_member_relation_exists( $me, $ann, 'follow' );
+		communitykit_following_follow( $me, $ann );
+		return communitykit_member_relation_exists( $me, $ann, 'follow' );
 	},
 	'bookmark'                  => function ( $me ) use ( $post ) {
-		buddy_extras_bookmarks_set( $me, $post, true );
-		return buddy_extras_bookmarks_has( $me, $post );
+		communitykit_bookmarks_set( $me, $post, true );
+		return communitykit_bookmarks_has( $me, $post );
 	},
 	'pin to the profile'        => function ( $me, $mine ) {
-		return true === buddy_extras_pinned_posts_set( $me, $mine['post'], 'profile', true );
+		return true === communitykit_pinned_posts_set( $me, $mine['post'], 'profile', true );
 	},
 	'upload photos'             => function ( $me ) {
-		return (bool) apply_filters( 'buddy_media_photos_user_can_upload', true, $me );
+		return (bool) apply_filters( 'mediakit_bp_photos_user_can_upload', true, $me );
 	},
 	'make an album'             => function ( $me ) {
-		return (bool) apply_filters( 'buddy_media_photos_user_can_create_album', true, $me, 0, $me );
+		return (bool) apply_filters( 'mediakit_bp_photos_user_can_create_album', true, $me, 0, $me );
 	},
 	'private message'           => function ( $me ) use ( $pat ) {
 		messages_new_message( array( 'sender_id' => $me, 'recipients' => array( $pat ), 'subject' => 'New', 'content' => 'Gate message' ) );
@@ -600,11 +600,11 @@ $writes    = array(
 );
 if ( $pro ) {
 	$writes['share'] = function ( $me ) use ( $post ) {
-		return is_int( buddy_extras_sharing_share( $me, $post ) );
+		return is_int( communitykit_sharing_share( $me, $post ) );
 	};
 	$writes['vote']  = function ( $me ) use ( $poll ) {
-		buddy_extras_polls_vote( $poll, $me, array( 'aaaaaaaa' ) );
-		return array() !== buddy_extras_polls_user_choices( $poll, $me, buddy_extras_polls_get( $poll ) );
+		communitykit_polls_vote( $poll, $me, array( 'aaaaaaaa' ) );
+		return array() !== communitykit_polls_user_choices( $poll, $me, communitykit_polls_get( $poll ) );
 	};
 }
 if ( $forum ) {
@@ -665,45 +665,45 @@ $refused_ajax = array(
 	'groups_invite_user', 'groups_accept_invite', 'groups_delete_group_invite', 'groups_join_group', 'groups_reject_invite', 'groups_request_membership', 'groups_send_group_invites', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
 	'messages_send_message', 'messages_send_reply', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
 	'bp_avatar_upload', 'bp_avatar_set', 'bp_avatar_delete', 'bp_avatar_recycle_previous', 'bp_avatar_delete_previous', 'bp_cover_image_upload', 'bp_cover_image_delete', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
-	'buddy_extras_audience_change', 'buddy_extras_bookmark', 'buddy_extras_edit_activity_save', 'buddy_extras_follow', 'buddy_extras_link_preview', 'buddy_extras_link_preview_remove', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
-	'buddy_extras_pin', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
-	'buddy_extras_decide', 'buddy_extras_poll_close', 'buddy_extras_poll_vote', 'buddy_extras_react', 'buddy_extras_share', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
+	'communitykit_audience_change', 'communitykit_bookmark', 'communitykit_edit_activity_save', 'communitykit_follow', 'communitykit_link_preview', 'communitykit_link_preview_remove', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
+	'communitykit_pin', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
+	'communitykit_decide', 'communitykit_poll_close', 'communitykit_poll_vote', 'communitykit_react', 'communitykit_share', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
 );
 // The same decisions without JavaScript, on admin-post only.
-$refused_posts = $pro ? array( 'buddy_extras_approve', 'buddy_extras_refuse', 'buddy_extras_share', 'buddy_extras_poll_vote', 'buddy_extras_poll_close' ) : array();
+$refused_posts = $pro ? array( 'communitykit_approve', 'communitykit_refuse', 'communitykit_share', 'communitykit_poll_vote', 'communitykit_poll_close' ) : array();
 // Tools of the site's administrators, who are never suspended.
 $site_tools = array(
-	'bp_dismiss_notice', 'bp_group_admin_member_autocomplete', 'xprofile_remove_signup_field', 'xprofile_reorder_fields', 'xprofile_reorder_groups', 'bbp_converter_process', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
-	'buddy_extras_activity_types_save', 'buddy_extras_copy_old_plugin', 'buddy_extras_hashtags_backfill', 'buddy_extras_posting_rules_preview', 'buddy_extras_reactions_save', 'buddy_extras_run_migration', 'buddy_extras_publish_waiting', 'buddy_extras_slides_moved_dismissed', 'buddy_extras_lift_suspension', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
+	'bp_dismiss_notice', 'bp_group_admin_member_autocomplete', 'xprofile_remove_signup_field', 'xprofile_reorder_fields', 'xprofile_reorder_groups', 'bbp_converter_process', 'bbp_test_delivery', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
+	'communitykit_activity_types_save', 'communitykit_copy_old_plugin', 'communitykit_hashtags_backfill', 'communitykit_posting_rules_preview', 'communitykit_reactions_save', 'communitykit_run_migration', 'communitykit_publish_waiting', 'communitykit_photos_moved_dismissed', 'communitykit_lift_suspension', 'communitykit_points_page', 'communitykit_points_recount', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of names.
 );
 
 tg_as( $sue );
 foreach ( $refused_ajax as $action ) {
-	if ( ! has_action( 'wp_ajax_' . $action ) ) {
-		continue; // The other template pack's, or Pro's without Pro.
+	if ( ! communitykit_gate_is_community_hook( 'wp_ajax_' . $action ) ) {
+		continue; // The other template pack's (Nouveau adds its own in an AJAX request only; what is left is MediaKit's), or Pro's without Pro.
 	}
 	$answer = tg_ajax( $action, $n );
 	tg_assert( $answer['ended'], 'AJAX refused: ' . $action );
 	$json = json_decode( $answer['body'], true );
-	if ( 0 === strpos( $action, 'buddy_extras_' ) || ( 0 === strpos( $action, 'bp_' ) && false === strpos( $action, 'spam' ) ) ) {
+	if ( 0 === strpos( $action, 'communitykit_' ) || ( 0 === strpos( $action, 'bp_' ) && false === strpos( $action, 'spam' ) ) ) {
 		tg_assert( is_array( $json ) && false === $json['success'] && $sentence === $json['data']['message'], 'JSON with the sentence: ' . $action, $answer['body'] );
 	} elseif ( in_array( $action, array( 'groups_invite_user', 'activity_mark_fav', 'activity_mark_unfav' ), true ) ) {
 		tg_assert( esc_html( $sentence ) === $answer['body'], 'The sentence alone: ' . $action, $answer['body'] );
-	} elseif ( ! buddy_extras_is_nouveau() ) {
+	} elseif ( ! communitykit_is_nouveau() ) {
 		tg_assert( 0 === strpos( $answer['body'], '-1<div' ) && false !== strpos( $answer['body'], esc_html( $sentence ) ), '-1 and the notice: ' . $action, $answer['body'] );
 	} else {
 		tg_assert( is_array( $json ) && false === $json['success'] && false !== strpos( $json['data']['feedback'], $sentence ), 'JSON with feedback: ' . $action, $answer['body'] );
 	}
 }
-foreach ( array_merge( $refused_posts, array( 'buddy_extras_link_preview_remove' ) ) as $action ) {
+foreach ( array_merge( $refused_posts, array( 'communitykit_link_preview_remove' ) ) as $action ) {
 	$GLOBALS['bp']->template_message = '';
 	$answer                          = tg_ajax( $action, $n, 'admin_post_' );
 	tg_assert( $answer['ended'] && '' !== $answer['to'] && $GLOBALS['bp']->template_message === $sentence, 'admin-post refused with a notice and a redirect: ' . $action, $answer );
 }
-foreach ( array_keys( array_filter( buddy_extras_gate_rules( 'ajax' ), function ( $rule ) { return true === $rule; } ) ) as $action ) { // phpcs:ignore Squiz.Functions.MultiLineFunctionDeclaration, Generic.Functions.OpeningFunctionBraceKernighanRitchie, Generic.Formatting.DisallowMultipleStatements -- Short.
+foreach ( array_keys( array_filter( communitykit_gate_rules( 'ajax' ), function ( $rule ) { return true === $rule; } ) ) as $action ) { // phpcs:ignore Squiz.Functions.MultiLineFunctionDeclaration, Generic.Functions.OpeningFunctionBraceKernighanRitchie, Generic.Formatting.DisallowMultipleStatements -- Short.
 	tg_assert( ! tg_ajax( $action, $n )['ended'], 'AJAX passes while suspended: ' . $action );
 }
-tg_assert( ! tg_ajax( 'buddy_extras_report', $n, 'admin_post_' )['ended'], 'Reporting without JavaScript passes' );
+tg_assert( ! tg_ajax( 'communitykit_report', $n, 'admin_post_' )['ended'], 'Reporting without JavaScript passes' );
 
 // Decided by what the request is about.
 $mixed = array(
@@ -735,9 +735,9 @@ tg_assert( tg_ajax( 'new_community_thing' )['ended'], 'An unknown action of Budd
 $allow = function ( $rules, $kind ) {
 	return 'ajax' === $kind ? $rules + array( 'new_community_thing' => true ) : $rules;
 };
-add_filter( 'buddy_extras_suspended_allowed_actions', $allow, 10, 2 );
+add_filter( 'communitykit_suspended_allowed_actions', $allow, 10, 2 );
 tg_assert( ! tg_ajax( 'new_community_thing' )['ended'], 'The filter lets it pass' );
-remove_filter( 'buddy_extras_suspended_allowed_actions', $allow, 10 );
+remove_filter( 'communitykit_suspended_allowed_actions', $allow, 10 );
 
 // Links and forms: component, action, variables, query, form.
 $pages = array(
@@ -779,10 +779,10 @@ $pages = array(
 	'privacy answers'        => array( true, 'settings', 'privacy', array(), array(), $n ),
 	'mark notifications'     => array( true, 'notifications', 'unread', array(), $n, array() ),
 	'delete notifications'   => array( true, 'notifications', 'bulk-manage', array(), array(), array( 'notifications_bulk_nonce' => 'x' ) ),
-	'bookmark link'          => array( false, '', '', array(), array( 'buddy_extras_bookmark' => '1' ) + $n, array() ),
-	'pin link'               => array( false, '', '', array(), array( 'buddy_extras_pin' => '1' ) + $n, array() ),
-	'follow link'            => array( false, '', '', array(), array( 'buddy_extras_follow' => 'follow', 'member' => (string) $ann ) + $n, array() ),
-	'album form'             => array( false, 'photos', 'albums', array(), array(), array( 'buddy_extras_album_action' => 'save' ) + $n ),
+	'bookmark link'          => array( false, '', '', array(), array( 'communitykit_bookmark' => '1' ) + $n, array() ),
+	'pin link'               => array( false, '', '', array(), array( 'communitykit_pin' => '1' ) + $n, array() ),
+	'follow link'            => array( false, '', '', array(), array( 'communitykit_follow' => 'follow', 'member' => (string) $ann ) + $n, array() ),
+	'album form'             => array( false, 'photos', 'albums', array(), array(), array( 'mediakit_bp_album_action' => 'save' ) + $n ),
 	'forum favorite'         => array( false, 'forums', 'favorites', array(), array( 'action' => 'bbp_favorite_add', 'object_id' => '1' ) + $n, array() ),
 	'form on another page'   => array( true, '', '', array(), array(), $n ),
 );
@@ -802,9 +802,9 @@ foreach ( array( $sue, $fay ) as $me ) {
 }
 tg_as( $sue );
 // Blocking by link and form, with a real nonce; a made-up one opens nothing.
-$block = array( 'buddy_extras_privacy' => 'mute', 'member' => (string) $ann, '_buddy_extras_privacy_nonce' => wp_create_nonce( 'buddy_extras_privacy_' . $ann ) );
+$block = array( 'communitykit_privacy' => 'mute', 'member' => (string) $ann, '_communitykit_privacy_nonce' => wp_create_nonce( 'communitykit_privacy_' . $ann ) );
 tg_assert( ! tg_page( 'activity', '', array(), $block )['ended'], 'Muting by a link passes' );
-$block['_buddy_extras_privacy_nonce'] = 'false';
+$block['_communitykit_privacy_nonce'] = 'false';
 tg_assert( tg_page( 'activity', 'post', array(), array(), $block + array( '_wpnonce_post_update' => 'x' ) )['ended'], 'A post does not slip through as a mute' );
 
 // A tab another plugin added to the profile is its own matter.
@@ -831,7 +831,7 @@ if ( $forum ) {
 	foreach ( $forum_actions as $passes => $actions ) {
 		foreach ( $actions as $action ) {
 			$run = function () use ( $action ) {
-				buddy_extras_gate_bbpress( $action );
+				communitykit_gate_bbpress( $action );
 			};
 			tg_as( $sue );
 			tg_assert( ! tg_request( $run )['ended'] === (bool) $passes, 'bbPress, ' . ( $passes ? 'passes: ' : 'refused: ' ) . $action );
@@ -843,7 +843,7 @@ if ( $forum ) {
 	foreach ( array( $things[ $sue ]['topic'] => true, $ann_topic => false ) as $topic_id => $passes ) {
 		$_GET     = array( 'sub_action' => 'trash' );
 		$_REQUEST = array( 'topic_id' => (string) $topic_id );
-		tg_assert( buddy_extras_gate_refuses_bbpress( 'bbp_toggle_topic_trash' ) !== $passes, 'Only an own topic can go in the Trash' );
+		tg_assert( communitykit_gate_refuses_bbpress( 'bbp_toggle_topic_trash' ) !== $passes, 'Only an own topic can go in the Trash' );
 		$_GET     = array();
 		$_REQUEST = array();
 	}
@@ -880,7 +880,7 @@ $calls = array(
 );
 $said  = function ( $response ) use ( $sentence ) {
 	$data = $response->get_data();
-	return 403 === $response->get_status() && is_array( $data ) && 'buddy_extras_suspended' === ( $data['code'] ?? '' ) && $sentence === $data['message'];
+	return 403 === $response->get_status() && is_array( $data ) && 'communitykit_suspended' === ( $data['code'] ?? '' ) && $sentence === $data['message'];
 };
 foreach ( array( $sue, $fay ) as $me ) {
 	tg_as( $me );
@@ -922,10 +922,10 @@ unset( $_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'] );
 tg_as( $sue );
 $mine = $things[ $sue ];
 tg_assert( bp_activity_delete( array( 'id' => $mine['post2'] ) ) && null === tg_activity( $mine['post2'] ), 'Deletes an own post' );
-tg_assert( buddy_extras_privacy_do( 'mute', $ann ) && buddy_extras_privacy_do( 'unmute', $ann ), 'Mutes and unmutes' );
-tg_assert( buddy_extras_privacy_do( 'block', $ann ) && buddy_extras_member_relation_exists( $sue, $ann, 'block' ) && buddy_extras_privacy_do( 'unblock', $ann ), 'Blocks and unblocks' );
+tg_assert( communitykit_privacy_do( 'mute', $ann ) && communitykit_privacy_do( 'unmute', $ann ), 'Mutes and unmutes' );
+tg_assert( communitykit_privacy_do( 'block', $ann ) && communitykit_member_relation_exists( $sue, $ann, 'block' ) && communitykit_privacy_do( 'unblock', $ann ), 'Blocks and unblocks' );
 if ( $pro ) {
-	$report = buddy_extras_moderation_report( $sue, 'activity', $post, 'spam' );
+	$report = communitykit_moderation_report( $sue, 'activity', $post, 'spam' );
 	tg_assert( ! is_wp_error( $report ) && $report, 'Reports', $report );
 }
 wp_update_user( array( 'ID' => $sue, 'user_pass' => 'gate-new-password', 'user_email' => 'gatenew@example.invalid', 'display_name' => 'Not this' ) );
@@ -943,8 +943,8 @@ tg_assert( BP_Notifications_Notification::delete( array( 'id' => $star ) ) > 0, 
  * ---------------------------------------------------------------------------
  */
 // Policy texts belong to wp-admin only: outside it WordPress writes a notice for each.
-remove_action( 'admin_init', 'buddy_extras_gifs_privacy_policy' );
-remove_action( 'admin_init', 'buddy_media_privacy_policy' );
+remove_action( 'admin_init', 'communitykit_gifs_privacy_policy' );
+remove_action( 'admin_init', 'mediakit_bp_privacy_policy' );
 remove_action( 'admin_init', array( 'WP_Privacy_Policy_Content', 'add_suggested_content' ), 1 );
 do_action( 'admin_init' );
 $source = function ( $dir, $pattern, $group_no = 1 ) {
@@ -963,7 +963,7 @@ $bp_dir = $GLOBALS['bp']->plugin_dir;
 // sources register elsewhere (the other template pack, other screens).
 $actions = array();
 foreach ( array_keys( $GLOBALS['wp_filter'] ) as $hook ) {
-	if ( preg_match( '/^(wp_ajax_|admin_post_)(?!nopriv)(.+)$/', $hook, $match ) && buddy_extras_gate_is_community_hook( $hook ) ) {
+	if ( preg_match( '/^(wp_ajax_|admin_post_)(?!nopriv)(.+)$/', $hook, $match ) && communitykit_gate_is_community_hook( $hook ) ) {
 		$actions[] = $match[2];
 	}
 }
@@ -974,16 +974,16 @@ $actions = array_merge(
 	$source( $bp_dir . 'bp-templates/bp-legacy', '/\'([a-z_]+)\'\s*=>\s*\'bp_legacy_theme_/' ),
 	$source( $bp_dir, '/[\'"]wp_ajax_(?!nopriv)([a-z_]+)[\'"]\s*,/' ),
 	function_exists( 'bbpress' ) ? $source( bbpress()->includes_dir, '/[\'"]wp_ajax_(?!nopriv)([a-z_]+)[\'"]\s*,/' ) : array(),
-	$source( BUDDY_EXTRAS_DIR . 'includes', '/[\'"](?:wp_ajax|admin_post)_(?!nopriv)([a-z_]+[a-z])[\'"]\s*,/' ),
-	$pro ? $source( BUDDY_EXTRAS_PRO_DIR . 'includes', '/[\'"](?:wp_ajax|admin_post)_(?!nopriv)([a-z_]+[a-z])[\'"]\s*,/' ) : array()
+	$source( COMMUNITYKIT_DIR . 'includes', '/[\'"](?:wp_ajax|admin_post)_(?!nopriv)([a-z_]+[a-z])[\'"]\s*,/' ),
+	$pro ? $source( COMMUNITYKIT_PRO_DIR . 'includes', '/[\'"](?:wp_ajax|admin_post)_(?!nopriv)([a-z_]+[a-z])[\'"]\s*,/' ) : array()
 );
-$known   = array_merge( array_keys( buddy_extras_gate_rules( 'ajax' ) ), $refused_ajax, $refused_posts, $site_tools, array( 'new_community_thing' ) );
-$known[] = 'buddy_media_photo_upload'; // Another plugin's: Posting Rules looks at it first, and it asks the permission "upload photos" above.
+$known   = array_merge( array_keys( communitykit_gate_rules( 'ajax' ) ), $refused_ajax, $refused_posts, $site_tools, array( 'new_community_thing' ) );
+$known[] = 'mediakit_bp_photo_upload'; // Another plugin's: Posting Rules looks at it first, and it asks the permission "upload photos" above.
 $known[] = 'thumbnail_html'; // No action: WordPress's filter admin_post_thumbnail_html, for the "Featured image" box.
 foreach ( array_unique( $actions ) as $action ) {
 	tg_assert( in_array( $action, $known, true ), 'AJAX action is on a list (docs/foundation/safety.md, "What a suspension stops"): ' . $action );
 }
-tg_assert( array() === array_intersect( $refused_ajax, array_keys( buddy_extras_gate_rules( 'ajax' ) ) ), 'No action is on two lists' );
+tg_assert( array() === array_intersect( $refused_ajax, array_keys( communitykit_gate_rules( 'ajax' ) ) ), 'No action is on two lists' );
 
 // REST routes that write.
 $refused_rest = array(
@@ -995,11 +995,11 @@ $refused_rest = array(
 	'WRITE components', 'WRITE members', 'WRITE notifications', 'WRITE sitewide-notices', 'WRITE sitewide-notices/{id}', 'DELETE sitewide-notices/{id}', 'WRITE xprofile/fields', 'WRITE xprofile/fields/{id}', 'DELETE xprofile/fields/{id}', 'WRITE xprofile/groups', 'WRITE xprofile/groups/{id}', 'DELETE xprofile/groups/{id}', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of routes.
 	'WRITE signup', 'WRITE signup/{id}', 'DELETE signup/{id}', 'WRITE signup/activate/{id}', 'WRITE signup/resend', 'WRITE blogs', 'WRITE blogs/{id}/avatar', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine -- A list of routes.
 );
-$known_rest   = array_merge( $refused_rest, array_keys( buddy_extras_gate_rules( 'rest' ) ) );
+$known_rest   = array_merge( $refused_rest, array_keys( communitykit_gate_rules( 'rest' ) ) );
 $seen         = 0;
 foreach ( rest_get_server()->get_routes() as $route => $handlers ) {
 	foreach ( $handlers as $handler ) {
-		$ours = 0 === strpos( $route, '/buddypress/v' ) || preg_match( '#^/wp/v\d+/comments#', $route ) || ( 0 !== strpos( $route, '/wp/' ) && isset( $handler['callback'] ) && buddy_extras_gate_is_community_callback( $handler['callback'] ) );
+		$ours = 0 === strpos( $route, '/buddypress/v' ) || preg_match( '#^/wp/v\d+/comments#', $route ) || ( 0 !== strpos( $route, '/wp/' ) && isset( $handler['callback'] ) && communitykit_gate_is_community_callback( $handler['callback'] ) );
 		foreach ( $ours ? array_keys( array_filter( (array) $handler['methods'] ) ) : array() as $method ) {
 			if ( in_array( $method, array( 'GET', 'HEAD' ), true ) ) {
 				continue;
@@ -1016,24 +1016,24 @@ tg_assert( $seen > 50, 'The site has many routes that write', $seen );
 // What answers pages. Each callback reads, belongs to a page rule, or is
 // refused because no rule lets its page through.
 $page_callbacks = array(
-	'read'    => array( 'buddy_extras_safety_page_screen', 'bp_activity_action_favorites_feed', 'bp_activity_action_friends_feed', 'bp_activity_action_mentions_feed', 'bp_activity_action_my_groups_feed', 'bp_activity_action_permalink_router', 'bp_activity_action_personal_feed', 'bp_activity_action_sitewide_feed', 'bp_activity_remove_screen_notifications_for_non_mentions', 'bp_activity_screen_index', 'bp_activity_screen_single_activity_permalink', 'bp_blogs_redirect_to_random_blog', 'bp_blogs_screen_index', 'bp_core_get_random_member', 'bp_core_setup_message', 'bp_groups_group_access_protection', 'bp_members_mark_read_accepted_invitation_notification', 'bp_members_screen_display_profile', 'bp_members_screen_index', 'bp_settings_remove_email_subnav', 'groups_action_group_feed', 'groups_action_redirect_to_random_group', 'groups_directory_groups_setup', 'groups_screen_group_activity_permalink', 'buddy_extras_feed_legacy_start_scope', 'buddy_extras_gate_page', 'buddy_extras_hashtags_screen', 'buddy_extras_hashtags_search_redirect', 'buddy_extras_member_privacy_compose', 'buddy_extras_privacy_action_friend_request', 'buddy_extras_member_privacy_action_request', 'buddy_extras_tabs_apply_on_screens', 'buddy_extras_tabs_missing_group_default', 'buddy_extras_member_privacy_closed_screen', 'bp_core_screen_signup', 'bp_core_screen_activation', 'bp_members_action_activate_account', 'BP_Nouveau::neutralize_core_template_notices', 'BP_Nouveau::setup_directory_nav' ),
-	'allowed' => array( 'bp_activity_action_delete_activity', 'bp_messages_action_bulk_manage', 'bp_messages_action_dismiss_notice', 'bp_messages_action_exit_thread', 'bp_messages_action_mark_read', 'bp_messages_action_mark_unread', 'bp_messages_star_action_handler', 'bp_messages_star_bulk_manage_handler', 'messages_action_bulk_delete', 'messages_action_delete_message', 'bp_notifications_action_bulk_manage', 'bp_notifications_action_delete', 'bp_notifications_action_mark_read', 'bp_notifications_action_mark_unread', 'bp_settings_action_capabilities', 'bp_settings_action_data', 'bp_settings_action_delete_account', 'bp_settings_action_general', 'bp_settings_action_notifications', 'bp_settings_verify_email_change', 'bp_xprofile_action_settings', 'friends_action_remove_friend', 'groups_action_leave_group', 'buddy_extras_member_privacy_handle_save', 'buddy_extras_notification_prefs_handle_save', 'buddy_extras_privacy_handle_request' ),
+	'read'    => array( 'communitykit_safety_page_screen', 'bp_activity_action_favorites_feed', 'bp_activity_action_friends_feed', 'bp_activity_action_mentions_feed', 'bp_activity_action_my_groups_feed', 'bp_activity_action_permalink_router', 'bp_activity_action_personal_feed', 'bp_activity_action_sitewide_feed', 'bp_activity_remove_screen_notifications_for_non_mentions', 'bp_activity_screen_index', 'bp_activity_screen_single_activity_permalink', 'bp_blogs_redirect_to_random_blog', 'bp_blogs_screen_index', 'bp_core_get_random_member', 'bp_core_setup_message', 'bp_groups_group_access_protection', 'bp_members_mark_read_accepted_invitation_notification', 'bp_members_screen_display_profile', 'bp_members_screen_index', 'bp_settings_remove_email_subnav', 'groups_action_group_feed', 'groups_action_redirect_to_random_group', 'groups_directory_groups_setup', 'groups_screen_group_activity_permalink', 'communitykit_feed_legacy_start_scope', 'communitykit_gate_page', 'communitykit_hashtags_screen', 'communitykit_hashtags_search_redirect', 'communitykit_member_privacy_compose', 'communitykit_privacy_action_friend_request', 'communitykit_member_privacy_action_request', 'communitykit_tabs_apply_on_screens', 'communitykit_tabs_missing_group_default', 'communitykit_member_privacy_closed_screen', 'bp_core_screen_signup', 'bp_core_screen_activation', 'bp_members_action_activate_account', 'BP_Nouveau::neutralize_core_template_notices', 'BP_Nouveau::setup_directory_nav' ),
+	'allowed' => array( 'bp_activity_action_delete_activity', 'bp_messages_action_bulk_manage', 'bp_messages_action_dismiss_notice', 'bp_messages_action_exit_thread', 'bp_messages_action_mark_read', 'bp_messages_action_mark_unread', 'bp_messages_star_action_handler', 'bp_messages_star_bulk_manage_handler', 'messages_action_bulk_delete', 'messages_action_delete_message', 'bp_notifications_action_bulk_manage', 'bp_notifications_action_delete', 'bp_notifications_action_mark_read', 'bp_notifications_action_mark_unread', 'bp_settings_action_capabilities', 'bp_settings_action_data', 'bp_settings_action_delete_account', 'bp_settings_action_general', 'bp_settings_action_notifications', 'bp_settings_verify_email_change', 'bp_xprofile_action_settings', 'friends_action_remove_friend', 'groups_action_leave_group', 'communitykit_member_privacy_handle_save', 'communitykit_notification_prefs_handle_save', 'communitykit_privacy_handle_request' ),
 	// Posting Rules' three are refusals themselves, on pages the gate has refused before them.
-	'refused' => array( 'buddy_extras_posting_rules_action_request', 'buddy_extras_posting_rules_action_message', 'buddy_extras_posting_rules_action_create_group', 'bp_activity_action_mark_favorite', 'bp_activity_action_post_comment', 'bp_activity_action_post_update', 'bp_activity_action_remove_favorite', 'bp_activity_action_spam_activity', 'bp_blogs_screen_create_a_blog', 'bp_members_action_delete_avatar', 'bp_members_invitations_action_bulk_manage', 'bp_messages_action_create_message', 'bp_messages_action_edit_notice', 'messages_action_conversation', 'messages_screen_conversation', 'friends_action_add_friend', 'groups_action_create_group', 'groups_action_join_group', 'groups_remove_group_invite', 'groups_screen_group_admin_avatar', 'groups_screen_group_admin_cover_image', 'groups_screen_group_admin_delete_group', 'groups_screen_group_admin_edit_details', 'groups_screen_group_admin_manage_members', 'groups_screen_group_admin_requests', 'groups_screen_group_admin_settings', 'buddy_extras_bookmarks_link_action', 'buddy_extras_following_nojs_action', 'buddy_extras_pinned_posts_link_action', 'BBP_BuddyPress_Members::engagements_handler' ),
-	// Checked by the tab they are on (buddy_extras_gate_is_foreign_screen()).
-	'screens' => array( 'BBP_Forums_Group_Extension::_register' ),
+	'refused' => array( 'communitykit_posting_rules_action_request', 'communitykit_posting_rules_action_message', 'communitykit_posting_rules_action_create_group', 'bp_activity_action_mark_favorite', 'bp_activity_action_post_comment', 'bp_activity_action_post_update', 'bp_activity_action_remove_favorite', 'bp_activity_action_spam_activity', 'bp_blogs_screen_create_a_blog', 'bp_members_action_delete_avatar', 'bp_members_invitations_action_bulk_manage', 'bp_messages_action_create_message', 'bp_messages_action_edit_notice', 'messages_action_conversation', 'messages_screen_conversation', 'friends_action_add_friend', 'groups_action_create_group', 'groups_action_join_group', 'groups_remove_group_invite', 'groups_screen_group_admin_avatar', 'groups_screen_group_admin_cover_image', 'groups_screen_group_admin_delete_group', 'groups_screen_group_admin_edit_details', 'groups_screen_group_admin_manage_members', 'groups_screen_group_admin_requests', 'groups_screen_group_admin_settings', 'communitykit_bookmarks_link_action', 'communitykit_following_nojs_action', 'communitykit_pinned_posts_link_action', 'BBP_BuddyPress_Members::engagements_handler' ),
+	// Checked by the tab they are on (communitykit_gate_is_foreign_screen()).
+	'screens' => array( 'BBP_Forums_Group_Extension::_register', 'CommunityKit_Points_Group_Tab::_register' ),
 );
 $known_pages = array_merge( ...array_values( $page_callbacks ) );
 $callbacks   = array_merge(
 	$source( $bp_dir, '/add_action\(\s*\'bp_(?:actions|screens)\',\s*\'([a-z_]+)\'/' ),
-	$source( BUDDY_EXTRAS_DIR . 'includes', '/add_action\(\s*\'bp_(?:actions|screens)\',\s*\'([a-z_]+)\'/' ),
-	$pro ? $source( BUDDY_EXTRAS_PRO_DIR . 'includes', '/add_action\(\s*\'bp_(?:actions|screens)\',\s*\'([a-z_]+)\'/' ) : array()
+	$source( COMMUNITYKIT_DIR . 'includes', '/add_action\(\s*\'bp_(?:actions|screens)\',\s*\'([a-z_]+)\'/' ),
+	$pro ? $source( COMMUNITYKIT_PRO_DIR . 'includes', '/add_action\(\s*\'bp_(?:actions|screens)\',\s*\'([a-z_]+)\'/' ) : array()
 );
 foreach ( array( 'bp_actions', 'bp_screens' ) as $hook ) {
 	foreach ( $GLOBALS['wp_filter'][ $hook ]->callbacks as $at ) {
 		foreach ( $at as $callback ) {
 			$callback = $callback['function'];
-			if ( ! $callback instanceof Closure && buddy_extras_gate_is_community_callback( $callback ) ) {
+			if ( ! $callback instanceof Closure && communitykit_gate_is_community_callback( $callback ) ) {
 				$callbacks[] = is_array( $callback ) ? ( is_object( $callback[0] ) ? get_class( $callback[0] ) : $callback[0] ) . '::' . $callback[1] : $callback;
 			}
 		}
@@ -1045,7 +1045,7 @@ foreach ( array_unique( $callbacks ) as $callback ) {
 
 // bbPress's actions by name.
 if ( $forum ) {
-	$known_forum = array_merge( $forum_actions[0], $forum_actions[1], array_keys( buddy_extras_gate_rules( 'bbpress' ) ), array( 'bbp_toggle_topic_spam', 'bbp_toggle_topic_super', 'bbp_toggle_topic_approve', 'bbp_toggle_reply_approve', 'bbp_toggle_forum_close' ) );
+	$known_forum = array_merge( $forum_actions[0], $forum_actions[1], array_keys( communitykit_gate_rules( 'bbpress' ) ), array( 'bbp_toggle_topic_spam', 'bbp_toggle_topic_super', 'bbp_toggle_topic_approve', 'bbp_toggle_reply_approve', 'bbp_toggle_forum_close' ) );
 	$named       = array_merge(
 		$source( bbpress()->includes_dir, '/\'(bbp[-_][a-z_-]+)\'\s*(?:!==|===)\s*\$action/' ),
 		$source( bbpress()->includes_dir, '/\'(bbp_toggle_(?:topic|reply)_(?!handler|missing|permission|admin)[a-z]+)\'/' )
@@ -1063,17 +1063,17 @@ if ( $forum ) {
 tg_as( $sue );
 ( new WP_User( $sue ) )->set_role( $moderators );
 tg_as( $sue );
-tg_assert( ! buddy_extras_is_suspended( $sue ) && ! tg_ajax( 'buddy_extras_react', $n )['ended'] && is_int( bp_activity_post_update( array( 'user_id' => $sue, 'content' => 'As a moderator' ) ) ), 'Free at once as a moderator' );
+tg_assert( ! communitykit_is_suspended( $sue ) && ! tg_ajax( 'communitykit_react', $n )['ended'] && is_int( bp_activity_post_update( array( 'user_id' => $sue, 'content' => 'As a moderator' ) ) ), 'Free at once as a moderator' );
 ( new WP_User( $sue ) )->set_role( 'subscriber' );
 tg_as( $sue );
-tg_assert( tg_ajax( 'buddy_extras_react', $n )['ended'], 'And held again without the role' );
+tg_assert( tg_ajax( 'communitykit_react', $n )['ended'], 'And held again without the role' );
 
-update_user_meta( $sue, BUDDY_EXTRAS_SUSPENDED_META, array( 'id' => $done, 'until' => 0 ) );
-tg_assert( 'Your account is suspended until a moderator lifts the suspension.' === buddy_extras_suspension_sentence( $sue ), 'Without an end the sentence says so' );
+update_user_meta( $sue, COMMUNITYKIT_SUSPENDED_META, array( 'id' => $done, 'until' => 0 ) );
+tg_assert( 'Your account is suspended until a moderator lifts the suspension.' === communitykit_suspension_sentence( $sue ), 'Without an end the sentence says so' );
 
-update_user_meta( $sue, BUDDY_EXTRAS_SUSPENDED_META, array( 'id' => $done, 'until' => time() - 1 ) );
-tg_assert( ! tg_ajax( 'buddy_extras_react', $n )['ended'] && is_int( bp_activity_post_update( array( 'user_id' => $sue, 'content' => 'Back again' ) ) ), 'The next request after the end works, without a job' );
-tg_assert( '' === get_user_meta( $sue, BUDDY_EXTRAS_SUSPENDED_META, true ), 'And the state is gone' );
+update_user_meta( $sue, COMMUNITYKIT_SUSPENDED_META, array( 'id' => $done, 'until' => time() - 1 ) );
+tg_assert( ! tg_ajax( 'communitykit_react', $n )['ended'] && is_int( bp_activity_post_update( array( 'user_id' => $sue, 'content' => 'Back again' ) ) ), 'The next request after the end works, without a job' );
+tg_assert( '' === get_user_meta( $sue, COMMUNITYKIT_SUSPENDED_META, true ), 'And the state is gone' );
 
 // An account can be deleted while suspended, likes and friendships too.
 tg_as( $mia );

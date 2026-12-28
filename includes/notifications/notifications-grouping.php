@@ -12,7 +12,7 @@
  * change, and they show on their own once read. Loaded only while the
  * module is active.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -26,10 +26,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_notification_prefs_grouping_setup() {
-	add_filter( 'bp_after_has_notifications_parse_args', 'buddy_extras_notification_prefs_grouping_arm' );
-	add_filter( 'bp_notifications_get_where_conditions', 'buddy_extras_notification_prefs_grouping_where', 20, 2 );
-	add_filter( 'buddy_extras_notification_format_data', 'buddy_extras_notification_prefs_grouping_data', 10, 2 );
+function communitykit_notification_prefs_grouping_setup() {
+	add_filter( 'bp_after_has_notifications_parse_args', 'communitykit_notification_prefs_grouping_arm' );
+	add_filter( 'bp_notifications_get_where_conditions', 'communitykit_notification_prefs_grouping_where', 20, 2 );
+	add_filter( 'communitykit_notification_format_data', 'communitykit_notification_prefs_grouping_data', 10, 2 );
 }
 
 /**
@@ -39,10 +39,10 @@ function buddy_extras_notification_prefs_grouping_setup() {
  *
  * @return array<string, array> Event id => its arguments.
  */
-function buddy_extras_notification_prefs_grouped_events() {
+function communitykit_notification_prefs_grouped_events() {
 	$events = array();
-	foreach ( buddy_extras_notification_events() as $event => $args ) {
-		if ( $args['group'] && buddy_extras_notification_event_active( $event ) ) {
+	foreach ( communitykit_notification_events() as $event => $args ) {
+		if ( $args['group'] && communitykit_notification_event_active( $event ) ) {
 			$events[ $event ] = $args;
 		}
 	}
@@ -55,7 +55,7 @@ function buddy_extras_notification_prefs_grouped_events() {
 	 *
 	 * @param array $events Event id => its arguments.
 	 */
-	return (array) apply_filters( 'buddy_extras_notification_prefs_grouped_events', $events );
+	return (array) apply_filters( 'communitykit_notification_prefs_grouped_events', $events );
 }
 
 /**
@@ -68,11 +68,11 @@ function buddy_extras_notification_prefs_grouped_events() {
  * @param mixed $args bp_has_notifications() arguments.
  * @return mixed
  */
-function buddy_extras_notification_prefs_grouping_arm( $args ) {
-	$GLOBALS['buddy_extras_notification_prefs_grouping'] = 0;
+function communitykit_notification_prefs_grouping_arm( $args ) {
+	$GLOBALS['communitykit_notification_prefs_grouping'] = 0;
 
 	if ( is_array( $args ) && ! empty( $args['user_id'] ) && ! empty( $args['is_new'] ) && empty( $args['component_action'] ) && empty( $args['id'] ) ) {
-		$GLOBALS['buddy_extras_notification_prefs_grouping'] = 2;
+		$GLOBALS['communitykit_notification_prefs_grouping'] = 2;
 	}
 
 	return $args;
@@ -88,18 +88,18 @@ function buddy_extras_notification_prefs_grouping_arm( $args ) {
  * @param mixed $args       Query arguments.
  * @return mixed
  */
-function buddy_extras_notification_prefs_grouping_where( $conditions, $args ) {
-	if ( empty( $GLOBALS['buddy_extras_notification_prefs_grouping'] ) || ! is_array( $conditions ) || ! is_array( $args ) || empty( $args['user_id'] ) ) {
+function communitykit_notification_prefs_grouping_where( $conditions, $args ) {
+	if ( empty( $GLOBALS['communitykit_notification_prefs_grouping'] ) || ! is_array( $conditions ) || ! is_array( $args ) || empty( $args['user_id'] ) ) {
 		return $conditions;
 	}
 
-	--$GLOBALS['buddy_extras_notification_prefs_grouping'];
+	--$GLOBALS['communitykit_notification_prefs_grouping'];
 
 	global $wpdb;
 	$table   = buddypress()->notifications->table_name;
 	$user_id = (int) ( is_array( $args['user_id'] ) ? reset( $args['user_id'] ) : $args['user_id'] );
 
-	foreach ( buddy_extras_notification_prefs_grouped_events() as $event ) {
+	foreach ( communitykit_notification_prefs_grouped_events() as $event ) {
 		$group_by = 'activity' === $event['item_type'] ? 'GROUP BY bxn.item_id' : '';
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table name is BuddyPress's and the GROUP BY a constant; the values are prepared.
 		$conditions[] = $wpdb->prepare(
@@ -123,11 +123,11 @@ function buddy_extras_notification_prefs_grouping_where( $conditions, $args ) {
  *
  * @since 1.5.0
  *
- * @param array $data See buddy_extras_notification_format().
+ * @param array $data See communitykit_notification_format().
  * @param array $args The event.
  * @return array
  */
-function buddy_extras_notification_prefs_grouping_data( $data, $args ) {
+function communitykit_notification_prefs_grouping_data( $data, $args ) {
 	if ( empty( $args['group'] ) || 'string' !== $data['format'] || 1 !== (int) $data['total'] || empty( $data['notification_id'] ) || empty( $data['recipient_id'] ) ) {
 		return $data;
 	}

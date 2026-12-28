@@ -16,11 +16,11 @@ const tag = uniq('bm');
 
 /** Whether the member saved the post (asked over the bridge). */
 const saved = (user, id) => php(
-	'wp_cache_flush(); return null !== buddy_extras_content_relation_get( (int) $args[0], "activity", (int) $args[1], "bookmark" );',
+	'wp_cache_flush(); return null !== communitykit_content_relation_get( (int) $args[0], "activity", (int) $args[1], "bookmark" );',
 	[user, id]
 );
 
-const saveButton = (page, id) => page.locator('#activity-' + id + ' [data-buddy-extras-action="bookmark"]');
+const saveButton = (page, id) => page.locator('#activity-' + id + ' [data-communitykit-action="bookmark"]');
 
 test.beforeAll(() => {
 	[A, B] = createMembers(2, 'e2ebm');
@@ -83,16 +83,16 @@ test('a member saves a post from the stream, finds it under Saved and unsaves it
 });
 
 test('the Save link works without JavaScript and refuses a forged link', { tag: '@slow' }, async ({ as }) => {
-	php('buddy_extras_content_relation_remove( (int) $args[0], "activity", (int) $args[1], "bookmark" ); return true;', [B.id, post]);
+	php('communitykit_content_relation_remove( (int) $args[0], "activity", (int) $args[1], "bookmark" ); return true;', [B.id, post]);
 	const page = await as(B);
 	await page.goto('/activity/');
 	const href = await saveButton(page, post).getAttribute('href');
 	expect(href).toContain('_wpnonce=');
 	await page.goto(href);
 	await expect.poll(() => saved(B.id, post)).toBe(true);
-	expect(new URL(page.url()).searchParams.get('buddy_extras_bookmark'), 'redirected back').toBeNull();
+	expect(new URL(page.url()).searchParams.get('communitykit_bookmark'), 'redirected back').toBeNull();
 
-	const forged = href.replace(/_wpnonce=[^&]+/, '_wpnonce=forged').replace('buddy_extras_save=1', 'buddy_extras_save=0');
+	const forged = href.replace(/_wpnonce=[^&]+/, '_wpnonce=forged').replace('communitykit_save=1', 'communitykit_save=0');
 	const response = await page.goto(forged);
 	expect(response.status()).toBe(403);
 	expect(saved(B.id, post), 'still saved after the forged link').toBe(true);
@@ -104,7 +104,7 @@ test('module off: no Save button and no Saved tab', async ({ as }) => {
 		const page = await as(B);
 		await page.goto('/activity/');
 		await expect(page.locator('#activity-' + post)).toBeVisible();
-		await expect(page.locator('[data-buddy-extras-action="bookmark"]')).toHaveCount(0);
+		await expect(page.locator('[data-communitykit-action="bookmark"]')).toHaveCount(0);
 		await page.goto(B.url + '/activity/');
 		await expect(page.locator('a[href$="/activity/saved/"]')).toHaveCount(0);
 		const html = await page.content();
@@ -120,7 +120,7 @@ test('a post for friends: a friend saves it and keeps it while it is closed, a s
 	makeFriends(A.id, F.id);
 	const text = 'Bookmarks for friends ' + tag;
 	const limited = postUpdate(A.id, text);
-	const level = (value) => expect(php('return buddy_extras_change_activity_audience( (int) $args[0], $args[1], array( "force" => true ) );', [limited, value])).toBe(true);
+	const level = (value) => expect(php('return communitykit_change_activity_audience( (int) $args[0], $args[1], array( "force" => true ) );', [limited, value])).toBe(true);
 	level('friends');
 	try {
 		const stranger = await as(B);

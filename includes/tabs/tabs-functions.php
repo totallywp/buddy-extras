@@ -5,8 +5,8 @@
  * a profile or a group opens on. Replaces the BuddyPress Reorder Tabs plugin
  * (BuddyBoss, bp-reorder-tabs 2.0.1).
  *
- * The order is stored in the option buddy_extras_tabs (see
- * buddy_extras_tabs_get_config()), as lists of tab keys: a profile tab's key
+ * The order is stored in the option communitykit_tabs (see
+ * communitykit_tabs_get_config()), as lists of tab keys: a profile tab's key
  * is the id of the BuddyPress component that adds it (xprofile for
  * "Profile", activity, friends, forums for bbPress, ...), falling back to
  * its slug for tabs without one, and `photos` for Extras' Photos tab
@@ -18,15 +18,15 @@
  * still matches it.
  *
  * Tabs the stored order doesn't know (a plugin activated later) keep their
- * place relative to the known ones (buddy_extras_tabs_merge_order()); stored
+ * place relative to the known ones (communitykit_tabs_merge_order()); stored
  * tabs that are gone are skipped and come back in their place.
  *
  * The functions without "apply" or "record" in their name have no side
  * effects and are loaded whenever BuddyPress is active (the settings page
  * and the copy from the old plugin use them); the hooks are added by
- * buddy_extras_tabs_setup(), while the module is on.
+ * communitykit_tabs_setup(), while the module is on.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.2.0
  */
 
@@ -38,13 +38,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Option with the tab order, the default tabs and the Toolbar switch.
  */
-const BUDDY_EXTRAS_TABS_OPTION = 'bc_extras_tabs';
+const COMMUNITYKIT_TABS_OPTION = 'communitykit_tabs';
 
 /**
  * Option with the tabs seen on the site (labels and their natural order),
  * for the settings page: not autoloaded.
  */
-const BUDDY_EXTRAS_TABS_SEEN_OPTION = 'bc_extras_tabs_seen';
+const COMMUNITYKIT_TABS_SEEN_OPTION = 'communitykit_tabs_seen';
 
 /**
  * The stored configuration with nothing set: no order (BuddyPress's own),
@@ -55,7 +55,7 @@ const BUDDY_EXTRAS_TABS_SEEN_OPTION = 'bc_extras_tabs_seen';
  *
  * @return array{profile: array{order: string[], subnavs: array<string, string[]>, default: string}, groups: array{order: string[], default: string}, toolbar: bool}
  */
-function buddy_extras_tabs_default_config() {
+function communitykit_tabs_default_config() {
 	return array(
 		'profile' => array(
 			'order'   => array(),
@@ -79,7 +79,7 @@ function buddy_extras_tabs_default_config() {
  * @param mixed $key Raw key.
  * @return string
  */
-function buddy_extras_tabs_clean_key( $key ) {
+function communitykit_tabs_clean_key( $key ) {
 	return is_scalar( $key ) ? sanitize_key( (string) $key ) : '';
 }
 
@@ -92,10 +92,10 @@ function buddy_extras_tabs_clean_key( $key ) {
  * @param mixed $keys Raw list.
  * @return string[]
  */
-function buddy_extras_tabs_clean_keys( $keys ) {
+function communitykit_tabs_clean_keys( $keys ) {
 	$clean = array();
 	foreach ( (array) $keys as $key ) {
-		$key = buddy_extras_tabs_clean_key( $key );
+		$key = communitykit_tabs_clean_key( $key );
 		if ( '' !== $key && ! in_array( $key, $clean, true ) ) {
 			$clean[] = $key;
 		}
@@ -111,33 +111,33 @@ function buddy_extras_tabs_clean_keys( $keys ) {
  * @since 1.2.0
  *
  * @param mixed $value Raw value.
- * @return array See buddy_extras_tabs_default_config().
+ * @return array See communitykit_tabs_default_config().
  */
-function buddy_extras_tabs_sanitize_config( $value ) {
+function communitykit_tabs_sanitize_config( $value ) {
 	$value  = is_array( $value ) ? $value : array();
-	$config = buddy_extras_tabs_default_config();
+	$config = communitykit_tabs_default_config();
 
 	$profile = isset( $value['profile'] ) && is_array( $value['profile'] ) ? $value['profile'] : array();
 	$groups  = isset( $value['groups'] ) && is_array( $value['groups'] ) ? $value['groups'] : array();
 
-	$config['profile']['order']   = buddy_extras_tabs_clean_keys( $profile['order'] ?? array() );
-	$config['profile']['default'] = buddy_extras_tabs_clean_key( $profile['default'] ?? '' );
+	$config['profile']['order']   = communitykit_tabs_clean_keys( $profile['order'] ?? array() );
+	$config['profile']['default'] = communitykit_tabs_clean_key( $profile['default'] ?? '' );
 	foreach ( (array) ( $profile['subnavs'] ?? array() ) as $parent => $subnavs ) {
-		$parent = buddy_extras_tabs_clean_key( $parent );
-		$keys   = buddy_extras_tabs_clean_keys( $subnavs );
+		$parent = communitykit_tabs_clean_key( $parent );
+		$keys   = communitykit_tabs_clean_keys( $subnavs );
 		if ( '' !== $parent && $keys ) {
 			$config['profile']['subnavs'][ $parent ] = $keys;
 		}
 	}
-	$config['groups']['order']   = buddy_extras_tabs_clean_keys( $groups['order'] ?? array() );
-	$config['groups']['default'] = buddy_extras_tabs_clean_key( $groups['default'] ?? '' );
+	$config['groups']['order']   = communitykit_tabs_clean_keys( $groups['order'] ?? array() );
+	$config['groups']['default'] = communitykit_tabs_clean_key( $groups['default'] ?? '' );
 	$config['toolbar']           = array_key_exists( 'toolbar', $value ) ? ! empty( $value['toolbar'] ) : true;
 
 	return $config;
 }
 
 /**
- * The stored configuration (option bc_extras_tabs), cleaned and completed:
+ * The stored configuration (option communitykit_tabs), cleaned and completed:
  * `profile` (`order`: top-level profile tab keys in order; `subnavs`: parent
  * key => sub-tab slugs in order; `default`: the key of the tab a profile
  * opens on, '' for BuddyPress's choice), `groups` (`order`, `default`) and
@@ -145,10 +145,10 @@ function buddy_extras_tabs_sanitize_config( $value ) {
  *
  * @since 1.2.0
  *
- * @return array See buddy_extras_tabs_default_config().
+ * @return array See communitykit_tabs_default_config().
  */
-function buddy_extras_tabs_get_config() {
-	return buddy_extras_tabs_sanitize_config( get_option( BUDDY_EXTRAS_TABS_OPTION, array() ) );
+function communitykit_tabs_get_config() {
+	return communitykit_tabs_sanitize_config( get_option( COMMUNITYKIT_TABS_OPTION, array() ) );
 }
 
 /**
@@ -166,7 +166,7 @@ function buddy_extras_tabs_get_config() {
  * @param string[] $saved   Stored order.
  * @return string[] Every key of $natural, once.
  */
-function buddy_extras_tabs_merge_order( $natural, $saved ) {
+function communitykit_tabs_merge_order( $natural, $saved ) {
 	$natural = array_values( array_unique( array_map( 'strval', (array) $natural ) ) );
 	$known   = array_values( array_intersect( array_values( array_unique( array_map( 'strval', (array) $saved ) ) ), $natural ) );
 	$is_kn   = array_flip( $known );
@@ -205,7 +205,7 @@ function buddy_extras_tabs_merge_order( $natural, $saved ) {
  * @param string[] $seen  Keys just seen, in their natural order.
  * @return string[]
  */
-function buddy_extras_tabs_union_order( $known, $seen ) {
+function communitykit_tabs_union_order( $known, $seen ) {
 	$order    = array_values( array_unique( array_map( 'strval', (array) $known ) ) );
 	$previous = null;
 
@@ -230,7 +230,7 @@ function buddy_extras_tabs_union_order( $known, $seen ) {
  * @param array<string, string> $slug_to_key Slug => key of the tabs present.
  * @return string[]
  */
-function buddy_extras_tabs_normalize_saved( $saved, $slug_to_key ) {
+function communitykit_tabs_normalize_saved( $saved, $slug_to_key ) {
 	$keys = array_values( $slug_to_key );
 	$out  = array();
 
@@ -257,12 +257,12 @@ function buddy_extras_tabs_normalize_saved( $saved, $slug_to_key ) {
  * @param string $component Component id, or ''.
  * @return bool
  */
-function buddy_extras_tabs_is_photos( $slug, $component = '' ) {
-	if ( ! buddy_extras_is_module_active( 'photos' ) ) {
+function communitykit_tabs_is_photos( $slug, $component = '' ) {
+	if ( ! communitykit_is_module_active( 'photos' ) ) {
 		return false;
 	}
 
-	$photos = buddy_extras_photos_tab_slug();
+	$photos = communitykit_photos_tab_slug();
 
 	return $photos === $slug || ( '' !== $component && $photos === $component );
 }
@@ -276,15 +276,15 @@ function buddy_extras_tabs_is_photos( $slug, $component = '' ) {
  * @param object $item BuddyPress nav item (slug, component_id).
  * @return string
  */
-function buddy_extras_tabs_profile_key( $item ) {
+function communitykit_tabs_profile_key( $item ) {
 	$slug      = isset( $item->slug ) ? (string) $item->slug : '';
 	$component = isset( $item->component_id ) ? (string) $item->component_id : '';
 
-	if ( buddy_extras_tabs_is_photos( $slug, $component ) ) {
+	if ( communitykit_tabs_is_photos( $slug, $component ) ) {
 		return 'photos';
 	}
 
-	return buddy_extras_tabs_clean_key( '' !== $component && 'members' !== $component ? $component : $slug );
+	return communitykit_tabs_clean_key( '' !== $component && 'members' !== $component ? $component : $slug );
 }
 
 /**
@@ -295,10 +295,10 @@ function buddy_extras_tabs_profile_key( $item ) {
  * @param object $item BuddyPress nav item (slug).
  * @return string
  */
-function buddy_extras_tabs_group_key( $item ) {
+function communitykit_tabs_group_key( $item ) {
 	$slug = isset( $item->slug ) ? (string) $item->slug : '';
 
-	return buddy_extras_tabs_is_photos( $slug ) ? 'photos' : buddy_extras_tabs_clean_key( $slug );
+	return communitykit_tabs_is_photos( $slug ) ? 'photos' : communitykit_tabs_clean_key( $slug );
 }
 
 /**
@@ -309,7 +309,7 @@ function buddy_extras_tabs_group_key( $item ) {
  * @param string $name Nav item name (HTML).
  * @return string
  */
-function buddy_extras_tabs_label( $name ) {
+function communitykit_tabs_label( $name ) {
 	$name = (string) preg_replace( '#<span\b[^>]*>.*?</span>#is', '', (string) $name );
 
 	return trim( html_entity_decode( wp_strip_all_tags( $name ), ENT_QUOTES, 'UTF-8' ) );
@@ -324,7 +324,7 @@ function buddy_extras_tabs_label( $name ) {
  * @param mixed $items Result of get_primary() or get_secondary().
  * @return object[]
  */
-function buddy_extras_tabs_nav_items( $items ) {
+function communitykit_tabs_nav_items( $items ) {
 	return is_array( $items ) ? array_values( array_filter( $items, 'is_object' ) ) : array();
 }
 
@@ -340,7 +340,7 @@ function buddy_extras_tabs_nav_items( $items ) {
  * @param string   $scope Where they are (profile, profile/{parent}, group).
  * @return object[] The same items, in natural order.
  */
-function buddy_extras_tabs_natural_sort( $items, $scope ) {
+function communitykit_tabs_natural_sort( $items, $scope ) {
 	static $positions = array();
 
 	$list = array();
@@ -379,16 +379,16 @@ function buddy_extras_tabs_natural_sort( $items, $scope ) {
  *
  * @since 1.2.0
  */
-function buddy_extras_tabs_setup() {
-	add_action( 'bp_setup_nav', 'buddy_extras_tabs_apply_profile_order', 1000 );
-	add_action( 'bp_screens', 'buddy_extras_tabs_apply_on_screens', 101 );
-	add_action( 'wp_before_admin_bar_render', 'buddy_extras_tabs_apply_toolbar', 9999 );
-	add_action( 'bp_setup_canonical_stack', 'buddy_extras_tabs_before_canonical_stack', 9 );
-	add_action( 'bp_setup_canonical_stack', 'buddy_extras_tabs_default_profile_tab', 11 );
-	add_filter( 'bp_groups_default_extension', 'buddy_extras_tabs_default_group_tab' );
-	add_action( 'bp_screens', 'buddy_extras_tabs_missing_group_default', 1 );
+function communitykit_tabs_setup() {
+	add_action( 'bp_setup_nav', 'communitykit_tabs_apply_profile_order', 1000 );
+	add_action( 'bp_screens', 'communitykit_tabs_apply_on_screens', 101 );
+	add_action( 'wp_before_admin_bar_render', 'communitykit_tabs_apply_toolbar', 9999 );
+	add_action( 'bp_setup_canonical_stack', 'communitykit_tabs_before_canonical_stack', 9 );
+	add_action( 'bp_setup_canonical_stack', 'communitykit_tabs_default_profile_tab', 11 );
+	add_filter( 'bp_groups_default_extension', 'communitykit_tabs_default_group_tab' );
+	add_action( 'bp_screens', 'communitykit_tabs_missing_group_default', 1 );
 	// The order set here wins over the Nouveau template pack's own.
-	add_filter( 'bp_after_nouveau_appearance_settings_parse_args', 'buddy_extras_tabs_unset_nouveau_order' );
+	add_filter( 'bp_after_nouveau_appearance_settings_parse_args', 'communitykit_tabs_unset_nouveau_order' );
 }
 
 /**
@@ -398,9 +398,9 @@ function buddy_extras_tabs_setup() {
  *
  * @since 1.2.0
  */
-function buddy_extras_tabs_apply_on_screens() {
-	buddy_extras_tabs_apply_profile_order( true );
-	buddy_extras_tabs_apply_group_order( true );
+function communitykit_tabs_apply_on_screens() {
+	communitykit_tabs_apply_profile_order( true );
+	communitykit_tabs_apply_group_order( true );
 }
 
 /**
@@ -410,7 +410,7 @@ function buddy_extras_tabs_apply_on_screens() {
  *
  * @param bool $record Whether to record the tabs for the settings page.
  */
-function buddy_extras_tabs_apply_profile_order( $record = false ) {
+function communitykit_tabs_apply_profile_order( $record = false ) {
 	$bp = buddypress();
 	if ( empty( $bp->members->nav ) ) {
 		return;
@@ -421,11 +421,11 @@ function buddy_extras_tabs_apply_profile_order( $record = false ) {
 		return;
 	}
 
-	$config      = buddy_extras_tabs_get_config();
+	$config      = communitykit_tabs_get_config();
 	$items       = array();
 	$slug_to_key = array();
-	foreach ( buddy_extras_tabs_natural_sort( $primary, 'profile' ) as $item ) {
-		$key                        = buddy_extras_tabs_profile_key( $item );
+	foreach ( communitykit_tabs_natural_sort( $primary, 'profile' ) as $item ) {
+		$key                        = communitykit_tabs_profile_key( $item );
 		$items[ $key ]              = $item;
 		$slug_to_key[ $item->slug ] = $key;
 	}
@@ -434,9 +434,9 @@ function buddy_extras_tabs_apply_profile_order( $record = false ) {
 	// Toolbar agree where BuddyPress's positions tie (bbPress's Forums and
 	// Photos are both 80) and the request decides.
 	$natural = array_keys( $items );
-	$seen    = buddy_extras_tabs_get_seen();
-	$natural = array_values( array_intersect( buddy_extras_tabs_union_order( $seen['profile_natural'], $natural ), $natural ) );
-	$order   = buddy_extras_tabs_merge_order( $natural, buddy_extras_tabs_normalize_saved( $config['profile']['order'], $slug_to_key ) );
+	$seen    = communitykit_tabs_get_seen();
+	$natural = array_values( array_intersect( communitykit_tabs_union_order( $seen['profile_natural'], $natural ), $natural ) );
+	$order   = communitykit_tabs_merge_order( $natural, communitykit_tabs_normalize_saved( $config['profile']['order'], $slug_to_key ) );
 
 	if ( $config['profile']['order'] ) {
 		foreach ( $order as $i => $key ) {
@@ -451,8 +451,8 @@ function buddy_extras_tabs_apply_profile_order( $record = false ) {
 			continue;
 		}
 		$subs = array();
-		foreach ( buddy_extras_tabs_natural_sort( $secondary, 'profile/' . $item->slug ) as $sub ) {
-			$subs[ buddy_extras_tabs_clean_key( $sub->slug ) ] = $sub;
+		foreach ( communitykit_tabs_natural_sort( $secondary, 'profile/' . $item->slug ) as $sub ) {
+			$subs[ communitykit_tabs_clean_key( $sub->slug ) ] = $sub;
 		}
 		$subnav_record[ $key ] = $subs;
 
@@ -460,13 +460,13 @@ function buddy_extras_tabs_apply_profile_order( $record = false ) {
 		if ( ! $saved ) {
 			continue;
 		}
-		foreach ( buddy_extras_tabs_merge_order( array_keys( $subs ), $saved ) as $i => $sub_key ) {
+		foreach ( communitykit_tabs_merge_order( array_keys( $subs ), $saved ) as $i => $sub_key ) {
 			$bp->members->nav->edit_nav( array( 'position' => ( $i + 1 ) * 10 ), $subs[ $sub_key ]->slug, $item->slug );
 		}
 	}
 
 	if ( $record ) {
-		buddy_extras_tabs_record_seen( 'profile', $items, $subnav_record );
+		communitykit_tabs_record_seen( 'profile', $items, $subnav_record );
 	}
 }
 
@@ -477,7 +477,7 @@ function buddy_extras_tabs_apply_profile_order( $record = false ) {
  *
  * @param bool $record Whether to record the tabs for the settings page.
  */
-function buddy_extras_tabs_apply_group_order( $record = false ) {
+function communitykit_tabs_apply_group_order( $record = false ) {
 	if ( ! bp_is_active( 'groups' ) || ! bp_is_group() || ! bp_is_single_item() || bp_displayed_user_id() ) {
 		return;
 	}
@@ -495,22 +495,22 @@ function buddy_extras_tabs_apply_group_order( $record = false ) {
 
 	$items       = array();
 	$slug_to_key = array();
-	foreach ( buddy_extras_tabs_natural_sort( $secondary, 'group' ) as $item ) {
-		$key                        = buddy_extras_tabs_group_key( $item );
+	foreach ( communitykit_tabs_natural_sort( $secondary, 'group' ) as $item ) {
+		$key                        = communitykit_tabs_group_key( $item );
 		$items[ $key ]              = $item;
 		$slug_to_key[ $item->slug ] = $key;
 	}
 
-	$config = buddy_extras_tabs_get_config();
+	$config = communitykit_tabs_get_config();
 	if ( $config['groups']['order'] ) {
-		$order = buddy_extras_tabs_merge_order( array_keys( $items ), buddy_extras_tabs_normalize_saved( $config['groups']['order'], $slug_to_key ) );
+		$order = communitykit_tabs_merge_order( array_keys( $items ), communitykit_tabs_normalize_saved( $config['groups']['order'], $slug_to_key ) );
 		foreach ( $order as $i => $key ) {
 			$bp->groups->nav->edit_nav( array( 'position' => ( $i + 1 ) * 10 ), $items[ $key ]->slug, $group_slug );
 		}
 	}
 
 	if ( $record ) {
-		buddy_extras_tabs_record_seen( 'groups', $items );
+		communitykit_tabs_record_seen( 'groups', $items );
 	}
 }
 
@@ -527,18 +527,18 @@ function buddy_extras_tabs_apply_group_order( $record = false ) {
  * @param array<string, object>                $items   Key => nav item, in natural order.
  * @param array<string, array<string, object>> $subnavs Parent key => (slug => nav item), in natural order.
  */
-function buddy_extras_tabs_record_seen( $scope, $items, $subnavs = array() ) {
-	if ( ! is_user_logged_in() || wp_doing_ajax() || ( 'profile' === $scope && ! bp_is_my_profile() && ! buddy_extras_current_user_is_admin() ) ) {
+function communitykit_tabs_record_seen( $scope, $items, $subnavs = array() ) {
+	if ( ! is_user_logged_in() || wp_doing_ajax() || ( 'profile' === $scope && ! bp_is_my_profile() && ! communitykit_current_user_is_admin() ) ) {
 		return;
 	}
 
-	$seen    = buddy_extras_tabs_get_seen();
+	$seen    = communitykit_tabs_get_seen();
 	$before  = $seen;
 	$entries = $seen[ $scope ];
 
 	foreach ( $items as $key => $item ) {
 		$entry = array(
-			'label' => buddy_extras_tabs_label( (string) $item->name ),
+			'label' => communitykit_tabs_label( (string) $item->name ),
 			'slug'  => (string) $item->slug,
 		);
 		if ( '' === $entry['label'] ) {
@@ -548,11 +548,11 @@ function buddy_extras_tabs_record_seen( $scope, $items, $subnavs = array() ) {
 			$known_subs = isset( $entries[ $key ]['subnavs'] ) ? (array) $entries[ $key ]['subnavs'] : array();
 			$sub_labels = array();
 			foreach ( $subnavs[ $key ] ?? array() as $sub_key => $sub ) {
-				$label                  = buddy_extras_tabs_label( (string) $sub->name );
+				$label                  = communitykit_tabs_label( (string) $sub->name );
 				$sub_labels[ $sub_key ] = '' !== $label ? $label : (string) $sub->slug;
 			}
 			$merged = array();
-			foreach ( buddy_extras_tabs_union_order( array_keys( $known_subs ), array_keys( $sub_labels ) ) as $sub_key ) {
+			foreach ( communitykit_tabs_union_order( array_keys( $known_subs ), array_keys( $sub_labels ) ) as $sub_key ) {
 				$merged[ $sub_key ] = $sub_labels[ $sub_key ] ?? $known_subs[ $sub_key ];
 			}
 			$entry['subnavs'] = $merged;
@@ -560,7 +560,7 @@ function buddy_extras_tabs_record_seen( $scope, $items, $subnavs = array() ) {
 		$entries[ $key ] = $entry;
 	}
 
-	$natural = buddy_extras_tabs_union_order( $seen[ $scope . '_natural' ], array_keys( $items ) );
+	$natural = communitykit_tabs_union_order( $seen[ $scope . '_natural' ], array_keys( $items ) );
 	$sorted  = array();
 	foreach ( $natural as $key ) {
 		if ( isset( $entries[ $key ] ) ) {
@@ -571,7 +571,7 @@ function buddy_extras_tabs_record_seen( $scope, $items, $subnavs = array() ) {
 	$seen[ $scope . '_natural' ] = array_keys( $sorted );
 
 	if ( $seen !== $before ) {
-		update_option( BUDDY_EXTRAS_TABS_SEEN_OPTION, $seen, false );
+		update_option( COMMUNITYKIT_TABS_SEEN_OPTION, $seen, false );
 	}
 }
 
@@ -584,8 +584,8 @@ function buddy_extras_tabs_record_seen( $scope, $items, $subnavs = array() ) {
  *
  * @return array{profile: array<string, array>, groups: array<string, array>, profile_natural: string[], groups_natural: string[]}
  */
-function buddy_extras_tabs_get_seen() {
-	$seen = get_option( BUDDY_EXTRAS_TABS_SEEN_OPTION, array() );
+function communitykit_tabs_get_seen() {
+	$seen = get_option( COMMUNITYKIT_TABS_SEEN_OPTION, array() );
 	$seen = is_array( $seen ) ? $seen : array();
 
 	$out = array(
@@ -596,7 +596,7 @@ function buddy_extras_tabs_get_seen() {
 	);
 	foreach ( array( 'profile', 'groups' ) as $scope ) {
 		foreach ( (array) ( $seen[ $scope ] ?? array() ) as $key => $entry ) {
-			$key = buddy_extras_tabs_clean_key( $key );
+			$key = communitykit_tabs_clean_key( $key );
 			if ( '' === $key || ! is_array( $entry ) ) {
 				continue;
 			}
@@ -607,7 +607,7 @@ function buddy_extras_tabs_get_seen() {
 			if ( 'profile' === $scope ) {
 				$clean['subnavs'] = array();
 				foreach ( (array) ( $entry['subnavs'] ?? array() ) as $sub => $label ) {
-					$sub = buddy_extras_tabs_clean_key( $sub );
+					$sub = communitykit_tabs_clean_key( $sub );
 					if ( '' !== $sub ) {
 						$clean['subnavs'][ $sub ] = is_string( $label ) ? $label : $sub;
 					}
@@ -627,14 +627,14 @@ function buddy_extras_tabs_get_seen() {
  *
  * @since 1.2.0
  */
-function buddy_extras_tabs_apply_toolbar() {
+function communitykit_tabs_apply_toolbar() {
 	global $wp_admin_bar;
 
 	if ( ! $wp_admin_bar instanceof WP_Admin_Bar || ! is_user_logged_in() ) {
 		return;
 	}
 
-	$config = buddy_extras_tabs_get_config();
+	$config = communitykit_tabs_get_config();
 	if ( ! $config['toolbar'] || ( ! $config['profile']['order'] && ! $config['profile']['subnavs'] ) ) {
 		return;
 	}
@@ -648,7 +648,7 @@ function buddy_extras_tabs_apply_toolbar() {
 	$children = array();
 	foreach ( $nodes as $id => $node ) {
 		if ( $parent === $node->parent ) {
-			$children[ buddy_extras_tabs_toolbar_key( (string) $id ) ] = (string) $id;
+			$children[ communitykit_tabs_toolbar_key( (string) $id ) ] = (string) $id;
 		}
 	}
 	if ( ! $children ) {
@@ -658,15 +658,15 @@ function buddy_extras_tabs_apply_toolbar() {
 	// The whole order of the profile tabs as profiles show it (with the tabs
 	// the stored order doesn't know in their places), so the menu matches
 	// the profile even where the Toolbar's own order differs.
-	$saved = buddy_extras_tabs_normalize_saved( $config['profile']['order'], buddy_extras_tabs_toolbar_slug_map() );
-	$seen  = buddy_extras_tabs_get_seen();
+	$saved = communitykit_tabs_normalize_saved( $config['profile']['order'], communitykit_tabs_toolbar_slug_map() );
+	$seen  = communitykit_tabs_get_seen();
 	if ( $saved && $seen['profile_natural'] ) {
-		$saved = buddy_extras_tabs_merge_order( buddy_extras_tabs_union_order( $seen['profile_natural'], $saved ), $saved );
+		$saved = communitykit_tabs_merge_order( communitykit_tabs_union_order( $seen['profile_natural'], $saved ), $saved );
 	}
-	$order = buddy_extras_tabs_merge_order( array_keys( $children ), $saved );
+	$order = communitykit_tabs_merge_order( array_keys( $children ), $saved );
 	foreach ( $order as $key ) {
 		$id = $children[ $key ];
-		buddy_extras_tabs_readd_toolbar_node( $id );
+		communitykit_tabs_readd_toolbar_node( $id );
 
 		$saved = $config['profile']['subnavs'][ $key ] ?? array();
 		$subs  = array();
@@ -676,9 +676,9 @@ function buddy_extras_tabs_apply_toolbar() {
 				$subs[ $sub_key ] = (string) $sub_id;
 			}
 		}
-		$sub_order = $saved ? buddy_extras_tabs_merge_order( array_keys( $subs ), $saved ) : array_keys( $subs );
+		$sub_order = $saved ? communitykit_tabs_merge_order( array_keys( $subs ), $saved ) : array_keys( $subs );
 		foreach ( $sub_order as $sub_key ) {
-			buddy_extras_tabs_readd_toolbar_node( $subs[ $sub_key ] );
+			communitykit_tabs_readd_toolbar_node( $subs[ $sub_key ] );
 		}
 	}
 }
@@ -692,7 +692,7 @@ function buddy_extras_tabs_apply_toolbar() {
  * @param string $id Node id.
  * @return string
  */
-function buddy_extras_tabs_toolbar_key( $id ) {
+function communitykit_tabs_toolbar_key( $id ) {
 	return 0 === strpos( $id, 'my-account-' ) ? substr( $id, 11 ) : $id;
 }
 
@@ -705,12 +705,12 @@ function buddy_extras_tabs_toolbar_key( $id ) {
  *
  * @return array<string, string>
  */
-function buddy_extras_tabs_toolbar_slug_map() {
+function communitykit_tabs_toolbar_slug_map() {
 	$map = array( 'profile' => 'xprofile' );
 	$bp  = buddypress();
 	if ( ! empty( $bp->members->nav ) ) {
-		foreach ( buddy_extras_tabs_nav_items( $bp->members->nav->get_primary( array(), false ) ) as $item ) {
-			$map[ (string) $item->slug ] = buddy_extras_tabs_profile_key( $item );
+		foreach ( communitykit_tabs_nav_items( $bp->members->nav->get_primary( array(), false ) ) as $item ) {
+			$map[ (string) $item->slug ] = communitykit_tabs_profile_key( $item );
 		}
 	}
 
@@ -726,7 +726,7 @@ function buddy_extras_tabs_toolbar_slug_map() {
  *
  * @param string $id Node id.
  */
-function buddy_extras_tabs_readd_toolbar_node( $id ) {
+function communitykit_tabs_readd_toolbar_node( $id ) {
 	global $wp_admin_bar;
 
 	$node = $wp_admin_bar->get_node( $id );
@@ -746,9 +746,9 @@ function buddy_extras_tabs_readd_toolbar_node( $id ) {
  * @param string $key Tab key.
  * @return string
  */
-function buddy_extras_tabs_profile_slug( $key ) {
-	if ( 'photos' === $key && buddy_extras_is_module_active( 'photos' ) ) {
-		return buddy_extras_photos_tab_slug();
+function communitykit_tabs_profile_slug( $key ) {
+	if ( 'photos' === $key && communitykit_is_module_active( 'photos' ) ) {
+		return communitykit_photos_tab_slug();
 	}
 	if ( 'xprofile' === $key ) {
 		return function_exists( 'bp_get_profile_slug' ) ? bp_get_profile_slug() : 'profile';
@@ -759,7 +759,7 @@ function buddy_extras_tabs_profile_slug( $key ) {
 		return (string) $bp->{$key}->slug;
 	}
 
-	$seen = buddy_extras_tabs_get_seen();
+	$seen = communitykit_tabs_get_seen();
 
 	return isset( $seen['profile'][ $key ]['slug'] ) ? (string) $seen['profile'][ $key ]['slug'] : $key;
 }
@@ -770,13 +770,13 @@ function buddy_extras_tabs_profile_slug( $key ) {
  *
  * @since 1.2.0
  */
-function buddy_extras_tabs_before_canonical_stack() {
-	buddy_extras_tabs_profile_root( bp_displayed_user_id() && '' === (string) bp_current_component() );
+function communitykit_tabs_before_canonical_stack() {
+	communitykit_tabs_profile_root( bp_displayed_user_id() && '' === (string) bp_current_component() );
 }
 
 /**
  * Whether the request is a member's profile root, as noted by
- * buddy_extras_tabs_before_canonical_stack().
+ * communitykit_tabs_before_canonical_stack().
  *
  * @since 1.2.0
  * @access private
@@ -784,7 +784,7 @@ function buddy_extras_tabs_before_canonical_stack() {
  * @param bool|null $set Value to store; null to read it.
  * @return bool
  */
-function buddy_extras_tabs_profile_root( $set = null ) {
+function communitykit_tabs_profile_root( $set = null ) {
 	static $root = false;
 
 	if ( null !== $set ) {
@@ -803,23 +803,23 @@ function buddy_extras_tabs_profile_root( $set = null ) {
  *
  * @since 1.2.0
  */
-function buddy_extras_tabs_default_profile_tab() {
+function communitykit_tabs_default_profile_tab() {
 	static $root_checked = false;
 
-	$config = buddy_extras_tabs_get_config();
+	$config = communitykit_tabs_get_config();
 	$key    = $config['profile']['default'];
 	if ( '' === $key || ( defined( 'BP_DEFAULT_COMPONENT' ) && BP_DEFAULT_COMPONENT ) || $root_checked ) {
 		return;
 	}
 	$root_checked = true;
 
-	$slug = buddy_extras_tabs_profile_slug( $key );
+	$slug = communitykit_tabs_profile_slug( $key );
 	$bp   = buddypress();
 	if ( '' === $slug || ! bp_displayed_user_id() ) {
 		return;
 	}
 
-	$is_root = buddy_extras_tabs_profile_root();
+	$is_root = communitykit_tabs_profile_root();
 	// The tab must belong to an active component (or be the Photos tab).
 	$component = 'xprofile' === $key ? 'xprofile' : $key;
 	if ( 'photos' !== $key && ! bp_is_active( $component ) && ! isset( $bp->loaded_components[ $slug ] ) ) {
@@ -842,17 +842,17 @@ function buddy_extras_tabs_default_profile_tab() {
  * @param string $extension BuddyPress's default (home, or BP_GROUPS_DEFAULT_EXTENSION).
  * @return string
  */
-function buddy_extras_tabs_default_group_tab( $extension ) {
+function communitykit_tabs_default_group_tab( $extension ) {
 	if ( defined( 'BP_GROUPS_DEFAULT_EXTENSION' ) ) {
 		return $extension;
 	}
 
-	$key = buddy_extras_tabs_get_config()['groups']['default'];
+	$key = communitykit_tabs_get_config()['groups']['default'];
 	if ( '' === $key ) {
 		return $extension;
 	}
 
-	return 'photos' === $key ? buddy_extras_photos_tab_slug() : $key;
+	return 'photos' === $key ? communitykit_photos_tab_slug() : $key;
 }
 
 /**
@@ -862,12 +862,12 @@ function buddy_extras_tabs_default_group_tab( $extension ) {
  *
  * @since 1.2.0
  */
-function buddy_extras_tabs_missing_group_default() {
+function communitykit_tabs_missing_group_default() {
 	if ( ! bp_is_active( 'groups' ) || ! bp_is_group() || bp_action_variables() ) {
 		return;
 	}
 
-	$default = buddy_extras_tabs_default_group_tab( 'home' );
+	$default = communitykit_tabs_default_group_tab( 'home' );
 	if ( 'home' === $default || bp_current_action() !== $default ) {
 		return;
 	}
@@ -899,7 +899,7 @@ function buddy_extras_tabs_missing_group_default() {
  * @param array $args Nouveau's appearance settings.
  * @return array
  */
-function buddy_extras_tabs_unset_nouveau_order( $args ) {
+function communitykit_tabs_unset_nouveau_order( $args ) {
 	unset( $args['user_nav_order'], $args['group_nav_order'] );
 
 	return $args;
@@ -919,7 +919,7 @@ function buddy_extras_tabs_unset_nouveau_order( $args ) {
  *
  * @return string[] Keys.
  */
-function buddy_extras_tabs_private_profile_keys() {
+function communitykit_tabs_private_profile_keys() {
 	/**
 	 * Filters the profile tabs that can't be the default profile tab.
 	 *
@@ -927,7 +927,7 @@ function buddy_extras_tabs_private_profile_keys() {
 	 *
 	 * @param string[] $keys Tab keys.
 	 */
-	return (array) apply_filters( 'buddy_extras_tabs_private_profile_keys', array( 'messages', 'notifications', 'settings' ) );
+	return (array) apply_filters( 'communitykit_tabs_private_profile_keys', array( 'messages', 'notifications', 'settings' ) );
 }
 
 /**
@@ -937,7 +937,7 @@ function buddy_extras_tabs_private_profile_keys() {
  *
  * @return string[] Keys.
  */
-function buddy_extras_tabs_private_group_keys() {
+function communitykit_tabs_private_group_keys() {
 	/**
 	 * Filters the group tabs that can't be the default group tab.
 	 *
@@ -945,7 +945,7 @@ function buddy_extras_tabs_private_group_keys() {
 	 *
 	 * @param string[] $keys Tab keys.
 	 */
-	return (array) apply_filters( 'buddy_extras_tabs_private_group_keys', array( 'admin', 'send-invites', 'request-membership', 'invite-anyone', 'notifications' ) );
+	return (array) apply_filters( 'communitykit_tabs_private_group_keys', array( 'admin', 'send-invites', 'request-membership', 'invite-anyone', 'notifications' ) );
 }
 
 /**
@@ -959,9 +959,9 @@ function buddy_extras_tabs_private_group_keys() {
  *
  * @return array{profile: array<string, array{label: string, slug: string, subnavs: array<string, string>}>, groups: array<string, array{label: string, slug: string}>}
  */
-function buddy_extras_tabs_admin_lists() {
+function communitykit_tabs_admin_lists() {
 	$bp     = buddypress();
-	$config = buddy_extras_tabs_get_config();
+	$config = communitykit_tabs_get_config();
 
 	// The profile nav is only built on BuddyPress pages; build the current
 	// member's as their own profile would.
@@ -975,24 +975,24 @@ function buddy_extras_tabs_admin_lists() {
 	$items   = array();
 	$subnavs = array();
 	if ( ! empty( $bp->members->nav ) ) {
-		foreach ( buddy_extras_tabs_natural_sort( buddy_extras_tabs_nav_items( $bp->members->nav->get_primary() ), 'profile' ) as $item ) {
-			$key             = buddy_extras_tabs_profile_key( $item );
+		foreach ( communitykit_tabs_natural_sort( communitykit_tabs_nav_items( $bp->members->nav->get_primary() ), 'profile' ) as $item ) {
+			$key             = communitykit_tabs_profile_key( $item );
 			$items[ $key ]   = $item;
 			$subnavs[ $key ] = array();
-			foreach ( buddy_extras_tabs_natural_sort( buddy_extras_tabs_nav_items( $bp->members->nav->get_secondary( array( 'parent_slug' => $item->slug ) ) ), 'profile/' . $item->slug ) as $sub ) {
-				$subnavs[ $key ][ buddy_extras_tabs_clean_key( $sub->slug ) ] = $sub;
+			foreach ( communitykit_tabs_natural_sort( communitykit_tabs_nav_items( $bp->members->nav->get_secondary( array( 'parent_slug' => $item->slug ) ) ), 'profile/' . $item->slug ) as $sub ) {
+				$subnavs[ $key ][ communitykit_tabs_clean_key( $sub->slug ) ] = $sub;
 			}
 		}
 	}
 	if ( $items ) {
-		buddy_extras_tabs_record_seen( 'profile', $items, $subnavs );
+		communitykit_tabs_record_seen( 'profile', $items, $subnavs );
 	}
-	$seen = buddy_extras_tabs_get_seen();
+	$seen = communitykit_tabs_get_seen();
 
 	// Profile: what was recorded (now including this member's tabs).
 	$profile = array();
 	foreach ( $seen['profile'] as $key => $entry ) {
-		$sub_order = buddy_extras_tabs_merge_order( array_keys( $entry['subnavs'] ), $config['profile']['subnavs'][ $key ] ?? array() );
+		$sub_order = communitykit_tabs_merge_order( array_keys( $entry['subnavs'] ), $config['profile']['subnavs'][ $key ] ?? array() );
 		$subs      = array();
 		foreach ( $sub_order as $sub ) {
 			$subs[ $sub ] = $entry['subnavs'][ $sub ];
@@ -1003,7 +1003,7 @@ function buddy_extras_tabs_admin_lists() {
 			'subnavs' => $subs,
 		);
 	}
-	$profile = buddy_extras_tabs_order_entries( $profile, $config['profile']['order'] );
+	$profile = communitykit_tabs_order_entries( $profile, $config['profile']['order'] );
 
 	// Groups: BuddyPress's group screens, the known plugins' tabs, and what was recorded.
 	$groups = array();
@@ -1015,25 +1015,25 @@ function buddy_extras_tabs_admin_lists() {
 				continue;
 			}
 			$known[ (string) $slug ] = array(
-				'label'    => buddy_extras_tabs_label( str_replace( '%s', '', (string) ( $screen['name'] ?? $slug ) ) ),
+				'label'    => communitykit_tabs_label( str_replace( '%s', '', (string) ( $screen['name'] ?? $slug ) ) ),
 				'position' => (int) ( $screen['position'] ?? 99 ),
 			);
 		}
 		$known['admin'] = array(
-			'label'    => _x( 'Manage', 'Group tab', 'buddy-extras' ),
+			'label'    => _x( 'Manage', 'Group tab', 'communitykit-for-buddypress' ),
 			'position' => 1000,
 		);
 		if ( function_exists( 'bbp_is_group_forums_active' ) && bbp_is_group_forums_active() ) {
 			$known['forum'] = array(
-				'label'    => _x( 'Forum', 'Group tab', 'buddy-extras' ),
+				'label'    => _x( 'Forum', 'Group tab', 'communitykit-for-buddypress' ),
 				'position' => 15,
 			);
 		}
 		// Of the plugin that runs Photos. Whether groups have it there is known
-		// on a group's page only, so here as it was set in this plugin.
-		if ( buddy_extras_is_module_active( 'photos' ) && ! empty( buddy_extras_photos_stored_settings()['photos_groups'] ?? true ) ) {
+		// on a group's page only.
+		if ( communitykit_is_module_active( 'photos' ) ) {
 			$known['photos'] = array(
-				'label'    => _x( 'Photos', 'Group tab', 'buddy-extras' ),
+				'label'    => _x( 'Photos', 'Group tab', 'communitykit-for-buddypress' ),
 				'position' => 80,
 			);
 		}
@@ -1044,8 +1044,8 @@ function buddy_extras_tabs_admin_lists() {
 			}
 		);
 
-		foreach ( buddy_extras_tabs_union_order( array_keys( $known ), $seen['groups_natural'] ) as $key ) {
-			$key = buddy_extras_tabs_clean_key( $key );
+		foreach ( communitykit_tabs_union_order( array_keys( $known ), $seen['groups_natural'] ) as $key ) {
+			$key = communitykit_tabs_clean_key( $key );
 			if ( '' === $key ) {
 				continue;
 			}
@@ -1054,7 +1054,7 @@ function buddy_extras_tabs_admin_lists() {
 				'slug'  => $seen['groups'][ $key ]['slug'] ?? $key,
 			);
 		}
-		$groups = buddy_extras_tabs_order_entries( $groups, $config['groups']['order'] );
+		$groups = communitykit_tabs_order_entries( $groups, $config['groups']['order'] );
 	}
 
 	return array(
@@ -1073,14 +1073,14 @@ function buddy_extras_tabs_admin_lists() {
  * @param string[]             $saved   Stored order.
  * @return array<string, array>
  */
-function buddy_extras_tabs_order_entries( $entries, $saved ) {
+function communitykit_tabs_order_entries( $entries, $saved ) {
 	$slug_to_key = array();
 	foreach ( $entries as $key => $entry ) {
 		$slug_to_key[ $entry['slug'] ] = $key;
 	}
 
 	$out = array();
-	foreach ( buddy_extras_tabs_merge_order( array_keys( $entries ), buddy_extras_tabs_normalize_saved( $saved, $slug_to_key ) ) as $key ) {
+	foreach ( communitykit_tabs_merge_order( array_keys( $entries ), communitykit_tabs_normalize_saved( $saved, $slug_to_key ) ) as $key ) {
 		$out[ $key ] = $entries[ $key ];
 	}
 

@@ -4,12 +4,12 @@ Nothing in this folder ships in the release zip (`/docs` is in `.distignore`), s
 
 | Path | What |
 | --- | --- |
-| `user-guide/` | The user guide for site owners and members: one page per topic, screenshots in `user-guide/images/`. Start at [user-guide/README.md](user-guide/README.md). Published at [totallywp.com/docs/product/buddy-extras/](https://totallywp.com/docs/product/buddy-extras/) |
-| `media-inventory.md`, `media-parity.md` | Developer notes: what BuddyBoss Media did, and how Photos matched it before it became Buddy Media (history) |
+| `user-guide/` | The user guide for site owners and members: one page per topic, screenshots in `user-guide/images/`. Start at [user-guide/README.md](user-guide/README.md). Published at [totallywp.com/docs/product/communitykit/](https://totallywp.com/docs/product/communitykit/) |
+| `stored-names.md` | Every name the plugins store, old (Buddy Extras) and new, for moving a site by hand |
 | `edit-activity-and-tabs.md` | Developer notes: Edit Activity and Profile & Group Tabs, and the settings copied from the plugins they replace |
 | `foundation.md`, `foundation/` | Developer notes: the contract of the shared layers (modules, relations, visibility, notifications, interface, safety) and one page per layer |
-| `features/` | Developer notes: one page per feature module (how it works, decisions, stored names), among them `audience.md` (Post Audience, 1.6.0), `member-privacy.md` (Member Privacy, 1.6.0), `photos-elsewhere.md` (what is left here of Photos, which Buddy Media runs) and `photos-library.md` (photos stay private while no plugin shows them). Nine pages say "Moved": those modules, and the notes that are kept up, are in Buddy Extras Pro |
-| `pro.md` | Developer notes: what is free and what is in Buddy Extras Pro, how the two plugins meet, and what happens without Pro |
+| `features/` | Developer notes: one page per feature module (how it works, decisions, stored names), among them `audience.md` (Post Audience, 1.6.0), `member-privacy.md` (Member Privacy, 1.6.0), `photos-elsewhere.md` (what is left here of Photos, which MediaKit runs) and `photos-library.md` (photos stay private while no plugin shows them). Nine pages say "Moved": those modules, and the notes that are kept up, are in CommunityKit Pro |
+| `pro.md` | Developer notes: what is free and what is in CommunityKit Pro, how the two plugins meet, and what happens without Pro |
 | `ROADMAP.md` | The plan of record: every backlog row with its status, phase and module |
 
 ## Writing the user guide

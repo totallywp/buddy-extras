@@ -87,7 +87,7 @@ test.describe('Edit Activity\'s buttons', () => {
 		const page = await as(M);
 		await page.goto(permalink(post));
 		const meta = page.locator('#activity-' + post + ' .activity-meta').first();
-		const edit = meta.locator('.buddy-extras-edit-button');
+		const edit = meta.locator('.communitykit-edit-button');
 		const favorite = meta.locator('.fav, .unfav').first();
 		await expect(edit).toHaveCount(1);
 		await expect(edit).toHaveAccessibleName('Edit');
@@ -97,7 +97,7 @@ test.describe('Edit Activity\'s buttons', () => {
 
 		if (isNouveau()) {
 			// An icon like Nouveau's own, a pencil (dashicons-edit), the word only for screen readers and as the tooltip.
-			await expect(meta.locator('div.generic-button > a.buddy-extras-edit-button.bp-tooltip')).toHaveCount(1);
+			await expect(meta.locator('div.generic-button > a.communitykit-edit-button.bp-tooltip')).toHaveCount(1);
 			await expect(edit).toHaveAttribute('data-bp-tooltip', 'Edit');
 			const icon = await edit.evaluate((el) => { const b = getComputedStyle(el, '::before'); return { content: b.content, font: b.fontFamily }; });
 			const favIcon = await favorite.evaluate((el) => getComputedStyle(el, '::before').fontFamily);
@@ -112,7 +112,7 @@ test.describe('Edit Activity\'s buttons', () => {
 
 		// Under a reply: like the reply's Delete (a text link in both packs, bordered in Nouveau).
 		const options = page.locator('#acomment-' + reply);
-		const replyEdit = options.locator('.buddy-extras-edit-button').first();
+		const replyEdit = options.locator('.communitykit-edit-button').first();
 		await expect(replyEdit).toHaveText('Edit');
 		await expect(replyEdit).toHaveAccessibleName('Edit');
 		await expectSameLook(replyEdit, options.locator('.acomment-delete').first(), 'reply Edit vs reply Delete');
@@ -120,7 +120,7 @@ test.describe('Edit Activity\'s buttons', () => {
 		// Still a button by keyboard: Space opens the form, Escape closes it and focus returns.
 		await edit.focus();
 		await page.keyboard.press(' ');
-		const form = page.locator('#activity-' + post + ' .buddy-extras-edit-form');
+		const form = page.locator('#activity-' + post + ' .communitykit-edit-form');
 		await expect(form).toBeVisible();
 		await expect(edit).toHaveAttribute('aria-expanded', 'true');
 		await page.keyboard.press('Escape');
@@ -143,28 +143,28 @@ test.describe('Edit Activity\'s buttons', () => {
 		const replyCancel = replyForm.locator('.ac-reply-cancel');
 		const size = ['height', 'fontSize'];
 
-		for (const [what, editButton] of [['post', item.locator('.activity-meta .buddy-extras-edit-button').first()], ['reply', page.locator('#acomment-' + reply + ' .buddy-extras-edit-button').first()]]) {
+		for (const [what, editButton] of [['post', item.locator('.activity-meta .communitykit-edit-button').first()], ['reply', page.locator('#acomment-' + reply + ' .communitykit-edit-button').first()]]) {
 			await editButton.click();
-			const form = page.locator('.buddy-extras-edit-form');
+			const form = page.locator('.communitykit-edit-form');
 			await expect(form).toBeVisible();
-			await expect(form).toHaveClass(isNouveau() ? /buddy-extras-edit-form--nouveau/ : /buddy-extras-edit-form--legacy/);
+			await expect(form).toHaveClass(isNouveau() ? /communitykit-edit-form--nouveau/ : /communitykit-edit-form--legacy/);
 			await expect(form.getByRole('button', { name: 'Save' })).toBeVisible();
-			await expectSameLook(form.locator('.buddy-extras-edit-form__save'), postButton, what + ': Save vs Post', what === 'reply' && isNouveau() ? size : []);
+			await expectSameLook(form.locator('.communitykit-edit-form__save'), postButton, what + ': Save vs Post', what === 'reply' && isNouveau() ? size : []);
 			// Not the colour: bp-legacy greys all the text of its reply form
 			// (div.ac-reply-content), and a link there inherits it with some
 			// themes; the edit form keeps the theme's colours, no fixed grey.
-			await expectSameLook(form.locator('.buddy-extras-edit-form__cancel'), replyCancel, what + ': Cancel vs Cancel', isNouveau() ? (what === 'reply' ? size : []) : ['color', 'border', ...size]);
+			await expectSameLook(form.locator('.communitykit-edit-form__cancel'), replyCancel, what + ': Cancel vs Cancel', isNouveau() ? (what === 'reply' ? size : []) : ['color', 'border', ...size]);
 			// The size is that of what stands beside it: Cancel as Save, and
 			// in a reply with Nouveau all of them as the reply's own text.
-			expect((await look(form.locator('.buddy-extras-edit-form__cancel'))).fontSize, what + ': Cancel as large as Save').toBe((await look(form.locator('.buddy-extras-edit-form__save'))).fontSize);
+			expect((await look(form.locator('.communitykit-edit-form__cancel'))).fontSize, what + ': Cancel as large as Save').toBe((await look(form.locator('.communitykit-edit-form__save'))).fontSize);
 			await expect(form.getByRole('button', { name: PHOTO_BUTTON })).toHaveCount(photosRun() ? 1 : 0);
 			await form.getByRole('button', { name: 'Cancel' }).click();
 			await expect(form).toHaveCount(0);
 		}
 
 		// Save (an input in both packs) still sends the form.
-		await item.locator('.activity-meta .buddy-extras-edit-button').first().click();
-		const form = item.locator('.buddy-extras-edit-form');
+		await item.locator('.activity-meta .communitykit-edit-button').first().click();
+		const form = item.locator('.communitykit-edit-form');
 		await form.locator('textarea').fill('Saved with the pack button ' + tag);
 		await form.getByRole('button', { name: 'Save' }).click();
 		await expect(form).toHaveCount(0);
@@ -180,18 +180,18 @@ test.describe('Edit Activity\'s buttons', () => {
 	async function expectRoom(page, item, text, openForm, where) {
 		const before = await text.evaluate((el) => ({ left: el.getBoundingClientRect().left, font: getComputedStyle(el).fontFamily }));
 		await openForm();
-		const form = item.locator('.buddy-extras-edit-form').first();
+		const form = item.locator('.communitykit-edit-form').first();
 		await expect(form).toBeVisible();
-		const photos = form.locator('.buddy-extras-uploader__button');
+		const photos = form.locator('.mediakit-bp-uploader__button');
 		await expect(photos).toHaveCount(photosRun() ? 1 : 0);
 		const now = await form.evaluate((el) => {
-			const field = el.querySelector('.buddy-extras-edit-form__text');
+			const field = el.querySelector('.communitykit-edit-form__text');
 			const rect = (node) => node.getBoundingClientRect();
 			const style = getComputedStyle(field);
-			const button = el.querySelector('.buddy-extras-uploader__button');
+			const button = el.querySelector('.mediakit-bp-uploader__button');
 			const add = button && rect(button);
-			const save = rect(el.querySelector('.buddy-extras-edit-form__save'));
-			const cancel = rect(el.querySelector('.buddy-extras-edit-form__cancel'));
+			const save = rect(el.querySelector('.communitykit-edit-form__save'));
+			const cancel = rect(el.querySelector('.communitykit-edit-form__cancel'));
 			return {
 				left: rect(field).left,
 				lefts: [...(add ? [add.left] : []), save.left].map((x) => Math.round(Math.abs(x - rect(field).left))),
@@ -220,8 +220,8 @@ test.describe('Edit Activity\'s buttons', () => {
 	async function expectRoomInBoth(page, post, reply) {
 		const item = page.locator('#activity-' + post);
 		const comment = page.locator('#acomment-' + reply);
-		await expectRoom(page, comment, comment.locator('.acomment-content').first(), () => comment.locator('.buddy-extras-edit-button').first().click(), 'reply');
-		await expectRoom(page, item, item.locator('.activity-inner').first(), () => item.locator('.activity-meta .buddy-extras-edit-button').first().click(), 'post');
+		await expectRoom(page, comment, comment.locator('.acomment-content').first(), () => comment.locator('.communitykit-edit-button').first().click(), 'reply');
+		await expectRoom(page, item, item.locator('.activity-inner').first(), () => item.locator('.activity-meta .communitykit-edit-button').first().click(), 'post');
 	}
 
 	test('the edit form of a post and of a reply has room around and inside it', { tag: '@phone' }, async ({ as }) => {
@@ -239,8 +239,8 @@ test.describe('Edit Activity\'s buttons', () => {
 			const page = await as(M);
 			await page.goto(permalink(post));
 			const item = page.locator('#activity-' + post);
-			await item.locator('.activity-meta .buddy-extras-edit-button').first().click();
-			const form = item.locator('.buddy-extras-edit-form');
+			await item.locator('.activity-meta .communitykit-edit-button').first().click();
+			const form = item.locator('.communitykit-edit-form');
 			await expect(form.getByRole('button', { name: 'Save' })).toBeVisible();
 			await form.getByRole('button', { name: 'Save' }).click();
 			await expect(form).toHaveCount(0);
@@ -272,14 +272,14 @@ test.describe('Edit Activity\'s buttons', () => {
 				await expect(item).toBeVisible();
 				// The box around the post's actions, and the entry itself.
 				const classes = () => item.evaluate((el) => {
-					const button = el.querySelector('.activity-content .buddy-extras-edit-button, .buddy-extras-edit-button');
+					const button = el.querySelector('.activity-content .communitykit-edit-button, .communitykit-edit-button');
 					const box = button.closest('.action, .activity-meta');
 					return { entry: el.className.trim().split(/\s+/).sort(), actions: box.className.trim().split(/\s+/).sort() };
 				});
 				const before = await classes();
 				expect(before.actions, where + ': the actions box as the page prints it').toContain('activity-meta');
-				await item.locator('.activity-meta .buddy-extras-edit-button').first().click();
-				const form = item.locator('.buddy-extras-edit-form');
+				await item.locator('.activity-meta .communitykit-edit-button').first().click();
+				const form = item.locator('.communitykit-edit-form');
 				await form.locator('textarea').first().fill('Saved on the ' + where + ' ' + tag);
 				await form.getByRole('button', { name: 'Save' }).click();
 				await expect(form).toHaveCount(0);
@@ -300,20 +300,20 @@ test.describe('Edit Activity\'s buttons', () => {
 			const page = await as(M);
 			await page.goto(permalink(post));
 			const item = page.locator('#activity-' + post);
-			const edit = item.locator('.buddy-extras-edit-button').first();
+			const edit = item.locator('.communitykit-edit-button').first();
 			expect(await edit.evaluate((el) => el.tagName)).toBe('BUTTON');
-			expect(await page.locator('#acomment-' + reply + ' .buddy-extras-edit-button').first().evaluate((el) => el.tagName + ' ' + el.className)).toBe('A bp-secondary-action buddy-extras-edit-button buddy-extras-edit-button--link');
-			await expectSameLook(page.locator('#acomment-' + reply + ' .buddy-extras-edit-button').first(), page.locator('#acomment-' + reply + ' .acomment-delete').first(), 'Buddy Classic: a reply\'s Edit vs Delete');
+			expect(await page.locator('#acomment-' + reply + ' .communitykit-edit-button').first().evaluate((el) => el.tagName + ' ' + el.className)).toBe('A bp-secondary-action communitykit-edit-button communitykit-edit-button--link');
+			await expectSameLook(page.locator('#acomment-' + reply + ' .communitykit-edit-button').first(), page.locator('#acomment-' + reply + ' .acomment-delete').first(), 'Buddy Classic: a reply\'s Edit vs Delete');
 			await expectRoomInBoth(page, post, reply);
 			// On a profile the theme lays the form out in its own way.
 			await page.goto(M.url + '/');
 			await expectRoomInBoth(page, post, reply);
 			await page.goto(permalink(post));
 			await edit.click();
-			const form = item.locator('.buddy-extras-edit-form');
+			const form = item.locator('.communitykit-edit-form');
 			await expect(form).toBeVisible();
-			await expect(form).not.toHaveClass(/buddy-extras-edit-form--(legacy|nouveau)/);
-			expect(await form.locator('.buddy-extras-edit-form__save, .buddy-extras-edit-form__cancel').evaluateAll((els) => els.map((el) => el.tagName + ' ' + el.className))).toEqual(['BUTTON button buddy-extras-edit-form__save', 'BUTTON button buddy-extras-edit-form__cancel']);
+			await expect(form).not.toHaveClass(/communitykit-edit-form--(legacy|nouveau)/);
+			expect(await form.locator('.communitykit-edit-form__save, .communitykit-edit-form__cancel').evaluateAll((els) => els.map((el) => el.tagName + ' ' + el.className))).toEqual(['BUTTON button communitykit-edit-form__save', 'BUTTON button communitykit-edit-form__cancel']);
 			await form.getByRole('button', { name: 'Cancel' }).click();
 			await expect(form).toHaveCount(0);
 		} finally {

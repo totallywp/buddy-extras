@@ -9,7 +9,7 @@
  * and bigger again. The expected answers are written out, not taken from
  * the code.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals, WordPress.WP.GlobalVariablesOverride, WordPress.DB.DirectDatabaseQuery -- Test script run by wp eval-file, not plugin code.
@@ -28,11 +28,11 @@ $tam_created  = array(
 	'activities' => array(),
 	'groups'     => array(),
 );
-$tam_settings = get_option( BUDDY_EXTRAS_SETTINGS_OPTION, null );
-$tam_state    = get_option( BUDDY_EXTRAS_AUDIENCE_OPTION, null );
+$tam_settings = get_option( COMMUNITYKIT_SETTINGS_OPTION, null );
+$tam_state    = get_option( COMMUNITYKIT_AUDIENCE_OPTION, null );
 
-if ( ! function_exists( 'buddy_extras_activity_audience_sql' ) || ! function_exists( 'bp_is_active' ) || ! bp_is_active( 'activity' ) || ! bp_is_active( 'groups' ) || ! bp_is_active( 'friends' ) ) {
-	WP_CLI::error( 'Buddy Extras must be active, with BuddyPress and its activity, groups and friends components.' );
+if ( ! function_exists( 'communitykit_activity_audience_sql' ) || ! function_exists( 'bp_is_active' ) || ! bp_is_active( 'activity' ) || ! bp_is_active( 'groups' ) || ! bp_is_active( 'friends' ) ) {
+	WP_CLI::error( 'CommunityKit must be active, with BuddyPress and its activity, groups and friends components.' );
 }
 
 /**
@@ -149,7 +149,7 @@ function tam_post( $author, $text, $group = 0 ) {
  * @param string $level Level.
  */
 function tam_level( $id, $level ) {
-	$done = buddy_extras_change_activity_audience( $id, $level, array( 'force' => true ) );
+	$done = communitykit_change_activity_audience( $id, $level, array( 'force' => true ) );
 	tam_assert( true === $done, 'set #' . $id . ' to ' . $level );
 }
 
@@ -190,7 +190,7 @@ function tam_loop( $args ) {
  * @param array<string, mixed> $values Values.
  */
 function tam_settings( $values ) {
-	update_option( BUDDY_EXTRAS_SETTINGS_OPTION, array_merge( (array) get_option( BUDDY_EXTRAS_SETTINGS_OPTION, array() ), $values ) );
+	update_option( COMMUNITYKIT_SETTINGS_OPTION, array_merge( (array) get_option( COMMUNITYKIT_SETTINGS_OPTION, array() ), $values ) );
 }
 
 /**
@@ -220,17 +220,17 @@ function tam_restore() {
 		'groups'     => array(),
 	);
 	if ( null === $tam_settings ) {
-		delete_option( BUDDY_EXTRAS_SETTINGS_OPTION );
+		delete_option( COMMUNITYKIT_SETTINGS_OPTION );
 	} else {
-		update_option( BUDDY_EXTRAS_SETTINGS_OPTION, $tam_settings );
+		update_option( COMMUNITYKIT_SETTINGS_OPTION, $tam_settings );
 	}
 	if ( null !== $tam_state ) {
-		update_option( BUDDY_EXTRAS_AUDIENCE_OPTION, $tam_state );
-		if ( class_exists( 'Buddy_Extras_Activity_Audience_Column' ) ) {
-			Buddy_Extras_Activity_Audience_Column::refresh_limited();
+		update_option( COMMUNITYKIT_AUDIENCE_OPTION, $tam_state );
+		if ( class_exists( 'CommunityKit_Activity_Audience_Column' ) ) {
+			CommunityKit_Activity_Audience_Column::refresh_limited();
 		}
 	}
-	delete_transient( 'buddy_extras_trending' );
+	delete_transient( 'communitykit_trending' );
 }
 register_shutdown_function( 'tam_restore' );
 
@@ -252,7 +252,7 @@ add_filter(
 );
 // WP-CLI is exempt from the list rule: the test asks as a page would.
 add_filter(
-	'buddy_extras_audience_list_exempt',
+	'communitykit_audience_list_exempt',
 	static function ( $exempt ) {
 		global $tam_exempt;
 		return null === $tam_exempt ? $exempt : $tam_exempt;
@@ -260,11 +260,11 @@ add_filter(
 );
 
 try {
-	// Polls, Trending, Sharing, Hashtags and Moderation are checked when Buddy Extras Pro is active.
-	$pro    = class_exists( 'Buddy_Extras_Pro' ) && Buddy_Extras_Pro::is_supported();
-	$module = buddy_extras_get_module( 'audience' );
-	if ( 'ok' !== buddy_extras_activity_audience_state( 'column' ) ) {
-		tam_equals( 'exists', Buddy_Extras_Activity_Audience_Column::install(), 'the column is there' );
+	// Polls, Trending, Sharing, Hashtags and Moderation are checked when CommunityKit Pro is active.
+	$pro    = class_exists( 'CommunityKit_Pro' ) && CommunityKit_Pro::is_supported();
+	$module = communitykit_get_module( 'audience' );
+	if ( 'ok' !== communitykit_activity_audience_state( 'column' ) ) {
+		tam_equals( 'exists', CommunityKit_Activity_Audience_Column::install(), 'the column is there' );
 	}
 
 	/*
@@ -272,7 +272,7 @@ try {
 	 * With no audience counting, the modules' queries are what they were.
 	 * -----------------------------------------------------------------------
 	 */
-	if ( ! buddy_extras_activity_audience_enforced() ) {
+	if ( ! communitykit_activity_audience_enforced() ) {
 		global $wpdb;
 		$queries = array();
 		$catch   = static function ( $query ) use ( &$queries ) {
@@ -280,8 +280,8 @@ try {
 			return $query;
 		};
 		add_filter( 'query', $catch );
-		if ( function_exists( 'buddy_extras_hashtags_suggest' ) && function_exists( 'buddy_extras_hashtags_table' ) ) {
-			buddy_extras_hashtags_suggest( 1, 'bxaudmnothing' );
+		if ( function_exists( 'communitykit_hashtags_suggest' ) && function_exists( 'communitykit_hashtags_table' ) ) {
+			communitykit_hashtags_suggest( 1, 'bxaudmnothing' );
 		}
 		remove_filter( 'query', $catch );
 		$sql = implode( "\n", $queries );
@@ -310,15 +310,15 @@ try {
 	);
 	call_user_func( $module['load'], true );
 	foreach ( array_merge( array( 'bookmarks', 'pinned_posts' ), $pro ? array( 'polls', 'trending', 'sharing', 'hashtags' ) : array() ) as $id ) {
-		$other = buddy_extras_get_module( $id );
+		$other = communitykit_get_module( $id );
 		if ( is_array( $other ) && ! empty( $other['load'] ) ) {
 			call_user_func( $other['load'], true );
 		}
 	}
-	if ( function_exists( 'buddy_extras_hashtags_maybe_install' ) ) {
-		buddy_extras_hashtags_maybe_install();
+	if ( function_exists( 'communitykit_hashtags_maybe_install' ) ) {
+		communitykit_hashtags_maybe_install();
 	}
-	tam_equals( true, buddy_extras_activity_audience_enforced(), 'audiences count' );
+	tam_equals( true, communitykit_activity_audience_enforced(), 'audiences count' );
 
 	/*
 	 * -----------------------------------------------------------------------
@@ -381,7 +381,7 @@ try {
 	 * The Wall: the author's profile, every viewer; the News Feed.
 	 * -----------------------------------------------------------------------
 	 */
-	$wall = function_exists( 'buddy_extras_wall' ) ? buddy_extras_wall() : null;
+	$wall = function_exists( 'communitykit_wall' ) ? communitykit_wall() : null;
 	if ( $wall ) {
 		foreach ( $viewers as $who => $viewer ) {
 			tam_as( $viewer, $author );
@@ -390,10 +390,10 @@ try {
 		}
 
 		// Filtered by type (the query that can hold replies).
-		Buddy_Extras_Wall::$ajax_qs = 'action=activity_update';
+		CommunityKit_Wall::$ajax_qs = 'action=activity_update';
 		tam_as( $other, $author );
 		tam_equals( $sees['other'], tam_names( (string) $wall->get_wall_activities( 1 ), $posts ), 'Wall filtered by type, other: the ids' );
-		Buddy_Extras_Wall::$ajax_qs = '';
+		CommunityKit_Wall::$ajax_qs = '';
 
 		// News Feeds: the friend's own (friends' posts; group posts of
 		// the friends), the group member's own (the group), and the
@@ -438,13 +438,13 @@ try {
 		$report   = array();
 		foreach ( $posts as $name => $id ) {
 			$activity = new BP_Activity_Activity( $id );
-			if ( $viewer && buddy_extras_bookmarks_can_save( $activity, $viewer ) ) {
+			if ( $viewer && communitykit_bookmarks_can_save( $activity, $viewer ) ) {
 				$saveable[] = $name;
 			}
-			if ( $pro && buddy_extras_polls_user_can_see( $activity, $viewer ) ) {
+			if ( $pro && communitykit_polls_user_can_see( $activity, $viewer ) ) {
 				$polls[] = $name;
 			}
-			if ( $viewer && function_exists( 'buddy_extras_reportable_call' ) && buddy_extras_reportable_call( 'activity', 'can_see', $activity, $viewer ) ) {
+			if ( $viewer && function_exists( 'communitykit_reportable_call' ) && communitykit_reportable_call( 'activity', 'can_see', $activity, $viewer ) ) {
 				$report[] = $name;
 			}
 		}
@@ -453,7 +453,7 @@ try {
 		sort( $report );
 		tam_equals( $viewer ? $sees[ $who ] : array(), $saveable, 'Bookmarks: what ' . $who . ' may save' );
 		tam_equals( $pro ? $sees[ $who ] : array(), $polls, 'Polls: whose results and votes ' . $who . ' gets' );
-		if ( $viewer && function_exists( 'buddy_extras_reportable_call' ) ) {
+		if ( $viewer && function_exists( 'communitykit_reportable_call' ) ) {
 			tam_equals( $sees[ $who ], $report, 'Moderation: what ' . $who . ' may report (and so read the excerpt of)' );
 		}
 	}
@@ -462,18 +462,18 @@ try {
 	if ( $pro ) {
 		$shareable = array();
 		foreach ( $posts as $name => $id ) {
-			if ( buddy_extras_sharing_is_public( new BP_Activity_Activity( $id ) ) ) {
+			if ( communitykit_sharing_is_public( new BP_Activity_Activity( $id ) ) ) {
 				$shareable[] = $name;
 			}
 		}
 		sort( $shareable );
 		tam_equals( array( 'group', 'public' ), $shareable, 'Sharing: only posts for everyone can be shared' );
-		tam_equals( 'private', buddy_extras_sharing_cannot_share( $friend, $posts['friends'] ), 'Sharing: a friend can not share a post for friends' );
-		$share                       = buddy_extras_sharing_share( $friend, $posts['public'], 'Look' );
+		tam_equals( 'private', communitykit_sharing_cannot_share( $friend, $posts['friends'] ), 'Sharing: a friend can not share a post for friends' );
+		$share                       = communitykit_sharing_share( $friend, $posts['public'], 'Look' );
 		$tam_created['activities'][] = is_wp_error( $share ) ? 0 : (int) $share;
 		tam_assert( ! is_wp_error( $share ), 'Sharing: a post for everyone is shared' );
 		if ( ! is_wp_error( $share ) ) {
-			tam_equals( 'public', buddy_extras_get_activity_audience( $share ), 'Sharing: the share is for everyone' );
+			tam_equals( 'public', communitykit_get_activity_audience( $share ), 'Sharing: the share is for everyone' );
 			tam_equals( 0, (int) ( new BP_Activity_Activity( $share ) )->hide_sitewide, 'Sharing: and in the streams' );
 		}
 	}
@@ -483,9 +483,9 @@ try {
 	 * Hashtags: the suggestions count only what the viewer may see.
 	 * -----------------------------------------------------------------------
 	 */
-	if ( function_exists( 'buddy_extras_hashtags_suggest' ) ) {
+	if ( function_exists( 'communitykit_hashtags_suggest' ) ) {
 		foreach ( $viewers as $who => $viewer ) {
-			$found = array_column( buddy_extras_hashtags_suggest( $viewer, $tag ), 'posts', 'tag' );
+			$found = array_column( communitykit_hashtags_suggest( $viewer, $tag ), 'posts', 'tag' );
 			tam_equals( count( $sees[ $who ] ), isset( $found[ $tag ] ) ? (int) $found[ $tag ] : 0, 'Hashtags: the count suggested to ' . $who );
 		}
 		// A reply carrying the only use of a tag, under a post for friends.
@@ -498,9 +498,9 @@ try {
 				'content'     => 'Reply #' . $only,
 			)
 		);
-		buddy_extras_hashtags_index_activity( new BP_Activity_Activity( $reply ) );
-		tam_equals( array( $only => 1 ), array_column( buddy_extras_hashtags_suggest( $friend, $only ), 'posts', 'tag' ), 'Hashtags: a tag in a reply is suggested to who may see its post' );
-		tam_equals( array(), array_column( buddy_extras_hashtags_suggest( $other, $only ), 'posts', 'tag' ), 'Hashtags: and not to anybody else' );
+		communitykit_hashtags_index_activity( new BP_Activity_Activity( $reply ) );
+		tam_equals( array( $only => 1 ), array_column( communitykit_hashtags_suggest( $friend, $only ), 'posts', 'tag' ), 'Hashtags: a tag in a reply is suggested to who may see its post' );
+		tam_equals( array(), array_column( communitykit_hashtags_suggest( $other, $only ), 'posts', 'tag' ), 'Hashtags: and not to anybody else' );
 	}
 
 	/*
@@ -511,17 +511,17 @@ try {
 	tam_as( $mod );
 	$pin = array();
 	foreach ( $posts as $name => $id ) {
-		if ( buddy_extras_pinned_posts_can_pin( new BP_Activity_Activity( $id ), $mod, 'site' ) ) {
+		if ( communitykit_pinned_posts_can_pin( new BP_Activity_Activity( $id ), $mod, 'site' ) ) {
 			$pin[] = $name;
 		}
 	}
 	sort( $pin );
 	tam_equals( array( 'group', 'public' ), $pin, 'Pinned Posts: only posts for everyone go to the site stream' );
-	tam_equals( true, buddy_extras_pinned_posts_can_pin( new BP_Activity_Activity( $posts['friends'] ), $author, 'profile' ), 'Pinned Posts: the author may pin a post for friends to their profile' );
-	tam_equals( true, buddy_extras_pinned_posts_set( $author, $posts['friends'], 'profile', true ), 'and does' );
+	tam_equals( true, communitykit_pinned_posts_can_pin( new BP_Activity_Activity( $posts['friends'] ), $author, 'profile' ), 'Pinned Posts: the author may pin a post for friends to their profile' );
+	tam_equals( true, communitykit_pinned_posts_set( $author, $posts['friends'], 'profile', true ), 'and does' );
 	foreach ( $viewers as $who => $viewer ) {
 		tam_as( $viewer, $author );
-		buddy_extras_pinned_posts_current(
+		communitykit_pinned_posts_current(
 			array(
 				'context' => 'profile',
 				'ids'     => array( $posts['friends'] ),
@@ -532,15 +532,15 @@ try {
 			'activity_count' => 0,
 			'pag_page'       => 1,
 		);
-		buddy_extras_pinned_posts_prepend( false, $template, array() );
+		communitykit_pinned_posts_prepend( false, $template, array() );
 		tam_equals( in_array( 'friends', $sees[ $who ], true ) ? array( 'friends' ) : array(), tam_names( wp_list_pluck( $template->activities, 'id' ), $posts ), 'Pinned Posts: the profile pin for friends, shown to ' . $who );
 	}
-	tam_equals( true, buddy_extras_pinned_posts_set( $mod, $posts['public'], 'site', true ), 'Pinned Posts: a post for everyone pinned to the site' );
+	tam_equals( true, communitykit_pinned_posts_set( $mod, $posts['public'], 'site', true ), 'Pinned Posts: a post for everyone pinned to the site' );
 	tam_level( $posts['public'], 'loggedin' );
-	tam_equals( false, buddy_extras_pinned_posts_is_pinned( $posts['public'], 'site' ), 'Pinned Posts: made smaller, it leaves the site stream' );
-	tam_equals( false, buddy_extras_pinned_posts_set( $mod, $posts['public'], 'site', true ) === true, 'Pinned Posts: and can not be pinned there again' );
+	tam_equals( false, communitykit_pinned_posts_is_pinned( $posts['public'], 'site' ), 'Pinned Posts: made smaller, it leaves the site stream' );
+	tam_equals( false, communitykit_pinned_posts_set( $mod, $posts['public'], 'site', true ) === true, 'Pinned Posts: and can not be pinned there again' );
 	tam_level( $posts['public'], 'public' );
-	tam_equals( true, buddy_extras_pinned_posts_can_pin( new BP_Activity_Activity( $posts['public'] ), $mod, 'site' ), 'Pinned Posts: for everyone again, it can' );
+	tam_equals( true, communitykit_pinned_posts_can_pin( new BP_Activity_Activity( $posts['public'] ), $mod, 'site' ), 'Pinned Posts: for everyone again, it can' );
 
 	/*
 	 * -----------------------------------------------------------------------
@@ -551,19 +551,19 @@ try {
 	if ( $pro ) {
 		foreach ( $posts as $id ) {
 			foreach ( array( $friend, $member ) as $liker ) {
-				buddy_extras_content_relation_set( $liker, 'activity', $id, 'like' );
+				communitykit_content_relation_set( $liker, 'activity', $id, 'like' );
 			}
 		}
-		$ranked = tam_names( wp_list_pluck( buddy_extras_trending_items( true ), 'id' ), $posts );
+		$ranked = tam_names( wp_list_pluck( communitykit_trending_items( true ), 'id' ), $posts );
 		tam_equals( array( 'group', 'public' ), $ranked, 'Trending: ranks only posts for everyone' );
 		tam_level( $posts['public'], 'friends' );
-		tam_equals( false, get_transient( 'buddy_extras_trending' ), 'Trending: a change of audience drops the kept ranking' );
-		tam_equals( array( 'group' ), tam_names( wp_list_pluck( buddy_extras_trending_items(), 'id' ), $posts ), 'Trending: and the post is no longer ranked' );
+		tam_equals( false, get_transient( 'communitykit_trending' ), 'Trending: a change of audience drops the kept ranking' );
+		tam_equals( array( 'group' ), tam_names( wp_list_pluck( communitykit_trending_items(), 'id' ), $posts ), 'Trending: and the post is no longer ranked' );
 		// A ranking kept from before (another process, an object cache).
 		set_transient(
-			'buddy_extras_trending',
+			'communitykit_trending',
 			array(
-				'key'   => md5( (string) wp_json_encode( buddy_extras_trending_args() ) ),
+				'key'   => md5( (string) wp_json_encode( communitykit_trending_args() ) ),
 				'items' => array(
 					array(
 						'id'       => $posts['public'],
@@ -578,8 +578,8 @@ try {
 			600
 		);
 		tam_as( $friend );
-		if ( function_exists( 'buddy_extras_trending_render_block' ) ) {
-			$block = buddy_extras_trending_render_block( array( 'count' => 5 ) );
+		if ( function_exists( 'communitykit_trending_render_block' ) ) {
+			$block = communitykit_trending_render_block( array( 'count' => 5 ) );
 			tam_assert( false === strpos( $block, 'Audience public' ), 'Trending: the block never prints a limited post, also not to a friend' );
 		}
 		tam_level( $posts['public'], 'public' );
@@ -592,14 +592,14 @@ try {
 	 * -----------------------------------------------------------------------
 	 */
 	tam_as( $friend );
-	tam_equals( true, buddy_extras_bookmarks_set( $friend, $posts['friends'], true ), 'Bookmarks: the friend saves a post for friends' );
-	tam_assert( is_wp_error( buddy_extras_bookmarks_set( $other, $posts['friends'], true ) ), 'Bookmarks: another member can not, by its id' );
-	tam_equals( array( 'friends' ), tam_names( buddy_extras_bookmarks_visible_ids( $friend ), $posts ), 'Bookmarks: in the friend\'s list' );
+	tam_equals( true, communitykit_bookmarks_set( $friend, $posts['friends'], true ), 'Bookmarks: the friend saves a post for friends' );
+	tam_assert( is_wp_error( communitykit_bookmarks_set( $other, $posts['friends'], true ) ), 'Bookmarks: another member can not, by its id' );
+	tam_equals( array( 'friends' ), tam_names( communitykit_bookmarks_visible_ids( $friend ), $posts ), 'Bookmarks: in the friend\'s list' );
 	tam_level( $posts['friends'], 'onlyme' );
-	tam_equals( array(), tam_names( buddy_extras_bookmarks_visible_ids( $friend ), $posts ), 'Bookmarks: closed, it is not shown or counted' );
-	tam_equals( true, buddy_extras_bookmarks_has( $friend, $posts['friends'] ), 'Bookmarks: but kept' );
+	tam_equals( array(), tam_names( communitykit_bookmarks_visible_ids( $friend ), $posts ), 'Bookmarks: closed, it is not shown or counted' );
+	tam_equals( true, communitykit_bookmarks_has( $friend, $posts['friends'] ), 'Bookmarks: but kept' );
 	tam_level( $posts['friends'], 'friends' );
-	tam_equals( array( 'friends' ), tam_names( buddy_extras_bookmarks_visible_ids( $friend ), $posts ), 'Bookmarks: open again, it is back' );
+	tam_equals( array( 'friends' ), tam_names( communitykit_bookmarks_visible_ids( $friend ), $posts ), 'Bookmarks: open again, it is back' );
 
 	if ( ! is_wp_error( $share ) ) {
 		tam_level( $posts['public'], 'friends' );
@@ -608,10 +608,10 @@ try {
 			if ( 'mod' === $who || 'author' === $who ) {
 				continue;
 			}
-			tam_equals( false, buddy_extras_sharing_original_visible( $original, $viewer ), 'Sharing: limited later, the share\'s card shows nothing to ' . $who );
+			tam_equals( false, communitykit_sharing_original_visible( $original, $viewer ), 'Sharing: limited later, the share\'s card shows nothing to ' . $who );
 		}
 		tam_level( $posts['public'], 'public' );
-		tam_equals( true, buddy_extras_sharing_original_visible( new BP_Activity_Activity( $posts['public'] ), $other ), 'Sharing: for everyone again, the card shows it' );
+		tam_equals( true, communitykit_sharing_original_visible( new BP_Activity_Activity( $posts['public'] ), $other ), 'Sharing: for everyone again, the card shows it' );
 	}
 
 	/*
@@ -619,7 +619,7 @@ try {
 	 * Following: the stream of the members one follows.
 	 * -----------------------------------------------------------------------
 	 */
-	if ( function_exists( 'buddy_extras_following_follow' ) ) {
+	if ( function_exists( 'communitykit_following_follow' ) ) {
 		WP_CLI::log( 'Following is checked in test-following.php.' );
 	}
 	foreach ( array( 'friend', 'other' ) as $who ) {

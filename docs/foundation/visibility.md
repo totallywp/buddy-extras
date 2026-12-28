@@ -1,7 +1,7 @@
 # Foundation layer 3: Visibility
 
-> Since 2.0.0 Photos is the plugin Buddy Media. Where this page names a file,
-> function or test of Photos, look for it there. What Buddy Extras still does
+> Since 2.0.0 Photos is the plugin MediaKit. Where this page names a file,
+> function or test of Photos, look for it there. What CommunityKit still does
 > about photos is in [photos-elsewhere.md](../features/photos-elsewhere.md).
 
 Developer notes for `includes/core/visibility/` (contract: `docs/foundation.md`,
@@ -20,14 +20,14 @@ generic rules, Block and Mute uses the member gates
 | `load.php` | Requires the files below. Loaded before BuddyPress: nothing calls BuddyPress at file load. |
 | `visibility-levels.php` | Levels, `_sanitize()`, `_allows()`, `_sql()`, and the helpers (moderators, friends, the group rule and its SQL). |
 | `visibility-gates.php` | The member gates (block, mute), their request cache and priming. |
-| `interface-buddy-extras-activity-audience-storage.php`, `class-buddy-extras-activity-audience-default.php`, `class-buddy-extras-activity-audience-column.php`, `visibility-audience.php` | Where an activity's audience is stored (the default stores nothing), and who can see an activity, in PHP and as SQL. |
+| `interface-communitykit-activity-audience-storage.php`, `class-communitykit-activity-audience-default.php`, `class-communitykit-activity-audience-column.php`, `visibility-audience.php` | Where an activity's audience is stored (the default stores nothing), and who can see an activity, in PHP and as SQL. |
 
 ## Levels
 
-`buddy_extras_visibility_levels( $context = array() )` returns, in the order a
+`communitykit_visibility_levels( $context = array() )` returns, in the order a
 selector shows them: `public`, `loggedin`, `friends`, `onlyme`, `grouponly`.
 
-These are Photos' stored values (the `privacy` column of `{prefix}bc_extras_albums`),
+These are Photos' stored values (the `privacy` column of `{prefix}mediakit_bp_albums`),
 kept as they are, so Photos needs no mapping and the table is untouched.
 **They are stored names: never rename one.** A new level gets a new name.
 
@@ -45,7 +45,7 @@ public (private, hidden), or in a group that no longer exists, is seen only by
 the group's confirmed, not banned members, whatever its level. With the Groups
 component off nobody sees a group item (membership can't be checked).
 
-**Moderators** are members with `bp_moderate` (`buddy_extras_visibility_is_moderator()`):
+**Moderators** are members with `bp_moderate` (`communitykit_visibility_is_moderator()`):
 site admins, super admins on multisite, and on single sites anyone given that
 capability. They see everything, as in Photos since 1.1.0. A caller that
 applies the bypass itself passes `moderator_bypass => false` (Photos'
@@ -67,29 +67,29 @@ groups.
 - `default`: what an invalid value becomes in `_sanitize()` (`onlyme`, the
   safe choice, unless the module says otherwise; an invalid default is `onlyme`).
 
-`buddy_extras_visibility_sanitize( $level, $context )` trims and lower-cases,
+`communitykit_visibility_sanitize( $level, $context )` trims and lower-cases,
 and returns the level if the context offers it, else the default.
 
-The filter `buddy_extras_visibility_levels` ( `$levels`, `$context` ) adds or
+The filter `communitykit_visibility_levels` ( `$levels`, `$context` ) adds or
 removes levels per context. A level added there must also be answered through
-`buddy_extras_visibility_allows` and `buddy_extras_visibility_sql`, or only
+`communitykit_visibility_allows` and `communitykit_visibility_sql`, or only
 the owner and moderators see it.
 
 ### Checks
 
-- `buddy_extras_visibility_allows( $level, $owner_id, $viewer_id = null, $args )`:
+- `communitykit_visibility_allows( $level, $owner_id, $viewer_id = null, $args )`:
   `$args` `group_id` (the item's group, 0 for none), `moderator_bypass`
   (default true), `context`. `$viewer_id` null is the current user. Filter
-  `buddy_extras_visibility_allows` ( `$allowed`, `$level`, `$owner_id`, `$viewer_id`, `$args` ).
-- `buddy_extras_visibility_sql( $level_column, $owner_column, $viewer_id = null, $args )`:
+  `communitykit_visibility_allows` ( `$allowed`, `$level`, `$owner_id`, `$viewer_id`, `$args` ).
+- `communitykit_visibility_sql( $level_column, $owner_column, $viewer_id = null, $args )`:
   the same rule as a WHERE fragment, complete (values prepared), in
   parentheses. `$args`: `group_column` (the group id column, NULL for no
   group; without it there is no group rule and `grouponly` matches nothing),
   `moderator_bypass`, `context`. Columns must be `column` or `alias.column`;
   anything else gives `( 1 = 0 )`. Moderators get `( 1 = 1 )`. It uses the
   subquery aliases `bcx_g`, `bcx_m`, `bcx_f` (do not reuse them in the outer
-  query). Filter `buddy_extras_visibility_sql` ( `$sql`, `$level_column`, `$owner_column`, `$viewer_id`, `$args` ).
-- Helpers, public: `buddy_extras_visibility_resolve_viewer()`,
+  query). Filter `communitykit_visibility_sql` ( `$sql`, `$level_column`, `$owner_column`, `$viewer_id`, `$args` ).
+- Helpers, public: `communitykit_visibility_resolve_viewer()`,
   `_is_moderator()`, `_are_friends()`, `_in_group()`, `_group_allows()`,
   `_group_sql()`, `_group_member_sql()`.
 
@@ -101,7 +101,7 @@ moderator, admin), also with Friends off, Groups off and without the bypass.
 ### Photos on the layer
 
 `includes/photos/photos-privacy.php` keeps every function, signature and
-result. Thin calls now: `buddy_extras_photos_privacy_levels()` (context
+result. Thin calls now: `communitykit_photos_privacy_levels()` (context
 `photos_album`), `_sanitize_privacy()` (context `photos_album`, `group` from
 `$is_group_album`), `_resolve_viewer()`, `_viewer_is_admin()`,
 `_viewer_in_group()`, `_group_allows()`, `_album_allows()`, `_group_sql()`,
@@ -130,11 +130,11 @@ anywhere yet: see "Enforcement points" below.
 
 | Function | Answers | Filter |
 | --- | --- | --- |
-| `buddy_extras_members_blocked( $a, $b )` | One of the two blocked the other. The plain fact: moderators are not special here. | `buddy_extras_members_blocked` ( `$blocked`, `$a`, `$b` ) |
-| `buddy_extras_member_hides( $viewer_id, $author_id )` | The viewer does not get to see the author's content: the viewer muted or blocked the author, or the author blocked the viewer. | `buddy_extras_member_hides` ( `$hides`, `$viewer_id`, `$author_id` ) |
-| `buddy_extras_can_interact( $actor_id, $target_id, $context )` | The actor may act towards the target: not blocked either way. Contexts: `mention`, `wall_post`, `tag`, `react`, `comment`, `follow`, `friend_request`, `message`, `group_invite`, ... | `buddy_extras_can_interact` ( `$can`, `$actor_id`, `$target_id`, `$context` ) |
-| `buddy_extras_hidden_member_ids( $viewer_id, $args )` | The members `member_hides()` is true for, sorted. `$args['mutes'] = false`: blocks only (people lists). | `buddy_extras_hidden_member_ids` ( `$ids`, `$viewer_id`, `$args` ) |
-| `buddy_extras_hidden_members_sql( $column, $viewer_id, $args )` | `( col NOT IN ( ... ) )`, or `( 1 = 1 )` when nobody is hidden; `( 1 = 0 )` for a bad column. The column must not be NULL (wrap it yourself). | `buddy_extras_hidden_members_sql` ( `$sql`, `$column`, `$viewer_id`, `$args` ) |
+| `communitykit_members_blocked( $a, $b )` | One of the two blocked the other. The plain fact: moderators are not special here. | `communitykit_members_blocked` ( `$blocked`, `$a`, `$b` ) |
+| `communitykit_member_hides( $viewer_id, $author_id )` | The viewer does not get to see the author's content: the viewer muted or blocked the author, or the author blocked the viewer. | `communitykit_member_hides` ( `$hides`, `$viewer_id`, `$author_id` ) |
+| `communitykit_can_interact( $actor_id, $target_id, $context )` | The actor may act towards the target: not blocked either way. Contexts: `mention`, `wall_post`, `tag`, `react`, `comment`, `follow`, `friend_request`, `message`, `group_invite`, ... | `communitykit_can_interact` ( `$can`, `$actor_id`, `$target_id`, `$context` ) |
+| `communitykit_hidden_member_ids( $viewer_id, $args )` | The members `member_hides()` is true for, sorted. `$args['mutes'] = false`: blocks only (people lists). | `communitykit_hidden_member_ids` ( `$ids`, `$viewer_id`, `$args` ) |
+| `communitykit_hidden_members_sql( $column, $viewer_id, $args )` | `( col NOT IN ( ... ) )`, or `( 1 = 1 )` when nobody is hidden; `( 1 = 0 )` for a bad column. The column must not be NULL (wrap it yourself). | `communitykit_hidden_members_sql` ( `$sql`, `$column`, `$viewer_id`, `$args` ) |
 
 Decisions (the contract left these open):
 
@@ -158,18 +158,18 @@ Decisions (the contract left these open):
   caller still checks logged in, friends, group member, ...).
 - **Deleted members** are left out of `hidden_member_ids()`.
 - **One data source.** Every gate reads one per-member record,
-  `buddy_extras_visibility_member_relations( $user_id )`:
+  `communitykit_visibility_member_relations( $user_id )`:
   `blocks` (whom they block), `blocked_by` (who blocks them), `mutes` (whom
-  they mute). It comes from the Relations layer (`buddy_extras_member_relation_ids( $user_id, 'block'|'mute', 'to'|'from', array( 'per_page' => 0 ) )`)
+  they mute). It comes from the Relations layer (`communitykit_member_relation_ids( $user_id, 'block'|'mute', 'to'|'from', array( 'per_page' => 0 ) )`)
   when that function exists, else empty, and goes through the filter
-  `buddy_extras_visibility_member_relations` ( `$relations`, `$user_id` ).
+  `communitykit_visibility_member_relations` ( `$relations`, `$user_id` ).
   A suspension or another source plugs in there, so all gates agree.
 - **Cache.** The record and the hidden lists are kept for the request (a
   static array, not the object cache: a block must take effect on the next
   request, and the Relations layer caches its own rows). They are cleared on
-  `buddy_extras_member_relation_added|removed` and `deleted_user`, and by
-  `buddy_extras_visibility_flush_members()`.
-- **Priming.** `buddy_extras_visibility_prime_members( $viewer_id, $author_ids )`
+  `communitykit_member_relation_added|removed` and `deleted_user`, and by
+  `communitykit_visibility_flush_members()`.
+- **Priming.** `communitykit_visibility_prime_members( $viewer_id, $author_ids )`
   loads the viewer's record and the authors' users (for the moderator check)
   at once; after it, gates for that page ask no query (the test counts
   queries). Every gate involves the viewer, so one record per viewer is all a
@@ -182,23 +182,23 @@ Since 1.6.0 an activity's audience is stored (Post Audience,
 15.0; every read and write still goes through one object, so that change stays
 in one place:
 
-- `interface Buddy_Extras_Activity_Audience_Storage`: `get( $activity_id )`,
+- `interface CommunityKit_Activity_Audience_Storage`: `get( $activity_id )`,
   `set( $activity_id, $level )` (whether it was stored), `stores()` (whether
   this storage keeps anything).
-- `Buddy_Extras_Activity_Audience_Column`: the column `privacy` of
+- `CommunityKit_Activity_Audience_Column`: the column `privacy` of
   BuddyPress's activity table. In use while the module is on or limited posts
   exist, and the column could be added.
-- `Buddy_Extras_Activity_Audience_Default`: everything `public`, `set()` false,
+- `CommunityKit_Activity_Audience_Default`: everything `public`, `set()` false,
   `stores()` false. In use otherwise: no query is added.
-- `buddy_extras_activity_audience_storage()`: the storage in use; filter
-  `buddy_extras_activity_audience_storage` to supply another (anything that
+- `communitykit_activity_audience_storage()`: the storage in use; filter
+  `communitykit_activity_audience_storage` to supply another (anything that
   is not a storage is ignored).
-- `buddy_extras_get_activity_audience( $activity_id )` (an invalid stored
+- `communitykit_get_activity_audience( $activity_id )` (an invalid stored
   value reads as `onlyme`: when in doubt, closed) and
-  `buddy_extras_set_activity_audience( $activity_id, $level )` (an invalid
+  `communitykit_set_activity_audience( $activity_id, $level )` (an invalid
   level is stored as `onlyme`), both through context `activity`.
-- The rule: `buddy_extras_user_can_see_activity()` in PHP and
-  `buddy_extras_activity_audience_sql()` in SQL; `test-audience.php` checks
+- The rule: `communitykit_user_can_see_activity()` in PHP and
+  `communitykit_activity_audience_sql()` in SQL; `test-audience.php` checks
   that they agree. Both build on this layer's own check and fragment.
 
 Show a selector only while `stores()` is true.
@@ -209,28 +209,28 @@ Since 1.7.0 the column can also say `waiting` (Posting Rules,
 `docs/foundation/safety.md`, "What waits for approval"): seen by its author and moderators
 only. It is no level: `get()` answers `onlyme`, sanitizing never returns it.
 
-- `buddy_extras_activity_is_waiting( $activity )`: the question to ask.
-- `buddy_extras_user_can_see_activity()` and `buddy_extras_activity_audience_sql()`
+- `communitykit_activity_is_waiting( $activity )`: the question to ask.
+- `communitykit_user_can_see_activity()` and `communitykit_activity_audience_sql()`
   include it. Unlike a level it is asked of a **reply's own row** too: a waiting
   reply can stand under a post for everyone.
-- `buddy_extras_activity_not_waiting_sql( $alias )`: for SQL of its own that counts
+- `communitykit_activity_not_waiting_sql( $alias )`: for SQL of its own that counts
   or matches replies (trending, Top, hashtags): `" AND c.privacy <> 'waiting'"`, or
   '' while nothing can wait. **Every new query that reads replies needs it**, and
-  an action on a reply checks `buddy_extras_user_can_see_activity()` for the reply:
+  an action on a reply checks `communitykit_user_can_see_activity()` for the reply:
   `bp_activity_user_can_read()` answers for its post.
-- `buddy_extras_activity_waiting_refusal( $activity, $user_id )`: the sentence for
+- `communitykit_activity_waiting_refusal( $activity, $user_id )`: the sentence for
   who tries something with it, '' for who may not know of it.
-- `buddy_extras_activity_audience_enforced()` is also true while approval is on.
+- `communitykit_activity_audience_enforced()` is also true while approval is on.
 
 ## What a new module does
 
 - Store the level names above as they are; sanitize with a context
-  (`buddy_extras_visibility_sanitize( $value, array( 'name' => 'mymodule', 'group' => $in_group ) )`).
-- One item: `buddy_extras_visibility_allows( $level, $owner, null, array( 'group_id' => $group ) )`.
-- Listings and counts: `buddy_extras_visibility_sql( 'x.privacy', 'x.user_id', null, array( 'group_column' => 'x.group_id' ) )`, never a PHP loop over rows.
-- Content by members: also `buddy_extras_hidden_members_sql( 'x.user_id' )`
+  (`communitykit_visibility_sanitize( $value, array( 'name' => 'mymodule', 'group' => $in_group ) )`).
+- One item: `communitykit_visibility_allows( $level, $owner, null, array( 'group_id' => $group ) )`.
+- Listings and counts: `communitykit_visibility_sql( 'x.privacy', 'x.user_id', null, array( 'group_column' => 'x.group_id' ) )`, never a PHP loop over rows.
+- Content by members: also `communitykit_hidden_members_sql( 'x.user_id' )`
   once Block/Mute exists (it is `( 1 = 1 )` until then, cheap to add now).
-- Anything towards another member: `buddy_extras_can_interact( $actor, $target, 'context' )`.
+- Anything towards another member: `communitykit_can_interact( $actor, $target, 'context' )`.
 
 ## For the integration pass
 
@@ -238,20 +238,20 @@ only. It is no level: `get()` answers `onlyme`, sanitizing never returns it.
   levels, the visibility check and its SQL, the member gates, the activity
   audience storage; notes in `docs/foundation/visibility.md`"), and in
   "Checks"/`composer test` the two core tests. The Photos privacy rule in
-  `AGENTS.md` and `docs/media-parity.md` ("Privacy") stays true; mention
+  `AGENTS.md` stays true; mention
   that the generic part lives in the layer.
 - `docs/foundation.md`, section 3: add `group_invite` to the contexts, and the
   `$args` of `hidden_member_ids()` / `hidden_members_sql()` (`mutes`).
-- **Relations layer:** check that `buddy_extras_member_relation_ids( $user_id, $type, 'to' )`
+- **Relations layer:** check that `communitykit_member_relation_ids( $user_id, $type, 'to' )`
   lists the targets of `$user_id`'s rows (whom they block) and `'from'` the
   members whose rows target `$user_id` (who blocks them), and that
-  `per_page => 0` means "all" (`buddy_extras_visibility_relation_ids()` in
+  `per_page => 0` means "all" (`communitykit_visibility_relation_ids()` in
   `visibility-gates.php` is the one place to adjust). Then run
   `tests/integration/core/test-visibility.php`: with the Relations layer
   loaded it seeds rows through its API instead of the filter.
-- **Notifications layer:** call `buddy_extras_can_interact( $actor, $recipient, $event )`
-  and `buddy_extras_member_hides( $recipient, $actor )` (the contract's order).
-- `uninstall.php`: the option `buddy_extras_audience`; the column stays, with the posts.
+- **Notifications layer:** call `communitykit_can_interact( $actor, $recipient, $event )`
+  and `communitykit_member_hides( $recipient, $actor )` (the contract's order).
+- `uninstall.php`: the option `communitykit_audience`; the column stays, with the posts.
 - New strings: none. Changelog: nothing a site owner notices.
 
 ## Enforcement points
@@ -265,11 +265,11 @@ from this list. Every BuddyPress hook was found literally in BuddyPress
 bbPress lines are from 2.6.23; plugin functions are on this branch. Paths are
 relative to each plugin's folder.
 
-Short names: `member_hides()` = `buddy_extras_member_hides()`, `blocked()` =
-`buddy_extras_members_blocked()`, `can_interact()` =
-`buddy_extras_can_interact()`, `hidden_sql()` =
-`buddy_extras_hidden_members_sql()`, `hidden_ids()` =
-`buddy_extras_hidden_member_ids()`.
+Short names: `member_hides()` = `communitykit_member_hides()`, `blocked()` =
+`communitykit_members_blocked()`, `can_interact()` =
+`communitykit_can_interact()`, `hidden_sql()` =
+`communitykit_hidden_members_sql()`, `hidden_ids()` =
+`communitykit_hidden_member_ids()`.
 
 For every point: a viewer always sees their own items; moderators and
 logged-out viewers are never filtered (the gates already answer that, but a
@@ -307,9 +307,9 @@ it in `bp_rest_activity_get_items` (5.1).
 **1.2 Wall and News Feed id pre-queries (plugin)**
 
 - **What:** filter with SQL.
-- **Where:** `Buddy_Extras_Wall::get_wall_activities()` (`includes/wall/class-buddy-extras-wall.php:316`, raw SQL at lines 331 and 342) and `get_feed_activities()` (line 373, raw SQL at lines 408 and 417).
+- **Where:** `CommunityKit_Wall::get_wall_activities()` (`includes/wall/class-communitykit-wall.php:316`, raw SQL at lines 331 and 342) and `get_feed_activities()` (line 373, raw SQL at lines 408 and 417).
 - **Gate:** add `AND user_id NOT IN (...)` from `hidden_sql( 'user_id', bp_loggedin_user_id() )` to these queries.
-- **Notes:** these queries choose 40 ids per page and pass them to `bp_has_activities( 'include=...' )` through `buddy_extras_wall_qs_filter` (`includes/wall/wall-functions.php:373`). Point 1.1 already removes hidden items from the result. Without this pre-filter, though, pages come back short or empty. Both template packs and Buddy Classic are affected.
+- **Notes:** these queries choose 40 ids per page and pass them to `bp_has_activities( 'include=...' )` through `communitykit_wall_qs_filter` (`includes/wall/wall-functions.php:373`). Point 1.1 already removes hidden items from the result. Without this pre-filter, though, pages come back short or empty. Both template packs and Buddy Classic are affected.
 
 **1.3 Single activity permalink, Nouveau "read more", REST single item**
 
@@ -365,8 +365,8 @@ it in `bp_rest_activity_get_items` (5.1).
   - Legacy `bp_legacy_theme_mark_activity_favorite`, `buddypress-functions.php:1291`.
   - `bp-activity/actions/favorite.php:25`.
   - REST `update_favorite_permissions_check` via `can_see()`; the filter `bp_rest_activity_update_favorite_permissions_check` is at `class-bp-rest-activity-endpoint.php:863`.
-  - Plugin `buddy_extras_wall_verify_favorite_request` (`includes/wall/wall-functions.php:538`).
-  - Plugin `buddy_extras_photos_ajax_favorite` (`includes/photos/photos-viewer.php:573`).
+  - Plugin `communitykit_wall_verify_favorite_request` (`includes/wall/wall-functions.php:538`).
+  - Plugin `communitykit_photos_ajax_favorite` (`includes/photos/photos-viewer.php:573`).
 - **Gate:** `member_hides` through 1.3. For block-only "react" rules, also call `can_interact( $user, $activity->user_id, 'react' )` in the same callback.
 - **Notes:** `bp_activity_add_user_favorite()` (`bp-activity/bp-activity-functions.php:1086`) has no hook that can refuse. Its action `bp_activity_add_user_favorite` (line 1136) fires after the save.
 - **Button:** filter `bp_activity_can_favorite`, `bp-activity-template.php:3436`. It passes no args; read `bp_get_activity_user_id()`.
@@ -384,7 +384,7 @@ it in `bp_rest_activity_get_items` (5.1).
     - `bp_activity_adjust_mention_count` on delete (`bp-activity-functions.php:175`).
     - `BP_Media_Extractor` (`bp-core/classes/class-bp-media-extractor.php:282`).
   - The filter does not receive the author. The logged-in user is the author for front-end posting. **UNVERIFIED** for CLI, imports and REST posting on behalf of someone else.
-  - Plugin: `buddy_extras_wall_input_filter` (`includes/wall/wall-functions.php:296`) also calls `bp_activity_find_mentions()`, so the "mentioned @name" text follows.
+  - Plugin: `communitykit_wall_input_filter` (`includes/wall/wall-functions.php:296`) also calls `bp_activity_find_mentions()`, so the "mentioned @name" text follows.
 - **Second line:** filter `bp_activity_at_name_do_notifications`, `bp-activity/bp-activity-filters.php:359`.
   - Args: `true`, `$usernames`, `$user_id`, `$activity`.
   - Gate: `can_interact( $activity->user_id, $user_id, 'mention' )`.
@@ -394,12 +394,12 @@ it in `bp_rest_activity_get_items` (5.1).
 
 - **What:** refuse, and hide the form.
 - **Where:**
-  - The handler is `buddy_extras_wall_post_update()`, `includes/wall/wall-functions.php:454`. It is the Legacy `wp_ajax_post_update` replacement, registered at line 608; it prefixes `@username` when `! bp_is_my_profile() && bp_is_user()`.
-  - The form is printed by `buddy_extras_wall_fallback_post_form()` (line 432) and by Buddy Classic `themes/buddy-classic/buddypress/activity/post-form.php:34`, which uses `buddy_extras_wall_is_friend()`.
-  - The "wrote on X's Wall" label comes from `buddy_extras_wall_input_filter()` (line 296).
+  - The handler is `communitykit_wall_post_update()`, `includes/wall/wall-functions.php:454`. It is the Legacy `wp_ajax_post_update` replacement, registered at line 608; it prefixes `@username` when `! bp_is_my_profile() && bp_is_user()`.
+  - The form is printed by `communitykit_wall_fallback_post_form()` (line 432) and by Buddy Classic `themes/buddy-classic/buddypress/activity/post-form.php:34`, which uses `communitykit_wall_is_friend()`.
+  - The "wrote on X's Wall" label comes from `communitykit_wall_input_filter()` (line 296).
 - **Gate:** `can_interact( bp_loggedin_user_id(), bp_displayed_user_id(), 'wall_post' )`.
 - **Notes:**
-  - Add one helper, e.g. `buddy_extras_wall_can_post( $target )`, and use it in the handler, the fallback form and the theme template. Do not change `buddy_extras_wall_is_friend()`, which also decides other things.
+  - Add one helper, e.g. `communitykit_wall_can_post( $target )`, and use it in the handler, the fallback form and the theme template. Do not change `communitykit_wall_is_friend()`, which also decides other things.
   - With Nouveau the plugin's handler steps aside (line 460). Nouveau's `bp_nouveau_ajax_post_update` (`bp-templates/bp-nouveau/includes/activity/ajax.php:511`) has no wall target, and Nouveau shows no post form on other members' profiles.
   - The mention that Legacy adds is also caught by 1.7.
 
@@ -408,44 +408,44 @@ it in `bp_rest_activity_get_items` (5.1).
 **2.1 Who may be tagged**
 
 - **What:** refuse.
-- **Where:** `buddy_media_photos_member_can_be_tagged( $activity, $member_id )`, `includes/photos/photos-tags.php:282`. Its own filter `buddy_media_photos_member_can_be_tagged` is at line 302.
+- **Where:** `mediakit_bp_photos_member_can_be_tagged( $activity, $member_id )`, `includes/photos/photos-tags.php:282`. Its own filter `mediakit_bp_photos_member_can_be_tagged` is at line 302.
 - **Gate:** `can_interact( (int) $activity->user_id, $member_id, 'tag' )`.
-- **Notes:** this one function is used for the tag candidates (`buddy_extras_photos_tag_candidates`, line 447, whose AJAX is `buddy_extras_photos_ajax_tag_friends`, line 1006) and for saving (`buddy_extras_photos_set_tags`, line 326). `buddy_media_photos_user_can_tag()` (line 249) decides whether the poster may tag at all. It has no target, so it is not the place for this gate. Tags made before a block stay, because `set_tags` keeps earlier tags; the Block feature should call `buddy_extras_photos_remove_tag()` (line 410) when a block is created.
+- **Notes:** this one function is used for the tag candidates (`communitykit_photos_tag_candidates`, line 447, whose AJAX is `communitykit_photos_ajax_tag_friends`, line 1006) and for saving (`communitykit_photos_set_tags`, line 326). `mediakit_bp_photos_user_can_tag()` (line 249) decides whether the poster may tag at all. It has no target, so it is not the place for this gate. Tags made before a block stay, because `set_tags` keeps earlier tags; the Block feature should call `communitykit_photos_remove_tag()` (line 410) when a block is created.
 
 **2.2 Tag names shown to a viewer**
 
 - **What:** hide.
-- **Where:** `buddy_media_photos_display_tags( $activity_id, $viewer_id )`, `includes/photos/photos-tags.php:748`. Its result feeds `buddy_extras_photos_tags_text()` (line 772).
+- **Where:** `mediakit_bp_photos_display_tags( $activity_id, $viewer_id )`, `includes/photos/photos-tags.php:748`. Its result feeds `communitykit_photos_tags_text()` (line 772).
 - **Gate:** drop ids where `member_hides( $viewer_id, $tag_id )`.
 
 **2.3 Photo listings: global All Photos / All Albums, member Photos tab, group photos**
 
 - **What:** filter with SQL.
 - **Where:**
-  - Add an `exclude_user_ids` argument (or a `hidden_for` viewer argument) to `Buddy_Extras_Photo::query()` (`includes/photos/class-buddy-extras-photo.php:427`). The WHERE clause is built from line 456; the privacy fragment is at line 474.
-  - Do the same in `Buddy_Extras_Album::query()` (`includes/photos/class-buddy-extras-album.php:358`, privacy fragment at line 388).
-  - Alternatively, add the clause inside `buddy_media_photos_privacy_sql()` (`includes/photos/photos-privacy.php:364`, filter `buddy_media_photos_privacy_sql` at line 406, args `$sql`, `$viewer_id`, `array( type, alias )`). One place covers both queries, with column `{$alias}.user_id`.
+  - Add an `exclude_user_ids` argument (or a `hidden_for` viewer argument) to `CommunityKit_Photo::query()` (`includes/photos/class-communitykit-photo.php:427`). The WHERE clause is built from line 456; the privacy fragment is at line 474.
+  - Do the same in `CommunityKit_Album::query()` (`includes/photos/class-communitykit-album.php:358`, privacy fragment at line 388).
+  - Alternatively, add the clause inside `mediakit_bp_photos_privacy_sql()` (`includes/photos/photos-privacy.php:364`, filter `mediakit_bp_photos_privacy_sql` at line 406, args `$sql`, `$viewer_id`, `array( type, alias )`). One place covers both queries, with column `{$alias}.user_id`.
 - **Gate:** `hidden_sql( "{$alias}.user_id", $viewer_id )`.
 - **Notes:**
   - Entry points:
-    - Listing reads: `buddy_extras_photos_list_fetch()` (`includes/photos/photos-list.php:207`).
-    - Query args per context: filter `buddy_extras_photos_list_query_args` at line 193. Global context: `buddy_extras_photos_global_list_query()` (`includes/photos/photos-global.php:249`).
-    - All Albums: `buddy_extras_photos_global_albums()` (line 284).
-    - Tab counts: `buddy_extras_photos_count()` (`includes/photos/photos-profile.php:105`).
-  - The "posts" layout goes through `bp_has_activities()` (`buddy_extras_photos_list_post_entries`, `photos-list.php:421`), so 1.1 already covers it.
+    - Listing reads: `communitykit_photos_list_fetch()` (`includes/photos/photos-list.php:207`).
+    - Query args per context: filter `communitykit_photos_list_query_args` at line 193. Global context: `communitykit_photos_global_list_query()` (`includes/photos/photos-global.php:249`).
+    - All Albums: `communitykit_photos_global_albums()` (line 284).
+    - Tab counts: `communitykit_photos_count()` (`includes/photos/photos-profile.php:105`).
+  - The "posts" layout goes through `bp_has_activities()` (`communitykit_photos_list_post_entries`, `photos-list.php:421`), so 1.1 already covers it.
   - On a member's own Photos tab, a mute probably should not hide that member's photos. Block is already handled by 4.5 (profile 404). Only the global and group listings need the clause. This is a product decision.
 
 **2.4 Photo viewer (single photo, its post, favorite and reply buttons)**
 
 - **What:** hide and refuse.
 - **Where:**
-  - `buddy_media_photos_viewer_can_see( $item, $viewer_id )`, `includes/photos/photos-privacy.php:221`. Its filter `buddy_media_photos_viewer_can_see` (line 251) passes `$can_see`, `$item`, `$viewer_id`.
-  - `buddy_extras_photos_viewer_get_activity()` (`includes/photos/photos-viewer.php:161`) reads with `bp_activity_get_specific()` outside `bp_has_activities()`, so 1.1's display flag does not cover it.
-  - `buddy_media_photos_viewer_post_data()` (line 273) builds `replyUrl` and `favorite`.
+  - `mediakit_bp_photos_viewer_can_see( $item, $viewer_id )`, `includes/photos/photos-privacy.php:221`. Its filter `mediakit_bp_photos_viewer_can_see` (line 251) passes `$can_see`, `$item`, `$viewer_id`.
+  - `communitykit_photos_viewer_get_activity()` (`includes/photos/photos-viewer.php:161`) reads with `bp_activity_get_specific()` outside `bp_has_activities()`, so 1.1's display flag does not cover it.
+  - `mediakit_bp_photos_viewer_post_data()` (line 273) builds `replyUrl` and `favorite`.
 - **Gates:**
   - `member_hides( $viewer_id, $item->user_id )` in `viewer_can_see`.
   - `can_interact( $viewer, $root->user_id, 'react' / 'comment' )` for the buttons in `viewer_post_data`.
-- **Notes:** the favorite AJAX is covered by 1.3/1.6. Keep `buddy_media_photos_privacy_sql` and `viewer_can_see` in step, as their docblocks say.
+- **Notes:** the favorite AJAX is covered by 1.3/1.6. Keep `mediakit_bp_photos_privacy_sql` and `viewer_can_see` in step, as their docblocks say.
 
 ### 3. Friends, messages, notifications, emails
 
@@ -507,7 +507,7 @@ it in `bp_rest_activity_get_items` (5.1).
   - messages `new_message`: `secondary_item_id` (`bp-messages/bp-messages-notifications.php:199`).
   - groups `new_membership_request`: `secondary_item_id` (`bp-groups/bp-groups-notifications.php:130`).
 - **Gate:** `member_hides( $notification->user_id, $actor )`. A muted actor does not notify.
-- **Notes:** most cases are already stopped upstream by 1.5, 1.7, 3.1 and 3.2. This point catches comments from muted members, which are allowed to post. The plugin's own notifications go through `buddy_extras_notify()`, which per `docs/foundation.md` §4 applies the gates itself.
+- **Notes:** most cases are already stopped upstream by 1.5, 1.7, 3.1 and 3.2. This point catches comments from muted members, which are allowed to post. The plugin's own notifications go through `communitykit_notify()`, which per `docs/foundation.md` §4 applies the gates itself.
 - **Display:** filter `bp_notifications_get_where_conditions`, `class-bp-notifications-notification.php:406`. Args: `$where_conditions`, `$args`, `$select_sql`, `$from_sql`, `$join_sql`, `$meta_query_sql`. Use it only if notifications created before a block should disappear. The actor column differs per action (see above), so this is not one simple clause.
 
 **3.6 Emails**
@@ -581,7 +581,7 @@ it in `bp_rest_activity_get_items` (5.1).
 - **Notes:**
   - This covers `groups_invite_user()` (`bp-groups/bp-groups-functions.php`, add at line 1665), Nouveau `bp_nouveau_ajax_send_group_invites`, Legacy and REST group invites.
   - It also runs for membership requests and site invitations (`BP_Members_Invitation_Manager`), so check `type` and `user_id`.
-  - Context `group_invite` (listed in `buddy_extras_can_interact()`'s docblock; add it to the contract's list in `docs/foundation.md`).
+  - Context `group_invite` (listed in `communitykit_can_interact()`'s docblock; add it to the contract's list in `docs/foundation.md`).
 
 ### 5. REST API
 

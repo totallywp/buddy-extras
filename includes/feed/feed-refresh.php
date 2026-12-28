@@ -5,14 +5,14 @@
  *
  * BuddyPress runs its Heartbeat check on the activity directory and in
  * groups only. On a profile the module's script sends which stream it shows
- * (`buddy_extras_feed`), with BuddyPress's own `bp_heartbeat` (the pack's
+ * (`communitykit_feed`), with BuddyPress's own `bp_heartbeat` (the pack's
  * filter). BuddyPress sets up the page of an AJAX request from its referer,
  * so the stream is asked for here exactly as the page asks for it
  * (bp_ajax_querystring() and bp_has_activities(), through every filter that
  * guards them: the Wall's lists, blocks and mutes, hidden posts), only
  * newer than what the page shows.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -26,11 +26,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_feed_refresh_setup() {
+function communitykit_feed_refresh_setup() {
 	// Before BuddyPress's own answer (10), which must not run for these.
-	add_filter( 'heartbeat_received', 'buddy_extras_feed_heartbeat', 9, 2 );
-	add_filter( 'heartbeat_nopriv_received', 'buddy_extras_feed_heartbeat', 9, 2 );
-	add_filter( 'bp_get_activity_css_class', 'buddy_extras_feed_date_class' );
+	add_filter( 'heartbeat_received', 'communitykit_feed_heartbeat', 9, 2 );
+	add_filter( 'heartbeat_nopriv_received', 'communitykit_feed_heartbeat', 9, 2 );
+	add_filter( 'bp_get_activity_css_class', 'communitykit_feed_date_class' );
 }
 
 /**
@@ -47,7 +47,7 @@ function buddy_extras_feed_refresh_setup() {
  *
  * @return string
  */
-function buddy_extras_feed_profile_stream() {
+function communitykit_feed_profile_stream() {
 	if ( ! is_user_logged_in() || ! bp_is_user() || ! bp_is_activity_component() || bp_action_variables() ) {
 		return '';
 	}
@@ -59,7 +59,7 @@ function buddy_extras_feed_profile_stream() {
 	$loaded  = (array) buddypress()->loaded_components;
 	$stream  = isset( $loaded[ $action ] ) ? (string) $loaded[ $action ] : $action;
 	$streams = array( 'just-me', 'mentions', 'friends', 'groups', 'following' );
-	if ( function_exists( 'buddy_extras_wall' ) && buddy_extras_wall() ) {
+	if ( function_exists( 'communitykit_wall' ) && communitykit_wall() ) {
 		$streams[] = 'news-feed';
 	}
 
@@ -71,7 +71,7 @@ function buddy_extras_feed_profile_stream() {
 	 *
 	 * @param string[] $streams Sub-tab names.
 	 */
-	$streams = (array) apply_filters( 'buddy_extras_feed_profile_streams', $streams );
+	$streams = (array) apply_filters( 'communitykit_feed_profile_streams', $streams );
 	if ( ! in_array( $stream, $streams, true ) ) {
 		return '';
 	}
@@ -96,12 +96,12 @@ function buddy_extras_feed_profile_stream() {
  *
  * @return string The stream, or ''.
  */
-function buddy_extras_feed_refresh_stream() {
-	if ( ! buddy_extras_get_setting( 'feed_refresh' ) || ! bp_is_activity_heartbeat_active() ) {
+function communitykit_feed_refresh_stream() {
+	if ( ! communitykit_get_setting( 'feed_refresh' ) || ! bp_is_activity_heartbeat_active() ) {
 		return '';
 	}
 
-	return buddy_extras_feed_profile_stream();
+	return communitykit_feed_profile_stream();
 }
 
 /**
@@ -112,7 +112,7 @@ function buddy_extras_feed_refresh_stream() {
  *
  * @return int
  */
-function buddy_extras_feed_refresh_pulse() {
+function communitykit_feed_refresh_pulse() {
 	$settings = (array) apply_filters( 'heartbeat_settings', array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's hook.
 	$pulse    = (int) apply_filters( 'bp_activity_heartbeat_pulse', 15 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyPress's hook.
 
@@ -134,10 +134,10 @@ function buddy_extras_feed_refresh_pulse() {
  * @param string $classes Classes.
  * @return string
  */
-function buddy_extras_feed_date_class( $classes ) {
-	$date = buddy_extras_feed_refresh_stream() ? strtotime( (string) bp_get_activity_date_recorded() ) : 0;
+function communitykit_feed_date_class( $classes ) {
+	$date = communitykit_feed_refresh_stream() ? strtotime( (string) bp_get_activity_date_recorded() ) : 0;
 
-	return $date ? $classes . ' buddy-extras-feed-date-' . $date : $classes;
+	return $date ? $classes . ' communitykit-feed-date-' . $date : $classes;
 }
 
 /**
@@ -148,7 +148,7 @@ function buddy_extras_feed_date_class( $classes ) {
  *
  * @return bool
  */
-function buddy_extras_feed_is_ranked_stream() {
+function communitykit_feed_is_ranked_stream() {
 	if ( bp_displayed_user_id() || bp_is_group() ) {
 		return false;
 	}
@@ -163,7 +163,7 @@ function buddy_extras_feed_is_ranked_stream() {
 	 *
 	 * @param string[] $scopes Scopes.
 	 */
-	$ranked = (array) apply_filters( 'buddy_extras_feed_ranked_scopes', array( BUDDY_EXTRAS_FEED_TOP_SCOPE, 'trending' ) );
+	$ranked = (array) apply_filters( 'communitykit_feed_ranked_scopes', array( COMMUNITYKIT_FEED_TOP_SCOPE, 'trending' ) );
 
 	return in_array( $scope, $ranked, true );
 }
@@ -179,19 +179,19 @@ function buddy_extras_feed_is_ranked_stream() {
  * @param array $data     What the page sent.
  * @return array
  */
-function buddy_extras_feed_heartbeat( $response, $data = array() ) {
-	$ours = isset( $data['buddy_extras_feed'] ) && is_array( $data['buddy_extras_feed'] );
+function communitykit_feed_heartbeat( $response, $data = array() ) {
+	$ours = isset( $data['communitykit_feed'] ) && is_array( $data['communitykit_feed'] );
 
-	if ( ! $ours && ( empty( $data['bp_activity_last_recorded'] ) || ! buddy_extras_feed_is_ranked_stream() ) ) {
+	if ( ! $ours && ( empty( $data['bp_activity_last_recorded'] ) || ! communitykit_feed_is_ranked_stream() ) ) {
 		return $response;
 	}
 
 	remove_filter( 'heartbeat_received', 'bp_activity_heartbeat_last_recorded', 10 );
 	remove_filter( 'heartbeat_nopriv_received', 'bp_activity_heartbeat_last_recorded', 10 );
 
-	$newest = $ours ? buddy_extras_feed_newest( $data['buddy_extras_feed'] ) : array();
+	$newest = $ours ? communitykit_feed_newest( $data['communitykit_feed'] ) : array();
 	if ( $newest ) {
-		$response['buddy_extras_feed'] = $newest;
+		$response['communitykit_feed'] = $newest;
 	}
 
 	return $response;
@@ -209,10 +209,10 @@ function buddy_extras_feed_heartbeat( $response, $data = array() ) {
  * @return array `html`, `count` and `last` (the newest one's time), or
  *               empty when there is nothing (or nothing to tell).
  */
-function buddy_extras_feed_newest( $asked ) {
+function communitykit_feed_newest( $asked ) {
 	$asked  = array_map( 'strval', array_filter( $asked, 'is_scalar' ) );
 	$since  = isset( $asked['since'] ) ? (int) $asked['since'] : 0;
-	$stream = buddy_extras_feed_refresh_stream();
+	$stream = communitykit_feed_refresh_stream();
 
 	// The page must be the one it says it is: without a referer BuddyPress
 	// does not know the profile, and would show the directory's posts.
@@ -230,7 +230,7 @@ function buddy_extras_feed_newest( $asked ) {
 
 	// The member's own posts are no news to them.
 	$not_own = function ( $where ) use ( $viewer ) {
-		$where['buddy_extras_feed_own'] = 'a.user_id != ' . $viewer;
+		$where['communitykit_feed_own'] = 'a.user_id != ' . $viewer;
 
 		return $where;
 	};
@@ -240,16 +240,16 @@ function buddy_extras_feed_newest( $asked ) {
 
 		return '( ' . $sql . ' AND ' . $wpdb->prepare( '%i != %d AND date_recorded > %s', $column, $viewer, $after ) . ' )';
 	};
-	$had_none = has_filter( 'bp_has_activities', 'buddy_extras_wall_no_activities' );
+	$had_none = has_filter( 'bp_has_activities', 'communitykit_wall_no_activities' );
 
-	add_filter( 'buddy_extras_wall_ids_where', $wall_new, 10, 2 );
+	add_filter( 'communitykit_wall_ids_where', $wall_new, 10, 2 );
 	$args = wp_parse_args( (string) bp_ajax_querystring( 'activity' ) );
-	remove_filter( 'buddy_extras_wall_ids_where', $wall_new, 10 );
+	remove_filter( 'communitykit_wall_ids_where', $wall_new, 10 );
 
 	// The Wall found nothing new: no second query.
 	if ( isset( $args['include'] ) && '' === $args['include'] ) {
 		if ( false === $had_none ) {
-			remove_filter( 'bp_has_activities', 'buddy_extras_wall_no_activities' );
+			remove_filter( 'bp_has_activities', 'communitykit_wall_no_activities' );
 		}
 
 		return array();

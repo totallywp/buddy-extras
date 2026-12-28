@@ -8,7 +8,7 @@
  * tables, but does not end a suspension: that row, and its line in the log,
  * stay until it is over, or erasing would be the way out of one.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.7.0
  */
 
@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_filter( 'wp_privacy_personal_data_exporters', 'buddy_extras_safety_exporters' );
-add_filter( 'wp_privacy_personal_data_erasers', 'buddy_extras_safety_erasers' );
-add_action( 'deleted_user', 'buddy_extras_safety_user_deleted' );
+add_filter( 'wp_privacy_personal_data_exporters', 'communitykit_safety_exporters' );
+add_filter( 'wp_privacy_personal_data_erasers', 'communitykit_safety_erasers' );
+add_action( 'deleted_user', 'communitykit_safety_user_deleted' );
 
 /**
  * Adds the exporter.
@@ -29,10 +29,10 @@ add_action( 'deleted_user', 'buddy_extras_safety_user_deleted' );
  * @param array $exporters Exporters.
  * @return array
  */
-function buddy_extras_safety_exporters( $exporters ) {
-	$exporters['buddy-extras-safety'] = array(
-		'exporter_friendly_name' => __( 'Buddy Extras Warnings and Suspensions', 'buddy-extras' ),
-		'callback'               => 'buddy_extras_safety_export',
+function communitykit_safety_exporters( $exporters ) {
+	$exporters['communitykit-safety'] = array(
+		'exporter_friendly_name' => __( 'CommunityKit Warnings and Suspensions', 'communitykit-for-buddypress' ),
+		'callback'               => 'communitykit_safety_export',
 	);
 
 	return $exporters;
@@ -46,10 +46,10 @@ function buddy_extras_safety_exporters( $exporters ) {
  * @param array $erasers Erasers.
  * @return array
  */
-function buddy_extras_safety_erasers( $erasers ) {
-	$erasers['buddy-extras-safety'] = array(
-		'eraser_friendly_name' => __( 'Buddy Extras Warnings and Suspensions', 'buddy-extras' ),
-		'callback'             => 'buddy_extras_safety_erase',
+function communitykit_safety_erasers( $erasers ) {
+	$erasers['communitykit-safety'] = array(
+		'eraser_friendly_name' => __( 'CommunityKit Warnings and Suspensions', 'communitykit-for-buddypress' ),
+		'callback'             => 'communitykit_safety_erase',
 	);
 
 	return $erasers;
@@ -64,23 +64,23 @@ function buddy_extras_safety_erasers( $erasers ) {
  * @param int    $page  Page (all at once).
  * @return array
  */
-function buddy_extras_safety_export( $email, $page = 1 ) {
+function communitykit_safety_export( $email, $page = 1 ) {
 	unset( $page );
 	$user = get_user_by( 'email', $email );
 	$data = array();
 
-	foreach ( $user ? Buddy_Extras_Member_Actions::of_member( $user->ID ) : array() as $row ) {
-		$suspension = Buddy_Extras_Member_Actions::SUSPENSION === $row->kind;
+	foreach ( $user ? CommunityKit_Member_Actions::of_member( $user->ID ) : array() as $row ) {
+		$suspension = CommunityKit_Member_Actions::SUSPENSION === $row->kind;
 		$values     = array(
-			__( 'What', 'buddy-extras' )    => $suspension ? __( 'Suspension', 'buddy-extras' ) : __( 'Warning', 'buddy-extras' ),
-			__( 'Date', 'buddy-extras' )    => buddy_extras_safety_date( $row->date_created ),
-			__( 'Reason', 'buddy-extras' )  => buddy_extras_safety_reason_label( $row->reason ),
-			__( 'Message', 'buddy-extras' ) => $row->message,
+			__( 'What', 'communitykit-for-buddypress' )    => $suspension ? __( 'Suspension', 'communitykit-for-buddypress' ) : __( 'Warning', 'communitykit-for-buddypress' ),
+			__( 'Date', 'communitykit-for-buddypress' )    => communitykit_safety_date( $row->date_created ),
+			__( 'Reason', 'communitykit-for-buddypress' )  => communitykit_safety_reason_label( $row->reason ),
+			__( 'Message', 'communitykit-for-buddypress' ) => $row->message,
 		);
 		if ( $suspension ) {
 			$end = $row->date_lifted ?? $row->date_end;
 
-			$values[ __( 'End', 'buddy-extras' ) ] = null !== $end ? buddy_extras_safety_date( $end ) : __( 'No end date', 'buddy-extras' );
+			$values[ __( 'End', 'communitykit-for-buddypress' ) ] = null !== $end ? communitykit_safety_date( $end ) : __( 'No end date', 'communitykit-for-buddypress' );
 		}
 
 		$item = array();
@@ -91,9 +91,9 @@ function buddy_extras_safety_export( $email, $page = 1 ) {
 			);
 		}
 		$data[] = array(
-			'group_id'    => 'buddy-extras-safety',
-			'group_label' => __( 'Warnings and suspensions', 'buddy-extras' ),
-			'item_id'     => 'buddy-extras-safety-' . $row->id,
+			'group_id'    => 'communitykit-safety',
+			'group_label' => __( 'Warnings and suspensions', 'communitykit-for-buddypress' ),
+			'item_id'     => 'communitykit-safety-' . $row->id,
 			'data'        => $item,
 		);
 	}
@@ -113,7 +113,7 @@ function buddy_extras_safety_export( $email, $page = 1 ) {
  * @param int    $page  Page (all at once).
  * @return array
  */
-function buddy_extras_safety_erase( $email, $page = 1 ) {
+function communitykit_safety_erase( $email, $page = 1 ) {
 	unset( $page );
 	$user    = get_user_by( 'email', $email );
 	$changed = 0;
@@ -121,15 +121,15 @@ function buddy_extras_safety_erase( $email, $page = 1 ) {
 
 	if ( $user ) {
 		// One that is over ends first; what still runs stays.
-		buddy_extras_stored_suspension( $user->ID );
-		$keep    = wp_list_pluck( Buddy_Extras_Member_Actions::running( $user->ID ), 'id' );
-		$changed = buddy_extras_safety_forget( $user->ID, $keep );
+		communitykit_stored_suspension( $user->ID );
+		$keep    = wp_list_pluck( CommunityKit_Member_Actions::running( $user->ID ), 'id' );
+		$changed = communitykit_safety_forget( $user->ID, $keep );
 	}
 
 	return array(
 		'items_removed'  => $changed > 0,
 		'items_retained' => (bool) $keep,
-		'messages'       => $keep ? array( __( 'This member is suspended. The suspension, with its reason and message, was kept, because erasing it would lift it. Erase again when it is over.', 'buddy-extras' ) ) : array(),
+		'messages'       => $keep ? array( __( 'This member is suspended. The suspension, with its reason and message, was kept, because erasing it would lift it. Erase again when it is over.', 'communitykit-for-buddypress' ) ) : array(),
 		'done'           => true,
 	);
 }
@@ -141,8 +141,8 @@ function buddy_extras_safety_erase( $email, $page = 1 ) {
  *
  * @param int $user_id User id.
  */
-function buddy_extras_safety_user_deleted( $user_id ) {
-	buddy_extras_safety_forget( (int) $user_id );
+function communitykit_safety_user_deleted( $user_id ) {
+	communitykit_safety_forget( (int) $user_id );
 }
 
 /**
@@ -155,9 +155,9 @@ function buddy_extras_safety_user_deleted( $user_id ) {
  * @param int[] $keep    Suspensions that stay.
  * @return int Rows and lines changed.
  */
-function buddy_extras_safety_forget( $user_id, array $keep = array() ) {
-	$changed = Buddy_Extras_Member_Actions::erase( $user_id, $keep ) + Buddy_Extras_Moderation_Log::erase( $user_id, $keep );
-	delete_user_meta( $user_id, BUDDY_EXTRAS_WARNING_META );
+function communitykit_safety_forget( $user_id, array $keep = array() ) {
+	$changed = CommunityKit_Member_Actions::erase( $user_id, $keep ) + CommunityKit_Moderation_Log::erase( $user_id, $keep );
+	delete_user_meta( $user_id, COMMUNITYKIT_WARNING_META );
 
 	return $changed;
 }

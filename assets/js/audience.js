@@ -1,12 +1,12 @@
 /**
- * Buddy Extras: who can see a post, in the post form (Post Audience,
+ * CommunityKit: who can see a post, in the post form (Post Audience,
  * includes/audience/audience-form.php, docs/features/audience.md).
  *
  * The list is an ordinary one, printed with the form. This script:
  * - puts it beside "Post in" and its lines before the button, so nobody
  *   posts without passing them (CSS may show them lower);
  * - lets it answer to "Post in", from the answers the page came with
- *   (window.buddyExtrasAudience), never to a smaller circle's loss without a
+ *   (window.communityKitAudience), never to a smaller circle's loss without a
  *   word: the line under it says what changed;
  * - says what the choice means, and which mentioned members will not see the
  *   post (asked from the server, once per name);
@@ -14,22 +14,22 @@
  *
  * bp-legacy keeps its form; Nouveau builds a new one for every post, and the
  * new list then starts by itself. The field is sent by bp-legacy and Nouveau
- * themselves, and for Buddy Classic through buddyExtras.composer.
+ * themselves, and for Buddy Classic through communityKit.composer.
  *
  * The lines and the warning are shared with the list of a post that exists
- * (audience-edit.js): buddyExtras.audience.meaning(), .warningText(),
+ * (audience-edit.js): communityKit.audience.meaning(), .warningText(),
  * .lookup() and .mentioned(). The post form's part runs only on pages with
- * a post form (window.buddyExtrasAudienceForm).
+ * a post form (window.communityKitAudienceForm).
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @license GPL-3.0-or-later
  */
 ( function ( $, window, document ) {
 	'use strict';
 
-	var cfg = window.buddyExtrasAudience,
-		withForm = !! window.buddyExtrasAudienceForm,
-		composer = window.buddyExtras && window.buddyExtras.composer,
+	var cfg = window.communityKitAudience,
+		withForm = !! window.communityKitAudienceForm,
+		composer = window.communityKit && window.communityKit.composer,
 		// What the server said about a mentioned name, by "group|name": an
 		// answer, or null for a name there is nothing to say about.
 		known = {},
@@ -39,7 +39,7 @@
 	if ( ! cfg || ! composer ) {
 		return;
 	}
-	cfg = $.extend( {}, cfg, window.buddyExtrasAudienceForm || {} );
+	cfg = $.extend( {}, cfg, window.communityKitAudienceForm || {} );
 
 	function format( text, a, b, c ) {
 		var args = [ a, b, c ],
@@ -103,8 +103,8 @@
 		this.form = box.closest( 'form' );
 		this.select = box.querySelector( 'select' );
 		this.label = box.querySelector( 'label' );
-		this.means = this.form.querySelector( '#buddy-extras-audience-means' );
-		this.warning = this.form.querySelector( '#buddy-extras-audience-warning' );
+		this.means = this.form.querySelector( '#communitykit-audience-means' );
+		this.warning = this.form.querySelector( '#communitykit-audience-warning' );
 		this.place = placeOf( Math.max( 0, chosenGroup( this.form ) ) );
 		this.level = this.place.start;
 		this.moved = '';
@@ -150,7 +150,7 @@
 
 	/* Whether the look puts the words in the list (CSS, per pack and width). */
 	function wantsList( box ) {
-		return '1' === window.getComputedStyle( box ).getPropertyValue( '--buddy-extras-audience-in-list' ).trim();
+		return '1' === window.getComputedStyle( box ).getPropertyValue( '--communitykit-audience-in-list' ).trim();
 	}
 
 	/* Whether the label and the list don't fit their line (the box doesn't wrap). */
@@ -171,7 +171,7 @@
 		} );
 		select.value = this.level;
 		this.label.classList.toggle( 'bp-screen-reader-text', inList );
-		this.box.classList.toggle( 'buddy-extras-audience--in-list', inList );
+		this.box.classList.toggle( 'communitykit-audience--in-list', inList );
 	};
 
 	Form.prototype.paint = function () {
@@ -191,7 +191,7 @@
 		this.means.textContent = text;
 		if ( small ) {
 			span = document.createElement( 'span' );
-			span.className = 'buddy-extras-audience-note__small';
+			span.className = 'communitykit-audience-note__small';
 			span.textContent = small;
 			this.means.appendChild( document.createTextNode( ' ' ) );
 			this.means.appendChild( span );
@@ -356,7 +356,7 @@
 		names.forEach( function ( name ) {
 			asking[ key( group, name ) ] = true;
 		} );
-		$.post( cfg.ajax, { action: 'buddy_extras_audience_mentions', nonce: cfg.nonce, group: Math.max( 0, group ), names: names.join( ' ' ) } ).done( function ( answer ) {
+		$.post( cfg.ajax, { action: 'communitykit_audience_mentions', nonce: cfg.nonce, group: Math.max( 0, group ), names: names.join( ' ' ) } ).done( function ( answer ) {
 			if ( ! answer || ! answer.success ) {
 				return;
 			}
@@ -371,8 +371,8 @@
 		} );
 	}
 
-	window.buddyExtras = window.buddyExtras || {};
-	window.buddyExtras.audience = {
+	window.communityKit = window.communityKit || {};
+	window.communityKit.audience = {
 		cfg: cfg,
 		format: format,
 		say: say,
@@ -399,13 +399,13 @@
 
 	function start( box ) {
 		var form = box.closest( 'form' ),
-			edit = box.closest( '.buddy-extras-audience-edit' ),
+			edit = box.closest( '.communitykit-audience-edit' ),
 			textarea = form && form.querySelector( '#whats-new' ),
 			postIn;
-		if ( ! form || edit || box.buddyExtrasAudience ) {
+		if ( ! form || edit || box.communityKitAudience ) {
 			return;
 		}
-		box.buddyExtrasAudience = true;
+		box.communityKitAudience = true;
 		now = new Form( box );
 		// Opening the form, turning the phone: the width the list has changes.
 		if ( window.ResizeObserver ) {
@@ -427,14 +427,14 @@
 				}
 			} ).observe( postIn, { childList: true, subtree: true } );
 		}
-		if ( textarea && ! textarea.buddyExtrasAudience ) {
-			textarea.buddyExtrasAudience = true;
+		if ( textarea && ! textarea.communityKitAudience ) {
+			textarea.communityKitAudience = true;
 			composer.field( textarea ).onChange( typed );
 		}
 	}
 
 	function scan() {
-		Array.prototype.forEach.call( document.querySelectorAll( 'form .buddy-extras-audience' ), start );
+		Array.prototype.forEach.call( document.querySelectorAll( 'form .communitykit-audience' ), start );
 	}
 
 	$( function () {
@@ -466,7 +466,7 @@
 	composer.register( 'audience', {
 		onSubmit: function ( data ) {
 			if ( now && document.documentElement.contains( now.box ) ) {
-				data.buddy_extras_audience = now.level;
+				data.communitykit_audience = now.level;
 			}
 		},
 		onPosted: function () {

@@ -1,10 +1,10 @@
 /**
- * Buddy Extras: Pinned Posts. The "Pinned" label at the start of a pinned
+ * CommunityKit: Pinned Posts. The "Pinned" label at the start of a pinned
  * entry's header: visible text with an icon, in the header's own colours
  * (inherits), so it reads in Buddy Classic and in either template pack.
  */
 
-.buddy-extras-pinned-label {
+.communitykit-pinned-label {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.15em;
@@ -13,19 +13,19 @@
 	white-space: nowrap;
 }
 
-.buddy-extras-pinned-label .dashicons {
+.communitykit-pinned-label .dashicons {
 	font-size: 1.1em;
 	width: 1.1em;
 	height: 1.1em;
 	line-height: 1;
 }
 
-.buddy-extras-action--pin-site.is-pressed .dashicons-admin-post::before,
-.buddy-extras-action--pin-profile.is-pressed .dashicons-admin-post::before {
+.communitykit-action--pin-site.is-pressed .dashicons-admin-post::before,
+.communitykit-action--pin-profile.is-pressed .dashicons-admin-post::before {
 	content: "\f158";
 }
 
-.buddy-extras-action--pin-site[aria-busy="true"],
-.buddy-extras-action--pin-profile[aria-busy="true"] {
+.communitykit-action--pin-site[aria-busy="true"],
+.communitykit-action--pin-profile[aria-busy="true"] {
 	cursor: progress;
 }

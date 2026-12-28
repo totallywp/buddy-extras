@@ -4,7 +4,7 @@
  * tool of the interface layer), saving, and "Remove preview". Loaded only
  * while the module is on.
  *
- * @package Buddy_Extras
+ * @package CommunityKit
  * @since 1.5.0
  */
 
@@ -18,35 +18,35 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_link_previews_setup() {
-	add_action( 'bp_activity_add', 'buddy_extras_link_previews_on_add', 20, 2 );
-	add_action( 'buddy_extras_activity_edited', 'buddy_extras_link_previews_on_edit', 10, 1 );
-	add_action( buddy_extras_is_nouveau() ? 'bp_after_activity_entry_content' : 'bp_activity_entry_content', 'buddy_extras_link_previews_print_card' );
-	add_filter( 'bp_embed_oembed_html', 'buddy_extras_link_previews_note_embed', 99, 2 );
-	add_action( 'wp_ajax_buddy_extras_link_preview', 'buddy_extras_link_previews_ajax_preview' );
-	add_action( 'wp_ajax_buddy_extras_link_preview_remove', 'buddy_extras_link_previews_ajax_remove' );
-	add_action( 'admin_post_buddy_extras_link_preview_remove', 'buddy_extras_link_previews_admin_post_remove' );
-	add_action( 'wp_enqueue_scripts', 'buddy_extras_link_previews_register_assets', 5 );
-	add_action( 'wp_enqueue_scripts', 'buddy_extras_link_previews_enqueue_style', 20 );
+function communitykit_link_previews_setup() {
+	add_action( 'bp_activity_add', 'communitykit_link_previews_on_add', 20, 2 );
+	add_action( 'communitykit_activity_edited', 'communitykit_link_previews_on_edit', 10, 1 );
+	add_action( communitykit_is_nouveau() ? 'bp_after_activity_entry_content' : 'bp_activity_entry_content', 'communitykit_link_previews_print_card' );
+	add_filter( 'bp_embed_oembed_html', 'communitykit_link_previews_note_embed', 99, 2 );
+	add_action( 'wp_ajax_communitykit_link_preview', 'communitykit_link_previews_ajax_preview' );
+	add_action( 'wp_ajax_communitykit_link_preview_remove', 'communitykit_link_previews_ajax_remove' );
+	add_action( 'admin_post_communitykit_link_preview_remove', 'communitykit_link_previews_admin_post_remove' );
+	add_action( 'wp_enqueue_scripts', 'communitykit_link_previews_register_assets', 5 );
+	add_action( 'wp_enqueue_scripts', 'communitykit_link_previews_enqueue_style', 20 );
 
-	buddy_extras_register_composer_tool(
+	communitykit_register_composer_tool(
 		'link-preview',
 		array(
 			'label'  => function () {
-				return __( 'Link preview', 'buddy-extras' );
+				return __( 'Link preview', 'communitykit-for-buddypress' );
 			},
 			'order'  => 30,
 			'module' => 'link_previews',
 			// No button: the card appears under the text field by itself.
 			'render' => function () {
-				return '<span class="buddy-extras-composer-tool--link-preview" data-buddy-extras-tool="link-preview" hidden></span>';
+				return '<span class="communitykit-composer-tool--link-preview" data-communitykit-tool="link-preview" hidden></span>';
 			},
-			'script' => 'buddy_extras_link_previews',
-			'style'  => 'buddy_extras_link_previews',
+			'script' => 'communitykit_link_previews',
+			'style'  => 'communitykit_link_previews',
 		)
 	);
 	// "Remove preview" under posts, wherever entries appear (logged-in members).
-	buddy_extras_ui_enqueue_for( 'buddy_extras_link_previews', 'script' );
+	communitykit_ui_enqueue_for( 'communitykit_link_previews', 'script' );
 }
 
 /**
@@ -54,24 +54,24 @@ function buddy_extras_link_previews_setup() {
  *
  * @since 1.5.0
  */
-function buddy_extras_link_previews_register_assets() {
-	wp_register_style( 'buddy_extras_link_previews', BUDDY_EXTRAS_URL . 'assets/css/link-previews.css', array(), BUDDY_EXTRAS_VERSION );
-	// The interface layer's composer script: the text field (buddyExtras.composer.field()).
-	wp_register_script( 'buddy_extras_link_previews', BUDDY_EXTRAS_URL . 'assets/js/link-previews.js', array( 'jquery', 'buddy_extras_composer' ), BUDDY_EXTRAS_VERSION, true );
+function communitykit_link_previews_register_assets() {
+	wp_register_style( 'communitykit_link_previews', COMMUNITYKIT_URL . 'assets/css/link-previews.css', array(), COMMUNITYKIT_VERSION );
+	// The interface layer's composer script: the text field (communityKit.composer.field()).
+	wp_register_script( 'communitykit_link_previews', COMMUNITYKIT_URL . 'assets/js/link-previews.js', array( 'jquery', 'communitykit_composer' ), COMMUNITYKIT_VERSION, true );
 	wp_localize_script(
-		'buddy_extras_link_previews',
-		'buddyExtrasLinkPreviews',
+		'communitykit_link_previews',
+		'communityKitLinkPreviews',
 		array(
 			'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
-			'nonce'    => is_user_logged_in() ? wp_create_nonce( 'buddy_extras_link_preview' ) : '',
+			'nonce'    => is_user_logged_in() ? wp_create_nonce( 'communitykit_link_preview' ) : '',
 			// For the loading box: room for a picture, and no box for a link that becomes a player.
-			'pictures' => 'none' !== buddy_extras_get_setting( 'link_previews_images' ),
-			'embeds'   => is_user_logged_in() ? buddy_extras_link_previews_embed_patterns() : array(),
+			'pictures' => 'none' !== communitykit_get_setting( 'link_previews_images' ),
+			'embeds'   => is_user_logged_in() ? communitykit_link_previews_embed_patterns() : array(),
 			'strings'  => array(
-				'remove'  => __( 'Remove preview', 'buddy-extras' ),
-				'removed' => __( 'Preview removed.', 'buddy-extras' ),
-				'loading' => __( 'Loading the link preview…', 'buddy-extras' ),
-				'error'   => __( 'The preview could not be removed. Please try again.', 'buddy-extras' ),
+				'remove'  => __( 'Remove preview', 'communitykit-for-buddypress' ),
+				'removed' => __( 'Preview removed.', 'communitykit-for-buddypress' ),
+				'loading' => __( 'Loading the link preview…', 'communitykit-for-buddypress' ),
+				'error'   => __( 'The preview could not be removed. Please try again.', 'communitykit-for-buddypress' ),
 			),
 		)
 	);
@@ -82,9 +82,9 @@ function buddy_extras_link_previews_register_assets() {
  *
  * @since 1.5.0
  */
-function buddy_extras_link_previews_enqueue_style() {
-	if ( buddy_extras_ui_is_screen() ) {
-		wp_enqueue_style( 'buddy_extras_link_previews' );
+function communitykit_link_previews_enqueue_style() {
+	if ( communitykit_ui_is_screen() ) {
+		wp_enqueue_style( 'communitykit_link_previews' );
 	}
 }
 
@@ -97,7 +97,7 @@ function buddy_extras_link_previews_enqueue_style() {
  * @param array $args bp_activity_add() arguments.
  * @return bool
  */
-function buddy_extras_link_previews_fetch_on_save( array $args ) {
+function communitykit_link_previews_fetch_on_save( array $args ) {
 	$fetch = isset( $args['type'] ) && 'activity_update' === $args['type']
 		&& ! empty( $args['user_id'] ) && get_current_user_id() === (int) $args['user_id'];
 
@@ -109,7 +109,7 @@ function buddy_extras_link_previews_fetch_on_save( array $args ) {
 	 * @param bool  $fetch Updates a member posts themselves.
 	 * @param array $args  bp_activity_add() arguments.
 	 */
-	return (bool) apply_filters( 'buddy_extras_link_previews_fetch_on_save', $fetch, $args );
+	return (bool) apply_filters( 'communitykit_link_previews_fetch_on_save', $fetch, $args );
 }
 
 /**
@@ -121,13 +121,13 @@ function buddy_extras_link_previews_fetch_on_save( array $args ) {
  * @param array $args        bp_activity_add() arguments.
  * @param int   $activity_id New post.
  */
-function buddy_extras_link_previews_on_add( $args, $activity_id ) {
-	if ( ! $activity_id || ! buddy_extras_link_previews_fetch_on_save( (array) $args ) ) {
+function communitykit_link_previews_on_add( $args, $activity_id ) {
+	if ( ! $activity_id || ! communitykit_link_previews_fetch_on_save( (array) $args ) ) {
 		return;
 	}
 	// Inside BuddyPress's post_update request, whose nonce it checked.
-	$off = ! empty( $_POST['buddy_extras_link_preview_off'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- BuddyPress checked the post form's nonce; a flag only.
-	buddy_extras_link_previews_attach( (int) $activity_id, isset( $args['content'] ) ? (string) $args['content'] : '', $off );
+	$off = ! empty( $_POST['communitykit_link_preview_off'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- BuddyPress checked the post form's nonce; a flag only.
+	communitykit_link_previews_attach( (int) $activity_id, isset( $args['content'] ) ? (string) $args['content'] : '', $off );
 }
 
 /**
@@ -138,9 +138,9 @@ function buddy_extras_link_previews_on_add( $args, $activity_id ) {
  *
  * @param BP_Activity_Activity $activity Post.
  */
-function buddy_extras_link_previews_on_edit( $activity ) {
+function communitykit_link_previews_on_edit( $activity ) {
 	if ( ! empty( $activity->id ) && 'activity_update' === $activity->type ) {
-		buddy_extras_link_previews_attach( (int) $activity->id, (string) $activity->content );
+		communitykit_link_previews_attach( (int) $activity->id, (string) $activity->content );
 	}
 }
 
@@ -152,7 +152,7 @@ function buddy_extras_link_previews_on_edit( $activity ) {
  * @param string|null $url Set to note one.
  * @return string[]
  */
-function buddy_extras_link_previews_embedded( $url = null ) {
+function communitykit_link_previews_embedded( $url = null ) {
 	static $urls = array();
 	if ( null !== $url ) {
 		$urls[ $url ] = true;
@@ -169,9 +169,9 @@ function buddy_extras_link_previews_embedded( $url = null ) {
  * @param string $url  URL.
  * @return string
  */
-function buddy_extras_link_previews_note_embed( $html, $url ) {
+function communitykit_link_previews_note_embed( $html, $url ) {
 	if ( '' !== trim( (string) $html ) ) {
-		buddy_extras_link_previews_embedded( (string) $url );
+		communitykit_link_previews_embedded( (string) $url );
 	}
 	return $html;
 }
@@ -186,7 +186,7 @@ function buddy_extras_link_previews_note_embed( $html, $url ) {
  * @param int                              $user_id  Member.
  * @return bool
  */
-function buddy_extras_link_previews_user_can_remove( $activity, $user_id ) {
+function communitykit_link_previews_user_can_remove( $activity, $user_id ) {
 	if ( ! $user_id || ! is_object( $activity ) || empty( $activity->id ) ) {
 		return false;
 	}
@@ -201,34 +201,34 @@ function buddy_extras_link_previews_user_can_remove( $activity, $user_id ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_link_previews_print_card() {
+function communitykit_link_previews_print_card() {
 	global $activities_template;
 	$activity = isset( $activities_template->activity ) ? $activities_template->activity : null;
 	if ( ! is_object( $activity ) || empty( $activity->id ) ) {
 		return;
 	}
-	$preview = buddy_extras_link_previews_for_activity( (int) $activity->id );
-	if ( ! $preview || in_array( $preview['url'], buddy_extras_link_previews_embedded(), true ) ) {
+	$preview = communitykit_link_previews_for_activity( (int) $activity->id );
+	if ( ! $preview || in_array( $preview['url'], communitykit_link_previews_embedded(), true ) ) {
 		return;
 	}
 
 	$extra = '';
-	if ( buddy_extras_link_previews_user_can_remove( $activity, get_current_user_id() ) ) {
+	if ( communitykit_link_previews_user_can_remove( $activity, get_current_user_id() ) ) {
 		$url    = wp_nonce_url(
 			add_query_arg(
 				array(
-					'action'      => 'buddy_extras_link_preview_remove',
+					'action'      => 'communitykit_link_preview_remove',
 					'activity_id' => (int) $activity->id,
 				),
 				admin_url( 'admin-post.php' )
 			),
-			'buddy_extras_link_preview_remove_' . (int) $activity->id
+			'communitykit_link_preview_remove_' . (int) $activity->id
 		);
-		$extra .= '<a class="buddy-extras-link-preview__remove" href="' . esc_url( $url ) . '" role="button" data-activity-id="' . esc_attr( (string) $activity->id ) . '">' . esc_html__( 'Remove preview', 'buddy-extras' ) . '</a>';
+		$extra .= '<a class="communitykit-link-preview__remove" href="' . esc_url( $url ) . '" role="button" data-activity-id="' . esc_attr( (string) $activity->id ) . '">' . esc_html__( 'Remove preview', 'communitykit-for-buddypress' ) . '</a>';
 	}
-	wp_enqueue_style( 'buddy_extras_link_previews' );
+	wp_enqueue_style( 'communitykit_link_previews' );
 
-		echo wp_kses( buddy_extras_link_previews_card_html( $preview, $extra ), buddy_extras_allowed_html() );
+		echo wp_kses( communitykit_link_previews_card_html( $preview, $extra ), communitykit_allowed_html() );
 }
 
 /**
@@ -239,9 +239,9 @@ function buddy_extras_link_previews_print_card() {
  * @param int $user_id Member.
  * @return bool
  */
-function buddy_extras_link_previews_rate_ok( $user_id ) {
-	$key   = 'buddy_extras_lp_rate_' . (int) $user_id;
-	$limit = max( 1, (int) buddy_extras_get_setting( 'link_previews_rate_limit' ) );
+function communitykit_link_previews_rate_ok( $user_id ) {
+	$key   = 'communitykit_lp_rate_' . (int) $user_id;
+	$limit = max( 1, (int) communitykit_get_setting( 'link_previews_rate_limit' ) );
 	$state = get_transient( $key );
 	$state = is_array( $state ) && isset( $state['count'], $state['start'] ) ? $state : array(
 		'count' => 0,
@@ -260,30 +260,31 @@ function buddy_extras_link_previews_rate_ok( $user_id ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_link_previews_ajax_preview() {
+function communitykit_link_previews_ajax_preview() {
 	if ( 'POST' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '' ) ) {
-		wp_send_json_error( array( 'message' => __( 'Bad request.', 'buddy-extras' ) ), 405 );
+		wp_send_json_error( array( 'message' => __( 'Bad request.', 'communitykit-for-buddypress' ) ), 405 );
 	}
-	if ( ! check_ajax_referer( 'buddy_extras_link_preview', 'nonce', false ) ) {
-		wp_send_json_error( array( 'message' => __( 'Your session has expired. Please reload the page and try again.', 'buddy-extras' ) ), 403 );
+	if ( ! check_ajax_referer( 'communitykit_link_preview', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Your session has expired. Please reload the page and try again.', 'communitykit-for-buddypress' ) ), 403 );
 	}
 	$user_id = get_current_user_id();
 	if ( ! $user_id || ! bp_is_active( 'activity' ) || ( function_exists( 'bp_is_user_spammer' ) && bp_is_user_spammer( $user_id ) ) ) {
-		wp_send_json_error( array( 'message' => __( 'You can\'t do that.', 'buddy-extras' ) ), 403 );
+		wp_send_json_error( array( 'message' => __( 'You can\'t do that.', 'communitykit-for-buddypress' ) ), 403 );
 	}
 
-	$text = isset( $_POST['text'] ) && is_string( $_POST['text'] ) ? wp_unslash( $_POST['text'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only searched for URLs, which are checked before any use.
+	// Only searched for URLs, which are checked before any use.
+	$text = isset( $_POST['text'] ) && is_string( $_POST['text'] ) ? wp_kses_post( wp_unslash( $_POST['text'] ) ) : '';
 	$text = substr( $text, 0, 10000 );
-	$url  = buddy_extras_link_previews_first_url( $text );
+	$url  = communitykit_link_previews_first_url( $text );
 	if ( '' === $url ) {
 		wp_send_json_success( array( 'url' => '' ) );
 	}
 
-	if ( ! buddy_extras_link_previews_is_cached( $url ) && ! buddy_extras_link_previews_rate_ok( $user_id ) ) {
-		wp_send_json_error( array( 'message' => __( 'Too many link previews for now. Please try again in a few minutes.', 'buddy-extras' ) ), 429 );
+	if ( ! communitykit_link_previews_is_cached( $url ) && ! communitykit_link_previews_rate_ok( $user_id ) ) {
+		wp_send_json_error( array( 'message' => __( 'Too many link previews for now. Please try again in a few minutes.', 'communitykit-for-buddypress' ) ), 429 );
 	}
 
-	$preview = buddy_extras_link_previews_get( $url );
+	$preview = communitykit_link_previews_get( $url );
 	if ( is_wp_error( $preview ) ) {
 		wp_send_json_success( array( 'url' => '' ) );
 	}
@@ -291,7 +292,7 @@ function buddy_extras_link_previews_ajax_preview() {
 	wp_send_json_success(
 		array(
 			'url'  => $url,
-			'html' => buddy_extras_link_previews_card_html( $preview ),
+			'html' => communitykit_link_previews_card_html( $preview ),
 		)
 	);
 }
@@ -304,15 +305,15 @@ function buddy_extras_link_previews_ajax_preview() {
  * @param bool $json Answer JSON (AJAX) or a page.
  * @return int The post.
  */
-function buddy_extras_link_previews_check_remove( $json ) {
+function communitykit_link_previews_check_remove( $json ) {
 	$id       = isset( $_REQUEST['activity_id'] ) ? absint( $_REQUEST['activity_id'] ) : 0;
 	$nonce    = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) : '';
 	$activity = new BP_Activity_Activity( $id );
 	$error    = '';
-	if ( ! $id || ! wp_verify_nonce( $nonce, 'buddy_extras_link_preview_remove_' . $id ) ) {
-		$error = __( 'Your session has expired. Please reload the page and try again.', 'buddy-extras' );
-	} elseif ( empty( $activity->id ) || ! buddy_extras_link_previews_user_can_remove( $activity, get_current_user_id() ) ) {
-		$error = __( 'You can\'t do that.', 'buddy-extras' );
+	if ( ! $id || ! wp_verify_nonce( $nonce, 'communitykit_link_preview_remove_' . $id ) ) {
+		$error = __( 'Your session has expired. Please reload the page and try again.', 'communitykit-for-buddypress' );
+	} elseif ( empty( $activity->id ) || ! communitykit_link_previews_user_can_remove( $activity, get_current_user_id() ) ) {
+		$error = __( 'You can\'t do that.', 'communitykit-for-buddypress' );
 	}
 	if ( '' !== $error ) {
 		if ( $json ) {
@@ -328,10 +329,10 @@ function buddy_extras_link_previews_check_remove( $json ) {
  *
  * @since 1.5.0
  */
-function buddy_extras_link_previews_ajax_remove() {
-	$id      = buddy_extras_link_previews_check_remove( true );
-	$preview = buddy_extras_link_previews_for_activity( $id );
-	buddy_extras_link_previews_remove( $id, $preview ? $preview['url'] : '' );
+function communitykit_link_previews_ajax_remove() {
+	$id      = communitykit_link_previews_check_remove( true );
+	$preview = communitykit_link_previews_for_activity( $id );
+	communitykit_link_previews_remove( $id, $preview ? $preview['url'] : '' );
 	wp_send_json_success( array( 'id' => $id ) );
 }
 
@@ -340,10 +341,10 @@ function buddy_extras_link_previews_ajax_remove() {
  *
  * @since 1.5.0
  */
-function buddy_extras_link_previews_admin_post_remove() {
-	$id      = buddy_extras_link_previews_check_remove( false );
-	$preview = buddy_extras_link_previews_for_activity( $id );
-	buddy_extras_link_previews_remove( $id, $preview ? $preview['url'] : '' );
+function communitykit_link_previews_admin_post_remove() {
+	$id      = communitykit_link_previews_check_remove( false );
+	$preview = communitykit_link_previews_for_activity( $id );
+	communitykit_link_previews_remove( $id, $preview ? $preview['url'] : '' );
 	$back = wp_get_referer();
 	wp_safe_redirect( $back ? $back : bp_activity_get_permalink( $id ) );
 	exit;

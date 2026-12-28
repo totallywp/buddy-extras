@@ -1,10 +1,10 @@
 # Sharing
 
-> **Important:** This feature is part of the add-on Buddy Extras Pro, not of Buddy Extras itself. See [Buddy Extras Pro](pro.md).
+> **Important:** This feature is part of the add-on CommunityKit Pro, not of CommunityKit itself. See [CommunityKit Pro](pro.md).
 
 With **Sharing** switched on, members share another member's post to their own profile, with a few words of their own if they like. The post they share shows inside their share, with its author's name and picture, and its author is told.
 
-> **Note:** Sharing is marked **Experimental**. It is off until a site owner switches it on under **Settings > Buddy Extras > Features**.
+> **Note:** Sharing is marked **Experimental**. It is off until a site owner switches it on under **Settings > CommunityKit > Features**.
 
 ## Sharing a post
 
@@ -41,7 +41,7 @@ Sharing a share shares the original post.
 
 ## What a share shows
 
-A share shows your own words, then the original post in a frame: its author's picture and name, when it was posted (a link to the original), its text and, with Buddy Media, its photos. Long posts are shortened with **Read more**, which opens the original.
+A share shows your own words, then the original post in a frame: its author's picture and name, when it was posted (a link to the original), its text and, with MediaKit, its photos. Long posts are shortened with **Read more**, which opens the original.
 
 ![Alice's share: her words, then Dave's post in a frame with his picture, name and when he posted it](images/sharing-share.png)
 
