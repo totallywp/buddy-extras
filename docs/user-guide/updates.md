@@ -13,9 +13,11 @@ You update it there with the usual **Update now** link, or in bulk. To let WordP
 
 ## Sites that used Buddy Extras
 
-CommunityKit was called Buddy Extras before version 1.1.0. WordPress sees CommunityKit as another plugin, so it does not come as an update, and it does not read the settings and records Buddy Extras stored. Only sites of the maker had them.
+CommunityKit was called Buddy Extras before version 1.1.0. WordPress sees CommunityKit as another plugin, so it does not come as an update, and it does not read the settings and records Buddy Extras stored.
 
-A developer moves such a site by hand, with the list of every stored name, old and new, in [the plugin's repository](https://github.com/totallywp/communitykit-for-buddypress/blob/main/docs/stored-names.md). To start afresh instead, deactivate Buddy Extras, install CommunityKit and choose your features. Posts, replies and likes are BuddyPress's own and are there either way.
+A small separate plugin, **Buddy Extras to CommunityKit**, moves a site of Buddy Extras 1.0.0: your settings, and what members stored, such as follows, blocks, reactions, saved posts, who can see a post, privacy choices, warnings and suspensions. It is in [the plugin's repository](https://github.com/totallywp/communitykit-for-buddypress/tree/main/tools/buddy-extras-to-communitykit). Keep using Buddy Extras until you have moved: without the move, posts that members limited to some people are no longer protected.
+
+A developer can also move such a site by hand, with the list of every stored name, old and new, in [the plugin's repository](https://github.com/totallywp/communitykit-for-buddypress/blob/main/docs/stored-names.md). To start afresh instead, deactivate Buddy Extras, install CommunityKit and choose your features. Posts, replies and likes are BuddyPress's own and are there either way.
 
 > **Important:** Without that move, posts that members limited to some people are no longer protected, and suspended members can take part again.
 

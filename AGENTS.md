@@ -145,6 +145,7 @@ History: the Wall, Photos and Slides came out of the theme in 1.0.0, which is wh
 | `docs/pro.md` | What is free and what is in CommunityKit Pro, how the two meet, and what happens without Pro |
 | `docs/features/` | One page per feature module built on the layers (how it works, decisions, stored names). Pages that start with "Moved" are kept up in CommunityKit Pro |
 | `docs/` | The user guide for site owners and members (`docs/user-guide/`, screenshots in `docs/user-guide/images/`, writing rules in `docs/README.md`; also published at totallywp.com/docs/product/communitykit/) and the developer notes named above. Not shipped (`.distignore`). Update the guide's page and picture when a change alters what it describes |
+| `tools/buddy-extras-to-communitykit/` | A separate one-time plugin that moves a site of the public Buddy Extras 1.0.0 to the new names (Tools > Move to CommunityKit; its `README.md`). The only code here that knows the old names; not shipped (`.distignore`), and nothing in CommunityKit may refer to it |
 | `languages/communitykit-for-buddypress.pot` | Translation template. Regenerate after changing strings, from the plugin folder: `../../../../dev/wp i18n make-pot "$PWD" "$PWD/languages/communitykit-for-buddypress.pot" --slug=communitykit-for-buddypress --domain=communitykit-for-buddypress --exclude=vendor,tests,.phpstan-cache,node_modules,build,test-results --headers='{"Report-Msgid-Bugs-To":"https://wordpress.org/support/plugin/communitykit-for-buddypress/"}'` |
 
 ## Checks
